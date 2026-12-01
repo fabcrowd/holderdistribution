@@ -407,18 +407,30 @@
       }
     },
     "2026-12-01": {
-      "runs": 1,
+      "runs": 2,
       "alchemyCu": 0,
       "heliusCredits": 0,
       "alchemyCalls": 0,
       "heliusCalls": 0,
-      "publicCalls": 50,
+      "publicCalls": 101708,
       "byScript": {
         "generate-wallet-flows-hedera.js": {
           "processes": 1,
           "alchemyCu": 0,
           "heliusCredits": 0,
           "publicCalls": 50
+        },
+        "pull-holders-rpc.js": {
+          "processes": 1,
+          "alchemyCu": 0,
+          "heliusCredits": 0,
+          "publicCalls": 101610
+        },
+        "scan-hedera-flows.js": {
+          "processes": 1,
+          "alchemyCu": 0,
+          "heliusCredits": 0,
+          "publicCalls": 48
         }
       }
     }
