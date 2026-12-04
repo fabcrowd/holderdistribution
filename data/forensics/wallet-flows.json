@@ -1,8 +1,8 @@
 {
  "version": 1,
- "generated": "2026-12-03T16:17:15.604Z",
+ "generated": "2026-12-04T21:54:46.605Z",
  "generator": "scripts/generate-wallet-flows.js",
- "priceUsd": 0.00197813,
+ "priceUsd": 0.00164221,
  "priceSource": "CoinGecko simple/price (telcoin)",
  "chains": [
   "ethereum",
@@ -11,33 +11,33 @@
  ],
  "windows": {
   "ethereum": {
-   "head": 26550701,
-   "headTime": "2026-12-03T16:06:35.000Z",
+   "head": 26559547,
+   "headTime": "2026-12-04T21:41:11.000Z",
    "startBlocks": {
-    "24h": 26543523,
-    "72h": 26529182,
-    "30d": 26335365,
-    "90d": 25905042
+    "24h": 26552372,
+    "72h": 26538016,
+    "30d": 26344205,
+    "90d": 25913885
    }
   },
   "polygon": {
-   "head": 98405679,
-   "headTime": "2026-12-03T16:06:47.000Z",
+   "head": 98476664,
+   "headTime": "2026-12-04T21:41:26.000Z",
    "startBlocks": {
-    "24h": 98348076,
-    "72h": 98232878,
-    "30d": 96677695,
-    "90d": 93221977
+    "24h": 98419053,
+    "72h": 98303856,
+    "30d": 96748675,
+    "90d": 93292957
    }
   },
   "base": {
-   "head": 65618260,
-   "headTime": "2026-12-03T16:07:07.000Z",
+   "head": 66150649,
+   "headTime": "2026-12-04T21:41:45.000Z",
    "startBlocks": {
-    "24h": 65186112,
-    "72h": 64322112,
-    "30d": 53466326,
-    "90d": 50874326
+    "24h": 65718462,
+    "72h": 64854462,
+    "30d": 53519561,
+    "90d": 50927561
    }
   }
  },
@@ -57,70 +57,70 @@
     "label": "Telcoin-linked: TEL Treasury",
     "group": "telcoin",
     "tel": 758022173,
-    "share": 0.007580261932058506
+    "share": 0.007580261932058508
    },
    {
     "key": "association",
     "label": "Telcoin-linked: Association Safes & operational wallets",
     "group": "telcoin",
     "tel": 342190575,
-    "share": 0.0034219238951597266
+    "share": 0.003421923895159727
    },
    {
     "key": "holdings",
     "label": "Telcoin-linked: Telcoin Holdings (company)",
     "group": "telcoin",
     "tel": 1444600752,
-    "share": 0.014446084122464014
+    "share": 0.014446084122464018
    },
    {
     "key": "escrow",
     "label": "Escrow & custody (BitGo, Anchorage, vaults)",
     "group": "locked",
     "tel": 8084466545,
-    "share": 0.08084509416818315
+    "share": 0.08084509416818317
    },
    {
     "key": "staking",
     "label": "Staking contract",
     "group": "locked",
     "tel": 274261,
-    "share": 0.000002742627243909673
+    "share": 0.0000027426272439096736
    },
    {
     "key": "cex",
     "label": "Centralised exchanges (incl. deposit relays)",
     "group": "market",
     "tel": 22302184189,
-    "share": 0.22302302456387169
+    "share": 0.22302302456387174
    },
    {
     "key": "dex",
     "label": "DEX pools & market makers",
     "group": "market",
     "tel": 534165941,
-    "share": 0.005341687733497547
+    "share": 0.005341687733497548
    },
    {
     "key": "bots",
     "label": "Tracked sell bots & large sellers",
     "group": "market",
-    "tel": 93533,
-    "share": 9.353371600102236e-7
+    "tel": 47567,
+    "share": 4.756710224413562e-7
    },
    {
     "key": "other",
     "label": "Other labelled (dormant whales, burn, unlabelled exclusions)",
     "group": "other",
     "tel": 316014552,
-    "share": 0.0031601622740550592
+    "share": 0.0031601622740550597
    },
    {
     "key": "retail",
     "label": "Retail & unlabelled holders",
     "group": "retail",
-    "tel": 66217457187,
-    "share": 0.6621780833463062
+    "tel": 66217503154,
+    "share": 0.6621785430124439
    }
   ],
   "movedFromRetail": [
@@ -137,7 +137,7 @@
    {
     "address": "0x77ad55c59d5edee8beb31d3942bfc64aee2e5203",
     "to": "bots",
-    "tel": 74133
+    "tel": 28166
    },
    {
     "address": "0x8d00717b41b1212155577b6586c747c47621a736",
@@ -160,7 +160,7 @@
   },
   "30d": {
    "total": 322982861,
-   "usd": 638902,
+   "usd": 530406,
    "byVenue": {
     "bot-cluster": 189492999,
     "DEX": 133489862
@@ -168,7 +168,7 @@
   },
   "90d": {
    "total": 2538930637,
-   "usd": 5022335,
+   "usd": 4169457,
    "byVenue": {
     "CEX": 1159035463,
     "bot-cluster": 1112274756,
@@ -210,7 +210,7 @@
     "30d": 189492999,
     "90d": 2271310219
    },
-   "sellVenueUsd90d": 4492947,
+   "sellVenueUsd90d": 3729968,
    "sampleTxs": [
     "https://polygonscan.com/tx/0x39b1143f9a1a1ada8bad44a054ca47b2f4055d38162f14d1da99c8114964e9ff",
     "https://polygonscan.com/tx/0x5b2355242025ef9a3d213bf4e23096b2a64e0a06889fd0ecf7b3c5eaf22e901b",
@@ -246,7 +246,7 @@
     "30d": 0,
     "90d": 957611064
    },
-   "sellVenueUsd90d": 1894279,
+   "sellVenueUsd90d": 1572598,
    "sampleTxs": [
     "https://polygonscan.com/tx/0x30abc0017636b467823898c354868ded8b422c6db86eb209b56d108f6a1b38e1",
     "https://polygonscan.com/tx/0x4fa6c601086ee4ac1aea97340d518038101e6ff21090111b38eb434ec676684f",
@@ -285,7 +285,7 @@
     "30d": 105489862,
     "90d": 233954046
    },
-   "sellVenueUsd90d": 462792,
+   "sellVenueUsd90d": 384202,
    "sampleTxs": [
     "https://polygonscan.com/tx/0xde6c308be1707e54430c182aaa65ed57fa8e56f6387b5cfca86708c7e52bbee5",
     "https://polygonscan.com/tx/0xd07ce4bd5081e3c97aacdc979fcacc71cb1bb0cd996cf00015e9c429e70cbb09",
@@ -322,7 +322,7 @@
     "30d": 0,
     "90d": 48665116
    },
-   "sellVenueUsd90d": 96266,
+   "sellVenueUsd90d": 79918,
    "sampleTxs": [
     "https://etherscan.io/tx/0xf40bf06dc390d228c99875fbec4f8a80277fd1223526c836368911cf4611df32"
    ],
@@ -342,7 +342,7 @@
    "balanceDetail": {
     "polygon_legacy": 212727397
    },
-   "balanceUsd": 420802,
+   "balanceUsd": 349343,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -359,7 +359,7 @@
     "30d": 28000000,
     "90d": 28000000
    },
-   "sellVenueUsd90d": 55388,
+   "sellVenueUsd90d": 45982,
    "sampleTxs": [
     "https://polygonscan.com/tx/0xa84a6a124a204eeb3982bf070660017097b07dd2bd2b38323df133bae25fe906",
     "https://polygonscan.com/tx/0x2c03135aeaa34ed66c0c76f5980e2bf64b2cd520f24b2c2dbdbf4de913e71d69",
@@ -384,7 +384,7 @@
     "polygon_v3": 136037,
     "base_legacy": 378
    },
-   "balanceUsd": 270,
+   "balanceUsd": 224,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -403,7 +403,7 @@
     "30d": 0,
     "90d": 5191424
    },
-   "sellVenueUsd90d": 10269,
+   "sellVenueUsd90d": 8525,
    "sampleTxs": [
     "https://polygonscan.com/tx/0xaf701d49aaf3c9426e48d36497a89a49b6920f50e3a502d320f7177197a84dad",
     "https://polygonscan.com/tx/0x8c6a4326a80b32b9507f136a6fa28aae66e8840719a833c38f8b0fc61d7c33b0"
@@ -441,7 +441,7 @@
     "30d": 0,
     "90d": 297161
    },
-   "sellVenueUsd90d": 588,
+   "sellVenueUsd90d": 488,
    "sampleTxs": [
     "https://polygonscan.com/tx/0x77745b04cfda101e9a75075e71acf54197ab7a4fafe0a5631b6baecca391bc82",
     "https://polygonscan.com/tx/0x77745b04cfda101e9a75075e71acf54197ab7a4fafe0a5631b6baecca391bc82"
@@ -462,7 +462,7 @@
    "balanceDetail": {
     "polygon_legacy": 4150928
    },
-   "balanceUsd": 8211,
+   "balanceUsd": 6817,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -478,7 +478,7 @@
     "30d": 0,
     "90d": 177787
    },
-   "sellVenueUsd90d": 352,
+   "sellVenueUsd90d": 292,
    "sampleTxs": [
     "https://polygonscan.com/tx/0x977bccb9a88c561b8add553dce5ab2aae1ddd02ebf8e3797578c3239d6d13321",
     "https://polygonscan.com/tx/0xa572be5e627a653113d2b0a75e521eb1cbe2ed7a8dc0f682a1cec3375bd15975"
@@ -499,7 +499,7 @@
    "balanceDetail": {
     "ethereum_legacy": 3834240801
    },
-   "balanceUsd": 7584627,
+   "balanceUsd": 6296629,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -530,7 +530,7 @@
    "balanceDetail": {
     "ethereum_legacy": 2500001000
    },
-   "balanceUsd": 4945327,
+   "balanceUsd": 4105527,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -557,24 +557,22 @@
    "chains": [
     "ethereum"
    ],
-   "balance": 757875758,
+   "balance": 757885758,
    "balanceDetail": {
-    "ethereum_legacy": 757875758
+    "ethereum_v3": 757885758
    },
-   "balanceUsd": 1499177,
+   "balanceUsd": 1244608,
    "outflows": {
-    "24h": {
-     "unlabelled": 10000
-    },
+    "24h": {},
     "72h": {
-     "unlabelled": 10000
+     "unlabelled": 757885758
     },
     "30d": {
-     "unlabelled": 10000
+     "unlabelled": 757885758
     },
     "90d": {
-     "internal": 571200000,
-     "unlabelled": 10000
+     "unlabelled": 757885758,
+     "internal": 571200000
     }
    },
    "sellVenue": {
@@ -601,7 +599,7 @@
    "balanceDetail": {
     "ethereum_legacy": 480356042
    },
-   "balanceUsd": 950207,
+   "balanceUsd": 788845,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -628,23 +626,23 @@
    "chains": [
     "polygon"
    ],
-   "balance": 456626002,
+   "balance": 456533797,
    "balanceDetail": {
-    "polygon_legacy": 456626002
+    "polygon_legacy": 456533797
    },
-   "balanceUsd": 903266,
+   "balanceUsd": 749724,
    "outflows": {
     "24h": {
-     "reward/unstake payout": 26332842
+     "reward/unstake payout": 9158
     },
     "72h": {
-     "reward/unstake payout": 141378740
+     "reward/unstake payout": 74809855
     },
     "30d": {
-     "reward/unstake payout": 235186420
+     "reward/unstake payout": 234531107
     },
     "90d": {
-     "reward/unstake payout": 3889135463
+     "reward/unstake payout": 3889120076
     }
    },
    "sellVenue": {
@@ -671,7 +669,7 @@
    "balanceDetail": {
     "ethereum_legacy": 369034642
    },
-   "balanceUsd": 729998,
+   "balanceUsd": 606032,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -702,7 +700,7 @@
    "balanceDetail": {
     "ethereum_legacy": 364564981
    },
-   "balanceUsd": 721157,
+   "balanceUsd": 598692,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -733,7 +731,7 @@
    "balanceDetail": {
     "ethereum_legacy": 299000000
    },
-   "balanceUsd": 591461,
+   "balanceUsd": 491021,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -766,7 +764,7 @@
    "balanceDetail": {
     "ethereum_legacy": 284051631
    },
-   "balanceUsd": 561891,
+   "balanceUsd": 466472,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -797,7 +795,7 @@
    "balanceDetail": {
     "polygon_v3": 275000000
    },
-   "balanceUsd": 543986,
+   "balanceUsd": 451608,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -830,7 +828,7 @@
    "balanceDetail": {
     "ethereum_legacy": 251992704
    },
-   "balanceUsd": 498474,
+   "balanceUsd": 413825,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -862,7 +860,7 @@
    "balanceDetail": {
     "base_legacy": 199888223
    },
-   "balanceUsd": 395405,
+   "balanceUsd": 328258,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -893,13 +891,13 @@
    "balanceDetail": {
     "polygon_legacy": 161031090
    },
-   "balanceUsd": 318540,
+   "balanceUsd": 264447,
    "outflows": {
     "24h": {},
     "72h": {},
     "30d": {},
     "90d": {
-     "internal": 734506
+     "internal": 575044
     }
    },
    "sellVenue": {
@@ -926,7 +924,7 @@
    "balanceDetail": {
     "polygon_legacy": 102662861
    },
-   "balanceUsd": 203080,
+   "balanceUsd": 168594,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -957,7 +955,7 @@
    "balanceDetail": {
     "base_legacy": 98142782
    },
-   "balanceUsd": 194139,
+   "balanceUsd": 161171,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -988,7 +986,7 @@
    "balanceDetail": {
     "base_legacy": 95874030
    },
-   "balanceUsd": 189651,
+   "balanceUsd": 157445,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1019,7 +1017,7 @@
    "balanceDetail": {
     "polygon_legacy": 46205344
    },
-   "balanceUsd": 91400,
+   "balanceUsd": 75879,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1056,7 +1054,7 @@
    "balanceDetail": {
     "ethereum_legacy": 21857644
    },
-   "balanceUsd": 43237,
+   "balanceUsd": 35895,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1087,7 +1085,7 @@
    "balanceDetail": {
     "polygon_v3": 18029692
    },
-   "balanceUsd": 35665,
+   "balanceUsd": 29609,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1096,8 +1094,8 @@
     },
     "90d": {
      "upgrade": 58639486,
-     "unlabelled": 43492386,
-     "internal": 10283333
+     "unlabelled": 42284238,
+     "internal": 1950000
     }
    },
    "sellVenue": {
@@ -1124,7 +1122,7 @@
    "balanceDetail": {
     "polygon_legacy": 6976393
    },
-   "balanceUsd": 13800,
+   "balanceUsd": 11457,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1151,19 +1149,23 @@
    "chains": [
     "polygon"
    ],
-   "balance": 4428915,
+   "balance": 4418733,
    "balanceDetail": {
-    "polygon_legacy": 4428915
+    "polygon_legacy": 4418733
    },
-   "balanceUsd": 8761,
+   "balanceUsd": 7256,
    "outflows": {
-    "24h": {},
-    "72h": {},
+    "24h": {
+     "reward/unstake payout": 10182
+    },
+    "72h": {
+     "reward/unstake payout": 10182
+    },
     "30d": {
-     "reward/unstake payout": 74
+     "reward/unstake payout": 10257
     },
     "90d": {
-     "reward/unstake payout": 10718053
+     "reward/unstake payout": 10728236
     }
    },
    "sellVenue": {
@@ -1190,7 +1192,7 @@
    "balanceDetail": {
     "polygon_legacy": 2493685
    },
-   "balanceUsd": 4933,
+   "balanceUsd": 4095,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1198,7 +1200,7 @@
      "reward/unstake payout": 29294
     },
     "90d": {
-     "reward/unstake payout": 7513929
+     "reward/unstake payout": 7484084
     }
    },
    "sellVenue": {
@@ -1225,13 +1227,13 @@
    "balanceDetail": {
     "base_v3": 274261
    },
-   "balanceUsd": 543,
+   "balanceUsd": 450,
    "outflows": {
     "24h": {},
     "72h": {},
     "30d": {},
     "90d": {
-     "reward/unstake payout": 3623520,
+     "reward/unstake payout": 2975372,
      "upgrade": 1305189
     }
    },
@@ -1259,7 +1261,7 @@
    "balanceDetail": {
     "polygon_legacy": 68547
    },
-   "balanceUsd": 136,
+   "balanceUsd": 113,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1598,7 +1600,7 @@
     "72h": {},
     "30d": {},
     "90d": {
-     "reward/unstake payout": 734506
+     "reward/unstake payout": 575044
     }
    },
    "sellVenue": {
@@ -1720,12 +1722,12 @@
    "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
    "0x005c095178c49a2c3b5eede795ff6ae6eac2cb6e"
   ],
-  "balance": 23642816,
+  "balance": 494623,
   "dexSales": {
-   "24h": 44514878,
-   "72h": 151082221,
-   "30d": 388028861,
-   "90d": 2101607129
+   "24h": 12628736,
+   "72h": 107469513,
+   "30d": 352607043,
+   "90d": 2095279610
   },
   "cexDeposits": {
    "24h": 0,
@@ -1745,52 +1747,69 @@
     "ethereum"
    ],
    "destination": "Bybit via 0xd9ee…7741",
-   "tel": 237585056,
-   "netTel": 237514056,
-   "usd": 469974,
+   "tel": 232585056,
+   "netTel": 232514056,
+   "usd": 381954,
    "sampleTx": "https://etherscan.io/tx/0x0bf1376a9280587f47e16c6493825bec8dd66d98f78872a8b364d4aa8eb8f813"
   },
   {
    "rank": 2,
    "entity": "Polygon 10-wallet ParaSwap sell bot (cluster)",
    "addresses": [
-    "0x2a96cb2abf5d72fc57acfafe22039462ce9172ad",
-    "0x6712d1c8b1a154189eb1d58ed28957114685f2a4",
     "0x37ac060a943b20615918e45b7739a97e7a1b31db",
+    "0x005c095178c49a2c3b5eede795ff6ae6eac2cb6e",
+    "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
     "0xcdbe20d8cf152b6545617ea7e211a93b3e4b3723",
     "0xc3f311dcd6732ea8816a4b5214b275863ad57d45",
-    "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
-    "0x005c095178c49a2c3b5eede795ff6ae6eac2cb6e",
-    "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a",
+    "0x2a96cb2abf5d72fc57acfafe22039462ce9172ad",
     "0x6e083589b1569f5d96f4a5073423c416844cf1a4",
-    "0xe66bb781b42857f0c8d81cf89eaad3bec523fdf8"
+    "0xe66bb781b42857f0c8d81cf89eaad3bec523fdf8",
+    "0x6712d1c8b1a154189eb1d58ed28957114685f2a4",
+    "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a"
    ],
    "chains": [
     "polygon"
    ],
    "destination": "DEX",
-   "tel": 151082221,
-   "netTel": 151082221,
-   "usd": 298860,
-   "sampleTx": "https://polygonscan.com/tx/0x426448b678655e1a32ebdd1e14f0c48cab1861d805b8835b1312dc6bb2c69017"
+   "tel": 107469513,
+   "netTel": 107469513,
+   "usd": 176488,
+   "sampleTx": "https://polygonscan.com/tx/0x0ac77822d2b2a24216bcd9f1af5162025e96c426088401e390b319933c134120"
   },
   {
    "rank": 3,
    "entity": "Unlabelled wallet",
    "addresses": [
-    "0x1a9d699aee3a56ca49d0cc3b542ae3a37885a3e1"
+    "0x7ff8bbf9c8ab106db589e7863fb100525f61cce5"
    ],
    "chains": [
     "ethereum"
    ],
-   "destination": "Upbit, Bybit via 0x4427…6f3d",
-   "tel": 52472087,
-   "netTel": 23581858,
-   "usd": 103797,
-   "sampleTx": "https://etherscan.io/tx/0x8286c1299473468573226696a592dd90f821195e001e5147be2f99110c13b2f1"
+   "destination": "Bybit via 0x0166…1c88",
+   "tel": 53904011,
+   "netTel": 53904011,
+   "usd": 88522,
+   "sampleTx": "https://etherscan.io/tx/0xa7a05a9681f8eba541fb4a38bbb34ec6554729df4686f3dd2f2767740903ad59"
   },
   {
    "rank": 4,
+   "entity": "Unlabelled wallet",
+   "addresses": [
+    "0xe9c814cc646e88db3c193e58be67afd9cfdd33b9"
+   ],
+   "chains": [
+    "ethereum",
+    "polygon",
+    "base"
+   ],
+   "destination": "DEX via 0x0000…a999",
+   "tel": 19017514,
+   "netTel": 19017514,
+   "usd": 31231,
+   "sampleTx": "https://basescan.org/tx/0xa69450c3879941a41732d877a16db1349e06e2a13190c8c8873e2755ab9e9fca"
+  },
+  {
+   "rank": 5,
    "entity": "Unlabelled wallet",
    "addresses": [
     "0xaf825c11a14eafce8b370e965caf01401e5112d3"
@@ -1799,13 +1818,13 @@
     "polygon"
    ],
    "destination": "DEX via 0x73da…cf04",
-   "tel": 15941125,
-   "netTel": 15941125,
-   "usd": 31534,
+   "tel": 17468625,
+   "netTel": 17468625,
+   "usd": 28687,
    "sampleTx": "https://polygonscan.com/tx/0xabd74d1abbc90bbcb61bded24baf8f7b02a9461cfc8b42df9b526b4ec1411988"
   },
   {
-   "rank": 5,
+   "rank": 6,
    "entity": "Unlabelled wallet",
    "addresses": [
     "0x8087d7785051a23fb21cb2dc240a409351a9e0a8"
@@ -1816,11 +1835,26 @@
    "destination": "KuCoin via 0x2d2d…29da",
    "tel": 15258195,
    "netTel": 15238404,
-   "usd": 30183,
+   "usd": 25057,
    "sampleTx": "https://polygonscan.com/tx/0x3e90a461c297007f40acd566e649c9a582c901cd5b892386e2523ef1a33a9243"
   },
   {
-   "rank": 6,
+   "rank": 7,
+   "entity": "Unlabelled wallet",
+   "addresses": [
+    "0x75313b3d40738929eb5f677b6d38d3fce914164d"
+   ],
+   "chains": [
+    "polygon"
+   ],
+   "destination": "DEX via 0xc590…c02b, DEX via 0xdb02…2ef8",
+   "tel": 13429464,
+   "netTel": 13429464,
+   "usd": 22054,
+   "sampleTx": "https://polygonscan.com/tx/0x6c5cec24c39780c7da627db704e535cfefa3c3867e791b8245ea74cd8c005b18"
+  },
+  {
+   "rank": 8,
    "entity": "Unlabelled wallet",
    "addresses": [
     "0xbe79d30969350038823a997409396dfb8268976b"
@@ -1831,11 +1865,26 @@
    "destination": "DEX via 0xf1cb…7598",
    "tel": 12622927,
    "netTel": 12622927,
-   "usd": 24970,
+   "usd": 20729,
    "sampleTx": "https://etherscan.io/tx/0xce3175e4a27a7faee3dc4b288baf5e393319c7005f1c9bd6418430e10b28b3e1"
   },
   {
-   "rank": 7,
+   "rank": 9,
+   "entity": "Unlabelled wallet",
+   "addresses": [
+    "0x573105be2148b8621f202a6d510016a2aa825731"
+   ],
+   "chains": [
+    "polygon"
+   ],
+   "destination": "DEX via 0x7b82…d152",
+   "tel": 12578431,
+   "netTel": 12578431,
+   "usd": 20656,
+   "sampleTx": "https://polygonscan.com/tx/0x9b58ed91fb512a33b534a87436d23a3c84a13dee65e36686079e8cc48a4fdf33"
+  },
+  {
+   "rank": 10,
    "entity": "Unlabelled wallet",
    "addresses": [
     "0x000010036c0190e009a000d0fc3541100a07380a"
@@ -1844,13 +1893,13 @@
     "base"
    ],
    "destination": "DEX via 0x6ff5…9b43",
-   "tel": 11009705,
-   "netTel": 11009705,
-   "usd": 21779,
+   "tel": 11140789,
+   "netTel": 11140789,
+   "usd": 18296,
    "sampleTx": "https://basescan.org/tx/0x0ab9827003cf1df8ac18d917ebacec920d77fcf4f942832a425ae991658689ff"
   },
   {
-   "rank": 8,
+   "rank": 11,
    "entity": "Unlabelled wallet",
    "addresses": [
     "0x5edd2acb436146b7a8ed9af42677bd354bfcbc30"
@@ -1859,13 +1908,28 @@
     "polygon"
    ],
    "destination": "DEX via 0x73da…cf04",
-   "tel": 9449127,
-   "netTel": 9449127,
-   "usd": 18692,
+   "tel": 10354555,
+   "netTel": 10354555,
+   "usd": 17004,
    "sampleTx": "https://polygonscan.com/tx/0x52005c1f7b465f7d79ebd20038f2bf57979aa2f4595359fb2b14d473fc296c6d"
   },
   {
-   "rank": 9,
+   "rank": 12,
+   "entity": "Unlabelled wallet",
+   "addresses": [
+    "0x82a7ee864b3304219a56d07bf3d82eab6d7fcb9a"
+   ],
+   "chains": [
+    "ethereum"
+   ],
+   "destination": "Uphold via 0x466e…2be6",
+   "tel": 9678986,
+   "netTel": 9678986,
+   "usd": 15895,
+   "sampleTx": "https://etherscan.io/tx/0x75b2d642cad0e4405f8981cfc56ab4fdeb1990b23ca3ce5d1c2201336cd41eb5"
+  },
+  {
+   "rank": 13,
    "entity": "Unlabelled wallet",
    "addresses": [
     "0x630a15472ce252e8326881345027cdf873d38aa1"
@@ -1876,68 +1940,38 @@
    "destination": "KuCoin via 0x26f8…370a",
    "tel": 8361813,
    "netTel": 8361813,
-   "usd": 16541,
+   "usd": 13732,
    "sampleTx": "https://etherscan.io/tx/0x857e77e55d402400353cef877b9f9b9a4cb15a7764b51a5c06150a86b9df7880"
   },
   {
-   "rank": 10,
+   "rank": 14,
    "entity": "Unlabelled wallet",
    "addresses": [
-    "0x516eec6479ba7b3ce2c8304cd42bde0d4ba23762"
+    "0x5dad2cd9195c4954ec13af1f39f9725643d85a05"
    ],
    "chains": [
     "polygon"
    ],
-   "destination": "DEX via 0x73da…cf04",
-   "tel": 5617226,
-   "netTel": 5617226,
-   "usd": 11112,
-   "sampleTx": "https://polygonscan.com/tx/0x478fe13390fa19a5ab8552ffb16be3671e2c5a496b8a56e023f4d131f894d93f"
+   "destination": "DEX",
+   "tel": 7500000,
+   "netTel": 7500000,
+   "usd": 12317,
+   "sampleTx": "https://polygonscan.com/tx/0xaba78eb9501a1343f80778af1d8f91324410d747d5490cca9ecb9786d8ab003c"
   },
   {
-   "rank": 11,
+   "rank": 15,
    "entity": "Unlabelled wallet",
    "addresses": [
-    "0x75313b3d40738929eb5f677b6d38d3fce914164d"
-   ],
-   "chains": [
-    "polygon"
-   ],
-   "destination": "DEX via 0xc590…c02b",
-   "tel": 5241315,
-   "netTel": 5241315,
-   "usd": 10368,
-   "sampleTx": "https://polygonscan.com/tx/0xb24bfd70b64ef2a4d4822793af4a6ee55c487a59dd683ad9090e78b2f608dc53"
-  },
-  {
-   "rank": 12,
-   "entity": "Unlabelled wallet",
-   "addresses": [
-    "0x82488604a16c035eeb857d4ca51b285434b8c2ee"
+    "0x6fe39f2831caf58529779efdb73341aa64df50ab"
    ],
    "chains": [
     "ethereum"
    ],
-   "destination": "Uphold via 0xdbc3…8563",
-   "tel": 5053557,
-   "netTel": 5053557,
-   "usd": 9997,
-   "sampleTx": "https://etherscan.io/tx/0xe81eed9c11b9bbc1c45a959ad8676f43614d0b07c70faa81b5c7907c558d1db2"
-  },
-  {
-   "rank": 13,
-   "entity": "Unlabelled wallet",
-   "addresses": [
-    "0x93bc387f6d0a9730bc21f35a1dcf5d0156bc2b0d"
-   ],
-   "chains": [
-    "ethereum"
-   ],
-   "destination": "KuCoin via 0x7fa3…ed02",
-   "tel": 5000000,
-   "netTel": 5000000,
-   "usd": 9891,
-   "sampleTx": "https://etherscan.io/tx/0xb47bb4860e44d797933c0acee59b14303cab5d47aae91489758f51c629a76abc"
+   "destination": "Bybit via 0xa2fc…157c",
+   "tel": 7352392,
+   "netTel": 7352392,
+   "usd": 12074,
+   "sampleTx": "https://etherscan.io/tx/0xeeb18ad650f3ec78582868b1842a09414087f5305e5f2e0ec22e638649f5a2f4"
   }
  ]
 }
