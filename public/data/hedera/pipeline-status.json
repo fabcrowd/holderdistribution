@@ -1,9 +1,11 @@
 {
   "schemaVersion": 1,
   "project": "hedera",
-  "generatedAt": "2026-12-04T04:03:45.512Z",
-  "healthy": true,
-  "problems": [],
+  "generatedAt": "2026-12-05T11:23:05.740Z",
+  "healthy": false,
+  "problems": [
+    "ledger: stale"
+  ],
   "jobs": [
     {
       "id": "holders",
@@ -22,7 +24,7 @@
           "path": "public/data/hedera/holders-summary.json",
           "maxAgeHours": 30,
           "ageHours": 0.1,
-          "generatedAt": "2026-12-04T03:56:13.749Z",
+          "generatedAt": "2026-12-05T11:17:01.863Z",
           "timestampSource": "field",
           "status": "fresh"
         },
@@ -30,15 +32,15 @@
           "path": "public/data/hedera/holders-history.json",
           "maxAgeHours": 30,
           "ageHours": 0.1,
-          "generatedAt": "2026-12-04T03:58:14.546Z",
+          "generatedAt": "2026-12-05T11:19:41.989Z",
           "timestampSource": "field",
           "status": "fresh"
         },
         {
           "path": "public/data/hedera/supply-reconciliation.json",
           "maxAgeHours": 30,
-          "ageHours": 0.1,
-          "generatedAt": "2026-12-04T04:00:15.998Z",
+          "ageHours": 0,
+          "generatedAt": "2026-12-05T11:21:40.257Z",
           "timestampSource": "field",
           "status": "fresh"
         },
@@ -46,13 +48,13 @@
           "path": "public/data/hedera/cex-wallets.json",
           "maxAgeHours": 30,
           "ageHours": 0.1,
-          "generatedAt": "2026-12-04T03:57:00.617Z",
+          "generatedAt": "2026-12-05T11:17:52.424Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-04",
+        "day": "2026-12-05",
         "cu": 0
       }
     },
@@ -73,13 +75,13 @@
           "path": "public/data/hedera/exchange-flow-history.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-04T04:03:28.742Z",
+          "generatedAt": "2026-12-05T11:22:47.928Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-04",
+        "day": "2026-12-05",
         "cu": 0
       }
     },
@@ -100,13 +102,13 @@
           "path": "public/data/hedera/tier-outflows.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-04T04:03:36.331Z",
+          "generatedAt": "2026-12-05T11:22:56.084Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-04",
+        "day": "2026-12-05",
         "cu": 0
       }
     },
@@ -138,7 +140,7 @@
       "health": "ok",
       "outputs": [],
       "alchemyCuLatest": {
-        "day": "2026-12-04",
+        "day": "2026-12-05",
         "cu": 0
       }
     },
@@ -199,14 +201,14 @@
         {
           "path": "data/hedera/forensics/wallet-flows.json",
           "maxAgeHours": 30,
-          "ageHours": 11.7,
-          "generatedAt": "2026-12-03T16:22:43.456Z",
+          "ageHours": 13.4,
+          "generatedAt": "2026-12-04T21:59:30.700Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-04",
+        "day": "2026-12-05",
         "cu": 0
       }
     },
@@ -222,19 +224,19 @@
       "alchemyOnly": false,
       "alchemyCuBudget": 0,
       "budgetMode": "enforce",
-      "health": "ok",
+      "health": "stale",
       "outputs": [
         {
           "path": "data/hedera/ledger/ledger.json",
           "maxAgeHours": 30,
-          "ageHours": 26.7,
+          "ageHours": 58,
           "generatedAt": "2026-12-03T01:23:21.000Z",
           "timestampSource": "field",
-          "status": "fresh"
+          "status": "stale"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-04",
+        "day": "2026-12-05",
         "cu": 0
       }
     },
@@ -266,7 +268,7 @@
       "health": "ok",
       "outputs": [],
       "alchemyCuLatest": {
-        "day": "2026-12-04",
+        "day": "2026-12-05",
         "cu": 0
       }
     }
