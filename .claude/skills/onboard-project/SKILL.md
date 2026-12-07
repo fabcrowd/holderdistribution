@@ -163,7 +163,7 @@ Re-applying a changed answers file prints `reclassified <addr>: <old> -> <new>`,
 1. Branch `feat/onboard-<slug>` from `main`.
 2. Update `README.md` in the same commit: project list, layout map, first bullet under "Recent work" with the PR number. The next number is the highest issue or PR number plus one: `gh api "repos/fabcrowd/holderdistribution/issues?state=all&per_page=1&sort=created&direction=desc" --jq '.[0].number'`. The pipeline opens issues that use up numbers, so check the number again after `gh pr create` and correct the README if it moved.
 3. Commit identity through env vars on the command (`GIT_AUTHOR_NAME=fabcrowd GIT_AUTHOR_EMAIL="226306925+fabcrowd@users.noreply.github.com"` and the same two `GIT_COMMITTER_*`), never `git config`, no Claude trailer, no Claude line in the PR body. Push, `gh pr create`. The PR body says that `verify` is expected red at `npm run check:feeds`.
-4. Wait for the checks. This is the one merge with a red check that the "Scaffold PR exception" in `CLAUDE.md` allows, and only under its condition. `verify` is red; confirm with `gh run view <id> --log-failed` that the only failing step is `npm run check:feeds` and the only `FAIL` lines are the new slug's missing feeds (ONDO #130 and HBAR #184 merged this way).
+4. Wait for the checks. This is the one merge with a red check that the "Scaffold PR exception" in `CLAUDE.md` allows, and only under its condition. `verify` is red; merge only when all of these hold: `gh run view <id> --log-failed` shows the only failing step is `npm run check:feeds` and every `FAIL` line names the new slug's missing feeds; the PR diff only adds the slug's registry entry, config and answers files and the README change (no shared code); CodeQL passed; and `npm run check:store-files -- --project <slug>` and `npm run check:data` were green locally in Step 5 (ONDO #130 and HBAR #184 merged this way). If any condition fails, fix it first; `gh pr merge --admin` stays gated.
 5. `gh pr merge <n> --squash --delete-branch`.
 
 **Pass:** the scaffold is on `main`.
@@ -206,8 +206,8 @@ Every stop ends with `Fix:`. Do what it says, merge to `main`, dispatch again.
 | exit 3 | the runner edited config (tiers, tab) without `--commit` | review, commit, merge, dispatch |
 
 ## Step 8. Store classification
-**Do:** before go-live, with the runner's first snapshot present (do it while the runner is stopped, or after "onboarded" and before the report): run `npm run check:store-files -- --project <slug>`.
-**Pass:** exit 0. Every file the coin writes is stored or excluded by `scripts/lib/storeFiles.js`. It must pass before go-live.
+**Do:** as soon as the runner's first snapshot is on `main`: if the runner stopped before "onboarded", run it then; otherwise run it right after "onboarded", before the report: `npm run check:store-files -- --project <slug>`. The runner does not check store classification itself, so this step is the gate.
+**Pass:** exit 0. Every file the coin writes is stored or excluded by `scripts/lib/storeFiles.js`. The onboarding is not signed off until it passes; if the runner has already listed the coin, the fix goes in a fix PR before Step 11.
 **If it fails:** one `UNCLASSIFIED` line per offending file. Hand-kept files go in the coin's `excludedFiles`; stray files are removed.
 
 ## Step 9. Gates
