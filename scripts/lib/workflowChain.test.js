@@ -129,9 +129,11 @@ describe("data pipeline workflow chain", () => {
       expect(planRun).not.toMatch(/echo\s+"(matrix|skipped)=\$\(/);
       expect(planRun).toMatch(/workflow-paths\.js skipped .*--job holders/);
       expect(planRun).toMatch(/workflow-paths\.js matrix .*--job holders/);
+      // Recorded in the nightly status record (owner rule 2026-12-04), not a red run.
       const run = skipped.steps.map((x) => x.run ?? "").join("\n");
-      expect(run).toContain("::error");
-      expect(run).toMatch(/exit 1/);
+      expect(run).toContain("nightly-status.js record --feed \"project:$slug\"");
+      expect(run).toContain("nightly-status.js publish");
+      expect(run).not.toMatch(/exit 1/);
       // refresh must not wait for it, and nothing else may depend on it.
       expect([doc.jobs.refresh.needs].flat()).not.toContain("skipped-projects");
       for (const [id, j] of Object.entries(doc.jobs)) expect([j.needs ?? []].flat(), id).not.toContain("skipped-projects");
@@ -167,7 +169,7 @@ describe("data pipeline workflow chain", () => {
       expect(runs).toContain("bash scripts/push-main.sh");
       expect(runs).not.toMatch(/git (fetch|rebase|push) origin/);
       expect(steps.find((s) => (s.run ?? "").includes("fill-history-gaps.js")).if).toContain("HD_HAS_EVM");
-      const staking = steps.filter((s) => /^node scripts\/pull-(staker-balances|solana-staking)\.js$/.test((s.run ?? "").trim()));
+      const staking = steps.filter((s) => / -- node scripts\/pull-(staker-balances|solana-staking)\.js$/.test((s.run ?? "").trim()));
       expect(staking).toHaveLength(2);
       for (const s of staking) expect(s["continue-on-error"]).toBe(true);
       const gateIdx = steps.findIndex((s) => (s.run ?? "").includes("check-feed-consistency.js"));

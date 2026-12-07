@@ -46,7 +46,8 @@ describe("sync-cex-wallets.yml", () => {
     expect(runOf(spellbook)).not.toMatch(/HD_HAS_EVM/);
     expect(runOf(spellbook)).not.toMatch(/--candidates/);
     expect(runOf(spellbook)).not.toMatch(/\bargs\b/);
-    expect(runOf(spellbook).trim()).toBe('node scripts/sync-cex-wallets-dune.js --source spellbook --project "$HD_PROJECT"');
+    // Wrapped by the nightly status recorder (scripts/nightly-status.js run ... -- <command>).
+    expect(runOf(spellbook).trim().split(" -- ").at(-1)).toBe('node scripts/sync-cex-wallets-dune.js --source spellbook --project "$HD_PROJECT"');
   });
 
   it("does not use the paid Dune API: no dune_sync step, no DUNE_API_KEY, no --skip-if-no-query call", () => {
@@ -88,7 +89,7 @@ describe("sync-cex-wallets.yml", () => {
     }
   });
 
-  it("has a Stage verdict step that runs always and lists exactly the non-fatal steps (spellbook)", () => {
+  it("has a Stage verdict step that runs always and records exactly the non-fatal steps (spellbook), never red", () => {
     const steps = readSteps();
     const verdict = steps.find((s) => s.name === "Stage verdict");
     expect(verdict, "Stage verdict step").toBeDefined();
@@ -97,8 +98,11 @@ describe("sync-cex-wallets.yml", () => {
     expect(coeIds).toEqual(["spellbook"]);
     const outcomes = Object.values(verdict.env).map(String);
     expect(outcomes).toEqual(coeIds.map((id) => `\${{ steps.${id}.outcome }}`));
-    const stageIds = [...runOf(verdict).matchAll(/^\s*(\w+)\|OUTCOME_\w+\|/gm)].map((m) => m[1]);
-    expect(stageIds).toEqual(coeIds);
+    expect(runOf(verdict)).toContain("scripts/nightly-status.js outcome");
+    expect(runOf(verdict)).not.toMatch(/exit 1/);
+    const publish = steps.find((s) => s.name === "Publish nightly status");
+    expect(publish.if).toBe("always()");
+    expect(steps.indexOf(publish)).toBeGreaterThan(steps.indexOf(verdict));
   });
 
   it("the Stage verdict sits after every continue-on-error step", () => {
@@ -127,7 +131,8 @@ describe("sync-cex-wallets.yml", () => {
     expect(run).toContain("(<<<<<<<|=======|>>>>>>>)( |$)");
     expect(run.indexOf("git add")).toBeLessThan(guard);
     expect(guard).toBeLessThan(run.indexOf("git commit"));
-    expect(run.slice(guard, run.indexOf("git commit"))).toMatch(/::error::[\s\S]*exit 1/);
+    // Refuses to commit, records it in the nightly status and ends the step without committing.
+    expect(run.slice(guard, run.indexOf("git commit"))).toMatch(/nightly-status\.js record[\s\S]*exit 0/);
   });
 
   it("commit step pushes through the retrying push-main.sh helper, after the commit", () => {
@@ -136,7 +141,7 @@ describe("sync-cex-wallets.yml", () => {
     expect(run).not.toMatch(/git push/);
     expect(run.indexOf("git commit")).toBeLessThan(run.indexOf("push-main.sh"));
     const helper = fs.readFileSync(path.resolve(process.cwd(), "scripts/push-main.sh"), "utf8");
-    expect(helper).toMatch(/MAX_ATTEMPTS=5/);
+    expect(helper).toMatch(/MAX_ATTEMPTS="\$\{PUSH_MAIN_ATTEMPTS:-5\}"/);
     expect(helper).toMatch(/git rebase --abort/);
   });
 

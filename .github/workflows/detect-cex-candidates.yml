@@ -78,9 +78,14 @@ jobs:
         run: node scripts/workflow-paths.js >> "$GITHUB_ENV"
 
       - name: Detect CEX wallet candidates
+        # A failure (RPC 499 on 2026-11-08 and 11-15) is recorded in the nightly status record
+        # (data/nightly-status/, scripts/nightly-status.js) and skips the commit; it no longer
+        # turns the weekly run red.
+        id: detect
+        continue-on-error: true
         env:
           ENV_PASSPHRASE: ${{ secrets.ENV_PASSPHRASE }}
-        run: node scripts/detect-cex-candidates.js
+        run: node scripts/nightly-status.js run --feed cex-candidates --label "CEX wallet candidate detection failed (review queue not updated)" --skip-env HD_SKIP_COMMIT -- node scripts/detect-cex-candidates.js
 
       - name: Configure git user
         run: |
@@ -88,6 +93,7 @@ jobs:
           git config user.name "github-actions[bot]"
 
       - name: Commit candidate list
+        if: ${{ env.HD_SKIP_COMMIT != '1' && steps.detect.outcome == 'success' }}
         run: |
           # TEL: data/cex-candidates.json; other projects: data/<slug>/… (see
           # scripts/workflow-paths.js). Staged first so a first-ever (untracked)
@@ -105,12 +111,24 @@ jobs:
             # everything committed since, so this data goes live within 24h.
             # See CLAUDE.md -> "Netlify note".
             git commit -m "Update CEX wallet candidate review queue [skip netlify]"
-            git fetch origin main
-            git rebase --autostash origin/main
-            git push origin HEAD:main
+            git checkout -- .
+            bash scripts/push-main.sh
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUSH_MAIN_SOFT: '1'
+          PUSH_MAIN_FEED: cex-candidates-commit
+          PUSH_MAIN_LABEL: CEX candidate review queue commit
+
+      - name: Record step outcomes
+        if: always()
+        env:
+          OUTCOME_DETECT: ${{ steps.detect.outcome }}
+        run: node scripts/nightly-status.js outcome --feed cex-candidates --outcome "$OUTCOME_DETECT" --label "CEX wallet candidate detection"
+
+      - name: Publish nightly status
+        if: always()
+        run: node scripts/nightly-status.js publish --workflow detect-cex-candidates --job detect --project "${{ matrix.slug }}"
 
       - name: Notify on failure
         if: failure()

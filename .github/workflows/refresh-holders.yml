@@ -33,6 +33,13 @@ name: Refresh holders snapshots
 # every stage in dependency order; those workflows stay as workflow_dispatch-only
 # manual backfill tools.
 #
+# Never red for one feed (owner rule 2026-12-04): a stage that fails, a guard that
+# refuses, or a push that loses every retry is written to the nightly status record
+# (data/nightly-status/<UTC day>.ndjson, scripts/nightly-status.js; the "Publish
+# nightly status" step of each project job) and every other feed still commits. The
+# run goes red only when that record itself cannot be pushed, or the plan job cannot
+# list any project (nothing can run at all).
+#
 # Delivery: the data commits below do NOT rebuild Netlify (netlify.toml ignores
 # git builds). The live site reads public/data/* at runtime through the
 # live-data function (netlify/functions/live-data.mjs), which serves the latest
@@ -129,20 +136,33 @@ jobs:
           echo "Store dual-write: $store" >> "$GITHUB_STEP_SUMMARY"
 
   skipped-projects:
-    # Makes a project left out of the matrix loud: the run goes red and names the
-    # config key to fix. Nothing depends on this job and `refresh` does not wait
-    # for it, so the other projects still refresh.
+    # A project left out of the matrix (broken config) is written to the nightly
+    # status record with the config error, so it is reported without turning the
+    # run red. Nothing depends on this job and `refresh` does not wait for it, so
+    # the other projects still refresh.
     needs: plan
     if: ${{ needs.plan.outputs.skipped != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Fail on projects skipped from the matrix
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Record projects skipped from the matrix
         env:
           SKIPPED: ${{ needs.plan.outputs.skipped }}
         run: |
-          echo "$SKIPPED" | jq -r '.[] | "::error title=Project skipped::\(.slug) was left out of this refresh: \(.error | gsub("[\r\n]+"; " "))"'
-          exit 1
+          echo "$SKIPPED" | jq -c '.[]' | while read -r p; do
+            slug=$(jq -r '.slug' <<<"$p")
+            err=$(jq -r '.error | gsub("[\r\n]+"; " ")' <<<"$p")
+            node scripts/nightly-status.js record --feed "project:$slug" --label "$slug was left out of this refresh (project config)" --message "$err"
+          done
+      - name: Publish nightly status
+        if: always()
+        run: node scripts/nightly-status.js publish --workflow refresh-holders --job skipped-projects
 
   refresh:
     name: Refresh ${{ matrix.slug }}
@@ -235,7 +255,7 @@ jobs:
           # Polygon RPC instead of Etherscan's 3/sec-capped proxy module —
           # same decrypted .env.enc keys the next step already uses.
           ENV_PASSPHRASE: ${{ secrets.ENV_PASSPHRASE }}
-        run: node scripts/pull-staker-balances.js
+        run: node scripts/nightly-status.js run --feed staker-balances --label "Staker balances refresh (staking attribution is stale)" -- node scripts/pull-staker-balances.js
 
       - name: Pull Solana staking positions
         # Non-fatal: on failure the lite feed keeps the previous staking file's
@@ -251,7 +271,7 @@ jobs:
           # inside .env.enc, which has no SOLANA_RPC_*, so the secret survives.
           SOLANA_RPC_0: ${{ secrets.SOLANA_RPC_0 }}
           SOLANA_RPC_1: ${{ secrets.SOLANA_RPC_1 }}
-        run: node scripts/pull-solana-staking.js
+        run: node scripts/nightly-status.js run --feed solana-staking --label "Solana staking positions pull" -- node scripts/pull-solana-staking.js
 
       - name: Restore partial holders checkpoint
         # A scan killed mid-way (timeout-minutes, a dead endpoint) leaves
@@ -293,7 +313,15 @@ jobs:
         # Runs for every project when the first attempt failed. On keys where the
         # project has them; for a public-only source it is a same-run resume from
         # the partial checkpoint the first step left.
+        # When this also fails (or hits its timeout), the holders snapshot and every
+        # feed derived from it are skipped for this project (HD_SKIP_SNAPSHOT, and the
+        # outcome check on each step below), the failure is recorded, and Stage 2
+        # (exchange flows, tier outflows, gap fill) still runs against the last
+        # committed classification. It used to end the whole project job (hedera
+        # 2026-11-19, 11-27, 11-28).
+        id: holders_retry
         if: ${{ steps.holders_public.outcome == 'failure' }}
+        continue-on-error: true
         timeout-minutes: ${{ matrix.holdersRetryTimeout }}
         env:
           HD_JOB_ID: holders   # config/nightly-jobs.json: provider order + Alchemy budget guard
@@ -301,7 +329,7 @@ jobs:
           ENV_PASSPHRASE: ${{ secrets.ENV_PASSPHRASE }}
           SOLANA_RPC_0: ${{ secrets.SOLANA_RPC_0 }}
           SOLANA_RPC_1: ${{ secrets.SOLANA_RPC_1 }}
-        run: node scripts/pull-holders-rpc.js
+        run: node scripts/nightly-status.js run --feed holders-snapshot --label "Holders snapshot scan failed on public RPC and on the retry (holders and every feed derived from it are not updated)" --skip-env HD_SKIP_SNAPSHOT -- node scripts/pull-holders-rpc.js
 
       - name: Save partial holders checkpoint
         # always(): the point is to keep progress from a failed or timed-out scan.
@@ -316,22 +344,30 @@ jobs:
           path: ${{ env.HD_WORK_DIR }}/holders-partial-*.json
           key: holders-partial-${{ matrix.slug }}-${{ github.run_id }}-${{ github.run_attempt }}
 
+      # ---- Stage 1 (holders snapshot and the feeds derived from it). Each step records a
+      # failure under feed holders-snapshot and sets HD_SKIP_SNAPSHOT, which skips the rest
+      # of Stage 1 and its commit: a half-derived snapshot is never published.
       - name: Refresh CEX wallets and flows
+        if: ${{ env.HD_SKIP_SNAPSHOT != '1' && steps.holders_retry.outcome != 'failure' && steps.holders_retry.outcome != 'cancelled' }}
         env:
           HD_JOB_ID: holders
-        run: node scripts/pull-cex-wallets.js
+        run: node scripts/nightly-status.js run --feed holders-snapshot --label "CEX wallet refresh crashed (holders snapshot not published)" --skip-env HD_SKIP_SNAPSHOT -- node scripts/pull-cex-wallets.js
 
       - name: Generate holders lite snapshot
-        run: node scripts/generate-holders-lite.js
+        if: ${{ env.HD_SKIP_SNAPSHOT != '1' && steps.holders_retry.outcome != 'failure' && steps.holders_retry.outcome != 'cancelled' }}
+        run: node scripts/nightly-status.js run --feed holders-snapshot --label "Holders lite snapshot crashed (holders snapshot not published)" --skip-env HD_SKIP_SNAPSHOT -- node scripts/generate-holders-lite.js
 
       - name: Update holders history snapshot
-        run: node scripts/generate-holders-history.js
+        if: ${{ env.HD_SKIP_SNAPSHOT != '1' && steps.holders_retry.outcome != 'failure' && steps.holders_retry.outcome != 'cancelled' }}
+        run: node scripts/nightly-status.js run --feed holders-snapshot --label "Holders history row crashed (holders snapshot not published)" --skip-env HD_SKIP_SNAPSHOT -- node scripts/generate-holders-history.js
 
       - name: Generate holder tier transitions
-        run: node scripts/generate-holder-transitions.js
+        if: ${{ env.HD_SKIP_SNAPSHOT != '1' && steps.holders_retry.outcome != 'failure' && steps.holders_retry.outcome != 'cancelled' }}
+        run: node scripts/nightly-status.js run --feed holders-snapshot --label "Holder tier transitions crashed (holders snapshot not published)" --skip-env HD_SKIP_SNAPSHOT -- node scripts/generate-holder-transitions.js
 
       - name: Reconcile supply breakdown
-        run: node scripts/reconcile-supply.js
+        if: ${{ env.HD_SKIP_SNAPSHOT != '1' && steps.holders_retry.outcome != 'failure' && steps.holders_retry.outcome != 'cancelled' }}
+        run: node scripts/nightly-status.js run --feed holders-snapshot --label "Supply reconciliation crashed (holders snapshot not published)" --skip-env HD_SKIP_SNAPSHOT -- node scripts/reconcile-supply.js
 
       - name: Append today's treasury balances
         # Must run AFTER reconcile-supply.js — it reads that script's category
@@ -339,28 +375,38 @@ jobs:
         # of what counts as treasury/council/holdings/escrow. The historical
         # series itself comes from scripts/backfill-treasury-history.js (a
         # one-off Transfer-log replay); this only keeps the tail current.
-        run: node scripts/append-treasury-history.js
+        # Its guards (a labelled wallet vanished, a category missing) still refuse to
+        # write treasury-history.json, but no longer stop the project's job: the refusal
+        # and its message are recorded under feed "treasury", HD_TREASURY_REFUSED=1 tells
+        # the consistency checks not to compare the (now older) newest treasury row, and
+        # every other feed commits. TEL lost its whole job to this guard 2026-12-01..04.
+        if: ${{ env.HD_SKIP_SNAPSHOT != '1' && steps.holders_retry.outcome != 'failure' && steps.holders_retry.outcome != 'cancelled' }}
+        run: node scripts/nightly-status.js run --feed treasury --label "Treasury history row refused (treasury-history.json not updated)" --skip-env HD_TREASURY_REFUSED -- node scripts/append-treasury-history.js
 
       - name: Sync the served classification changelog
         # The app fetches public/data/classification-changelog.json, a COPY of
         # the hand-curated config/ file. Editing config/ alone leaves the UI
         # showing no reclassification marker — silently, with no error. Syncing
         # every run means the served copy can never drift.
-        run: node scripts/sync-classification-changelog.js
+        if: ${{ env.HD_SKIP_SNAPSHOT != '1' && steps.holders_retry.outcome != 'failure' && steps.holders_retry.outcome != 'cancelled' }}
+        run: node scripts/nightly-status.js run --feed holders-snapshot --label "Classification changelog sync crashed (holders snapshot not published)" --skip-env HD_SKIP_SNAPSHOT -- node scripts/sync-classification-changelog.js
 
       - name: Verify generated files
         # The list is per project (HD_REQUIRED_FILES, workflowPlan): the shared
         # set, plus funding-wallets.json for a project with a StakeChanged
         # staking contract, plus solana-staking.json for a Solana staking one.
+        if: ${{ env.HD_SKIP_SNAPSHOT != '1' && steps.holders_retry.outcome != 'failure' && steps.holders_retry.outcome != 'cancelled' }}
         run: |
-          for name in $HD_REQUIRED_FILES; do
-            file="$HD_DATA_DIR/$name"
-            if [ ! -f "$file" ]; then
-              echo "Error: Required file $file was not generated"
-              exit 1
-            fi
-          done
-          echo "All required files generated successfully"
+          node scripts/nightly-status.js run --feed holders-snapshot --label "A required file was not generated (holders snapshot not published)" --skip-env HD_SKIP_SNAPSHOT -- bash -c '
+            for name in $HD_REQUIRED_FILES; do
+              file="$HD_DATA_DIR/$name"
+              if [ ! -f "$file" ]; then
+                echo "Error: Required file $file was not generated"
+                exit 1
+              fi
+            done
+            echo "All required files generated successfully"
+          '
 
       - name: Check cross-feed consistency
         # Shape validation (validate-outputs.js) passes when every file is
@@ -369,10 +415,10 @@ jobs:
         # 67,843,742,873 retail and three reported 66,093,742,873. This gate
         # compares every quantity carried by more than one artifact and FAILS
         # the run before the commit step, so a self-contradicting dataset is
-        # never published.
-        run: |
-          node scripts/validate-outputs.js
-          node scripts/check-feed-consistency.js
+        # never published. A refusal skips the snapshot commit (HD_SKIP_SNAPSHOT) and is
+        # recorded with the check's FAIL lines; Stage 2 still runs and commits.
+        if: ${{ env.HD_SKIP_SNAPSHOT != '1' && steps.holders_retry.outcome != 'failure' && steps.holders_retry.outcome != 'cancelled' }}
+        run: node scripts/nightly-status.js run --feed holders-snapshot --label "Cross-feed consistency refused the holders snapshot (not published)" --skip-env HD_SKIP_SNAPSHOT -- bash -c 'node scripts/validate-outputs.js && node scripts/check-feed-consistency.js'
 
       - name: Configure git user
         run: |
@@ -384,7 +430,14 @@ jobs:
 
       - name: Commit snapshot changes
         id: commit
+        # The Stage 1 gate is inside the script (not an `if:`), so this stays the daily
+        # unconditional publish that scripts/lib/deployTriggers.js counts.
         run: |
+          if [ "$HD_SKIP_SNAPSHOT" = "1" ] || [ "$HOLDERS_RETRY" = "failure" ] || [ "$HOLDERS_RETRY" = "cancelled" ]; then
+            echo "Holders snapshot skipped this run (recorded in the nightly status); nothing to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           FILES_TO_CHECK=$(node scripts/workflow-paths.js files public/data/funding-wallets.json public/data/tel-holders.json public/data/holders-summary.json public/data/holders-history.json public/data/cex-wallets.json public/data/cex-flows.json public/data/cex-balance-history.json public/data/holders-lite.json public/data/holders-checkpoint.json public/data/chain-status.json public/data/holder-transitions.json public/data/holders-ever-checkpoint.json public/data/supply-reconciliation.json public/data/treasury-history.json public/data/classification-changelog.json public/data/date-blocks.json data/holders-asof-blocks.json)
 
           git add $FILES_TO_CHECK
@@ -416,12 +469,34 @@ jobs:
             # FILES_TO_CHECK is meant to survive this run) before rebasing.
             git checkout -- .
 
-            # fetch + rebase + push, retried on a lost race (up to 5 attempts).
+            # fetch + rebase + push, retried on a lost race or a conflict (up to 5 attempts).
+            # PUSH_MAIN_SOFT: after the last attempt the commit is parked on a branch, the
+            # failure recorded, and the checkout reset to origin/main (exit 0).
             bash scripts/push-main.sh
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+            # Soft mode gave up and parked the commit on nightly-unpushed/*: nothing reached main.
+            if grep -qx 'HD_PUSH_PARKED=1' "$GITHUB_ENV"; then
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOLDERS_RETRY: ${{ steps.holders_retry.outcome }}
+          PUSH_MAIN_SOFT: '1'
+          PUSH_MAIN_FEED: holders-snapshot
+          PUSH_MAIN_LABEL: Holders snapshot commit
+
+      - name: Discard a skipped snapshot
+        # Stage 1 stopped part-way: put its half-written files back to what main holds, so
+        # Stage 2's commit (which also lists holders-history.json for the gap fill) cannot
+        # publish a row from a snapshot that was not published.
+        # Only the snapshot's own outputs (the commit step's list, plus the same-run scratch file): the staking
+        # pulls (funding-wallets.json, staker-balances) and every other step's files stay.
+        if: ${{ env.HD_SKIP_SNAPSHOT == '1' || steps.holders_retry.outcome == 'failure' || steps.holders_retry.outcome == 'cancelled' }}
+        # A failed workflow-paths.js or an empty list is recorded as a failure and sets HD_SKIP_DOWNSTREAM, which skips the commit that
+        # would otherwise publish the half-written snapshot; the step itself never fails the job.
+        run: node scripts/nightly-status.js run --feed holders-snapshot --label "Discarding the skipped holders snapshot failed (downstream feeds not committed)" --skip-env HD_SKIP_DOWNSTREAM -- bash -ec 'FILES=$(node scripts/workflow-paths.js files --keep-missing public/data/tel-holders.json public/data/tel-holders.d public/data/tel-holders-previous.json public/data/tel-holders-previous.d public/data/holders-summary.json public/data/holders-history.json public/data/cex-wallets.json public/data/cex-flows.json public/data/cex-balance-history.json public/data/holders-lite.json public/data/holders-checkpoint.json public/data/chain-status.json public/data/holder-transitions.json public/data/holders-ever-checkpoint.json public/data/supply-reconciliation.json public/data/treasury-history.json public/data/classification-changelog.json public/data/date-blocks.json data/holders-asof-blocks.json); test -n "$FILES"; bash scripts/discard-paths.sh $FILES'
 
       # ---- Stage 2: downstream feeds (formerly separate chained workflows) ----
       # They run only after the holders snapshot above committed successfully
@@ -446,7 +521,7 @@ jobs:
           ENV_PASSPHRASE: ${{ secrets.ENV_PASSPHRASE }}
           SOLANA_RPC_0: ${{ secrets.SOLANA_RPC_0 }}
           SOLANA_RPC_1: ${{ secrets.SOLANA_RPC_1 }}
-        run: node scripts/scan-solana-flows.js
+        run: node scripts/nightly-status.js run --feed solana-flows --label "Solana flow scan (exchange and tier flows for Solana projects are stale)" -- node scripts/scan-solana-flows.js
 
       - name: Scan Hedera flows
         # Writes the per-day store (data/<slug>/hedera-flow-days.json) and the chain checkpoint that
@@ -460,7 +535,7 @@ jobs:
         timeout-minutes: 45
         env:
           HD_JOB_ID: hedera-flows   # config/nightly-jobs.json
-        run: node scripts/scan-hedera-flows.js
+        run: node scripts/nightly-status.js run --feed hedera-flows --label "Hedera flow scan (exchange and tier flows for Hedera projects are stale)" -- node scripts/scan-hedera-flows.js
 
       - name: Scan exchange flows
         id: flows
@@ -470,7 +545,7 @@ jobs:
           HD_JOB_ID: exchange-flows   # config/nightly-jobs.json: provider order + Alchemy budget guard
           ENV_PASSPHRASE: ${{ secrets.ENV_PASSPHRASE }}
           RPC_PREFER_PUBLIC: '1'
-        run: node scripts/scan-exchange-flows.js
+        run: node scripts/nightly-status.js run --feed exchange-flows --label "Exchange flows scan" -- node scripts/scan-exchange-flows.js
 
       - name: Generate tier outflows
         id: tiers
@@ -483,7 +558,7 @@ jobs:
           TIER_OUTFLOWS_MAX_MS: '1200000'
           RPC_PREFER_PUBLIC: '1'
           NODE_OPTIONS: --max-old-space-size=8192
-        run: node scripts/generate-tier-outflows.js
+        run: node scripts/nightly-status.js run --feed tier-outflows --label "Tier outflows generation" -- node scripts/generate-tier-outflows.js
 
       - name: Fill holders-history gaps
         # Uses archive-state reads, so it stays on the keys (no RPC_PREFER_PUBLIC).
@@ -496,12 +571,12 @@ jobs:
           HD_JOB_ID: history-gaps   # config/nightly-jobs.json: provider order + Alchemy budget guard
           ENV_PASSPHRASE: ${{ secrets.ENV_PASSPHRASE }}
           ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
-        run: node scripts/fill-history-gaps.js --days=14
+        run: node scripts/nightly-status.js run --feed history-gaps --label "Holders-history gap fill" -- node scripts/fill-history-gaps.js --days=14
 
       - name: Re-check cross-feed consistency
-        run: |
-          node scripts/validate-outputs.js
-          node scripts/check-feed-consistency.js
+        # A refusal skips the downstream commit (HD_SKIP_DOWNSTREAM) and is recorded with the
+        # check's FAIL lines; the snapshot above is already pushed.
+        run: node scripts/nightly-status.js run --feed downstream-feeds --label "Cross-feed consistency refused the downstream feeds (exchange flows, tier outflows, gap fill not published)" --skip-env HD_SKIP_DOWNSTREAM -- bash -c 'node scripts/validate-outputs.js && node scripts/check-feed-consistency.js'
 
       - name: Summarize RPC usage
         # Folds this job's per-process RPC counts into data/<slug>/rpc-usage.json
@@ -511,7 +586,7 @@ jobs:
         id: usage
         if: always()
         continue-on-error: true
-        run: node scripts/summarize-run-metrics.js
+        run: node scripts/nightly-status.js run --feed rpc-usage --severity warn --label "Monthly RPC budget exceeded or usage summary crashed (config/budgets.json, see the Summarize RPC usage step)" -- node scripts/summarize-run-metrics.js
 
       - name: Write nightly job status
         id: nightly_status
@@ -520,9 +595,10 @@ jobs:
         # budget. Reads feeds only; non-fatal.
         if: always()
         continue-on-error: true
-        run: node scripts/write-pipeline-status.js --project "$HD_PROJECT_SLUG"
+        run: node scripts/nightly-status.js run --feed pipeline-status --severity warn --label "pipeline-status.json writer crashed (scripts/write-pipeline-status.js)" -- node scripts/write-pipeline-status.js --project "$HD_PROJECT_SLUG"
 
       - name: Commit downstream feeds
+        if: ${{ env.HD_SKIP_DOWNSTREAM != '1' }}
         run: |
           FILES=$(node scripts/workflow-paths.js files public/data/exchange-flow-history.json public/data/exchange-flow-checkpoint.json public/data/tier-outflows.json data/tier-outflows-days.json data/tier-outflows-checkpoint.json data/solana-flow-days.json data/hedera-flow-days.json data/tier-counterparty-days public/data/holders-history.json data/holders-asof-blocks.json public/data/date-blocks.json data/rpc-usage.json public/data/pipeline-status.json)
           for f in $FILES; do [ -e "$f" ] && git add "$f"; done
@@ -536,6 +612,9 @@ jobs:
           echo "solana=${{ steps.solana.outcome }} hedera=${{ steps.hedera.outcome }} flows=${{ steps.flows.outcome }} tiers=${{ steps.tiers.outcome }} gaps=${{ steps.gaps.outcome }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUSH_MAIN_SOFT: '1'
+          PUSH_MAIN_FEED: downstream-feeds
+          PUSH_MAIN_LABEL: Downstream feeds commit (exchange flows, tier outflows, gap fill)
 
       # ---- Store dual-write, lane (design 2.1 section 9.1). Nothing store-related runs before this point: both
       # git data commits are already pushed, so the store can only add to them. Every store command runs through
@@ -628,20 +707,24 @@ jobs:
         id: datacheck
         continue-on-error: true
         timeout-minutes: 10
-        run: npm run check:data
+        run: node scripts/nightly-status.js run --feed datacheck --label "Data checks on the committed data failed (npm run check:data; the data was already pushed)" -- npm run check:data
 
       - name: Stage verdict
         # Non-fatal stages use continue-on-error so one failure cannot block the
-        # others, which also leaves the run green. This step runs last (after the
-        # feeds are committed) and fails the run if any of them failed, so
-        # "Notify on failure" files the issue. Every continue-on-error step with
-        # an id must be listed here (scripts/lib/stageVerdict.test.js enforces it).
-        # holders_public is not listed: its failure is retried by the fatal
-        # "retry on keys" step, so only the retry's result matters.
+        # others. Each wraps its command in scripts/nightly-status.js run, which
+        # records a failure with the command's own error lines; this step catches
+        # what the wrapper cannot see (a step killed by its timeout-minutes, a
+        # wrapper that never started) from the step outcomes, and records those too.
+        # It never fails the run: the record is published by the next step and
+        # relayed from data/nightly-status/ (owner rule 2026-12-04). Every
+        # continue-on-error step with an id must be listed here
+        # (scripts/lib/stageVerdict.test.js enforces it). holders_public is not
+        # listed: its failure is retried by the "retry on keys" step (holders_retry).
         if: always()
         env:
           OUTCOME_STAKERS: ${{ steps.stakers.outcome }}
           OUTCOME_SOLANA_STAKING: ${{ steps.solana_staking.outcome }}
+          OUTCOME_HOLDERS_RETRY: ${{ steps.holders_retry.outcome }}
           OUTCOME_SOLANA: ${{ steps.solana.outcome }}
           OUTCOME_HEDERA: ${{ steps.hedera.outcome }}
           OUTCOME_FLOWS: ${{ steps.flows.outcome }}
@@ -651,43 +734,36 @@ jobs:
           OUTCOME_NIGHTLY_STATUS: ${{ steps.nightly_status.outcome }}
           OUTCOME_DATACHECK: ${{ steps.datacheck.outcome }}
         run: |
-          failed=""
-          summary=""
-          while IFS='|' read -r id var label; do
-            [ -n "$id" ] || continue
-            if [ "${!var}" = "failure" ]; then
-              echo "::error::Stage '$id' failed: $label."
-              failed="${failed:+$failed, }$id ($label)"
-              summary="$summary- \`$id\`: $label"$'\n'
-            fi
+          while IFS='|' read -r feed var severity label; do
+            [ -n "$feed" ] || continue
+            node scripts/nightly-status.js outcome --feed "$feed" --outcome "${!var}" --severity "$severity" --label "$label" \
+              --message "step ended ${!var} (timeout or crash before it could report); see the step log"
           done <<'STAGES'
-          stakers|OUTCOME_STAKERS|Staker balances refresh (staking attribution is stale)
-          solana_staking|OUTCOME_SOLANA_STAKING|Solana staking positions pull
-          solana|OUTCOME_SOLANA|Solana flow scan (exchange and tier flows for Solana projects are stale)
-          hedera|OUTCOME_HEDERA|Hedera flow scan (exchange and tier flows for Hedera projects are stale)
-          flows|OUTCOME_FLOWS|Exchange flows scan
-          tiers|OUTCOME_TIERS|Tier outflows generation
-          gaps|OUTCOME_GAPS|Holders-history gap fill
-          usage|OUTCOME_USAGE|monthly RPC budget exceeded or usage summary crashed (config/budgets.json, see the Summarize RPC usage step)
-          nightly_status|OUTCOME_NIGHTLY_STATUS|pipeline-status.json writer crashed (scripts/write-pipeline-status.js)
-          datacheck|OUTCOME_DATACHECK|Data checks on the committed data failed (npm run check:data; the data was already pushed)
+          staker-balances|OUTCOME_STAKERS|fail|Staker balances refresh (staking attribution is stale)
+          solana-staking|OUTCOME_SOLANA_STAKING|fail|Solana staking positions pull
+          holders-snapshot|OUTCOME_HOLDERS_RETRY|fail|Holders snapshot scan failed on public RPC and on the retry (holders and every feed derived from it are not updated)
+          solana-flows|OUTCOME_SOLANA|fail|Solana flow scan (exchange and tier flows for Solana projects are stale)
+          hedera-flows|OUTCOME_HEDERA|fail|Hedera flow scan (exchange and tier flows for Hedera projects are stale)
+          exchange-flows|OUTCOME_FLOWS|fail|Exchange flows scan
+          tier-outflows|OUTCOME_TIERS|fail|Tier outflows generation
+          history-gaps|OUTCOME_GAPS|fail|Holders-history gap fill
+          rpc-usage|OUTCOME_USAGE|warn|Monthly RPC budget exceeded or usage summary crashed (config/budgets.json, see the Summarize RPC usage step)
+          pipeline-status|OUTCOME_NIGHTLY_STATUS|warn|pipeline-status.json writer crashed (scripts/write-pipeline-status.js)
+          datacheck|OUTCOME_DATACHECK|fail|Data checks on the committed data failed (npm run check:data; the data was already pushed)
           STAGES
-          if [ -n "$failed" ]; then
-            {
-              echo "### Failed stages for ${HD_PROJECT}"
-              printf '%s' "$summary"
-            } >> "$GITHUB_STEP_SUMMARY"
-            echo "FAILED_STAGES=$failed" >> "$GITHUB_ENV"
-            exit 1
-          fi
-          echo "All non-fatal stages succeeded or were skipped."
+
+      - name: Publish nightly status
+        # One line for this project's job in data/nightly-status/<UTC day>.ndjson (and the job
+        # summary). Pushed from a scratch worktree of origin/main; exits 1 only when the record
+        # itself cannot be pushed, which then files the issue below.
+        if: always()
+        run: node scripts/nightly-status.js publish --workflow refresh-holders --job refresh --project "${{ matrix.slug }}"
 
       - name: Notify on failure
         if: failure()
         uses: actions/github-script@v7
         env:
           TICKER: ${{ matrix.ticker }}
-          FAILED_STAGES: ${{ env.FAILED_STAGES }}
         with:
           script: |
             // One issue per project; TEL's title is the one this workflow always used.
@@ -700,10 +776,9 @@ jobs:
               labels: "pipeline-failure",
             });
             const match = existing.find((issue) => issue.title === title);
-            const failedStages = process.env.FAILED_STAGES
-              ? `\nFailed stages: ${process.env.FAILED_STAGES}`
-              : "";
-            const body = `Run failed: ${runUrl}${failedStages}\nTriggered: ${new Date().toISOString()}`;
+            // Feed-level problems never fail the job (they are in data/nightly-status/); this fires
+            // only when the job itself broke (setup, or the status record could not be pushed).
+            const body = `Run failed: ${runUrl}\nThe nightly status record for this job may be missing; see the job summary.\nTriggered: ${new Date().toISOString()}`;
             if (match) {
               await github.rest.issues.createComment({
                 owner: context.repo.owner,

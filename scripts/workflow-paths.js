@@ -44,7 +44,8 @@
  * (provider order, Alchemy CU budget, alchemyOnly) for scripts/lib/rpc.js.
  *
  * Run: node scripts/workflow-paths.js [--project <slug>] >> "$GITHUB_ENV"
- *      node scripts/workflow-paths.js [--project <slug>] files <path>...
+ *      node scripts/workflow-paths.js [--project <slug>] files [--keep-missing] <path>...
+ *        (--keep-missing: no existence check and no data-dir entry, for discarding paths a failed run deleted)
  */
 import process from "node:process";
 import { pathToFileURL } from "node:url";
@@ -178,8 +179,9 @@ export function workflowPlan(project, root = process.cwd()) {
  * Map TEL-layout repo paths onto `project` (see the header). Returns the list
  * to stage; throws on a path outside public/data/, data/ or a classification file.
  */
-export function mapWorkflowFiles(project, files, root = process.cwd()) {
-  if (project.config?.data?.legacyRoot === true) return [...new Set(files)].filter((f) => fs.existsSync(path.resolve(root, f)));
+export function mapWorkflowFiles(project, files, root = process.cwd(), { keepMissing = false } = {}) {
+  const present = (f) => keepMissing || fs.existsSync(path.resolve(root, f));
+  if (project.config?.data?.legacyRoot === true) return [...new Set(files)].filter(present);
   const work = projectWorkDir(project);
   const kindByRootFile = Object.fromEntries(Object.entries(CLASSIFICATION_KINDS).map(([kind, file]) => [file, kind]));
   const out = [];
@@ -190,9 +192,9 @@ export function mapWorkflowFiles(project, files, root = process.cwd()) {
     else if (f.startsWith("data/")) mapped = path.posix.join(work, f.slice("data/".length));
     else if (kindByRootFile[f]) mapped = projectClassificationRelPath(project, kindByRootFile[f], root);
     else throw new Error(`no per-project mapping for ${JSON.stringify(f)} (it would be shared with TEL)`);
-    if (mapped && fs.existsSync(path.resolve(root, mapped)) && !out.includes(mapped)) out.push(mapped);
+    if (mapped && present(mapped) && !out.includes(mapped)) out.push(mapped);
   }
-  if (fs.existsSync(path.resolve(root, project.dataDir)) && !out.includes(project.dataDir)) out.push(project.dataDir);
+  if (!keepMissing && fs.existsSync(path.resolve(root, project.dataDir)) && !out.includes(project.dataDir)) out.push(project.dataDir);
   return out;
 }
 
@@ -244,7 +246,8 @@ if (isDirectRun) {
     }
   } else if (rest[0] === "files") {
     try {
-      console.log(mapWorkflowFiles(project, rest.slice(1)).join(" "));
+      const keepMissing = rest[1] === "--keep-missing";
+      console.log(mapWorkflowFiles(project, rest.slice(keepMissing ? 2 : 1), process.cwd(), { keepMissing }).join(" "));
     } catch (err) {
       console.error(`[workflow-paths] ${err.message}`);
       process.exit(2);

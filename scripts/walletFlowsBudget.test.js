@@ -52,7 +52,7 @@ describe("refresh-wallet-flows EVM scan budget", () => {
     expect(String(commit.if)).toContain("steps.evm.outcome == 'cancelled'");
   });
 
-  it("flags every partial run and fails it when the published report is past the go-live age limit", () => {
+  it("flags every partial run and records it (fail once the published report is past the go-live age limit), never red", () => {
     const names = job.steps.map((s) => s.name);
     const flag = job.steps.find((s) => s.name === "Flag partial run");
     expect(flag, "a Flag partial run step").toBeDefined();
@@ -60,9 +60,11 @@ describe("refresh-wallet-flows EVM scan budget", () => {
     expect(String(flag.if)).toContain("steps.evm.outputs.partial == 'true'");
     expect(flag.run).toContain("::warning");
     expect(flag.run).toContain("GITHUB_STEP_SUMMARY");
-    expect(flag.run).toContain("::error");
+    // Owner rule 2026-12-04: recorded in the nightly status, never a red job.
+    expect(flag.run).toContain('record("fail"');
+    expect(flag.run).toContain("scripts/nightly-status.js");
     expect(flag.run).toContain("re-dispatch this workflow");
-    expect(flag.run).toContain("process.exit(1)");
+    expect(flag.run).not.toContain("process.exit(1)");
     // The limit comes from go-live, never a second constant; no report yet stays green.
     expect(flag.run).toContain("MAX_REPORT_AGE_HOURS");
     expect(flag.run).toContain("goLive.js");

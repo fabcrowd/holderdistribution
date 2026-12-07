@@ -34,11 +34,12 @@ const writeFixture = ({ unpinned, councilInTreasury, treasuryDate = "2026-10-01"
   write(`public/data/${SLUG}/classification-changelog.json`, { events: [] });
 };
 
-const run = () => {
+const run = (extraEnv = {}) => {
+  const { HD_TREASURY_REFUSED: _inherited, ...base } = process.env;
   const r = spawnSync(process.execPath, [path.join(repo, "scripts", "check-feed-consistency.js"), `--project=${SLUG}`], {
     cwd: tmp,
     encoding: "utf8",
-    env: { ...process.env, HD_PROJECT: "" },
+    env: { ...base, HD_PROJECT: "", ...extraEnv },
   });
   return { status: r.status, out: `${r.stdout}\n${r.stderr}` };
 };
@@ -105,5 +106,35 @@ describe("check-feed-consistency treasury-history comparison", () => {
     const { status, out } = run();
     expect(out).toContain("treasury-history is stale: newest row 2026-09-29");
     expect(status).toBe(1);
+  });
+
+  it("a treasury row refused this run (HD_TREASURY_REFUSED=1) is not compared, so the other feeds still pass", () => {
+    // TEL 2026-12-01..04: the vanished-wallet guard refused today's row, the newest row was the day before,
+    // and the comparison would have blocked the holders snapshot too.
+    writeFixture({ unpinned: false, councilInTreasury: 130 });
+    const { status, out } = run({ HD_TREASURY_REFUSED: "1" });
+    expect(out).toContain("treasury-history not compared: today's treasury row was refused this run");
+    expect(out).not.toContain('category "council" DISAGREES');
+    expect(status).toBe(0);
+  });
+
+  it("without HD_TREASURY_REFUSED the same mismatch still fails", () => {
+    writeFixture({ unpinned: false, councilInTreasury: 130 });
+    expect(run({ HD_TREASURY_REFUSED: "0" }).status).toBe(1);
+  });
+
+  it("compares the history row dated the snapshot's day, and skips a newer row a gap fill wrote (watchdog 2026-12-01)", () => {
+    writeFixture({ unpinned: false, councilInTreasury: 30 });
+    // Snapshot is 2026-10-02; the gap fill wrote a settled 2026-10-03 row with other numbers.
+    write(`public/data/${SLUG}/holders-history.json`, { entries: [{ date: "2026-10-01", combined }, { date: "2026-10-03", combined: { totalBalance: 90, holderCount: 9 } }] });
+    let r = run();
+    expect(r.out).toContain("holders-history not compared: newest row 2026-10-03 is later than the snapshot (2026-10-02)");
+    expect(r.out).not.toContain("DISAGREES");
+    expect(r.status).toBe(0);
+    // A row dated the snapshot's day is compared, and a mismatch there still fails.
+    write(`public/data/${SLUG}/holders-history.json`, { entries: [{ date: "2026-10-02", combined: { totalBalance: 90, holderCount: 5 } }, { date: "2026-10-03", combined }] });
+    r = run();
+    expect(r.out).toContain("retail balance DISAGREES");
+    expect(r.status).toBe(1);
   });
 });

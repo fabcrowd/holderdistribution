@@ -86,10 +86,10 @@ jobs:
         # Non-fatal: a failure is reported by the Stage verdict step at the end.
         id: spellbook
         continue-on-error: true
-        run: node scripts/sync-cex-wallets-dune.js --source spellbook --project "$HD_PROJECT"
+        run: node scripts/nightly-status.js run --feed cex-spellbook --label "Dune spellbook CEX import (CEX lists may be stale)" -- node scripts/sync-cex-wallets-dune.js --source spellbook --project "$HD_PROJECT"
 
       - name: Copy CEX wallets to public data
-        run: node scripts/pull-cex-wallets.js
+        run: node scripts/nightly-status.js run --feed cex-classification --label "CEX wallet copy failed (nothing committed)" --skip-env HD_SKIP_COMMIT -- node scripts/pull-cex-wallets.js
 
       - name: Re-apply the new classification to every derived feed
         # Skipped unless this project's CEX config changed: this workflow does no
@@ -107,24 +107,28 @@ jobs:
         # dated row per pipeline run (refresh-holders.yml runs it nightly), so a
         # re-apply would add a second row for the day, and it refuses when a
         # labelled wallet is absent from a snapshot this workflow did not scan.
+        # A failure skips the commit (HD_SKIP_COMMIT): a new CEX list without its
+        # re-derived feeds would publish retail computed against the old set.
+        if: ${{ env.HD_SKIP_COMMIT != '1' }}
         run: |
           if [ -z "$HD_CEX_CONFIG" ] || [ -z "$(git status --porcelain --untracked-files=all -- "$HD_CEX_CONFIG")" ]; then
             echo "::notice::CEX config $HD_CEX_CONFIG unchanged; skipping the derived-feed re-apply."
             exit 0
           fi
-          node scripts/resync-chain-holders.js
-          node scripts/generate-holders-lite.js
-          node scripts/generate-holders-history.js
-          node scripts/generate-holder-transitions.js
-          node scripts/reconcile-supply.js
-          node scripts/sync-classification-changelog.js
+          node scripts/nightly-status.js run --feed cex-classification --label "Re-applying the new CEX list to the derived feeds failed (nothing committed)" --skip-env HD_SKIP_COMMIT -- bash -ec '
+            node scripts/resync-chain-holders.js
+            node scripts/generate-holders-lite.js
+            node scripts/generate-holders-history.js
+            node scripts/generate-holder-transitions.js
+            node scripts/reconcile-supply.js
+            node scripts/sync-classification-changelog.js
+          '
 
       - name: Check cross-feed consistency
         # Same gate the daily workflow runs: fail before committing rather than
-        # publish feeds that disagree with each other.
-        run: |
-          node scripts/validate-outputs.js
-          node scripts/check-feed-consistency.js
+        # publish feeds that disagree with each other. A refusal is recorded and skips the commit.
+        if: ${{ env.HD_SKIP_COMMIT != '1' }}
+        run: node scripts/nightly-status.js run --feed cex-classification --label "Cross-feed consistency refused the CEX sync (nothing committed)" --skip-env HD_SKIP_COMMIT -- bash -c 'node scripts/validate-outputs.js && node scripts/check-feed-consistency.js'
 
       - name: Configure git user
         run: |
@@ -133,6 +137,7 @@ jobs:
 
       - name: Commit updated CEX wallet list
         id: commit
+        if: ${{ env.HD_SKIP_COMMIT != '1' }}
         run: |
           # Handles ONLY this matrix job's project (HD_PROJECT): the jobs run in
           # parallel and each pushes to main, so touching another project's files
@@ -160,8 +165,9 @@ jobs:
             # Conflict-marker guard: never commit a merge marker (a 2026-11-15 run
             # committed them into a data file).
             if git diff --cached -U0 | grep -E '^\+(<<<<<<<|=======|>>>>>>>)( |$)'; then
-              echo "::error::Conflict markers in the staged changes; not committing."
-              exit 1
+              git reset -q
+              node scripts/nightly-status.js record --feed cex-classification --label "Conflict markers in the staged CEX sync changes (nothing committed)" --message "a staged file contains merge conflict markers; see the step log"
+              exit 0
             fi
             # "[skip netlify]" — this commit lands the data but does NOT
             # publish. Netlify honours [skip ci] and [skip netlify] in the head
@@ -179,32 +185,21 @@ jobs:
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUSH_MAIN_SOFT: '1'
+          PUSH_MAIN_FEED: cex-sync-commit
+          PUSH_MAIN_LABEL: CEX wallet list commit
 
       - name: Stage verdict
-        # Non-fatal stages (continue-on-error) cannot fail the run themselves, so
-        # this step runs last and fails it when one failed, the same convention as
-        # refresh-holders.yml. Whatever succeeded is already committed above.
+        # Records a non-fatal stage that failed without the wrapper seeing it (timeout, crash);
+        # never fails the run (owner rule 2026-12-04). Whatever succeeded is already committed above.
         if: always()
         env:
           OUTCOME_SPELLBOOK: ${{ steps.spellbook.outcome }}
-        run: |
-          failed=""
-          while IFS='|' read -r id var label; do
-            [ -n "$id" ] || continue
-            if [ "${!var}" = "failure" ]; then
-              echo "::error::Stage '$id' failed: $label."
-              failed="${failed:+$failed, }$id ($label)"
-            fi
-          done <<'STAGES'
-          spellbook|OUTCOME_SPELLBOOK|Dune spellbook CEX import (CEX lists may be stale)
-          STAGES
-          if [ -n "$failed" ]; then
-            {
-              echo "### Failed stages for sync-cex-wallets"
-              echo "- $failed"
-            } >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
+        run: node scripts/nightly-status.js outcome --feed cex-spellbook --outcome "$OUTCOME_SPELLBOOK" --label "Dune spellbook CEX import (CEX lists may be stale)"
+
+      - name: Publish nightly status
+        if: always()
+        run: node scripts/nightly-status.js publish --workflow sync-cex-wallets --job sync --project "${{ matrix.slug }}"
 
       # Deliberately not dispatching refresh-holders.yml here: it already
       # runs daily and re-reads config/cex-wallets.json fresh on every run, so

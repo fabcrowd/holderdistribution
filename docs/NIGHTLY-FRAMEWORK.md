@@ -128,6 +128,10 @@ Scheduled data workflows no longer default `HD_PROJECT` to `tel`. A `plan` job r
 
 A new workflow that writes `main` (`push-main.sh` or `git push`) must join the concurrency group `holders-refresh`, so it cannot race another writer on the same `public/data` files. `scripts/workflowConcurrency.test.js` fails for any such workflow that is not in the group, unless it is on the test's allowlist with a stated reason.
 
+A job that waits in that group starts later than the commit that queued its run, so a job that commits `data/<slug>/rpc-usage.json` checks out `${{ github.ref }}` (the branch tip when it starts) and pushes through `push-main.sh`, whose rebase merges `rpc-usage.json` by adding both sides' counters (`scripts/merge-rpc-usage.js`) and then recomputes that merge from the pre-rebase trees so an identical edit on both sides still sums. `scripts/workflowRpcUsagePush.test.js` pins this for `refresh-ledger.yml` and `refresh-wallet-flows.yml`.
+
+Scheduled runs never go red for one feed (owner rule 2026-12-04). Feed steps run through `scripts/nightly-status.js run`; a failure is recorded in `data/nightly-status/<UTC date>.ndjson` and the other feeds still commit and push. `push-main.sh` runs with `PUSH_MAIN_SOFT=1` in those runs. See `docs/NIGHTLY-NEVER-FAIL.md`; `scripts/workflowNeverFail.test.js` enforces it for every scheduled workflow.
+
 Manual `workflow_dispatch` with a project slug still runs that slug even when the plan would skip it.
 
 ### Chain inventory and `add-project.js`

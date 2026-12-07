@@ -292,6 +292,14 @@ describe("workflow commit paths (scripts/workflow-paths.js)", () => {
     expect(() => mapWorkflowFiles(demo, ["public/data/../x.json"], tmp)).toThrow();
   });
 
+  it("keepMissing: maps every path without the existence check and without appending the data dir", () => {
+    const demo = resolveProject("demo", tmp);
+    expect(mapWorkflowFiles(demo, ["public/data/tel-holders.d", "data/x.json", "config/cex-wallets.json"], tmp, { keepMissing: true })).toEqual([
+      "public/data/demo/tel-holders.d", "data/demo/x.json", "config/projects/demo/cex-wallets.json",
+    ]);
+    expect(mapWorkflowFiles(tel, ["public/data/gone.json", "public/data/gone.json"], tmp, { keepMissing: true })).toEqual(["public/data/gone.json"]);
+  });
+
   describe("the legacy-root coin follows the same existence rule as every other coin", () => {
     it("drops a path that is missing on disk", () => {
       expect(mapWorkflowFiles(tel, ["data/hedera-flow-days.json"], tmp)).toEqual([]);

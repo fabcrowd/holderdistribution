@@ -218,8 +218,8 @@ so the store can only add to the git path. Steps:
 
 **Non-blocking guarantees.** Every store command runs through `scripts/store-guard.sh`, which always
 exits 0, records `ok` or `failed (exit N)` per step, and runs each command under a timeout. Lane store
-steps use `continue-on-error` and are deliberately not part of the nightly's Stage verdict, so a store
-failure cannot stop or redden the git path. A failed store step shows in the job summary, in an issues
+steps use `continue-on-error` and are deliberately not part of the nightly's Stage verdict (which itself now records instead of failing,
+see `docs/NIGHTLY-NEVER-FAIL.md`), so a store failure cannot stop or redden the git path. A failed store step shows in the job summary, in an issues
 artifact and in one issue titled "Store dual-write failure", filed once per run by the `store-publish`
 job (it comments on the open issue with that title, or opens one).
 

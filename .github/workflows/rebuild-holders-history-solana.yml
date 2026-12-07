@@ -107,8 +107,7 @@ jobs:
             echo "No changes to commit"
           else
             git commit -m "data(${HD_PROJECT}): replay Solana holders history [skip netlify]"
-            git pull --rebase origin main
-            git push origin HEAD:main
+            bash scripts/push-main.sh   # fetch, rebase, push; retried on a lost race or conflict
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -70,6 +70,7 @@ import { loadChainAdapter, projectHasVm } from "./lib/chainAdapters.js";
 import { hydrateChainHolders } from "./lib/snapshotFormat.js";
 import { readJsonAt, readSnapshotAtRev, versionsByDate } from "./lib/stateStore.js";
 import { resolveCounterpartyTiers } from "./lib/tierCounterpartyDays.js";
+import { chainScanDeadline } from "./lib/scanBudget.js";
 
 // `--project <slug>` (or HD_PROJECT); defaults to TEL. Ported: the project's
 // data dir (on disk + git history), work dir (day store / checkpoint), chain
@@ -141,6 +142,10 @@ const MAX_BLOCKS_PER_RUN = Number(process.env.MAX_BLOCKS_PER_RUN) || 3_000_000;
 // timeout saved nothing, so a tier reset never converged in the nightly; once
 // this passes, the scan stops at the last finished batch and the run writes
 // the store and checkpoint, and the next run resumes there. Unset = no limit.
+// Split across the chains by chainScanDeadline (lib/scanBudget.js): each chain
+// gets an equal share of what is left when it starts, so a slow first chain can
+// no longer starve the last one (Base got 0 ms on 2026-12-05 and the feed's asOf
+// stayed at 2026-11-29).
 const MAX_SCAN_MS = Number(process.env.TIER_OUTFLOWS_MAX_MS) || Infinity;
 const SCAN_STARTED_MS = Date.now();
 
@@ -310,7 +315,7 @@ const makeTierResolver = (snapCommits, fundCommits, snapDates, fundDates, excl) 
   };
 };
 
-const scanChain = async (chainKey, ctx, checkpoint, dayBuckets) => {
+const scanChain = async (chainKey, ctx, checkpoint, dayBuckets, deadlineMs = Infinity) => {
   const cfg = CHAINS[chainKey];
   const rpcUrls = await getUsableRpcUrls(chainKey, { logRange: true });
   if (rpcUrls.length === 0) { console.warn(`  ${chainKey}: no RPC URLs — skipping.`); return; }
@@ -349,8 +354,8 @@ const scanChain = async (chainKey, ctx, checkpoint, dayBuckets) => {
   let aborted = false;
 
   for (let i = 0; i < chunks.length && !aborted; i += conc) {
-    if (Date.now() - SCAN_STARTED_MS > MAX_SCAN_MS) {
-      console.log(`  ${chainKey}: time budget TIER_OUTFLOWS_MAX_MS (${MAX_SCAN_MS} ms) reached; stopping at ${lastGood}, the next run resumes there.`);
+    if (Date.now() > deadlineMs) {
+      console.log(`  ${chainKey}: its share of TIER_OUTFLOWS_MAX_MS (${MAX_SCAN_MS} ms over all chains) is used; stopping at ${lastGood}, the next run resumes there.`);
       break;
     }
     const batch = chunks.slice(i, i + conc);
@@ -726,8 +731,10 @@ const main = async () => {
   const dayBuckets = new Map();
   for (const d of existing.days ?? []) dayBuckets.set(d.date, { ...(d.tiers ?? {}) });
 
-  for (const chainKey of Object.keys(CHAINS)) {
-    await scanChain(chainKey, ctx, checkpoint, dayBuckets);
+  const chainKeys = Object.keys(CHAINS);
+  for (const [i, chainKey] of chainKeys.entries()) {
+    const deadlineMs = chainScanDeadline({ startedMs: SCAN_STARTED_MS, totalMs: MAX_SCAN_MS, nowMs: Date.now(), chainsLeft: chainKeys.length - i });
+    await scanChain(chainKey, ctx, checkpoint, dayBuckets, deadlineMs);
   }
   const solanaComplete = await applySolanaFlows(dayBuckets, snapCommits, snapDates);
   const hedera = await hederaFlowKit();

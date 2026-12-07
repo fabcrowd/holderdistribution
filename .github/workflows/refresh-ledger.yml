@@ -9,8 +9,15 @@ name: Refresh developer-wallet ledger (gated)
 #
 # Runs at 02:37 UTC, 90 minutes after the 01:07 UTC refresh-holders slot.
 # Shares the holders-refresh group with the holders refresh, so it queues behind a
-# running holders refresh; GitHub keeps only one pending run per group. Pushes go through
-# scripts/push-main.sh, which retries a lost race. Commits carry [skip netlify].
+# running holders refresh; GitHub keeps only one pending run per group. Each ledger job checks
+# out the branch tip when it starts (not the commit that queued the run). Pushes go through
+# scripts/push-main.sh, which retries a lost race and merges rpc-usage.json counters on a
+# rebase. Commits carry [skip netlify].
+#
+# Never red for one project (owner rule 2026-12-04): a failed build, trace, verify or
+# a push that loses every retry (the hedera ledger's rpc-usage conflict, 2026-11-21 to
+# 2026-12-05) is written to the nightly status record (data/nightly-status/<UTC day>.ndjson,
+# scripts/nightly-status.js); whatever was built still commits.
 #
 # Runtime: incremental after the first run (checkpointed per chain), ~3-8 minutes
 # per project per night; the first run backfills 90 days and takes longer. The
@@ -75,8 +82,12 @@ jobs:
       # 0 Alchemy CU budget (enforced), so the nightly ledger spends no CU.
       HD_JOB_ID: ledger
     steps:
+      # ref: the branch tip when this job starts, not the commit that queued the run. A run waits in the
+      # holders-refresh group behind the holders refresh, which commits data/<slug>/rpc-usage.json meanwhile;
+      # starting from the queued commit made the hedera ledger's rebase conflict there (2026-11-21, 2026-11-24).
       - uses: actions/checkout@v5
         with:
+          ref: ${{ github.ref }}
           fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
@@ -102,18 +113,22 @@ jobs:
           # A Hedera project reads the public mirror node (no key); its scan stops at this budget, saves its
           # cursors and reports the chain "partial" in coverage (the job limit is 30 minutes).
           LEDGER_HEDERA_MAX_MS: '1200000'
-        run: node scripts/build-ledger.js --project "$HD_PROJECT_SLUG" ${{ inputs.rebuild == 'true' && '--rebuild' || '' }}
+        # Exits non-zero when a chain failed; the chains that worked are written and committed below.
+        id: build
+        continue-on-error: true
+        run: node scripts/nightly-status.js run --feed ledger --label "Developer-wallet ledger build failed for a chain (that chain keeps its previous data)" -- node scripts/build-ledger.js --project "$HD_PROJECT_SLUG" ${{ inputs.rebuild == 'true' && '--rebuild' || '' }}
       - name: Trace bot proceeds
         id: trace
         if: steps.has.outputs.run == '1'
         continue-on-error: true
         env:
           ENV_PASSPHRASE: ${{ secrets.ENV_PASSPHRASE }}
-        run: node scripts/trace-bot-proceeds.js --project "$HD_PROJECT_SLUG"
+        run: node scripts/nightly-status.js run --feed bot-trace --label "Bot proceeds trace failed (trace not updated)" -- node scripts/trace-bot-proceeds.js --project "$HD_PROJECT_SLUG"
       - name: Record RPC usage
+        id: usage
         if: steps.has.outputs.run == '1'
         continue-on-error: true
-        run: node scripts/summarize-run-metrics.js
+        run: node scripts/nightly-status.js run --feed rpc-usage --severity warn --label "Monthly RPC budget exceeded or usage summary crashed" -- node scripts/summarize-run-metrics.js
       - name: Commit if changed
         if: steps.has.outputs.run == '1'
         run: |
@@ -127,10 +142,26 @@ jobs:
           git commit -m "Refresh $HD_PROJECT_SLUG developer-wallet ledger [skip netlify]"
           git checkout -- .
           bash scripts/push-main.sh
+        env:
+          PUSH_MAIN_SOFT: '1'
+          PUSH_MAIN_FEED: ledger-commit
+          PUSH_MAIN_LABEL: Developer-wallet ledger commit
       - name: Verify ledger
-        run: node scripts/check-go-live.js --project "$HD_PROJECT_SLUG" --section ledger
-      - name: Fail on a failed bot trace
-        if: steps.trace.outcome == 'failure'
+        id: verify
+        continue-on-error: true
+        run: node scripts/nightly-status.js run --feed ledger-verify --label "Ledger go-live check failed (ledger missing or stale)" -- node scripts/check-go-live.js --project "$HD_PROJECT_SLUG" --section ledger
+      - name: Record step outcomes (timeouts and crashes the wrapper could not see)
+        if: always()
+        env:
+          OUTCOME_BUILD: ${{ steps.build.outcome }}
+          OUTCOME_TRACE: ${{ steps.trace.outcome }}
+          OUTCOME_USAGE: ${{ steps.usage.outcome }}
+          OUTCOME_VERIFY: ${{ steps.verify.outcome }}
         run: |
-          echo "::error::trace-bot-proceeds failed for $HD_PROJECT_SLUG"
-          exit 1
+          node scripts/nightly-status.js outcome --feed ledger --outcome "$OUTCOME_BUILD" --label "Developer-wallet ledger build"
+          node scripts/nightly-status.js outcome --feed bot-trace --outcome "$OUTCOME_TRACE" --label "Bot proceeds trace"
+          node scripts/nightly-status.js outcome --feed rpc-usage --severity warn --outcome "$OUTCOME_USAGE" --label "RPC usage summary"
+          node scripts/nightly-status.js outcome --feed ledger-verify --outcome "$OUTCOME_VERIFY" --label "Ledger go-live check"
+      - name: Publish nightly status
+        if: always()
+        run: node scripts/nightly-status.js publish --workflow refresh-ledger --job ledger --project "${{ matrix.slug }}"

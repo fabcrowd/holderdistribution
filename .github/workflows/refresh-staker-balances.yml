@@ -79,9 +79,7 @@ jobs:
             # a day — rebase rather than risk a rejected non-fast-forward push
             # after the whole run. Same pattern as refresh-holders.yml /
             # recompute-holders-history.yml / rebuild-holders-history.yml.
-            git fetch origin main
-            git rebase origin/main
-            git push origin HEAD:main
+            bash scripts/push-main.sh   # fetch, rebase, push; retried on a lost race or conflict
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
         env:
