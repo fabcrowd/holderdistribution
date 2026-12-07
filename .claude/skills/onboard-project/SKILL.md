@@ -1,51 +1,46 @@
 ---
 name: onboard-project
-description: Runbook to onboard a new token (EVM, Solana, HBAR) into Holder Distribution from a name, ticker, contract address or mint. One answers file holds all judgement; one scaffold command, one PR, one workflow dispatch and one local check do the rest. Use when the owner names a coin (name, ticker, address or mint) and wants it on the site.
+description: One-shot runbook to put a new token (EVM, Solana, HBAR) on Holder Distribution from a name, ticker, contract address or mint. Follow the numbered steps in order, with no process questions to the owner. Covers resolving the coin, the answers file, the scaffold PR, the onboarding workflow, the gates, the visual check, the final report and the day-after check. Use when the owner names a coin and wants it on the site, or says "check the nightly" after an onboarding.
 ---
 
 # Onboard a token
 
-Input: a name, ticker, contract address or mint. Output: a `/<slug>` page where `npm run onboard:check -- --project <slug>` passes, plus a real visual check.
+**Input:** a name, ticker, contract address or mint. **Output:** a `/<slug>` page where `npm run onboard:check -- --project <slug>` passes, a real visual check, and one report that tells the owner whether to deploy.
 
-## Start to finish (what the owner expects)
-Owner, 2026-11-14: "the next time we onboard, it's a one shot where I just tell you the name or ticker and you know how to do it all." So: no questions about how; this file is the how, and naming the coin is the go-ahead for its PR, merge and dispatches (see "Rules that hold in every step"). Stop only for the one owner-question pass (if something is truly unsettled), staking `"unresolved"`, and anything outside the onboarding.
+## How to use this file
+Owner, 2026-11-14: "the next time we onboard, it's a one shot where I just tell you the name or ticker and you know how to do it all." This file is the how.
+1. Do Steps 0 to 12 in order. Each step has **Do**, **Pass** and **If it fails**. Do not skip a step and do not reorder them.
+2. Do not ask the owner how to do any of it. Naming the coin is the go-ahead for everything the onboarding needs (first rule under "Rules that hold in every step"): its scaffold PR and merge, the workflow dispatches, the fix PRs that the runner, the final gates, the visual check or the verifier require for that coin (merged on green), and closing the issues the pipeline opened for its missing feeds once they are fixed. Before you ask anything, look in "Already decided".
+3. Stop and ask the owner only in these cases:
+   - Step 0 finds two different coins that fit the name equally well.
+   - Staking is `"unresolved"` (Step 3): a staking mechanism exists and you cannot verify its address.
+   - The one owner-question pass in Step 3, for what discovery could not settle.
+   - Anything outside the onboarding.
 
-Order of work, with the commands that are not in the steps below:
-1. **Resolve** the name or ticker to an address (Step 0).
-2. **Preflight.** `git status` clean, on `main`, `git pull --ff-only`. `gh run list --limit 10`: nothing may be running or queued in the `holders-refresh` group (holders, ledger, watchdog, wallet flows, CEX sync all share it; GitHub keeps one running and ONE pending run per group, and a third arrival cancels the pending one). Check the clock: the nightly slot is 01:07 UTC and GitHub creates it hours late (it has landed 05:00 to 10:00 UTC). An onboarding run holds that group for its whole length, so start it only when it will finish before then, or after the nightly has landed. HBAR's two full balance scans take about 67 to 93 minutes each (measured locally).
-3. **Steps 1 to 3** (discovery, answers, scaffold). Research goes to Sonnet helpers; every address is verified character by character.
-4. **Local gates:** `npx vitest run`, `npm run typecheck`, `npm run lint`, `npm run check:feeds`, `npm run check:store-files -- --project <slug>`, `npm run check:data` (CI skips the last two once `check:feeds` fails, so they must be green here before the red merge). `check:feeds` must pass for every existing token and fail ONLY for the new slug with `ENOENT` on its feeds (it has none yet). Any other failure is real. If `src/lib/projects.test.ts` fails with a stale project list, see Known traps.
-5. **PR.** Branch `feat/onboard-<slug>` from `main`. Update `README.md` in the same commit (project list, layout map, first bullet under "Recent work" with the PR number; the next number is the highest issue/PR number plus one: `gh api "repos/fabcrowd/holderdistribution/issues?state=all&per_page=1&sort=created&direction=desc" --jq '.[0].number'`; check it after `gh pr create`). Commit identity through env vars on the command (`GIT_AUTHOR_NAME=fabcrowd GIT_AUTHOR_EMAIL="226306925+fabcrowd@users.noreply.github.com"` and the same two `GIT_COMMITTER_*`), never `git config`, no Claude trailer, no Claude line in the PR body. The PR body says that `verify` is expected red at `npm run check:feeds`.
-6. **Merge.** Wait for checks. This is the one merge with a red check that the "Scaffold PR exception" in `CLAUDE.md` allows, and only under its condition. `verify` is red; confirm with `gh run view <id> --log-failed` that the only failing step is `npm run check:feeds` and the only `FAIL` lines are the new slug's missing feeds (ONDO #130 and HBAR #184 merged this way). Then `gh pr merge <n> --squash --delete-branch`. If `main` moved (data commits land all day), merge `main` into the branch; a `README.md` conflict under "Recent work" is resolved by keeping both bullets, newest first.
-7. **Step 4** (dispatch with `--ref main`) and watch it. Each stop prints `Fix:`; each fix is its own small PR through 4 to 6 above, then dispatch again. Only the scaffold PR may merge with a red check; a fix PR merges on green checks only.
-8. **Store classification** (before go-live; the runner's first snapshot must exist, so do it while the runner is stopped or after "onboarded" and before the report): every file the coin writes must be stored or excluded by `scripts/lib/storeFiles.js`. Run `npm run check:store-files -- --project <slug>` (exit 1 and one `UNCLASSIFIED` line per offending file; hand-kept files go in the coin's `excludedFiles`, stray files are removed). It must pass before go-live.
-9. **Step 5** (gates, visual check, verifier, report). Confirm `npm run check:feeds` is green on `main` again. Tell the owner the Netlify deploy is theirs: config and UI reach the browser only then.
-10. **Write it down:** this file (anything that was different from what it says), `README.md`, `.claude/HANDOFF.md`, `tasks/lessons.md`.
-11. **Day after:** the store check below.
+   A defect in another token, a pipeline or UI improvement or a schedule change is outside the onboarding. Do not fix it and do not stop for it: it gets one line in the report under "Not part of this onboarding".
+4. Everything else that is uncertain is an assumption: it goes under "What I decided for you" in the report (Step 11).
+5. Keep going while runs are in flight (Step 7 says how to wait). Do not end your turn with an offer to continue.
+6. Research (wallets, pools, exchange lists) goes to Sonnet helpers, one per topic. Every address is verified character by character by you. A helper's finding is a claim: reproduce it in code or browser before acting.
 
 Do not dispatch `refresh-holders.yml` by hand for a token whose nightly has already run that day: on 2026-11-14 a second run on the same day published `cex-flows.json` with no comparison (it has no previous snapshot). Check `gh run list --workflow refresh-holders.yml` first.
 
-## Store inputs (state them in the report; no questions)
-The nightly also writes the coin to the store (dual-write since 2026-11-21; `docs/STORE.md`). Git stays the data path. The store needs two inputs from onboarding: H (holders estimate from the first snapshot) and the list of files the coin writes. The store handles size itself: the ever-held list is split into buckets by H once the workflow passes `--table-specs` (not yet; today every file is stored whole), every other file is stored whole, and there are no per-coin cases (`docs/MULTI-TOKEN.md` "Store dual-write for a new coin"). Reserved slugs `store` and `site` are refused (`SLUG_RE`); never use them. During the first nights the store may report pack failures until table formats cover the coin's files; that never blocks the git data path and is not a reason to hold the onboarding.
-
-## Step 0. From a name or ticker
-1. Search CoinGecko: `https://api.coingecko.com/api/v3/search?query=<name or ticker>`. Take the coin whose name or symbol matches exactly; if several match, the one with the best `market_cap_rank`. Say which you picked and why. Ask the owner only if two different coins are equally plausible.
-2. Read `https://api.coingecko.com/api/v3/coins/<id>?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false`. `platforms` lists the contract address or mint per chain. Cross-check the address on the project's own site or docs before using it; an address from one source is not verified.
-3. Pick the origin chain: the chain the token was first issued on (the project's docs say so; a bridged copy is a mirror). That address goes to Step 1. The other chains' addresses are `include` candidates (Step 2).
-4. What can be onboarded: an EVM token (chains in `config/chains.json`), a Solana SPL or Token-2022 mint, and HBAR (`npm run onboard -- --chain hedera`, see "Hedera"). What cannot, yet: any other native coin (BTC, ETH, SOL itself), a Hedera token (`0.0.N`), a token on a VM with no adapter. Say so in one line and stop; building a new adapter is a separate job the owner decides.
-5. Already in `config/projects.json`? Then it is a rerun: go to Step 4.
-
-## The flow
-1. `npm run onboard -- --address <addr>` runs discovery and writes an answers template to `tasks/onboard-<slug>.answers.json`. It writes nothing tracked.
-2. Fill the answers file (every `FILL_ME`). Check it with `npm run onboard -- --address <addr> --answers <file>` (dry run, prints the validation errors).
-3. `npm run onboard -- --address <addr> --answers <file> --write`. Open the PR (README updated in it) and merge it once the checks are as expected.
-4. `gh workflow run onboard-project.yml -f project=<slug>`. After every stop, fix it and dispatch again; it resumes where it stopped.
-5. `npm run onboard:check -- --project <slug>`, then the visual check, then the report.
-
-The answers file is the ONLY place judgement goes. Never hand-edit `config/projects/<slug>.json`, the ledger, exclusions, CEX list or wallet registry for anything the answers file covers: edit the answers, re-run step 3 (it merges, no `--force`). Every stop prints a `Fix:` block. Follow it literally. Example of a complete file: `config/onboarding.answers.example.json` (fictional addresses).
+## Already decided (never ask the owner)
+| You are about to ask | The answer |
+|---|---|
+| What label does this large holder get? I cannot identify it. | `"unknown"`. Never ask the owner for a label. |
+| The scan is slow or the snapshot is large. Add a balance floor or a filter? | Never. Every address with a positive balance is listed. Slow scan: raise `pipeline.holdersScanTimeoutMinutes` and `pipeline.workflowTimeoutMinutes` in `config/projects/<slug>.json` (`scripts/workflow-paths.js` checks them). Large file: the writer shards it by itself from 50 MiB. |
+| Is the new token part of the nightly? | Yes, automatically: the nightly matrix is built from `config/projects.json`, and `config/nightly-jobs.json` decides which jobs apply to it. Confirm with the commands in Step 11 and state it in the report. |
+| GitHub starts the scheduled nightly hours late. Is that a problem? | No. One run per day is the rule, and when it lands does not matter. Raise it only if a UTC day gets no run at all. |
+| Should I start now, or wait for the nightly? | Apply the timing rule in Step 1. If you wait, say so in one line and keep watching. |
+| Which class is this project wallet? | Use the name rule under "wallets" in Step 3. Project-controlled wallets are never retail. |
+| History backfill or forward-only? | EVM: the deploy date. Every other chain: `"forward-only"`, unless the owner asked for a backfill. |
+| May I open the scaffold PR, merge it, dispatch the workflow, open and merge a fix PR that the runner, a final gate, the visual check or the verifier requires for this coin, and close the issues the pipeline opened for its missing feeds? | Yes. The first rule under "Rules that hold in every step" and `CLAUDE.md` approve exactly that. |
+| `verify` is red on the scaffold PR. Merge anyway? | Only under the "Scaffold PR exception" in `CLAUDE.md` (Step 6). A fix PR merges on green only. |
+| I found a problem in another token while working. Fix it? | Neither fix nor ask. One line in the report under "Not part of this onboarding". Known non-defect: TEL has no Base exchanges, so TEL has no Base rows in exchange-flow history. |
+| Should I deploy? | Never. Deploys are the owner's manual step in the Netlify dashboard. The report says whether `main` is ready. |
 
 ## Rules that hold in every step
-- When the owner names a coin to onboard, that request approves the scaffold PR, its merge, the workflow dispatches and the fix PRs the runner asks for. Anything outside the onboarding still needs a separate go-ahead.
+- When the owner names a coin to onboard, that request approves the scaffold PR and its merge, the workflow dispatches, the fix PRs that the runner, the final gates (Step 9), the visual check (Step 10) or the verifier (Step 11) require for that coin (merged on green checks), and closing the issues the pipeline opened for that coin's missing feeds once they are fixed. `CLAUDE.md` grants it: "A request to onboard a coin is itself the grant for everything the onboarding needs (`.claude/skills/onboard-project/SKILL.md`)." Keep a fix PR to what the failure needs, name the failing check in its body, and update `README.md` in it. A fix that touches shared code must leave the other tokens' outputs unchanged apart from timestamps. Anything outside the onboarding still needs a separate go-ahead, and the gated actions in `CLAUDE.md` stay gated.
 - Every commit: author and committer `fabcrowd` + the GitHub noreply email through env vars, no Claude trailer, one PR that also updates `README.md` (project list, layout map, "Recent work").
 - The holder balance must match what blockchain explorers show, for every token (owner, repo-wide, 2026-11-14). Never fix a size, speed or display problem by changing a wallet's balance. Every address with a positive balance is listed: no minimum-balance floor, and a contract is a holder unless a classification list says otherwise. A snapshot that is too large is fixed by its storage layout, never by fewer rows.
 - Only verified addresses. Never guess a wallet, label or confidence. Every decision gets evidence (a URL or one sentence).
@@ -57,17 +52,51 @@ The answers file is the ONLY place judgement goes. Never hand-edit `config/proje
 - No `pipeline.feedsPending`, `placeholder` flag, `breaksSeries` event or skip to hide a gap. Fix the cause.
 - Dispatch only after the code is on `main` (a dispatch runs `main`). TEL stays byte-identical apart from `generatedAt`.
 - Branch on `chains[].vm`, never on a slug.
+- When the permission check refuses a command (a `gh workflow run`, a `gh run cancel`), do not work around it. Tell the owner and give the exact command to run with `!`.
+- The answers file is the ONLY place judgement goes. Never hand-edit `config/projects/<slug>.json`, the ledger, exclusions, CEX list or wallet registry for anything the answers file covers: edit the answers and run Step 4 again (it merges, no `--force`). Every stop prints a `Fix:` block. Follow it literally.
 
-## Step 1. Discovery (no questions)
-**Do:** `git status` and say what is already modified. Run `npm run onboard -- --address <addr>`. Add `--chain <origin>` if it cannot find the chain. Unsupported address shapes stop with a message (`0.0.N` is a Hedera token, not supported; HBAR itself is `npm run onboard -- --chain hedera`).
+## Store inputs (state them in the report; no questions)
+The nightly also writes the coin to the store (dual-write since 2026-11-21; `docs/STORE.md`). Git stays the data path. The store needs two inputs from onboarding: H (holders estimate from the first snapshot) and the list of files the coin writes. The store handles size itself: the ever-held list is split into buckets by H once the workflow passes `--table-specs` (not yet; today every file is stored whole), every other file is stored whole, and there are no per-coin cases (`docs/MULTI-TOKEN.md` "Store dual-write for a new coin"). Reserved slugs `store` and `site` are refused (`SLUG_RE`); never use them. During the first nights the store may report pack failures until table formats cover the coin's files; that never blocks the git data path and is not a reason to hold the onboarding.
+
+## Step 0. Resolve the coin
+**Do:**
+1. Search CoinGecko: `https://api.coingecko.com/api/v3/search?query=<name or ticker>`. Take the coin whose name or symbol matches exactly; if several match, the one with the best `market_cap_rank`. Say which you picked and why.
+2. Read `https://api.coingecko.com/api/v3/coins/<id>?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false`. `platforms` lists the contract address or mint per chain. Cross-check the address on the project's own site or docs before using it; an address from one source is not verified.
+3. Pick the origin chain: the chain the token was first issued on (the project's docs say so; a bridged copy is a mirror). That address goes to Step 2. The other chains' addresses are `include` candidates (Step 3).
+
+**Pass:** you can say in one line which coin, which address, which origin chain, and why.
+**If it fails:**
+- Two different coins are equally plausible: ask the owner which.
+- It cannot be onboarded yet: any other native coin (BTC, ETH, SOL itself), a Hedera token (`0.0.N`), a token on a VM with no adapter. Say so in one line and stop; building a new adapter is a separate job the owner decides. What can be onboarded: an EVM token (chains in `config/chains.json`), a Solana SPL or Token-2022 mint, and HBAR (`npm run onboard -- --chain hedera`, see "Hedera").
+- It is already in `config/projects.json`: this is a rerun. Do Step 1, then go to Step 7.
+
+## Step 1. Preflight
+**Do:**
+1. `git status` clean, on `main`, `git pull --ff-only`. If the tree is not clean, say what is modified and work around it without reverting anything.
+2. `gh run list --limit 10`: nothing may be running or queued in the `holders-refresh` group (holders, ledger, watchdog, wallet flows, CEX sync, rebuilds and scans all share it; GitHub keeps one running and ONE pending run per group, and a third arrival cancels the pending one). An onboarding run holds that group for its whole length.
+3. `gh pr list --state open`. Do not merge a change to `refresh-holders.yml` inputs or to `scripts/lib/onboardRun.js` while an onboarding run is in flight (it uses the runner it started with).
+4. Timing rule. The nightly slot is 01:07 UTC and GitHub creates it hours late (it has landed 05:00 to 10:00 UTC). `gh run list --workflow refresh-holders.yml --limit 3` shows whether today's scheduled run (event `schedule`, today's UTC date) has completed.
+   - Completed today, and the onboarding run will end before 01:07 UTC: go on.
+   - Not created yet, queued or running: do Steps 2 to 6 now (they are local plus one PR), then wait for the nightly to complete before Step 7.
+   - Length of a run: HBAR's two full balance scans take about 67 to 93 minutes each (measured locally), so an HBAR-size token (millions of holders) takes about 3 to 4 hours. An EVM or Solana token has not been timed on the runner; assume 3 hours.
+
+**Pass:** clean tree on current `main`; you know whether Step 7 can start right away or must wait for the nightly.
+
+## Step 2. Discovery
+**Do:** `git status` and say what is already modified. Run `npm run onboard -- --address <addr>`. Add `--chain <origin>` if it cannot find the chain. It writes an answers template to `tasks/onboard-<slug>.answers.json` and nothing tracked. Unsupported address shapes stop with a message (`0.0.N` is a Hedera token, not supported; HBAR itself is `npm run onboard -- --chain hedera`, see "Hedera").
 **Pass:** it prints slug, name, ticker, decimals, `supply.target`, deploy block, CoinGecko id, chains, and says `Wrote the answers template`. Decimals and supply are on-chain reads, so they are the project's own facts, but they have one source. Cross-check both against one independent source: Solana Solscan, SolanaFM or explorer.solana.com; EVM the chain's Etherscan-family explorer; CoinGecko for supply. If an explorer blocks fetches, use the next one on the list. If none is reachable, write "decimals/supply unverified (on-chain read only)" in the report and go on; do not stop.
-**Stop if:** decimals or supply cannot be read. If public nodes fail (SSL or 429), set `PUBLIC_RPC_URLS_<CHAIN>=<url>` and rerun. Copies on other chains are listed in `$includeCandidates`.
+**If it fails:** decimals or supply cannot be read. If public nodes fail (SSL or 429), set `PUBLIC_RPC_URLS_<CHAIN>=<url>` and rerun. Copies on other chains are listed in `$includeCandidates`.
 
-## Owner questions (one pass, before Step 2)
+## Step 3. Fill the answers file
+**Do:** first the owner-question pass below (only if something is unsettled), then fill every `FILL_ME` in `tasks/onboard-<slug>.answers.json` by the field rules below. Complete example: `config/onboarding.answers.example.json` (fictional addresses). Check it with `npm run onboard -- --address <addr> --answers <file>` (dry run, prints the validation errors).
+**Pass:** the dry run says `Answers are valid`.
+**If it fails:** each validation error names the field and the allowed values. Fix the answers and rerun. Staking `"unresolved"`: stop and ask the owner for the address or a source.
+
+### Owner questions (one pass, before the fields below)
 If nothing is unsettled, ask nothing. Otherwise one AskUserQuestion call, max 4 questions, recommended default first, only for what discovery could not settle: slug, name or ticker if ambiguous; which chains go in `include`; every `low` confidence row (see wallets below). Everything else is an assumption in the report. Ask once, before `--write`. If nobody can answer, leave `low` rows out of the answers file and list them in your final report. Any that hold more than 1% of supply come back through the `large-holders` step.
 
-## Step 2. Fill the answers file
-Work through the sections below. Delete the `FILL_ME` example row in `wallets`. Fields starting with `$` are ignored. Evidence means a URL or a sentence naming what you searched.
+### The answers file (reference for Step 3)
+Delete the `FILL_ME` example row in `wallets`. Fields starting with `$` are ignored. Evidence means a URL or a sentence naming what you searched.
 
 **historyStart:** `"YYYY-MM-DD"` or `"forward-only"` (no backfill). EVM: the answers template already holds the deploy date if discovery found one (discovery prints only a deploy block). If the template holds `FILL_ME`, read the contract-creation transaction date on the chain's explorer and write it. Solana and every other non-EVM chain: if the template holds `FILL_ME`, write `"forward-only"`. Use a date on a non-EVM chain only if the owner asks for a backfill. A backfill runs `rebuild-holders-history-solana.yml`: it replays every transaction from the token's first one (the date only trims the published rows), up to 330 minutes per run, resuming over several dispatches, so a busy token needs many runs. A chain deployed after the date cannot have rows that early: use the latest deploy date.
 
@@ -80,6 +109,7 @@ Work through the sections below. Delete the `FILL_ME` example row in `wallets`. 
 - `high`: the project's own site, docs or official post, or a verified explorer label, names the address.
 - `medium`: a third party names it (explorer community tag, analytics site, CoinGecko).
 - `low`: inferred from behavior only (funding pattern, similar name). Ask the owner about every `low` row (see Owner questions).
+
 Never use an address that was truncated, abbreviated or reconstructed: copy the full address from the source and compare it character by character. A burn or dead address is not a wallet row. Class by name: a wallet called community, ecosystem, foundation or DAO treasury (a project-controlled allocation) is `treasury`; team, contributors or investors vesting is `team`; an operating company's reserve is `holdings`. A contract that the docs or explorer call rewards, emissions or incentives is `reward-vault`; no owner question is needed. Pick one class per address:
 
 | class | meaning | subtracted from circulating | shows on the site |
@@ -108,42 +138,66 @@ Standing owner rules. A project-controlled wallet is always `treasury`, `associa
 - Labelled exchange, contract or project wallet: `"labelled"`, and add it to `cex.wallets` or `wallets` with that class. (A `"labelled"` row is valid only if the wallet is also under wallets, dex.pools, cex.wallets or staking.contracts.)
 - First funded by a wallet already in your answers: same class as that wallet.
 - Otherwise `"retail"`, and the note says what you checked.
-- Traced, but the identity cannot be established and it is not an exchange/treasury/team wallet: `"unknown"`. It counts as a holder exactly like `"retail"` (the runner raises `megaHolderThreshold` the same way); use it when you cannot vouch it is an ordinary holder.
+- Traced, but the identity cannot be established and it is not an exchange/treasury/team wallet: `"unknown"`. It counts as a holder exactly like `"retail"` (the runner raises `megaHolderThreshold` the same way); use it when you cannot vouch it is an ordinary holder. Never ask the owner for a label.
+
 Wallets already labelled non-retail never reach the review.
 
-**include:** a chain key only for addresses that the project's docs, or the CoinGecko contracts list for the same coin, give for this token (`$includeCandidates`). Otherwise leave it out and say so.
+**include:** a chain key only for addresses that the project's docs, or the CoinGecko contracts list for the same coin, give for this token (`$includeCandidates`). Otherwise leave it out and say so in the report.
 
 **Disagreeing sources:** if sources disagree on decimals or supply, the on-chain value from discovery wins. Record the disagreement in the evidence text.
 
-## Step 3. Scaffold
-**Do:** `npm run onboard -- --address <addr> --answers <file>` (dry run, must say `Answers are valid`), then the same with `--write`. It writes the registry entry (`onboarding: true`), `config/projects/<slug>.json`, ledger, exclusions, CEX file, wallet registry, chains inventory, `config/projects/<slug>/onboarding.answers.json` (the record the runner reads), and the token image under `public/tokens/`. `--wallet` and `--history-start` cannot be combined with `--answers`.
+## Step 4. Scaffold
+**Do:** `npm run onboard -- --address <addr> --answers <file>` (dry run, must say `Answers are valid`), then `npm run onboard -- --address <addr> --answers <file> --write`. It writes the registry entry (`onboarding: true`), `config/projects/<slug>.json`, ledger, exclusions, CEX file, wallet registry, chains inventory, `config/projects/<slug>/onboarding.answers.json` (the record the runner reads), and the token image under `public/tokens/`. `--wallet` and `--history-start` cannot be combined with `--answers`.
 `--write` refuses staking `"unresolved"` (see staking above) and stops before writing anything. With `--root <dir>` the printed paths and the "Next" commands carry it.
-**Pass:** no validation error; `git status` shows the new files. The scaffold prints the next steps: run `npx vitest run scripts/lib` and `npm run typecheck`, show the diff, the owner merges one PR that updates `README.md`, then `gh workflow run onboard-project.yml -f project=<slug>`, then `npm run onboard:check -- --project <slug>`. It also prints what is still manual: verify every address, add the token image if discovery found none, an optional `botCluster` in `config/projects/<slug>/ledger.json`, and a `nightly.waivers.<jobId>` reason or the missing capability for any nightly job it lists as "n/a". The runner does everything else (Developer wallets tab, go-live, clearing `onboarding`).
+**Pass:** no validation error; `git status` shows the new files. The scaffold prints the next steps: run `npx vitest run scripts/lib` and `npm run typecheck`, show the diff, the owner merges one PR that updates `README.md`, then `gh workflow run onboard-project.yml -f project=<slug>`, then `npm run onboard:check -- --project <slug>`. It also prints what is still manual: verify every address, add the token image if discovery found none, an optional `botCluster` in `config/projects/<slug>/ledger.json`, and a `nightly.waivers.<jobId>` reason or the missing capability for any nightly job it lists as "n/a". Do those now. The runner does everything else (Developer wallets tab, go-live, clearing `onboarding`).
 Re-applying a changed answers file prints `reclassified <addr>: <old> -> <new>`, `removed <file>: <addr>` and `WARNING kept hand-written <file>: <addr>`. A hand-written row is never overwritten: fix the answers or the hand-written row.
-**Stop if:** validation lists errors (each names the field and allowed values). Fix the answers, rerun.
-Then go on to the local gates, PR and merge ("Start to finish", 4 to 6).
+**If it fails:** validation lists errors (each names the field and allowed values). Fix the answers, rerun.
 
-## Step 4. Dispatch
-**Do:** `gh workflow run onboard-project.yml -f project=<slug>`. Watch with `gh run list --workflow onboard-project.yml --limit 3`. `npm run onboard:run -- --project <slug> --dry-run` prints the checklist and next step from `origin/main` (uncommitted local config is invisible to it). Add `--local` (dry run only) to evaluate the same plan on the working tree instead: `npm run onboard:run -- --project <slug> --dry-run --local`. `npm run onboard:check` runs the gates on local state.
+## Step 5. Local gates
+**Do:** `npx vitest run`, `npm run typecheck`, `npm run lint`, `npm run check:feeds`, `npm run check:store-files -- --project <slug>`, `npm run check:data`.
+**Pass:** the first three pass. `check:feeds` must pass for every existing token and fail ONLY for the new slug with `ENOENT` on its feeds (it has none yet). `check:store-files` and `check:data` pass; CI skips them once `check:feeds` fails, so they must be green here before the red merge. For `check:store-files`, every file the coin writes must be stored or excluded by `scripts/lib/storeFiles.js` (exit 1 and one `UNCLASSIFIED` line per offending file; hand-kept files go in the coin's `excludedFiles`, stray files are removed).
+**If it fails:** any other failure is real; fix it before the PR. If `src/lib/projects.test.ts` fails with a stale project list, see Known traps.
+
+## Step 6. PR and merge
+**Do:**
+1. Branch `feat/onboard-<slug>` from `main`.
+2. Update `README.md` in the same commit: project list, layout map, first bullet under "Recent work" with the PR number. The next number is the highest issue or PR number plus one: `gh api "repos/fabcrowd/holderdistribution/issues?state=all&per_page=1&sort=created&direction=desc" --jq '.[0].number'`. The pipeline opens issues that use up numbers, so check the number again after `gh pr create` and correct the README if it moved.
+3. Commit identity through env vars on the command (`GIT_AUTHOR_NAME=fabcrowd GIT_AUTHOR_EMAIL="226306925+fabcrowd@users.noreply.github.com"` and the same two `GIT_COMMITTER_*`), never `git config`, no Claude trailer, no Claude line in the PR body. Push, `gh pr create`. The PR body says that `verify` is expected red at `npm run check:feeds`.
+4. Wait for the checks. This is the one merge with a red check that the "Scaffold PR exception" in `CLAUDE.md` allows, and only under its condition. `verify` is red; merge only when all of these hold: `gh run view <id> --log-failed` shows the only failing step is `npm run check:feeds` and every `FAIL` line names the new slug's missing feeds; the PR diff only adds the slug's registry entry, config and answers files and the README change (no shared code); CodeQL passed; and `npm run check:store-files -- --project <slug>` and `npm run check:data` were green locally in Step 5 (ONDO #130 and HBAR #184 merged this way). If any condition fails, fix it first; `gh pr merge --admin` stays gated.
+5. `gh pr merge <n> --squash --delete-branch`.
+
+**Pass:** the scaffold is on `main`.
+**Fix PRs use this step too, with one difference:** only the scaffold PR may merge with a red check; a fix PR merges on green checks only.
+**If it fails:** `main` moved (data commits land all day): `gh pr update-branch <n>`, or merge `main` into the branch; a `README.md` conflict under "Recent work" is resolved by keeping both bullets, newest first. A plain rerun of the checks reuses the old merge commit and does not help.
+
+## Step 7. Dispatch and wait
+**Do:**
+1. Check Step 1's timing rule again. Then `gh workflow run onboard-project.yml --ref main -f project=<slug>` (dispatch with `--ref main`). Watch with `gh run list --workflow onboard-project.yml --limit 3`.
+2. Get the run id: `gh run list --workflow onboard-project.yml --limit 1 --json databaseId,status,createdAt`.
+3. Wait with one light background command: `gh run watch <id> --exit-status --interval 300`. Do not poll faster. Do not run a full local scan of a large token as "proof" while you wait (an HBAR scan needs 4 to 5.5 GB of memory and this machine stops background processes when memory runs short). If the harness stops your watcher, check once with `gh run view <id> --json status,conclusion` each time you are woken, and tell the owner that saying "check the onboarding" makes you look again.
+4. If one step sits for more than an hour, `gh run list --status in_progress` must show a child run. If it shows none, read the runner's log; it is waiting on something (see the ghost-run trap).
+5. `npm run onboard:run -- --project <slug> --dry-run` prints the checklist and next step from `origin/main` at any time (uncommitted local config is invisible to it). Add `--local` (dry run only) to evaluate the same plan on the working tree instead: `npm run onboard:run -- --project <slug> --dry-run --local`. `npm run onboard:check` runs the gates on local state.
+
 **Pass:** the run ends with `<slug> is onboarded`. The runner removes `onboarding: true` once `check-go-live` passes.
+**If it fails:** every stop prints `Fix:`. Find the stop in "When the runner stops", do what it says, and put the fix on `main` through Step 6 (its own small PR), then dispatch again. The runner resumes at the first unfinished step. After the same stop twice with the same fix, stop patching and find the root cause.
 
-## What the runner does (in order)
+### What the runner does (in order)
 answers check (schema plus config on main still matches the answers) -> CEX list (EVM: `sync-cex-wallets.yml`) -> snapshot (`refresh-holders.yml`) -> CEX candidate review (Solana only) -> large-holder review -> derive tiers and sizing (committed) -> `mega-threshold` (raises `holders.megaHolderThreshold` above wallets you marked retail; committed) -> snapshot on those tiers -> history (`rebuild-holders-history.yml` per EVM chain, Solana `rebuild-holders-history-solana.yml`; skipped for `forward-only`) -> exchange flows -> treasury/CEX history (EVM) -> tier outflows -> staker balances (runs only if the answers list a `stakeChanged` contract; `zebecStakeV1` and `custody-only` do not trigger it) -> wallet flows -> ledger -> Developer wallets tab (committed) -> strict alignment -> go-live -> `list-on-site` (clears `onboarding`; committed). Each step is read from files on `main`, so a rerun resumes. Exit codes: 0 done, 1 workflow failed, 2 blocked on a person, 3 a config edit awaits review. `refresh-wallet-flows.yml` may end "partial" (the scan is still catching up and no report is written yet). The runner dispatches it again, up to 6 runs per step. A partial run that leaves an existing stale report fails with "re-dispatch this workflow".
 
-## When it stops
+### When the runner stops
 Every stop ends with `Fix:`. Do what it says, merge to `main`, dispatch again.
 
 | Stop | Meaning | Fix it prints (summary) |
 |---|---|---|
-| `answers` | answers invalid, or main's config no longer matches them | correct the named fields, rerun step 3, merge, dispatch |
-| `cex-wallets` blocked (non-EVM) | no verified source syncs CEX wallets for that VM | set `cex` to `list` (verified wallets) or `none-known` (with evidence), rerun step 3 |
-| `cex-review` (Solana) | labelled exchange wallets hold the token and are in neither `cex.wallets` nor `cex.rejected` | open each link; accepted ones go to `cex.wallets` with `decision "list"`, the rest to `cex.rejected` with a note; rerun step 3. If the list could not be fetched, rerun, or run `node scripts/sync-cex-wallets-dune.js --project <slug> --source spellbook --candidates` locally |
-| `large-holders` | wallets above 1% of supply have no `largeHolders` row | open each explorer link, decide by the `largeHolders` rule in step 2, add a row (`labelled` also needs the wallet under wallets, dex, cex or staking), rerun step 3 |
+| `answers` | answers invalid, or main's config no longer matches them | correct the named fields, rerun Step 4, merge, dispatch |
+| `cex-wallets` blocked (non-EVM) | no verified source syncs CEX wallets for that VM | set `cex` to `list` (verified wallets) or `none-known` (with evidence), rerun Step 4 |
+| `cex-review` (Solana) | labelled exchange wallets hold the token and are in neither `cex.wallets` nor `cex.rejected` | open each link; accepted ones go to `cex.wallets` with `decision "list"`, the rest to `cex.rejected` with a note; rerun Step 4. If the list could not be fetched, rerun, or run `node scripts/sync-cex-wallets-dune.js --project <slug> --source spellbook --candidates` locally |
+| `large-holders` | wallets above 1% of supply have no `largeHolders` row | open each explorer link, decide by the `largeHolders` rule in Step 3, add a row (`labelled` also needs the wallet under wallets, dex, cex or staking), rerun Step 4 |
 | `mega-threshold` | wallets marked retail sit above `holders.megaHolderThreshold` (they would be dropped from counts) | the runner raises the threshold itself (exit 3 without `--commit`: review and merge). It stops only when it cannot raise it; follow the printed `Fix:` |
 | tiers blocked | one derived tier holds over 90% of wallets, or `supply.target` is unset | set `holders` fields in `config/projects/<slug>.json` as printed |
-| `history` blocked | `historyStart` missing or differs from config | set it in the answers, rerun step 3 |
+| `history` blocked | `historyStart` missing or differs from config | set it in the answers, rerun Step 4 |
 | `history` or `treasury-cex-history` stuck | a chain deployed after `historyStart` | set a later date or `forward-only` in the answers |
-| `wallet-flows` blocked | forensics registry has no wallets | add a wallet to the answers, rerun step 3 |
+| `wallet-flows` blocked | forensics registry has no wallets | add a wallet to the answers, rerun Step 4 |
 | `alignment` stuck | feeds do not share `asOf` and day cutoffs | `node scripts/build-cutoffs.js --project <slug> --from <first holders date>`, commit `date-blocks.json`, merge, dispatch |
 | `go-live` | `check-go-live` problems | each problem has a `fix:` hint with file and field; a problem without one is a stale report: dispatch the named refresh workflow |
 | workflow failed (exit 1) | a dispatched workflow ended not-success | `gh run view <id> --log-failed`, fix the named file, merge, dispatch |
@@ -151,35 +205,67 @@ Every stop ends with `Fix:`. Do what it says, merge to `main`, dispatch again.
 | still not done after 6 runs | a scan keeps not finishing | read the printed log commands; fix; dispatch |
 | exit 3 | the runner edited config (tiers, tab) without `--commit` | review, commit, merge, dispatch |
 
+## Step 8. Store classification
+**Do:** as soon as the runner's first snapshot is on `main`: if the runner stopped before "onboarded", run it then; otherwise run it right after "onboarded", before the report: `npm run check:store-files -- --project <slug>`. The runner does not check store classification itself, so this step is the gate.
+**Pass:** exit 0. Every file the coin writes is stored or excluded by `scripts/lib/storeFiles.js`. The onboarding is not signed off until it passes; if the runner has already listed the coin, the fix goes in a fix PR before Step 11.
+**If it fails:** one `UNCLASSIFIED` line per offending file. Hand-kept files go in the coin's `excludedFiles`; stray files are removed.
+
+## Step 9. Gates
+**Do:** `git pull --ff-only`, then `npm run onboard:check -- --project <slug>`. It runs, one after another, vitest, typecheck, lint, `check-feed-consistency --all --strict`, `pipeline-health` and `check-go-live --alignment strict`, and prints PASS/FAIL per gate with a log path under `tasks/`. `--skip-tests` drops the first three. Then check CI on `main`: `gh run list --workflow ci.yml --branch main --limit 1 --json headSha,conclusion` and `git rev-parse origin/main`. Confirm `npm run check:feeds` is green on `main` again.
+**Pass:** all six gates pass on the current `main`; none may be skipped or allowlisted. The `ci.yml` run for that same commit succeeded. `ci.yml` does not run for a commit that touches only `data/**`, `public/data/**` or `.md` files, so its latest run can belong to an older commit (even the red scaffold merge). When the `headSha` is not `origin/main`, the six local gates on `origin/main` are the proof: say in the report which commit CI last ran on and that the later commits were data-only.
+**If it fails:** this step is mandatory even after the runner said "onboarded": the runner's go-live step does not run the strict feed check or vitest on the config it derived. Find the cause; do not hand-edit a feed. A fix that needs a change to a tracked file goes on `main` as a fix PR through Step 6; then run this step again. After the same failure twice, change approach.
+
+## Step 10. Visual check (mandatory; gates do not catch UI problems)
+**Do:**
+1. Start the preview in the background: `npx vite --port 5197 --strictPort --host 127.0.0.1` (never `npm run dev` or `npm run build`; they rewrite `public/sitemap.xml`). Use another port if 5197 is taken.
+2. Run `node .claude/skills/onboard-project/visual-check.mjs --slug <slug> --out <scratch dir>` (add `--base http://127.0.0.1:<port>` if the preview runs on another port). It drives the landing page and `/<slug>` in headless system Chrome at 1440x900 and 390x844, clicks each tab, and writes a `.png` and a `.txt` text dump per view plus `report.json`, printing PASS/FAIL per view. Exit codes: 0 clean, 1 defects found (console error, sideways scroll, error page, NaN/undefined, near-empty page, missing tab), 2 could not run (nothing on `--base`, playwright-core or Chrome missing, a navigation failed). Other options: `--tabs A,B,C`, `--chrome <chrome.exe>`. playwright-core is not a repo dependency: install it into a scratch dir (`npm install --prefix <scratch dir> playwright-core`) and pass `--playwright <scratch dir>/node_modules`. Never install it into this repo.
+3. The script does not compare numbers. Read the `.txt` dumps against the feed files for each of these: landing tile, header, chain picker; Supply tiles sum to supply; tier counts, no all-wallets-in-one-tier; holders history range; Exchange Net Flow changes across 1D, 7D, 30D, 90D, YTD; tier flow has no NaN or blank cells; Staked panel or the no-staking note; explorer links (case-exact base58); no "Staked <ticker>" text for a token without staking; gated wallet-flows panel has no empty cards and onward totals never exceed received.
+4. Stop the preview.
+
+**Pass:** the script exits 0 and every number on the page equals the feed value at the displayed precision (rounding only); anything else is a failure to report, not to fix by hand. Include a screenshot path per page and width.
+**If it fails:** a mismatch or a render error is a defect to fix in code or pipeline, never by hand in a feed. Put the fix on `main` as a fix PR through Step 6, then run Steps 9 and 10 again. A native coin's chain has no `tokens` list; unguarded reads of it rendered the error page for `/hedera` and no gate saw it.
+**Never** report a visual check you did not run. If you could not render the page, say so.
+
+## Step 11. Sign-off and report
+**Do:**
+1. Spawn the `verifier` agent with the Step 9 and Step 10 results; it is read-only. Reproduce each finding yourself. A finding you reproduced that needs a tracked-file change gets a fix PR through Step 6, then rerun Step 9. A finding you could not reproduce goes in the report, not in a PR.
+2. Confirm the nightly will carry the token: `node scripts/workflow-paths.js matrix all --job holders` must list the slug with its `timeout` and `holdersTimeout`. Keep the output for the report. Then `node scripts/write-pipeline-status.js --project <slug> --no-write` must print `<slug>: healthy`. The committed `public/data/<slug>/pipeline-status.json` can still say `healthy: false` at this point (written mid-run, before the last reports existed); the next nightly rewrites it. Say so in the report.
+3. Find the issues the pipeline opened for the new slug's missing feeds while it had none (`gh issue list --state open`). Once Step 9 passes, close each one: `gh issue close <n> --comment "Feeds written by run <id>"`. Close only issues about this slug's missing feeds; leave every other issue open. Name every issue you closed and every one you left open in the report.
+4. Write it down: this file (anything that was different from what it says), `README.md`, `docs/MULTI-TOKEN.md` if a step changed, `.claude/HANDOFF.md`, `tasks/lessons.md` for any mistake caught.
+5. Tell the owner the Netlify deploy is theirs: config and UI reach the browser only then; data reaches it through `live-data.mjs`.
+
+**The report.** One report for a reader who saw none of the work: plain words, full sentences, the result first. Use these headings in this order and write "None" where there is nothing:
+1. **Result.** "<TICKER> is onboarded and `main` is ready to deploy" or "<TICKER> is not ready: <the one reason>".
+2. **Ready to deploy: yes or no.** If yes, the deploy is the owner's step in the Netlify dashboard, and it publishes everything on `main` since the last deploy, not only this token.
+3. **What you will see on day one.** Panels that are empty or partial until the next nightly. A forward-only token shows "History is still building" and tier flows with zero moves until its second daily snapshot.
+4. **Nightly.** The token is in the nightly (the matrix line from item 2), and its job limits.
+5. **Evidence.** The six gates with their result, the visual check (views clean, screenshot folder as a full path), the verifier's verdict, the `ci.yml` run and the commit it ran on, the PR numbers.
+6. **What was automatic and what was manual.**
+7. **What I decided for you.** The coin and address picked and why, origin chain, `include` chains, staking decision, each wallet and its class, large holders marked `"unknown"`, `low` rows left out, the store inputs (H and the file list), anything unverified, files changed.
+8. **Left to fix.** Open defects in this onboarding, or "None".
+9. **Your decisions.** Each one with the exact words that approve it (for example "merge 187"). It ends with: say "check the nightly" tomorrow.
+10. **Not part of this onboarding.** Findings about other tokens or the pipeline, one line each, not fixed.
+
+## Step 12. The day after ("check the nightly")
+One scheduled nightly must run with the new token before the onboarding is proven. You cannot wait for it in the same session. When the owner says "check the nightly" (or it is the day after the onboarding):
+1. `gh run list --workflow refresh-holders.yml --limit 3`: today's scheduled run (not a dispatch; one run per day) completed with success. If it has not been created yet, say so (it is created 4 to 9 hours after 01:07 UTC) and stop; do not dispatch it by hand.
+2. `git pull --ff-only`, then `npm run onboard:check -- --project <slug> --skip-tests`.
+3. `public/data/<slug>/holders-history.json` has one more row, with a normal day-over-day change. `public/data/<slug>/holder-transitions.json`: the ranges run from the previous day to the new one and are not empty. `public/data/<slug>/pipeline-status.json`: `healthy` is true and every job's `health` is `ok`, `waived` or `n/a`.
+4. Store check, in that same run: each holders lane and the `store-publish` job are green (`gh run view <id>`); `data/manifests/<slug>.json` and `data/manifests/index/<slug>.json` exist on `main` (`git pull`, then look); no open issue titled "Store dual-write failure" (`gh issue list --search "Store dual-write failure" --state open`).
+5. If one fails, report it with the log lines; do not edit the pipeline to hide it. To switch the store off without touching data, the owner sets the repository variable `HD_STORE=off` (a repository setting, gated); it takes effect from the next scheduled night. The `store=off` input applies only to a dispatch that is allowed anyway, such as a recovery run for a failed night. Never dispatch only to turn the store off: that is a second run for every coin that already has the day's data.
+6. Report in the Step 11 format, shortened to what changed.
+
 ## Hedera (HBAR, the native coin)
 HBAR was onboarded and listed on 2026-11-15. It has no contract, so it has no answers file and no owner question pass. Proven on GitHub (2026-11-15): the every-balance scan in the nightly (65.5 minutes of a 120-minute step; 4,839,308 rows), the push of the sharded snapshot (11 shard files, 83.3 MiB in total, largest 10.5 MiB; `holders-ever-checkpoint.json` 64.4 MiB as one file), and the runner from tiers to list-on-site in one 8-minute run (13 tiers, three below 1 HBAR).
 Holder rule (owner, 2026-11-14): every account with a positive balance is a holder, contracts included; accounts holding only HTS tokens (0 HBAR) are not. That is about 4.84M accounts, 86% of them under 1 HBAR. The adapter refuses a snapshot whose rows do not add up to total supply. A snapshot this large is stored as a small head file plus shard files (`tel-holders.d/`, `scripts/lib/snapshotShards.js`); read and write it only through `scripts/lib/snapshotIo.js`.
-1. `npm run onboard -- --chain hedera` (dry run), then the same with `--write`. `0.0.N` addresses are Hedera tokens and are refused. The scaffold reads supply and decimals from the mirror node and writes the registry entry (`onboarding: true`), the project config, ledger config, exclusions (network treasury accounts, 0.0.98, 0.0.800, 0.0.801), WHBAR as role `dex`, the CEX list (24 seeded accounts, `scripts/lib/hedera/cexAccounts.js`; research in `docs/hedera-cex-candidates.md`), the forensics registry, `treasury.categories ["treasury"]`, a 180-minute job limit and the image. Owner decisions (`historyStart` forward-only, `largeHolders` rows) live in `scripts/lib/hedera/nativeDecisions.js`, not in the config.
-2. PR and merge ("Start to finish", 4 to 6); `gh workflow run onboard-project.yml --ref main -f project=<slug>`.
+1. Steps 2 to 4 are one command: `npm run onboard -- --chain hedera` (dry run), then the same with `--write`. `0.0.N` addresses are Hedera tokens and are refused. The scaffold reads supply and decimals from the mirror node and writes the registry entry (`onboarding: true`), the project config, ledger config, exclusions (network treasury accounts, 0.0.98, 0.0.800, 0.0.801), WHBAR as role `dex`, the CEX list (24 seeded accounts, `scripts/lib/hedera/cexAccounts.js`; research in `docs/hedera-cex-candidates.md`), the forensics registry, `treasury.categories ["treasury"]`, the job limits (`pipeline.workflowTimeoutMinutes` 270, `pipeline.holdersScanTimeoutMinutes` 120) and the image. Owner decisions (`historyStart` forward-only, `largeHolders` rows) live in `scripts/lib/hedera/nativeDecisions.js`, not in the config.
+2. Steps 5 to 12 as written: PR and merge (Step 6), then `gh workflow run onboard-project.yml --ref main -f project=<slug>`.
 3. Runner steps that apply: snapshot, large-holders, tiers and sizing, mega-threshold, snapshot on those tiers, exchange flows, tier outflows, wallet flows, ledger, Developer wallets tab, strict alignment, go-live, list-on-site. They do not apply: CEX sync (list comes from the scaffold), CEX candidate review (Solana only), history and treasury/CEX history (forward-only), staker balances.
-4. A `large-holders` stop for HBAR says to add a row to `HEDERA_LARGE_HOLDERS` in `scripts/lib/hedera/nativeDecisions.js` (a code edit, then merge).
+4. A `large-holders` stop for HBAR says to add a row to `HEDERA_LARGE_HOLDERS` in `scripts/lib/hedera/nativeDecisions.js` (a code edit, then merge). Use decision `"unknown"` when the account cannot be identified.
+5. In the nightly HBAR's job runs with a 270-minute limit and a 120-minute scan step. The nightly runs one project at a time (`max-parallel: 1`, `fail-fast: false` in `refresh-holders.yml`), ordered by `holdersTimeout` from shortest to longest with ties in registry order (`scripts/workflow-paths.js`). So the longest scan runs last, the other tokens publish at their usual time, and a failure in HBAR's job does not stop them.
 
 ## Sizing is derived, never copied
-Tiers, balance ranges, `retailThreshold` (lower bound of the second-lowest tier) and `concentrationBuckets` come from the token's own first snapshot, retail wallets only (`scripts/lib/deriveHolderTiers.js`, run by the runner; `node scripts/derive-holder-tiers.js --project <slug>` prints them). Balances below 1 are left out of the ladder unless folding them into the bottom tier would put more than 90% of wallets there; then tiers below 1 are added (`0.001-1`, `<0.001`; HBAR), a `<1` range is added to `balanceRanges`, and `retailThreshold` still comes from the at-or-above-1 ladder. `megaHolderThreshold`: the scaffold writes supply.target / 5 (and a `retailThreshold` at half of it if that is not above the default 1,000). The runner derives `max(supply.target / 5, 1.2 x the largest wallet acknowledged as retail, rounded up to 1 / 2.5 / 5 x 10^k, capped at supply.target)`, never lowers it, and later raises only that field. Never set it by hand: the next step overwrites it. Answers write `treasury.categories` as `treasury` only, and only when a treasury or association wallet exists (a bucket that can empty aborts the daily treasury history). Wallet-flow seller and swap thresholds and the CEX-candidate floor scale with supply (`scripts/lib/projectSizing.js`; 0.005%, 0.001%, 0.0001% of `supply.target`); a `sizing` block in the config overrides them (ONDO is pinned to the old values). Never copy another project's values. The runner treats `holders.defaultTiers` as already sized, but go-live requires explicit `megaHolderThreshold` and `retailThreshold` for own `distributionTiers`. Go-live also fails when one tier holds over 90% of wallets.
-
-## Step 5. Gates, visual check, report
-### 5a. Gates
-`npm run onboard:check -- --project <slug>` runs, one after another, vitest, typecheck, lint, `check-feed-consistency --all --strict`, `pipeline-health` and `check-go-live --alignment strict`. It prints PASS/FAIL per gate with a log path under `tasks/`. `--skip-tests` drops the first three. All must pass; none may be skipped or allowlisted. After the same failure twice, change approach.
-
-### 5b. Visual check (mandatory; gates do not catch UI problems)
-Start the preview with `npx vite --port 5197 --strictPort --host 127.0.0.1` (never `npm run dev` or `npm run build`; they rewrite `public/sitemap.xml`), then run `node .claude/skills/onboard-project/visual-check.mjs --slug <slug> --out <scratch dir>` (add `--base http://127.0.0.1:<port>` if the preview runs on another port). It drives the landing page and `/<slug>` in headless system Chrome at 1440x900 and 390x844, clicks each tab, and writes a `.png` and a `.txt` text dump per view plus `report.json`, printing PASS/FAIL per view. Exit codes: 0 clean, 1 defects found (console error, sideways scroll, error page, NaN/undefined, near-empty page, missing tab), 2 could not run (nothing on `--base`, playwright-core or Chrome missing, a navigation failed). playwright-core is not a repo dependency: install it into a scratch dir (`npm install --prefix <scratch dir> playwright-core`) and pass `--playwright <scratch dir>/node_modules`. Never install it into this repo. The script does not compare numbers: read the `.txt` dumps against the feed files for each of these: landing tile, header, chain picker; Supply tiles sum to supply; tier counts, no all-wallets-in-one-tier; holders history range; Exchange Net Flow changes across 1D, 7D, 30D, 90D, YTD; tier flow has no NaN or blank cells; Staked panel or the no-staking note; explorer links (case-exact base58); no "Staked <ticker>" text for a token without staking; gated wallet-flows panel has no empty cards and onward totals never exceed received.
-**Pass:** every number on the page equals the feed value at the displayed precision (rounding only); anything else is a failure to report, not to fix by hand. Include a screenshot path per page and width.
-**Stop if:** you did not render the page. Say so. Never report a visual check you did not do.
-
-### 5c. Sign-off and report
-Spawn the `verifier` agent with the 5a and 5b results; it is read-only. Fix what it proves, rerun 5a. Then one report: what was automatic, what was manual, assumptions, open items, files changed. Update in the same change: `README.md`, `docs/MULTI-TOKEN.md` if a step changed, `tasks/lessons.md` for any mistake caught, this file. Deploys are manual (Netlify dashboard); config reaches the browser at the next deploy, data through `live-data.mjs`.
-
-## Day-after store check
-After the first scheduled nightly that includes the coin (not a dispatch; one run per day):
-1. In that run, the store steps are green: each holders lane and the `store-publish` job (`gh run view <id>`).
-2. `data/manifests/<slug>.json` and `data/manifests/index/<slug>.json` exist on `main` (`git pull`, then look).
-3. No open issue titled "Store dual-write failure" (`gh issue list --search "Store dual-write failure" --state open`).
-If one fails, report it with the log lines; do not edit the pipeline to hide it. To switch the store off without touching data, the owner sets the repository variable `HD_STORE=off` (a repository setting, gated); it takes effect from the next scheduled night. The `store=off` input applies only to a dispatch that is allowed anyway, such as a recovery run for a failed night. Never dispatch only to turn the store off: that is a second run for every coin that already has the day's data.
+Tiers, balance ranges, `retailThreshold` (lower bound of the second-lowest tier) and `concentrationBuckets` come from the token's own first snapshot, retail wallets only (`scripts/lib/deriveHolderTiers.js`, run by the runner; `node scripts/derive-holder-tiers.js --project <slug>` prints them). Balances below 1 are left out of the ladder unless folding them into the bottom tier would put more than 90% of wallets there; then tiers below 1 are added (`0.001-1`, `<0.001`; HBAR: `0.1-1`, `0.01-0.1`, `<0.01`), a `<1` range is added to `balanceRanges`, and `retailThreshold` still comes from the at-or-above-1 ladder. `megaHolderThreshold`: the scaffold writes supply.target / 5 (and a `retailThreshold` at half of it if that is not above the default 1,000). The runner derives `max(supply.target / 5, 1.2 x the largest wallet acknowledged as retail, rounded up to 1 / 2.5 / 5 x 10^k, capped at supply.target)`, never lowers it, and later raises only that field. Never set it by hand: the next step overwrites it. Answers write `treasury.categories` as `treasury` only, and only when a treasury or association wallet exists (a bucket that can empty aborts the daily treasury history). Wallet-flow seller and swap thresholds and the CEX-candidate floor scale with supply (`scripts/lib/projectSizing.js`; 0.005%, 0.001%, 0.0001% of `supply.target`); a `sizing` block in the config overrides them (ONDO is pinned to the old values). Never copy another project's values. The runner treats `holders.defaultTiers` as already sized, but go-live requires explicit `megaHolderThreshold` and `retailThreshold` for own `distributionTiers`. Go-live also fails when one tier holds over 90% of wallets.
 
 ## Known traps
 - Replay vs snapshot holder definition (18-decimal dust): the rebuild passes `dropRoundedDust`; confirm decimals before a rebuild.
@@ -190,7 +276,7 @@ If one fails, report it with the log lines; do not edit the pipeline to hide it.
 - `breaksSeries` daggers every Distribution Change cell: never use it to explain a bug.
 - A helper-run rebuild crossing UTC midnight writes a row that disagrees with the snapshot: regenerate through the workflow.
 - CI after data commits on `main`: `gh pr update-branch <n>`; a plain rerun reuses the old merge commit.
-- `verify` is red on `main` from the scaffold merge until the token's first feeds are committed (`check:feeds` finds no feeds for it). Expected; it must turn green after the onboarding run.
+- `verify` is red on `main` from the scaffold merge until the token's first feeds are committed (`check:feeds` finds no feeds for it). Expected; it must turn green after the onboarding run. The pipeline may open issues for the missing feeds in that window (Step 11 lists them).
 - A stale project list in local tests after adding a token (`projects.test.ts` fails, CI passes): vitest's on-disk module cache skips only files containing the exact text `import.meta.glob(`. Never write `import.meta.glob<T>(`; a test rejects it under `src/`.
 - Two holders runs for one token on one day: the second has no previous snapshot (`<x>-holders-previous.json` is a same-run scratch file), so before the same-day gate it published `cex-flows.json` with `comparison.available: false` and `check:feeds` still passed. GitHub's scheduled run can arrive hours after a manual one. Check `gh run list --workflow refresh-holders.yml` before any manual dispatch.
 - A "labelled wallet absent from today's snapshot" failure in "Append today's treasury balances" is not proof of a drain: check which previous snapshot the guard read (2026-11-14: a stale tracked `public/data/tel-holders-previous.json` on a second same-day run). Do not add the address to `treasury.allowVanished` without an on-chain check.
@@ -203,9 +289,9 @@ If one fails, report it with the log lines; do not edit the pipeline to hide it.
 - The runner's go-live step runs `check-go-live` with strict alignment; it does not run `check-feed-consistency --strict` or vitest against the config it derived (2026-11-15: HBAR was listed while a registry-wide tier test and the strict feed check both failed). `npm run onboard:check` runs both; run it after the runner says "onboarded" and before telling the owner to deploy.
 - A native coin's chain has no `tokens` list (`ProjectChain.tokens` is optional). Site code that reads `c.tokens` unguarded renders the error page for that token only (2026-11-15: `/hedera`, found by the visual check, not by any gate).
 - `generate-holder-transitions.js` finds past snapshots by commit date, and a settled day's snapshot is committed the next day. It never uses a base snapshot dated before the first `holders-history.json` row (`scripts/lib/transitionBase.js`), so a token whose history was restarted is not compared against its old snapshots.
-- A helper's finding is a claim: reproduce it in code or browser before acting.
+- Judge a new token by its own section of `check:feeds` and by `check-go-live --project <slug>`; a warning in another token's section is not this token's failure.
 - Tests that copy numbers from a feed go red within hours: assert shape.
 - Not built yet: one address-array scan per chain across EVM projects, EVM sales tracing, a Solana CEX detector, a per-project budget block, a mixed EVM+Solana forensics merge (both generators write one report path), and for Hedera: DEX/WHBAR look-through, swap decoding, onward-hop tracing of unlabelled recipients, history before the first snapshot, tracing of 0.0.54 and the protocol accounts.
 
 ## Unproven
-`onboard-project.yml` has carried one token to go-live (HBAR, 2026-11-15), but in two runs with a holder-rule change between them; a new token in one uninterrupted run is unproven, and so is any EVM or Solana token through the runner. The sharded layout is proven for `0.0.N` addresses only. EVM discovery over real RPC is unit-tested only on this machine (its network blocks most public Ethereum RPC hosts).
+`onboard-project.yml` has carried one token to go-live (HBAR, 2026-11-15), but in two runs with a holder-rule change between them; a new token in one uninterrupted run is unproven, and so is any EVM or Solana token through the runner. The sharded layout is proven for `0.0.N` addresses only. EVM discovery over real RPC is unit-tested only on this machine (its network blocks most public Ethereum RPC hosts). `visual-check.mjs` has run for `/hedera` only.

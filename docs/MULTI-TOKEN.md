@@ -1149,8 +1149,8 @@ nothing else.
 
 ## Hedera native coin (`chains[].vm: "hedera"`)
 
-HBAR is registered in `config/projects.json` as onboarding (2026-11-13). Its onboarding path is built and tested locally;
-nothing is proven on GitHub until `onboard-project.yml` has run for it. All data comes from the public mirror node (no key, no Alchemy).
+HBAR was onboarded and listed on 2026-11-15 (`onboard-project.yml`, after the nightly wrote its first every-balance
+snapshot); it reaches the site at the next manual deploy. All data comes from the public mirror node (no key, no Alchemy).
 
 - **Config shape:** the chain carries `asset: { kind: "native", decimals }` instead of `tokens[]`.
   Supply (50B) and decimals come from the mirror's `/network/supply`. A holder is any account with
@@ -1186,7 +1186,7 @@ nothing is proven on GitHub until `onboard-project.yml` has run for it. All data
   a different set rebuilds from the floor. `HEDERA_FLOW_MAX_MS` (default 40 min) stops cleanly and
   resumes. `scan-exchange-flows.js` and `generate-tier-outflows.js` publish the feeds from that
   store. Tier outflows keep an `unattributed` bucket (a counterparty with no tier, such as a new
-  account, one under the holder floor or another exchange, and every day before the first snapshot), so tiers
+  account or another exchange, and every day before the first snapshot), so tiers
   plus `unattributed` equal `exchange-flow-history.json`. Flows are venue-anchored like Solana's.
 - **Wallet flows, forensics and ledger:** see "Hedera" in `docs/FORENSICS.md` and `docs/LEDGER.md`.
 - **Staked HBAR:** `generate-holders-lite.js` writes a top-level `networkStake` block (mirror
