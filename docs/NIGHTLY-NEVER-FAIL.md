@@ -33,6 +33,14 @@ The other choices:
 - "Notify on failure" issues are now filed only for the red cases above.
 - The store-publish job is unchanged: it was already non-blocking through `store-guard.sh`.
 
+## What the nightly check does with a failed night (owner, 2026-12-07)
+
+| Situation | Action |
+|---|---|
+| One coin's night failed | Recover it: rerun `refresh-holders` with `-f project=<slug>` while that UTC day has no data for the coin. For an EVM coin, `fill-history-gaps` then covers any missed day. A day that already has data is never rerun. |
+| The same coin failed two nights in a row | Diagnose and repair the root cause: a `fix/nightly-<date>-<topic>` branch, a test that fails before the fix, a PR, merge on green, then the recovery above. |
+| HBAR (hedera) missed a day | No backfill. HBAR history is forward-only (owner decision 2026-11-11, the `history-gaps` waiver in `config/projects/hedera.json`); the gap stays and is reported. Decision confirmed 2026-12-07. |
+
 ## Failures from the last 30 days (2026-11-04 to 2026-12-05) and what covers each
 
 | Cause | Runs | Change |
