@@ -8,7 +8,7 @@ import { OriginFactsError } from "./laneNames.js";
 import { parseManifest, entryFor } from "./manifest.js";
 import { parseStoreFile } from "./pointerFiles.js";
 import { parseIndexFile } from "./publishIndex.js";
-import { candidateText, emptyStoreText } from "./publishKit.js";
+import { candidateText, clockAt, emptyStoreText } from "./publishKit.js";
 import { folderEnv, runOf, writeCoins } from "./recordKit.js";
 
 // The CLI end to end on a folder store: origin/main facts and candidates as files, outputs as files, no git, no network.
@@ -49,7 +49,8 @@ describe("store-publish.js", () => {
   it("publishes: manifests, index rows and store.json in the out directory, and an issues file", async () => {
     const w = await setup();
     const q = quiet();
-    expect(await main(w.argv, { logger: q.logger })).toBe(0);
+    // The clock is pinned to the fixture's own publish day: the index drops rows older than the adoption window, so the real clock would age this fixture out.
+    expect(await main(w.argv, { logger: q.logger, now: clockAt() })).toBe(0);
     for (const [i, slug] of ["example-01", "example-02"].entries()) {
       const m = parseManifest(fs.readFileSync(path.join(w.out, `manifests/${slug}.json`), "utf8"), { slug });
       expect(entryFor(m, "holders").bundle).toEqual(w.recs[i].entry.bundle);
