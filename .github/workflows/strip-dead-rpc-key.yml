@@ -42,4 +42,4 @@ jobs:
           fi
           git add .env.enc
           git commit -m "chore: remove dead ETH_RPC_0 from .env.enc"
-          git push
+          PUSH_MAIN_BRANCH="${GITHUB_REF_NAME}" bash scripts/push-main.sh   # retried on a lost race

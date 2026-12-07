@@ -175,3 +175,44 @@ describe("append-treasury-history.js snapshot reads", () => {
     expect(historyText()).toBe(before);
   });
 });
+
+// The forced guard refusal of the nightly (TEL 2026-12-01..04), run the way refresh-holders.yml runs it now:
+// through scripts/nightly-status.js run. The guard still refuses and writes nothing, but the step exits 0, the
+// refusal is recorded with the guard's own message, and HD_TREASURY_REFUSED=1 is handed to the later steps.
+describe("append-treasury-history.js guard refusal through the nightly wrapper", () => {
+  let root;
+  const TODAY_DRAINED = snapshotOf("2026-11-14", [["0.0.1000002", 5000], ["0.0.20", 2000], ["0.0.1000001", 2000], ["0.0.1000003", 10]]);
+
+  beforeAll(async () => {
+    root = buildRoot();
+    await writeSnapshot(path.join(root, DATA_REL, "tel-holders.json"), TODAY_DRAINED, false);
+    await writeSnapshot(path.join(root, DATA_REL, "tel-holders-previous.json"), PREVIOUS, false);
+    writeJson(root, `${DATA_REL}/treasury-history.json`, { entries: [{ date: "2026-11-13", categories: { treasury: 9000 } }] });
+  });
+
+  afterAll(() => {
+    fs.unlinkSync(path.join(root, "node_modules"));
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  it("refuses and writes nothing, but exits 0, records the guard message and sets the skip variable", () => {
+    const before = fs.readFileSync(path.join(root, DATA_REL, "treasury-history.json"), "utf8");
+    const entries = path.join(root, "status", "entries.ndjson");
+    const githubEnv = path.join(root, "github-env");
+    fs.writeFileSync(githubEnv, "");
+    const { HD_SNAPSHOT_SHARD_BYTES: _forced, ...env } = process.env;
+    const result = spawnSync(process.execPath, [
+      path.join(root, "scripts", "nightly-status.js"), "run", "--feed", "treasury", "--label", "Treasury history row refused",
+      "--skip-env", "HD_TREASURY_REFUSED", "--", process.execPath, path.join(root, "scripts", "append-treasury-history.js"), "--project", SLUG,
+    ], { cwd: root, encoding: "utf8", env: { ...env, HD_STATUS_ENTRIES: entries, GITHUB_ENV: githubEnv }, timeout: 60_000 });
+    expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+    expect(result.stderr).toContain("Refusing to write");
+    expect(fs.readFileSync(path.join(root, DATA_REL, "treasury-history.json"), "utf8")).toBe(before);
+    const [entry] = fs.readFileSync(entries, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    expect(entry).toMatchObject({ feed: "treasury", severity: "fail", label: "Treasury history row refused" });
+    expect(entry.message).toMatch(/absent from today's snapshot/);
+    expect(entry.message).toMatch(/Refusing to write/);
+    expect(fs.readFileSync(githubEnv, "utf8")).toBe("HD_TREASURY_REFUSED=1\n");
+    expect(result.stdout).toMatch(/::warning title=Feed not updated: treasury::/);
+  });
+});

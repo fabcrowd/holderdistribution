@@ -120,8 +120,7 @@ jobs:
             git commit -m "data: rebuild holders-history.json from Transfer-log replay"
             # refresh-holders.yml pushes to main several times a day and
             # touches the same directory, so rebase rather than clobbering it.
-            git pull --rebase origin main
-            git push origin HEAD:main
+            bash scripts/push-main.sh   # fetch, rebase, push; retried on a lost race or conflict
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

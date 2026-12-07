@@ -20,6 +20,12 @@ name: Pipeline watchdog (self-heal stale feeds)
 # reason gets a second, independent chance to self-heal every 6 hours, and if
 # it still can't (tier-outflows, cex-wallets — no credential-free/session-free
 # fallback exists for either), a GitHub issue records exactly that.
+#
+# Never red for one feed (owner rule 2026-12-04): a self-heal that fails, a guard
+# that refuses, a consistency refusal or a lost push is written to the nightly
+# status record (data/nightly-status/<UTC day>.ndjson, scripts/nightly-status.js)
+# together with every feed still stale after the self-heal; whatever did heal is
+# still committed. The job goes red only when that record cannot be pushed.
 
 on:
   schedule:
@@ -121,18 +127,35 @@ jobs:
           ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
           ENV_PASSPHRASE: ${{ secrets.ENV_PASSPHRASE }}
         run: |
+          S="node scripts/nightly-status.js run"
           # Non-fatal for the same reason refresh-holders.yml makes it
           # non-fatal: it is the heaviest RPC consumer here and the first
           # casualty of an Alchemy monthly-capacity limit, and losing it should
           # cost one day of staking freshness, not the entire self-heal.
-          HD_JOB_ID=staker-balances node scripts/pull-staker-balances.js || echo "staker balances failed — continuing with the last committed funding-wallets.json"
-          HD_JOB_ID=holders node scripts/pull-holders-rpc.js
-          HD_JOB_ID=holders node scripts/pull-cex-wallets.js
-          node scripts/generate-holders-lite.js
-          node scripts/generate-holders-history.js
-          node scripts/generate-holder-transitions.js
-          node scripts/reconcile-supply.js
-          node scripts/append-treasury-history.js
+          HD_JOB_ID=staker-balances $S --feed staker-balances --label "Watchdog - staker balances (continuing with the last committed funding-wallets.json)" -- node scripts/pull-staker-balances.js
+          # The snapshot chain: any failure skips the treasury append and discards the half-written snapshot (next steps).
+          $S --feed holders-snapshot --label "Watchdog - holders self-heal failed (holders snapshot still stale)" --skip-env HD_SKIP_SNAPSHOT -- bash -ec '
+            HD_JOB_ID=holders node scripts/pull-holders-rpc.js
+            HD_JOB_ID=holders node scripts/pull-cex-wallets.js
+            node scripts/generate-holders-lite.js
+            node scripts/generate-holders-history.js
+            node scripts/generate-holder-transitions.js
+            node scripts/reconcile-supply.js
+          '
+
+      - name: Self-heal treasury history (if the snapshot healed)
+        # Same guard as the nightly: a refused row is recorded (feed treasury), the snapshot still commits, and
+        # HD_TREASURY_REFUSED=1 keeps the consistency check from comparing the older treasury row (it blocked
+        # the watchdog's TEL self-heal 2026-12-02..04).
+        if: steps.decide.outputs.holders == 'true' && env.HD_SKIP_SNAPSHOT != '1'
+        run: node scripts/nightly-status.js run --feed treasury --label "Watchdog - treasury history row refused (treasury-history.json not updated)" --skip-env HD_TREASURY_REFUSED -- node scripts/append-treasury-history.js
+
+      - name: Discard a failed holders self-heal
+        if: steps.decide.outputs.holders == 'true' && env.HD_SKIP_SNAPSHOT == '1'
+        # Only the snapshot chain's own outputs: the staker pull before it keeps funding-wallets.json and the staker balances.
+        # A failed workflow-paths.js or an empty list is recorded as a failure and sets HD_SKIP_COMMIT, which skips the commit that
+        # would otherwise publish the half-written snapshot; the step itself never fails the job.
+        run: node scripts/nightly-status.js run --feed holders-snapshot --label "Watchdog - discarding the failed holders self-heal failed (self-heal not committed)" --skip-env HD_SKIP_COMMIT -- bash -ec 'FILES=$(node scripts/workflow-paths.js files --keep-missing public/data/tel-holders.json public/data/tel-holders.d public/data/tel-holders-previous.json public/data/tel-holders-previous.d public/data/holders-summary.json public/data/holders-history.json public/data/cex-wallets.json public/data/cex-flows.json public/data/cex-balance-history.json public/data/holders-lite.json public/data/holders-checkpoint.json public/data/chain-status.json public/data/holder-transitions.json public/data/holders-ever-checkpoint.json public/data/supply-reconciliation.json public/data/treasury-history.json public/data/classification-changelog.json public/data/date-blocks.json data/holders-asof-blocks.json); test -n "$FILES"; bash scripts/discard-paths.sh $FILES'
 
       # --- Exchange flows: the ENV_PASSPHRASE-only cached-replay path, not the
       # 10-block-capped eth_getLogs scanner (scan-exchange-flows.js) — see
@@ -143,8 +166,10 @@ jobs:
         env:
           ENV_PASSPHRASE: ${{ secrets.ENV_PASSPHRASE }}
         run: |
-          HD_JOB_ID=exchange-flows RPC_PREFER_PUBLIC=0 node scripts/extend-transfer-caches.js
-          node scripts/append-exchange-flows-from-cache.js
+          node scripts/nightly-status.js run --feed exchange-flows --label "Watchdog - exchange-flow self-heal failed (exchange flows still stale)" -- bash -ec '
+            HD_JOB_ID=exchange-flows RPC_PREFER_PUBLIC=0 node scripts/extend-transfer-caches.js
+            node scripts/append-exchange-flows-from-cache.js
+          '
 
       # --- Missing dates: the same driver the dedicated "Fill holders-history
       # gaps" workflow runs. Redundancy on the same 6-hourly cadence as every
@@ -156,20 +181,19 @@ jobs:
         env:
           ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
           ENV_PASSPHRASE: ${{ secrets.ENV_PASSPHRASE }}
-        run: HD_JOB_ID=history-gaps node scripts/fill-history-gaps.js
+        run: HD_JOB_ID=history-gaps node scripts/nightly-status.js run --feed history-gaps --label "Watchdog - holders-history gap fill failed" -- node scripts/fill-history-gaps.js
 
       - name: Re-sync served classification changelog
         if: steps.decide.outputs.holders == 'true' || steps.decide.outputs.flows == 'true' || steps.decide.outputs.gaps == 'true'
-        run: node scripts/sync-classification-changelog.js
+        run: node scripts/nightly-status.js run --feed watchdog-self-heal --label "Watchdog - classification changelog sync crashed (self-heal not committed)" --skip-env HD_SKIP_COMMIT -- node scripts/sync-classification-changelog.js
 
       - name: Check cross-feed consistency
         if: steps.decide.outputs.holders == 'true' || steps.decide.outputs.flows == 'true' || steps.decide.outputs.gaps == 'true'
         # Refuses to commit a self-heal that left feeds disagreeing with each
         # other — same gate the primary workflow runs, same reasoning: shape
-        # validation alone would pass a self-contradicting dataset.
-        run: |
-          node scripts/validate-outputs.js
-          node scripts/check-feed-consistency.js
+        # validation alone would pass a self-contradicting dataset. A refusal skips the
+        # commit (HD_SKIP_COMMIT) and is recorded with the check's FAIL lines.
+        run: node scripts/nightly-status.js run --feed watchdog-self-heal --label "Watchdog - cross-feed consistency refused the self-heal (not committed)" --skip-env HD_SKIP_COMMIT -- bash -c 'node scripts/validate-outputs.js && node scripts/check-feed-consistency.js'
 
       - name: Configure git user
         if: steps.decide.outputs.holders == 'true' || steps.decide.outputs.flows == 'true' || steps.decide.outputs.gaps == 'true'
@@ -183,7 +207,7 @@ jobs:
           git config user.name "github-actions[bot]"
 
       - name: Commit self-heal changes
-        if: steps.decide.outputs.holders == 'true' || steps.decide.outputs.flows == 'true' || steps.decide.outputs.gaps == 'true'
+        if: (steps.decide.outputs.holders == 'true' || steps.decide.outputs.flows == 'true' || steps.decide.outputs.gaps == 'true') && env.HD_SKIP_COMMIT != '1'
         run: |
           FILES_TO_CHECK=$(node scripts/workflow-paths.js files public/data/funding-wallets.json public/data/tel-holders.json public/data/holders-summary.json public/data/holders-history.json public/data/cex-wallets.json public/data/cex-flows.json public/data/cex-balance-history.json public/data/holders-lite.json public/data/holders-checkpoint.json public/data/chain-status.json public/data/holder-transitions.json public/data/holders-ever-checkpoint.json public/data/supply-reconciliation.json public/data/treasury-history.json public/data/classification-changelog.json public/data/exchange-flow-history.json public/data/exchange-flow-checkpoint.json public/data/date-blocks.json)
 
@@ -196,12 +220,14 @@ jobs:
           else
             git commit -m "Pipeline watchdog: self-heal stale feed(s)"
             git checkout -- .
-            git fetch origin main
-            git rebase origin/main
-            git push origin HEAD:main
+            # Same retrying push as every other writer (it used to be a bare fetch/rebase/push).
+            bash scripts/push-main.sh
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUSH_MAIN_SOFT: '1'
+          PUSH_MAIN_FEED: watchdog-self-heal
+          PUSH_MAIN_LABEL: Watchdog self-heal commit
 
       - name: Re-check pipeline health after self-heal
         id: health_after
@@ -209,6 +235,8 @@ jobs:
         run: node scripts/pipeline-health.js --all --json > /tmp/health-after.json || true
 
       - name: File or update an issue for anything still stale
+        id: stale_issue
+        continue-on-error: true
         # Fires whenever health_after still shows a problem — including the
         # "unfixable" case (tier-outflows, cex-wallets) where no self-heal was
         # even attempted above. This is the durable version of "trigger a note
@@ -242,6 +270,15 @@ jobs:
                 "clear the block.",
             ].join("\n");
 
+            // Every feed still stale goes into the nightly status record too (relayed from data/nightly-status/).
+            const { execFileSync } = require("node:child_process");
+            for (const r of stale) {
+              const age = r.ageMs != null ? `, ${(r.ageMs / 3600000).toFixed(1)}h old` : "";
+              try {
+                execFileSync("node", ["scripts/nightly-status.js", "record", "--feed", `stale:${r.project}/${r.file}`, "--label", `[${r.project}] ${r.label} still stale after the watchdog`, "--message", `${r.status}${age}`], { stdio: "inherit" });
+              } catch (e) { core.warning(`could not record ${r.project}/${r.file}: ${e.message}`); }
+            }
+
             const { data: existing } = await github.rest.issues.listForRepo({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -263,6 +300,8 @@ jobs:
         run: node scripts/write-pipeline-status.js --all --no-write --json > /tmp/nightly-status.json || true
 
       - name: File or update an issue for nightly job problems
+        id: nightly_issue
+        continue-on-error: true
         uses: actions/github-script@v7
         with:
           script: |
@@ -286,6 +325,8 @@ jobs:
             else await github.rest.issues.create({ owner, repo, title, body, labels: ["pipeline-stale"] });
 
       - name: Detect data workflows that never started (billing block)
+        id: billing
+        continue-on-error: true
         # An account-level Actions block ("recent account payments have failed")
         # fails every job in seconds with ZERO completed steps and no logs
         # (2026-10-13..25: nothing alerted). A data workflow's latest scheduled
@@ -336,7 +377,74 @@ jobs:
             } else {
               await github.rest.issues.create({ owner, repo, title, body, labels: ["pipeline-failure"] });
             }
-            core.setFailed(`${dead.length} data workflow(s) did not start: ${dead.map((r) => r.name).join(", ")}`);
+            // Recorded, not failed: this job runs, so Actions works now; the issue and the record carry it.
+            require("node:child_process").execFileSync("node", ["scripts/nightly-status.js", "record", "--feed", "actions-startup", "--label", "Data workflows did not start (Actions billing/startup block?)", "--message", dead.map((r) => `${r.name} (${r.event}, ${r.created_at}) ${r.html_url}`).join("\n")], { stdio: "inherit" });
+
+      - name: List parked nightly branches and build the nightly problems report
+        id: nightly_problems
+        # Reader of data/nightly-status/<UTC day>.ndjson (every job's run record, pushed to main) and of the
+        # nightly-unpushed/* branches push-main.sh parks when it gives up on a push. Writes the issue JSON,
+        # or an empty file when the day is clean.
+        if: always()
+        continue-on-error: true
+        # bash -e -o pipefail: a failed ls-remote fails the step (recorded through continue-on-error).
+        shell: bash
+        run: |
+          git ls-remote --heads origin 'nightly-unpushed/*' | sed 's#.*refs/heads/##' > /tmp/nightly-parked.txt
+          # Written to a temp file and moved only on success: a crashed report must not leave an empty file that reads as "clean".
+          rm -f /tmp/nightly-problems-issue.json
+          node scripts/nightly-status.js report --issue --parked /tmp/nightly-parked.txt > /tmp/nightly-problems-issue.tmp
+          mv /tmp/nightly-problems-issue.tmp /tmp/nightly-problems-issue.json
+
+      - name: File or update the issue for nightly pipeline problems
+        id: nightly_problems_issue
+        # Only when the report step succeeded: otherwise "no file" would be read as a clean day and close a real issue.
+        if: always() && steps.nightly_problems.outcome == 'success'
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const { pathToFileURL } = require("url");
+            const { issueAction } = await import(pathToFileURL(`${process.cwd()}/scripts/lib/nightlyStatus.js`).href);
+            let text = "";
+            try { text = fs.readFileSync("/tmp/nightly-problems-issue.json", "utf8").trim(); } catch { return; }
+            const issue = text ? JSON.parse(text) : null;
+            const { owner, repo } = context.repo;
+            const title = issue?.title ?? "Nightly pipeline problems";
+            const existing = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: "open", labels: "pipeline-stale", per_page: 100 });
+            const match = existing.find((i) => i.title === title);
+            let open = null;
+            if (match) {
+              const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: match.number, per_page: 100 });
+              open = { number: match.number, bodies: [match.body, ...comments.map((c) => c.body)] };
+            }
+            const action = issueAction({ issue, open });
+            if (action.kind === "create") await github.rest.issues.create({ owner, repo, title: action.title, body: action.body, labels: ["pipeline-stale"] });
+            else if (action.kind === "comment") await github.rest.issues.createComment({ owner, repo, issue_number: action.number, body: action.body });
+            else if (action.kind === "close") {
+              await github.rest.issues.createComment({ owner, repo, issue_number: action.number, body: action.body });
+              await github.rest.issues.update({ owner, repo, issue_number: action.number, state: "closed" });
+            }
+
+      - name: Record watchdog step crashes
+        if: always()
+        env:
+          OUTCOME_STALE_ISSUE: ${{ steps.stale_issue.outcome }}
+          OUTCOME_NIGHTLY_ISSUE: ${{ steps.nightly_issue.outcome }}
+          OUTCOME_BILLING: ${{ steps.billing.outcome }}
+          OUTCOME_PROBLEMS: ${{ steps.nightly_problems.outcome }}
+          OUTCOME_PROBLEMS_ISSUE: ${{ steps.nightly_problems_issue.outcome }}
+        run: |
+          node scripts/nightly-status.js outcome --feed watchdog-stale-issue --severity warn --outcome "$OUTCOME_STALE_ISSUE" --label "Watchdog - stale-feed issue step crashed (stale feeds may be missing from this record)"
+          node scripts/nightly-status.js outcome --feed watchdog-nightly-issue --severity warn --outcome "$OUTCOME_NIGHTLY_ISSUE" --label "Watchdog - nightly job issue step crashed"
+          node scripts/nightly-status.js outcome --feed watchdog-billing --severity warn --outcome "$OUTCOME_BILLING" --label "Watchdog - billing-block detector crashed"
+          node scripts/nightly-status.js outcome --feed watchdog-nightly-problems --severity warn --outcome "$OUTCOME_PROBLEMS" --label "Watchdog - nightly problems report crashed (parked nights and recorded problems may be missing from the issue)"
+          node scripts/nightly-status.js outcome --feed watchdog-nightly-problems-issue --severity warn --outcome "$OUTCOME_PROBLEMS_ISSUE" --label "Watchdog - nightly problems issue step crashed"
+
+      - name: Publish nightly status
+        if: always()
+        run: node scripts/nightly-status.js publish --workflow pipeline-watchdog --job watchdog --project "$HD_PROJECT"
 
       - name: Notify on job failure
         if: failure()

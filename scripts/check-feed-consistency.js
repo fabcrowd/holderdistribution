@@ -37,6 +37,7 @@ import { projectSizing } from "./lib/projectSizing.js";
 import { checkCexFlowsWindow } from "./lib/feedAlignment.js";
 import { resolveChainVm, vmUsesNativeAsset } from "./lib/chainVms.js";
 import { readSnapshot } from "./lib/snapshotIo.js";
+import { rowForSnapshot } from "./lib/feedRows.js";
 
 // `--all`: once per registered project; fail if any project fails.
 if (process.argv.includes("--all")) {
@@ -125,8 +126,11 @@ const main = async () => {
   // it; the gap fill rebuilds that day's settled row. Compare history only when
   // the snapshot is one a row is written from.
   const snapshotUnpinned = (summary?.asOf?.unpinned ?? holders?.asOf?.unpinned ?? []).length > 0;
-  const histLast = snapshotUnpinned ? null : lastEntry(history);
+  const snapshotDay = summary?.asOf?.date ?? holders?.asOf?.date ?? null;
+  const histPick = snapshotUnpinned ? { row: null, note: null } : rowForSnapshot(history, snapshotDay);
+  const histLast = histPick.row;
   if (snapshotUnpinned) checks.push(`holders-history not compared: snapshot is unpinned (${(summary?.asOf?.unpinned ?? holders?.asOf?.unpinned).join(", ")}), no row written this run`);
+  if (histPick.note) checks.push(`holders-history not compared: ${histPick.note}`);
   agree("retail balance", [
     ["supply-reconciliation.categories.retail", supply?.categories?.retail],
     ["holders-lite.views.combined", lite?.views?.combined?.metrics?.totalBalance],
@@ -149,8 +153,16 @@ const main = async () => {
   // Same unpinned rule as (1): the newest treasury row is a settled day, while an
   // unpinned run reads head, so any treasury or council move since then would
   // read as a false mismatch.
-  const tLast = snapshotUnpinned ? null : lastEntry(treasury);
-  if (snapshotUnpinned) {
+  // HD_TREASURY_REFUSED=1: append-treasury-history.js refused today's row this run (its guard, e.g. a
+  // labelled wallet vanished) and the refusal is in the nightly status record. The newest row is then an
+  // older day by design; comparing it with today's pie would block every OTHER feed of the project
+  // (TEL 2026-12-01..04). The treasury feed itself stays unwritten and is reported, never compared stale.
+  const treasuryRefused = process.env.HD_TREASURY_REFUSED === "1";
+  if (treasuryRefused) checks.push(`treasury-history not compared: today's treasury row was refused this run (reported in the nightly status record); newest row ${lastEntry(treasury)?.date ?? "(none)"}`);
+  const tPick = snapshotUnpinned || treasuryRefused ? { row: null, note: null } : rowForSnapshot(treasury, snapshotDay);
+  if (tPick.note) checks.push(`treasury-history not compared: ${tPick.note}`);
+  const tLast = tPick.row;
+  if (snapshotUnpinned && !treasuryRefused) {
     checks.push(`treasury-history not compared: snapshot is unpinned (${(summary?.asOf?.unpinned ?? holders?.asOf?.unpinned).join(", ")}), newest row is a settled day`);
     // No row is written while unpinned and nothing else repairs treasury, so the
     // skip must not hide a feed that stopped advancing: the last fully settled

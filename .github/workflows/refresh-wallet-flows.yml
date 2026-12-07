@@ -10,8 +10,10 @@ name: Refresh gated wallet-flows report (optional)
 # public, so Actions minutes are free and there is no minutes budget to fit.
 #
 # The generators keep the previous report on any error and exit 0, so the last
-# step checks the report with check-go-live.js: a missing or stale report turns
-# that project's job red. fail-fast is off, so other projects still run.
+# step checks the report with check-go-live.js. A missing or stale report, a failed
+# generator or a push that loses every retry is written to the nightly status record
+# (data/nightly-status/<UTC day>.ndjson, scripts/nightly-status.js) instead of turning
+# the job red (owner rule 2026-12-04); whatever was generated still commits.
 # It does not trigger a Netlify build (netlify.toml ignores git pushes); with
 # LIVE_DATA_GITHUB_TOKEN set in Netlify, the gate serves the new file within an hour.
 #
@@ -99,12 +101,15 @@ jobs:
         env:
           RPC_PREFER_PUBLIC: '1'
           WALLET_FLOWS_MAX_MS: '2400000'
-        run: node scripts/generate-wallet-flows.js
+        continue-on-error: true
+        run: node scripts/nightly-status.js run --feed wallet-flows-evm --label "Wallet-flows EVM report failed (previous report kept)" -- node scripts/generate-wallet-flows.js
       - name: Generate Solana report (keeps previous file on failure)
         env:
           SOLANA_RPC_0: ${{ secrets.SOLANA_RPC_0 }}
           SOLANA_RPC_1: ${{ secrets.SOLANA_RPC_1 }}
-        run: node scripts/generate-wallet-flows-solana.js
+        id: solana
+        continue-on-error: true
+        run: node scripts/nightly-status.js run --feed wallet-flows-solana --label "Wallet-flows Solana report failed (previous report kept)" -- node scripts/generate-wallet-flows-solana.js
       - name: Generate Hedera report (keeps previous file on failure)
         id: hedera
         # A Hedera project's flows come from the public mirror node (no key). The step budget stays under the step timeout.
@@ -112,16 +117,21 @@ jobs:
         timeout-minutes: 55
         env:
           HEDERA_WALLET_FLOWS_MAX_MS: '2400000'
-        run: node scripts/generate-wallet-flows-hedera.js
-      - name: Record RPC usage
         continue-on-error: true
-        run: node scripts/summarize-run-metrics.js
+        run: node scripts/nightly-status.js run --feed wallet-flows-hedera --label "Wallet-flows Hedera report failed (state saved, report not rebuilt)" -- node scripts/generate-wallet-flows-hedera.js
+      - name: Record RPC usage
+        id: usage
+        continue-on-error: true
+        run: node scripts/nightly-status.js run --feed rpc-usage --severity warn --label "Monthly RPC budget exceeded or usage summary crashed" -- node scripts/summarize-run-metrics.js
       - name: Commit if changed
         # Also after a killed EVM step: the per-segment state it already saved is what the next run resumes from.
         # A step that hits timeout-minutes is reported as failure or cancelled depending on the runner: accept both.
         if: ${{ success() || steps.evm.outcome == 'failure' || steps.evm.outcome == 'cancelled' || steps.hedera.outcome == 'failure' || steps.hedera.outcome == 'cancelled' }}
         env:
           PARTIAL: ${{ steps.evm.outputs.partial == 'true' || steps.hedera.outputs.partial == 'true' || steps.hedera.outcome == 'failure' || steps.hedera.outcome == 'cancelled' }}
+          PUSH_MAIN_SOFT: '1'
+          PUSH_MAIN_FEED: wallet-flows-commit
+          PUSH_MAIN_LABEL: Wallet-flows commit
         run: |
           git config user.email "action@github.com"
           git config user.name "github-actions[bot]"
@@ -145,11 +155,12 @@ jobs:
           if [ "$PARTIAL" = "true" ]; then MSG="Advance wallet-flows scan state (partial) [skip netlify]"; else MSG="Refresh gated wallet-flows report [skip netlify]"; fi
           git commit -m "$MSG"
           git checkout -- .
-          # Retries a lost push race and merges rpc-usage.json counters on the rebase (both runs' counts kept).
+          # Retries a lost push race and merges rpc-usage.json counters on the rebase (both runs' counts kept);
+          # PUSH_MAIN_SOFT: after the last attempt the commit is parked on a branch and the failure recorded.
           bash scripts/push-main.sh
       # A partial run exits 0 with the state committed, so it needs its own staleness signal: it always
-      # warns, and fails the job once the published report is older than go-live's limit (re-dispatch
-      # continues the scan). A project with no report yet (first scan) stays green with the warning.
+      # warns and records "wallet-flows" in the nightly status (severity fail once the published report is
+      # older than go-live's limit: re-dispatch continues the scan). It never turns the job red.
       - name: Flag partial run
         if: ${{ !cancelled() && (steps.evm.outputs.partial == 'true' || steps.hedera.outputs.partial == 'true' || steps.hedera.outcome == 'failure' || steps.hedera.outcome == 'cancelled') }}
         run: |
@@ -158,22 +169,46 @@ jobs:
           echo "The scan is still catching up and the report was not rebuilt. Scan state is committed; re-dispatch this workflow to continue." >> "$GITHUB_STEP_SUMMARY"
           node --input-type=module <<'EOF'
           import fs from "node:fs";
+          import { execFileSync } from "node:child_process";
           import { MAX_REPORT_AGE_HOURS } from "./scripts/lib/goLive.js";
+          const record = (severity, message) => execFileSync("node", ["scripts/nightly-status.js", "record", "--feed", "wallet-flows", "--severity", severity, "--label", "Wallet-flows report not rebuilt (scan still catching up)", "--message", message], { stdio: "inherit" });
           const MS_PER_HOUR = 3_600_000;
           const file = `${process.env.HD_WORK_DIR}/forensics/wallet-flows.json`;
           if (!fs.existsSync(file)) {
             console.log("No published report yet: first scan, staying green.");
+            record("warn", "first scan, no report published yet");
             process.exit(0);
           }
           const ageHours = (Date.now() - Date.parse(JSON.parse(fs.readFileSync(file, "utf8")).generated)) / MS_PER_HOUR;
           if (ageHours <= MAX_REPORT_AGE_HOURS) {
             console.log(`Published report is ${Math.round(ageHours)}h old (limit ${MAX_REPORT_AGE_HOURS}h).`);
+            record("warn", `partial run; the published report is ${Math.round(ageHours)}h old (limit ${MAX_REPORT_AGE_HOURS}h)`);
             process.exit(0);
           }
           const age = Number.isFinite(ageHours) ? `${Math.round(ageHours)}h old` : "of unknown age";
-          console.log(`::error title=wallet-flows stale::${process.env.HD_PROJECT_SLUG} report is ${age} (limit ${MAX_REPORT_AGE_HOURS}h) and the scan is still partial: re-dispatch this workflow.`);
-          process.exit(1);
+          // Recorded, not red (owner rule 2026-12-04): the relayed record says to re-dispatch.
+          record("fail", `${process.env.HD_PROJECT_SLUG} report is ${age} (limit ${MAX_REPORT_AGE_HOURS}h) and the scan is still partial: re-dispatch this workflow`);
+          process.exit(0);
           EOF
       - name: Verify report
+        id: verify
         if: steps.evm.outputs.partial != 'true' && steps.hedera.outputs.partial != 'true'
-        run: node scripts/check-go-live.js --project "$HD_PROJECT_SLUG" --section wallet-flows
+        continue-on-error: true
+        run: node scripts/nightly-status.js run --feed wallet-flows-verify --label "Wallet-flows go-live check failed (report missing or stale)" -- node scripts/check-go-live.js --project "$HD_PROJECT_SLUG" --section wallet-flows
+      - name: Record step outcomes (timeouts and crashes the wrapper could not see)
+        if: always()
+        env:
+          OUTCOME_EVM: ${{ steps.evm.outcome }}
+          OUTCOME_SOLANA: ${{ steps.solana.outcome }}
+          OUTCOME_HEDERA: ${{ steps.hedera.outcome }}
+          OUTCOME_USAGE: ${{ steps.usage.outcome }}
+          OUTCOME_VERIFY: ${{ steps.verify.outcome }}
+        run: |
+          node scripts/nightly-status.js outcome --feed wallet-flows-evm --outcome "$OUTCOME_EVM" --label "Wallet-flows EVM report"
+          node scripts/nightly-status.js outcome --feed wallet-flows-solana --outcome "$OUTCOME_SOLANA" --label "Wallet-flows Solana report"
+          node scripts/nightly-status.js outcome --feed wallet-flows-hedera --outcome "$OUTCOME_HEDERA" --label "Wallet-flows Hedera report"
+          node scripts/nightly-status.js outcome --feed rpc-usage --severity warn --outcome "$OUTCOME_USAGE" --label "RPC usage summary"
+          node scripts/nightly-status.js outcome --feed wallet-flows-verify --outcome "$OUTCOME_VERIFY" --label "Wallet-flows go-live check"
+      - name: Publish nightly status
+        if: always()
+        run: node scripts/nightly-status.js publish --workflow refresh-wallet-flows --job wallet-flows --project "${{ matrix.slug }}"
