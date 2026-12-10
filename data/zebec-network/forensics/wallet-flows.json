@@ -1,9 +1,9 @@
 {
  "version": 1,
- "generated": "2026-12-09T00:37:43.367Z",
+ "generated": "2026-12-10T04:52:47.747Z",
  "generator": "scripts/generate-wallet-flows-solana.js",
  "project": "zebec-network",
- "priceUsd": 0.00133937,
+ "priceUsd": 0.00133567,
  "priceSource": "CoinGecko simple/price (zebec-network)",
  "chains": [
   "solana"
@@ -17,14 +17,14 @@
  ],
  "distribution": {
   "totalSupply": 100000000000,
-  "counted": 99998765834,
+  "counted": 99998750703,
   "classes": [
    {
     "key": "treasury",
     "label": "Treasury",
     "group": "telcoin",
     "tel": 12831774852,
-    "share": 0.12831933219571118
+    "share": 0.12831935161196817
    },
    {
     "key": "association",
@@ -38,7 +38,7 @@
     "label": "Team & holdings",
     "group": "telcoin",
     "tel": 402871096,
-    "share": 0.004028760685319467
+    "share": 0.004028761294919373
    },
    {
     "key": "escrow",
@@ -51,22 +51,22 @@
     "key": "staking",
     "label": "Staking",
     "group": "locked",
-    "tel": 16579282,
-    "share": 0.00016579486817991018
+    "tel": 16206558,
+    "share": 0.00016206760447408098
    },
    {
     "key": "cex",
     "label": "Centralised exchanges",
     "group": "market",
-    "tel": 44000964026,
-    "share": 0.4400150707821887
+    "tel": 44041874392,
+    "share": 0.44042424613082143
    },
    {
     "key": "dex",
     "label": "DEX pools",
     "group": "market",
-    "tel": 108581074,
-    "share": 0.0010858241422340026
+    "tel": 109904313,
+    "share": 0.001099056859422299
    },
    {
     "key": "bots",
@@ -86,8 +86,8 @@
     "key": "retail",
     "label": "Retail & unlabelled holders",
     "group": "retail",
-    "tel": 42637995502,
-    "share": 0.4263852173263667
+    "tel": 42596119491,
+    "share": 0.42596651649839473
    }
   ],
   "movedFromRetail": [],
@@ -111,7 +111,7 @@
   },
   "90d": {
    "total": 1438999,
-   "usd": 1927,
+   "usd": 1922,
    "byVenue": {
     "DEX": 1438999
    }
@@ -146,7 +146,7 @@
     "30d": 0,
     "90d": 1438999
    },
-   "sellVenueUsd90d": 1927,
+   "sellVenueUsd90d": 1922,
    "sampleTxs": [
     "https://solscan.io/tx/f2Fhii1xNZjzpaMWQZWRF9WVLgzGb8CNwk1ePyxbMVXYiiPZLcxv8ZLoiogr2ESvm9oR1Px2nMux9UCc1gitDkm",
     "https://solscan.io/tx/f2Fhii1xNZjzpaMWQZWRF9WVLgzGb8CNwk1ePyxbMVXYiiPZLcxv8ZLoiogr2ESvm9oR1Px2nMux9UCc1gitDkm",
@@ -169,7 +169,7 @@
    "balanceDetail": {
     "solana": 7000217587
    },
-   "balanceUsd": 9375881,
+   "balanceUsd": 9349981,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -202,7 +202,7 @@
    "balanceDetail": {
     "solana": 5500000100
    },
-   "balanceUsd": 7366535,
+   "balanceUsd": 7346185,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -233,73 +233,7 @@
    "balanceDetail": {
     "solana": 399920762
    },
-   "balanceUsd": 535642,
-   "outflows": {
-    "24h": {},
-    "72h": {},
-    "30d": {},
-    "90d": {}
-   },
-   "sellVenue": {
-    "24h": 0,
-    "72h": 0,
-    "30d": 0,
-    "90d": 0
-   },
-   "sellVenueUsd90d": 0,
-   "sampleTxs": [],
-   "verdict": "inactive (no outflows in window)"
-  },
-  {
-   "label": "Treasury multisig vault 71Lx",
-   "group": "Treasury",
-   "entityClass": "treasury",
-   "source": "https://solscan.io/account/71LxiE4PvxdZxLmtGcoKAJEWKofPqYw5Wdn6PSpXHodV",
-   "confidence": "medium",
-   "address": "71LxiE4PvxdZxLmtGcoKAJEWKofPqYw5Wdn6PSpXHodV",
-   "chains": [
-    "solana"
-   ],
-   "balance": 223300464,
-   "balanceDetail": {
-    "solana": 223300464
-   },
-   "balanceUsd": 299082,
-   "outflows": {
-    "24h": {},
-    "72h": {},
-    "30d": {
-     "internal": 115000000
-    },
-    "90d": {
-     "internal": 970300000
-    }
-   },
-   "sellVenue": {
-    "24h": 0,
-    "72h": 0,
-    "30d": 0,
-    "90d": 0
-   },
-   "sellVenueUsd90d": 0,
-   "sampleTxs": [],
-   "verdict": "internal / treasury moves"
-  },
-  {
-   "label": "Buyback treasury (candidate)",
-   "group": "Treasury",
-   "entityClass": "treasury",
-   "source": "config/projects/zebec-network.json",
-   "confidence": "low",
-   "address": "EkXEg6de172aoLvr7w86YzQ2rf5oEFD3iUt8uQsLQuQW",
-   "chains": [
-    "solana"
-   ],
-   "balance": 108256701,
-   "balanceDetail": {
-    "solana": 108256701
-   },
-   "balanceUsd": 144996,
+   "balanceUsd": 534162,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -326,11 +260,11 @@
    "chains": [
     "solana"
    ],
-   "balance": 2947666,
+   "balance": 132947666,
    "balanceDetail": {
-    "solana": 2947666
+    "solana": 132947666
    },
-   "balanceUsd": 3948,
+   "balanceUsd": 177574,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -340,6 +274,76 @@
     "90d": {
      "unlabelled": 487753003,
      "internal": 1438999
+    }
+   },
+   "sellVenue": {
+    "24h": 0,
+    "72h": 0,
+    "30d": 0,
+    "90d": 0
+   },
+   "sellVenueUsd90d": 0,
+   "sampleTxs": [],
+   "verdict": "internal / treasury moves"
+  },
+  {
+   "label": "Buyback treasury (candidate)",
+   "group": "Treasury",
+   "entityClass": "treasury",
+   "source": "config/projects/zebec-network.json",
+   "confidence": "low",
+   "address": "EkXEg6de172aoLvr7w86YzQ2rf5oEFD3iUt8uQsLQuQW",
+   "chains": [
+    "solana"
+   ],
+   "balance": 108256701,
+   "balanceDetail": {
+    "solana": 108256701
+   },
+   "balanceUsd": 144595,
+   "outflows": {
+    "24h": {},
+    "72h": {},
+    "30d": {},
+    "90d": {}
+   },
+   "sellVenue": {
+    "24h": 0,
+    "72h": 0,
+    "30d": 0,
+    "90d": 0
+   },
+   "sellVenueUsd90d": 0,
+   "sampleTxs": [],
+   "verdict": "inactive (no outflows in window)"
+  },
+  {
+   "label": "Treasury multisig vault 71Lx",
+   "group": "Treasury",
+   "entityClass": "treasury",
+   "source": "https://solscan.io/account/71LxiE4PvxdZxLmtGcoKAJEWKofPqYw5Wdn6PSpXHodV",
+   "confidence": "medium",
+   "address": "71LxiE4PvxdZxLmtGcoKAJEWKofPqYw5Wdn6PSpXHodV",
+   "chains": [
+    "solana"
+   ],
+   "balance": 93300464,
+   "balanceDetail": {
+    "solana": 93300464
+   },
+   "balanceUsd": 124619,
+   "outflows": {
+    "24h": {
+     "internal": 130000000
+    },
+    "72h": {
+     "internal": 130000000
+    },
+    "30d": {
+     "internal": 245000000
+    },
+    "90d": {
+     "internal": 1100300000
     }
    },
    "sellVenue": {
@@ -595,7 +599,7 @@
   "window": "90d",
   "totals": {
    "received": 1301103003.056033,
-   "receivedUsd": 1742658.3292031588,
+   "receivedUsd": 1737844.2480918514,
    "byKind": {
     "internal": 355883941.474,
     "unlabelled": 872723608.345599,
@@ -610,7 +614,7 @@
     "label": "Team ops and admin wallet",
     "dest": "GXD2FnXi718y9tPUd6CW1CW6khZ14DGtQc5cBpYkjm5J",
     "received": 353000000,
-    "receivedUsd": 472797.61000000004,
+    "receivedUsd": 471491.51,
     "t": "2026-10-04T02:57:18.000Z",
     "status": "done",
     "onward": [
@@ -647,7 +651,7 @@
     "label": "Team signer EsDV",
     "dest": "DoBTtiH3q4WC1R4h1bywhELzxWEYXqep6FzmJgvH65tR",
     "received": 166650100,
-    "receivedUsd": 223206.144437,
+    "receivedUsd": 222589.539067,
     "t": "2026-09-30T05:15:14.000Z",
     "status": "done",
     "onward": [
@@ -860,7 +864,7 @@
     "label": "Team signer EsDV",
     "dest": "23c1Ryrg4yxJytMGEebDTqNTeyrd5yZ1kNXkMbxpGTWT",
     "received": 166649900.065168,
-    "receivedUsd": 223205.87665028407,
+    "receivedUsd": 222589.27202004293,
     "t": "2026-09-30T05:15:36.000Z",
     "status": "done",
     "onward": [
@@ -1194,7 +1198,7 @@
     "label": "Team signer EsDV",
     "dest": "DU7NxvumXU8RYmzWadPHeMbNVcC8sx9mhsEfGu5Ye73E",
     "received": 102001000,
-    "receivedUsd": 136617.07937000002,
+    "receivedUsd": 136239.67567,
     "t": "2026-09-12T04:26:43.000Z",
     "status": "done",
     "onward": [
@@ -1297,7 +1301,7 @@
     "label": "Team signer EsDV",
     "dest": "DP5U1C6TdwbdcQVwXPFCopFL3y3zba2PWB68jsCqrU3S",
     "received": 101999000,
-    "receivedUsd": 136614.40063000002,
+    "receivedUsd": 136237.00433,
     "t": "2026-09-12T04:27:00.000Z",
     "status": "done",
     "onward": [
@@ -1334,7 +1338,7 @@
     "label": "Team signer EsDV",
     "dest": "AHrdAPnnPbUW2MeYiddAwmd8J4zmzNbcKiYzYfK3kqaY",
     "received": 85100000,
-    "receivedUsd": 113980.387,
+    "receivedUsd": 113665.51699999999,
     "t": "2026-11-02T07:45:04.000Z",
     "status": "done",
     "onward": [
@@ -1415,7 +1419,7 @@
     "label": "Team signer EsDV",
     "dest": "96V8SYZaMbxXZjn1EEFvHt7yCY47RX75BgnHrwwA4Fs9",
     "received": 43400000.103105,
-    "receivedUsd": 58128.65813809575,
+    "receivedUsd": 57968.078137714256,
     "t": "2026-11-05T11:57:23.000Z",
     "status": "done",
     "onward": [
@@ -1463,7 +1467,7 @@
     "label": "Team ops and admin wallet",
     "dest": "AC9Ja4o8pW5K8r6TieYWGDTrYqCULju71Ae6XBZA2Xx8",
     "received": 36113941.923,
-    "receivedUsd": 48369.93039340851,
+    "receivedUsd": 48236.30880829341,
     "t": "2026-10-31T16:35:57.000Z",
     "status": "done",
     "onward": [
@@ -1566,7 +1570,7 @@
     "label": "Team signer EsDV",
     "dest": "A52sCEWY161FJAXg9LVu8LhfRomgiXa7SxMcJWyf4vyh",
     "received": 34000100,
-    "receivedUsd": 45538.713937,
+    "receivedUsd": 45412.913566999996,
     "t": "2026-11-23T01:35:09.000Z",
     "status": "done",
     "onward": [
@@ -1603,7 +1607,7 @@
     "label": "Team signer EsDV",
     "dest": "DJ6EfAJp4ZrwRV54PF3cxE8zSmM15KQUEyQ2hzFTeeN2",
     "received": 33999900,
-    "receivedUsd": 45538.446063,
+    "receivedUsd": 45412.646433,
     "t": "2026-11-23T01:35:21.000Z",
     "status": "done",
     "onward": [
@@ -1640,7 +1644,7 @@
     "label": "Team signer EsDV",
     "dest": "5xbbnZfxcTgBHifKoNW7jvBRFvpvQ4HMDcnjuYssTHKp",
     "received": 31250100,
-    "receivedUsd": 41855.446437000006,
+    "receivedUsd": 41739.821067,
     "t": "2026-10-04T02:06:47.000Z",
     "status": "done",
     "onward": [
@@ -1821,7 +1825,7 @@
     "label": "Team signer EsDV",
     "dest": "7usY1E3SZwscrGpjqinDjJLiHor6nVCi3TLfnZZXUMB8",
     "received": 31249900,
-    "receivedUsd": 41855.178563,
+    "receivedUsd": 41739.553932999996,
     "t": "2026-10-04T02:07:03.000Z",
     "status": "done",
     "onward": [
@@ -1924,7 +1928,7 @@
     "label": "Team ops and admin wallet",
     "dest": "8HdkaVkh7QbpXrXmHUiWDQ7FfdHQ5LFehjZUS21mE9uh",
     "received": 29760696.77,
-    "receivedUsd": 39860.584432834905,
+    "receivedUsd": 39750.4698547859,
     "t": "2026-09-23T02:16:08.000Z",
     "status": "done",
     "onward": [],
@@ -1936,7 +1940,7 @@
     "label": "Team signer EsDV",
     "dest": "DeTnsKVZcCn3anZC4wJZCmpWeJefVS1nLixsqL75AC6Y",
     "received": 17000000,
-    "receivedUsd": 22769.29,
+    "receivedUsd": 22706.39,
     "t": "2026-11-24T03:12:31.000Z",
     "status": "done",
     "onward": [
@@ -1962,7 +1966,7 @@
     "label": "Team ops and admin wallet",
     "dest": "D9sdqZtSGfYV1gs6jCpQ7Ax3SnP6rxDChjm7qQYkpHVz",
     "received": 10553119.34,
-    "receivedUsd": 14134.531450415801,
+    "receivedUsd": 14095.4849088578,
     "t": "2026-11-20T01:54:07.000Z",
     "status": "done",
     "onward": [
@@ -1999,7 +2003,7 @@
     "label": "Team ops and admin wallet",
     "dest": "9acGHNrdibvN4tsqWhS5uQDeU2dzvXCr23TYKWYoAj2j",
     "received": 8894469.422317,
-    "receivedUsd": 11912.98551016872,
+    "receivedUsd": 11880.075973306148,
     "t": "2026-12-04T11:43:57.000Z",
     "status": "open",
     "onward": [
@@ -2191,7 +2195,7 @@
     "label": "Team ops and admin wallet",
     "dest": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
     "received": 7697729.471516,
-    "receivedUsd": 10310.107922264386,
+    "receivedUsd": 10281.626323219776,
     "t": "2026-12-01T21:01:33.000Z",
     "status": "done",
     "onward": [
@@ -2273,7 +2277,7 @@
     "label": "Team ops and admin wallet",
     "dest": "7CSAwmJhTMqncxMxoFdxoYHLSYhN3fqw9Je2iMPbt2vB",
     "received": 7500000,
-    "receivedUsd": 10045.275000000001,
+    "receivedUsd": 10017.525,
     "t": "2026-12-04T06:21:34.000Z",
     "status": "done",
     "onward": [
@@ -2333,7 +2337,7 @@
     "label": "Team ops and admin wallet",
     "dest": "3uWEqNcNgUY8FpjPsH43Xq4prcyKAXhamo1amgy1trUw",
     "received": 7471211.096711,
-    "receivedUsd": 10006.716006601813,
+    "receivedUsd": 9979.072525543981,
     "t": "2026-12-01T20:59:23.000Z",
     "status": "done",
     "onward": [
@@ -2436,7 +2440,7 @@
     "label": "Team ops and admin wallet",
     "dest": "43ovzPyqFgXyLCT9EgN3Lyw8xEHo3daLN95FniR2k7va",
     "received": 5823653.184,
-    "receivedUsd": 7800.026365054081,
+    "receivedUsd": 7778.47884827328,
     "t": "2026-11-02T05:28:05.000Z",
     "status": "done",
     "onward": [
@@ -2485,7 +2489,7 @@
     "label": "Team ops and admin wallet",
     "dest": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
     "received": 3921237.556333,
-    "receivedUsd": 5251.98794582573,
+    "receivedUsd": 5237.479366867297,
     "t": "2026-12-01T21:03:58.000Z",
     "status": "done",
     "onward": [
@@ -2655,7 +2659,7 @@
     "label": "Team ops and admin wallet",
     "dest": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
     "received": 3854265.908563,
-    "receivedUsd": 5162.288129952026,
+    "receivedUsd": 5148.027346090343,
     "t": "2026-12-01T21:03:27.000Z",
     "status": "done",
     "onward": [
@@ -2857,7 +2861,7 @@
     "label": "Team ops and admin wallet",
     "dest": "6PN6NCxYbrHj1Aiw49S3FVXnRj3B5FXEdAteE5wPbkKQ",
     "received": 3436346.432698,
-    "receivedUsd": 4602.539321562721,
+    "receivedUsd": 4589.824839761738,
     "t": "2026-12-02T06:15:23.000Z",
     "status": "done",
     "onward": [
@@ -2994,7 +2998,7 @@
     "label": "Team ops and admin wallet",
     "dest": "4h9huCdnPHHeUyFxBcEYRoYCr8cR9wnaPfHiv46T2VX7",
     "received": 2771676.89219,
-    "receivedUsd": 3712.3008790925205,
+    "receivedUsd": 3702.045674591417,
     "t": "2026-10-03T01:29:46.000Z",
     "status": "done",
     "onward": [
@@ -3075,7 +3079,7 @@
     "label": "Team ops and admin wallet",
     "dest": "AqUuUe114vG8Q7UCQumkJLXPthZT44HQaU5MScinD1wk",
     "received": 2570982.54246,
-    "receivedUsd": 3443.4968878946506,
+    "receivedUsd": 3433.9842524875485,
     "t": "2026-12-01T21:05:12.000Z",
     "status": "done",
     "onward": [
