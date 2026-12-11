@@ -3,7 +3,7 @@
  "slug": "tel",
  "name": "Telcoin",
  "ticker": "TEL",
- "generated": "2026-12-10T17:40:52.000Z",
+ "generated": "2026-12-11T18:37:44.000Z",
  "windows": [
   "24h",
   "72h",
@@ -119,87 +119,38 @@
   "ethereum": {
    "status": "ok",
    "provider": "public-rpc",
-   "fromBlock": 26593501,
-   "head": 26601357,
+   "fromBlock": 26601358,
+   "head": 26608815,
    "wallets": 12,
-   "transfers": 1,
+   "transfers": 0,
    "botTransfers": 0,
    "receipts": 0,
-   "headTime": "2026-12-10T17:40:52.000Z"
+   "headTime": "2026-12-11T18:37:44.000Z"
   },
   "polygon": {
    "status": "ok",
    "provider": "public-rpc",
-   "fromBlock": 98749593,
-   "head": 98812632,
+   "fromBlock": 98812633,
+   "head": 98872506,
    "wallets": 20,
-   "transfers": 26,
+   "transfers": 0,
    "botTransfers": 0,
-   "receipts": 1,
-   "headTime": "2026-12-10T17:40:52.000Z"
+   "receipts": 0,
+   "headTime": "2026-12-11T18:37:44.000Z"
   },
   "base": {
    "status": "ok",
    "provider": "public-rpc",
-   "fromBlock": 68197889,
-   "head": 68670775,
+   "fromBlock": 68670776,
+   "head": 69119767,
    "wallets": 5,
    "transfers": 0,
    "botTransfers": 0,
    "receipts": 0,
-   "headTime": "2026-12-10T17:40:52.000Z"
+   "headTime": "2026-12-11T18:37:44.000Z"
   }
  },
- "crossCheck": [
-  {
-   "chain": "ethereum",
-   "status": "checked",
-   "fromBlock": 26593501,
-   "toBlock": 26601357,
-   "rows": [
-    {
-     "address": "0x067173cf1a20e1f7a952d3abd15537d86a239924",
-     "alchemy": 0,
-     "etherscan": 0
-    },
-    {
-     "address": "0xcf6994abe437e67b331cd2513f47773cd91244d2",
-     "alchemy": 0,
-     "etherscan": 0
-    },
-    {
-     "address": "0x2580ccb2be946ad98effa7f4b76148bed319011c",
-     "alchemy": 0,
-     "etherscan": 0
-    }
-   ],
-   "mismatches": 0
-  },
-  {
-   "chain": "polygon",
-   "status": "checked",
-   "fromBlock": 98749593,
-   "toBlock": 98812632,
-   "rows": [
-    {
-     "address": "0x17fcc1f337fd68ff831017684798d08cbd424143",
-     "alchemy": 0,
-     "etherscan": 0
-    },
-    {
-     "address": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
-     "alchemy": 12,
-     "etherscan": 12
-    },
-    {
-     "address": "0x11cb903d2f797d4410fd5e65ba9aa641a0741fc3",
-     "alchemy": 0,
-     "etherscan": 0
-    }
-   ],
-   "mismatches": 0
-  }
- ],
+ "crossCheck": null,
  "botCluster": {
   "label": "Polygon 10-wallet ParaSwap sell bot (cluster)",
   "chain": "polygon",
@@ -259,9 +210,9 @@
     "devShare": 65411849
    },
    "90d": {
-    "sold": 1997348949,
-    "sales": 17026,
-    "devShare": 690042965
+    "sold": 1930831614,
+    "sales": 16514,
+    "devShare": 667062594
    }
   },
   "recentSales": [
@@ -919,81 +870,37 @@
  },
  "byWindow": {
   "24h": {
-   "from": "2026-12-09T17:40:52.000Z",
-   "to": "2026-12-10T17:40:52.000Z",
+   "from": "2026-12-10T18:37:44.000Z",
+   "to": "2026-12-11T18:37:44.000Z",
    "devSold": {
-    "dex": 10000000,
+    "dex": 0,
     "cex": 0,
     "botDevShare": 0,
-    "total": 10000000
+    "total": 0
    },
-   "sellCount": 12,
+   "sellCount": 0,
    "botSaleCount": 0,
    "botSold": 0,
-   "sellDays": 1,
+   "sellDays": 0,
    "internal": {
-    "count": 1,
-    "amount": 100000000
+    "count": 0,
+    "amount": 0
    },
-   "received": 161031090,
+   "received": 0,
    "payments": {
     "stableOut": 0,
     "stableOutCount": 0,
-    "stableIn": 19359,
-    "stableInCount": 12,
+    "stableIn": 0,
+    "stableInCount": 0,
     "bySymbol": {},
     "topStableRecipients": [],
-    "topTokenDestinations": [
-     {
-      "address": "0x2703e00cae30a7707e4d18c38f8cb6a4a40c2703",
-      "label": null,
-      "asset": "token",
-      "symbol": "TEL (legacy)",
-      "type": "transfer_out",
-      "count": 1,
-      "amount": 161031090,
-      "lastHash": "0xcf1dc0a8f9db168a324588e2f8735a8e06607f99da8bbb20128f005649db06d2",
-      "lastTime": 1796909077
-     },
-     {
-      "address": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
-      "label": "CoW Protocol settlement",
-      "asset": "token",
-      "symbol": "TEL (legacy)",
-      "type": "dex_sell",
-      "count": 12,
-      "amount": 10000000,
-      "lastHash": "0xedc79487f3bd790713d3dad935ac9ba003810371412d394895742466e95a770e",
-      "lastTime": 1796912829
-     }
-    ]
+    "topTokenDestinations": []
    },
-   "byType": {
-    "dex_sell": {
-     "count": 12,
-     "amount": 10000000
-    },
-    "stable_in": {
-     "count": 12,
-     "amount": 19359
-    },
-    "transfer_out": {
-     "count": 1,
-     "amount": 161031090
-    },
-    "receive": {
-     "count": 1,
-     "amount": 161031090
-    },
-    "internal_shuffle": {
-     "count": 1,
-     "amount": 100000000
-    }
-   }
+   "byType": {}
   },
   "72h": {
-   "from": "2026-12-07T17:40:52.000Z",
-   "to": "2026-12-10T17:40:52.000Z",
+   "from": "2026-12-08T18:37:44.000Z",
+   "to": "2026-12-11T18:37:44.000Z",
    "devSold": {
     "dex": 10000000,
     "cex": 0,
@@ -1065,8 +972,8 @@
    }
   },
   "30d": {
-   "from": "2026-11-10T17:40:52.000Z",
-   "to": "2026-12-10T17:40:52.000Z",
+   "from": "2026-11-11T18:37:44.000Z",
+   "to": "2026-12-11T18:37:44.000Z",
    "devSold": {
     "dex": 111388889,
     "cex": 0,
@@ -1296,18 +1203,18 @@
    }
   },
   "90d": {
-   "from": "2026-09-11T17:40:52.000Z",
-   "to": "2026-12-10T17:40:52.000Z",
+   "from": "2026-09-12T18:37:44.000Z",
+   "to": "2026-12-11T18:37:44.000Z",
    "devSold": {
     "dex": 275662630,
     "cex": 357611064,
-    "botDevShare": 690042965,
-    "total": 1323316659
+    "botDevShare": 667062594,
+    "total": 1300336289
    },
    "sellCount": 1089,
-   "botSaleCount": 17026,
-   "botSold": 1997348949,
-   "sellDays": 63,
+   "botSaleCount": 16514,
+   "botSold": 1930831614,
+   "sellDays": 62,
    "internal": {
     "count": 18,
     "amount": 1542544077
@@ -1593,11 +1500,7 @@
  },
  "headlines": {
   "24h": [
-   "Developer wallets sold 10.0M TEL in the last 24h: 10.0M on DEXs.",
-   "Selling happened on 1 of 1 day (12 direct sale/deposit transactions).",
-   "They received $19.4k in stablecoins (12 transfers).",
-   "Largest TEL destination: 0x2703e00cae30a7707e4d18c38f8cb6a4a40c2703 (161.0M TEL, 1 transfer).",
-   "1 internal shuffle between developer wallets (100.0M TEL) are noted but not counted as selling."
+   "No developer selling found in the last 24h."
   ],
   "72h": [
    "Developer wallets sold 10.0M TEL in the last 72h: 10.0M on DEXs.",
@@ -1615,8 +1518,8 @@
    "3 internal shuffles between developer wallets (235.7M TEL) are noted but not counted as selling."
   ],
   "90d": [
-   "Developer wallets sold 1.32B TEL in the last 90d: 275.7M on DEXs, 357.6M sent to exchanges, 690.0M via the bot cluster (developer-funded 35% of its 2.00B sold).",
-   "Selling happened on 63 of 90 days (1089 direct sale/deposit transactions, 17026 bot sales).",
+   "Developer wallets sold 1.30B TEL in the last 90d: 275.7M on DEXs, 357.6M sent to exchanges, 667.1M via the bot cluster (developer-funded 35% of its 1.93B sold).",
+   "Selling happened on 62 of 90 days (1089 direct sale/deposit transactions, 16514 bot sales).",
    "They paid out $351.1k in stablecoins (29 payments); the largest recipient was 0x10f7835f827d6cf035115e10c50a853d7fb2d2ec ($179.1k).",
    "They received $462.2k in stablecoins (1141 transfers).",
    "Largest TEL destination: 0x75f06ecea02afbb44ce66c3d9c63374b9224849c (757.9M TEL, 2 transfers).",
@@ -1672,10 +1575,10 @@
    "confidence": "medium",
    "windows": {
     "24h": {
-     "sold": 10000000,
+     "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 24
+     "txs": 0
     },
     "72h": {
      "sold": 10000000,
@@ -2087,7 +1990,7 @@
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 2
+     "txs": 0
     },
     "72h": {
      "sold": 0,
@@ -2535,8 +2438,8 @@
     "24h": {
      "sold": 0,
      "stableOut": 0,
-     "internal": 1,
-     "txs": 1
+     "internal": 0,
+     "txs": 0
     },
     "72h": {
      "sold": 0,
@@ -2599,25 +2502,6 @@
   }
  ],
  "daily": [
-  {
-   "date": "2026-09-12",
-   "devSold": 21575063,
-   "botSold": 62449632,
-   "botDevShare": 21575063,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 0,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
   {
    "date": "2026-09-13",
    "devSold": 20551336,
@@ -4308,6 +4192,25 @@
    "stableIn": 19359,
    "stableOut": 0,
    "stableInternal": 0
+  },
+  {
+   "date": "2026-12-11",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
   }
  ],
  "patterns": [
@@ -4315,19 +4218,19 @@
    "kind": "fixed_size",
    "wallet": "bot-cluster",
    "walletLabel": "Bot cluster",
-   "count": 17026,
-   "typicalAmount": 107259,
+   "count": 16514,
+   "typicalAmount": 106668,
    "range": [
-    74271,
-    175184
+    73930,
+    176370
    ],
-   "description": "The bot cluster made 17026 sales, 80% of them between 74.3k and 175.2k TEL: the narrow, repeated size of an automated seller.",
+   "description": "The bot cluster made 16514 sales, 80% of them between 73.9k and 176.4k TEL: the narrow, repeated size of an automated seller.",
    "sampleHashes": [
-    "0x4c7c39e109cfb988c7a07b4a532572b9747ec0b76055cbdf5dfbb9b215f52b22",
-    "0xcc07022edd68bbc25bea9dd1146af5a4c1a81fd90685d7c572bdedeac90c7875",
-    "0xdbb011330ad9cf1fdc528840f76d48e86df6bfc0d5c465e3beb34fb13809b3a2",
-    "0xa31856de668c7bdc0f9613b2a0f3bf2b46e46bf24130c1fe557a33c13c005386",
-    "0xf2e0c6fa0382021f41e025895a6b11150eac954a5fdf6bd655796e23ee389f26"
+    "0x6973850717136858a01c5819e8066a298b8e7346768f28efb87ccd4d2d7ad644",
+    "0xc2e5c13adfa8bbd69346631ea9f87b5ab25f5be55e1d612f2125b11a63cf3875",
+    "0x1c54b6a96cf08d4a92e57f3afb70b505d76447b8cb6957c803b6b14a280dc6aa",
+    "0xde8feb5eb585a04aee3e31bfb75333634d177df694735628f322af7e9e19600b",
+    "0x2a6a2ec41c6f407dea9a95fd56e2b33fd0dc57407fb2019af6190519f3426e03"
    ]
   },
   {
