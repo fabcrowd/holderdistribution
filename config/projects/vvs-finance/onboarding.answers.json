@@ -1,0 +1,182 @@
+{
+  "version": "onboarding-answers/1",
+  "address": "0x2d03bece6747adc00e1a131bba1469c15fd11e03",
+  "chain": "cronos",
+  "slug": "vvs-finance",
+  "name": "VVS Finance",
+  "ticker": "VVS",
+  "include": [],
+  "historyStart": "forward-only",
+  "staking": {
+    "decision": "contracts",
+    "evidence": "VVS docs list xVVS staking (https://docs.vvs.finance/earn/xvvs-staking.md) and the Craftsman main staking/mine contract (https://docs.vvs.finance/docs/smart-contracts-and-security/main-staking-mine-craftsman-contract.md); Craftsman poolInfo(0).lpToken is VVS; neither emits StakeChanged, so custody-only. Balances verified on evm.cronos.org 2026-12-13.",
+    "contracts": [
+      {
+        "chain": "cronos",
+        "address": "0x7fe4db9063b7dd7ba55313b9c258070bed2c143a",
+        "kind": "custody-only",
+        "label": "xVVS (VVSBar)"
+      },
+      {
+        "chain": "cronos",
+        "address": "0xdccd6455ae04b03d785f12196b492b18129564bc",
+        "kind": "custody-only",
+        "label": "Craftsman (VVS staking pool and emissions)"
+      },
+      {
+        "chain": "cronos",
+        "address": "0x990e9683e6ba5079cdb235838856029a50dad84c",
+        "kind": "custody-only",
+        "label": "VVSBoost"
+      }
+    ]
+  },
+  "wallets": [
+    {
+      "chain": "cronos",
+      "address": "0x025322f210e6a7546c3f080325edbe692b25c1ea",
+      "label": "Team Vesting",
+      "class": "team",
+      "source": "https://docs.vvs.finance/docs/smart-contracts-and-security.md",
+      "confidence": "high"
+    },
+    {
+      "chain": "cronos",
+      "address": "0x6a2d178585806de5a2e5e7f9acfce44680637284",
+      "label": "Workbench (BENCH; pays Craftsman rewards)",
+      "class": "reward-vault",
+      "source": "https://docs.vvs.finance/docs/smart-contracts-and-security.md and Craftsman Withdraw payout transactions",
+      "confidence": "medium"
+    },
+    {
+      "chain": "cronos",
+      "address": "0xe09f3b486c6d45cf7017d5d45dfb3ab35f8a51b8",
+      "label": "Swap Fee Collector Treasury",
+      "class": "treasury",
+      "source": "https://docs.vvs.finance/docs/smart-contracts-and-security.md",
+      "confidence": "high"
+    },
+    {
+      "chain": "cronos",
+      "address": "0xc51e0426a90cef83192164e7127c19d4388a5213",
+      "label": "Mine Fee Collector Treasury",
+      "class": "treasury",
+      "source": "https://docs.vvs.finance/docs/smart-contracts-and-security.md",
+      "confidence": "high"
+    },
+    {
+      "chain": "cronos",
+      "address": "0x0e375f30e9294b95940591b4c461513d69533a1c",
+      "label": "Team airdrop wallet",
+      "class": "team",
+      "source": "https://docs.vvs.finance/docs/smart-contracts-and-security.md",
+      "confidence": "high"
+    },
+    {
+      "chain": "cronos",
+      "address": "0x7603a736c0c80255d707384363058417a909d800",
+      "label": "Community allocation",
+      "class": "treasury",
+      "source": "first funded by the docs Community Wallet 0x109d9ff4ea659830e34f27d02a0fb87e263a38a2 (explorer.cronos.com)",
+      "confidence": "medium"
+    },
+    {
+      "chain": "cronos",
+      "address": "0x2ff98e59890167738ff427b483a3c7b70b960d43",
+      "label": "Network Security allocation",
+      "class": "treasury",
+      "source": "first funded by the docs Network Security wallet 0x852f898a3cddaa9dcd585bf83a7c94c934fb4e49 (explorer.cronos.com)",
+      "confidence": "medium"
+    },
+    {
+      "chain": "cronos",
+      "address": "0x57d3de87af03cf9e54853103bc0476bceab5a77f",
+      "label": "Ecosystem Development allocation",
+      "class": "treasury",
+      "source": "first funded by the docs Ecosystem Development wallet 0x8dabf9760b96bdf44b6fe369969713d23123792a (explorer.cronos.com)",
+      "confidence": "medium"
+    },
+    {
+      "chain": "cronos",
+      "address": "0xb2ba511a2290516c586c5731d9391f1fc52ba699",
+      "label": "Trade and Referrer incentives allocation",
+      "class": "treasury",
+      "source": "first funded by the docs Trade and Referrers Incentives wallet 0xee6f7c2b4bfb1fd5b413a55a1fc0b4f6dd492edc (explorer.cronos.com)",
+      "confidence": "medium"
+    }
+  ],
+  "dex": {
+    "decision": "pools",
+    "evidence": "GeckoTerminal https://api.geckoterminal.com/api/v2/networks/cro/tokens/0x2d03bece6747adc00e1a131bba1469c15fd11e03/pools and DexScreener: top 5 by liquidity plus the three pools in the top 30 holders (explorer.cronos.com)",
+    "pools": [
+      {
+        "chain": "cronos",
+        "address": "0xbf62c67ea509e86f07c8c69d0286c0636c50270b",
+        "label": "VVS/WCRO (VVS V2)",
+        "source": "https://dexscreener.com/cronos/0xbf62c67ea509e86f07c8c69d0286c0636c50270b"
+      },
+      {
+        "chain": "cronos",
+        "address": "0x814920d1b8007207db6cb5a2dd92bf0b082bdba1",
+        "label": "VVS/USDC",
+        "source": "https://dexscreener.com/cronos/0x814920d1b8007207db6cb5a2dd92bf0b082bdba1"
+      },
+      {
+        "chain": "cronos",
+        "address": "0xfc07bf38408e4326f99dec96ba94f1e28af68842",
+        "label": "VVS/CORGIAI",
+        "source": "https://dexscreener.com/cronos/0xfc07bf38408e4326f99dec96ba94f1e28af68842"
+      },
+      {
+        "chain": "cronos",
+        "address": "0x280acad550b2d3ba63c8cbff51b503ea41a1c61b",
+        "label": "VVS/USDT",
+        "source": "https://dexscreener.com/cronos/0x280acad550b2d3ba63c8cbff51b503ea41a1c61b"
+      },
+      {
+        "chain": "cronos",
+        "address": "0x9f3fbe804dc0c9c7a1e62db3f17b4e9234eba5eb",
+        "label": "VVS/BARA",
+        "source": "https://dexscreener.com/cronos/0x9f3fbe804dc0c9c7a1e62db3f17b4e9234eba5eb"
+      },
+      {
+        "chain": "cronos",
+        "address": "0x861a978dc3c8183ce245a888f32e4eedd595aaa0",
+        "label": "VVS/AGENTFUN",
+        "source": "https://dexscreener.com/cronos/0x861a978dc3c8183ce245a888f32e4eedd595aaa0"
+      },
+      {
+        "chain": "cronos",
+        "address": "0x9d96706f31f520cb2404a3d2ad1a932b61a85acf",
+        "label": "VVS/WCRO (VVS V3 0.3%)",
+        "source": "https://dexscreener.com/cronos/0x9d96706f31f520cb2404a3d2ad1a932b61a85acf"
+      },
+      {
+        "chain": "cronos",
+        "address": "0x34d1856ed8bbc20fa7b29776ad273fd8b22967be",
+        "label": "VNO/VVS",
+        "source": "https://dexscreener.com/cronos/0x34d1856ed8bbc20fa7b29776ad273fd8b22967be"
+      }
+    ]
+  },
+  "cex": {
+    "decision": "none-known",
+    "evidence": "CoinGecko markets list Crypto.com Exchange (VVS/USD); no exchange wallet on Cronos is labelled on explorer.cronos.com or appears in the top 30 holders; Cronos has no Dune spellbook CEX model. Not exhaustive.",
+    "wallets": [],
+    "rejected": []
+  },
+  "largeHolders": [
+    {
+      "chain": "cronos",
+      "address": "0x8995909dc0960fc9c75b6031d683124a4016825b",
+      "decision": "unknown",
+      "note": "4.76% of supply; 4-year-old wallet with over 10k transactions holding 69M CRO; first funded by 0xea01e309146551a67366fe9943E9Ed83Ae564057; identity not established"
+    },
+    {
+      "chain": "cronos",
+      "address": "0x069e536d2429172e402a8c0ddce822fc60a3677f",
+      "decision": "unknown",
+      "note": "1.31% of supply; over 10k transactions; first funded by 0x26FEF63E96191ccE2f40B4CF79426f881550B0Eb; identity not established"
+    }
+  ]
+}

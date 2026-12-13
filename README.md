@@ -4,7 +4,7 @@ On-chain holder analytics for multiple tokens — holder distribution and tiers,
 breakdown, exchange flows, staking and historical growth — published at
 [holderdistribution.com](https://holderdistribution.com) under the **Holder Distribution** brand.
 Registered projects (see `config/projects.json`): **TEL** (Telcoin; Ethereum, Polygon, Base),
-**ZBCN** (Zebec Network; Solana), **ONDO** (Ondo; Ethereum) and **HBAR** (Hedera; native coin; listed since 2026-11-15). The site is the product; each
+**ZBCN** (Zebec Network; Solana), **ONDO** (Ondo; Ethereum), **HBAR** (Hedera; native coin; listed since 2026-11-15) and **VVS** (VVS Finance; Cronos; onboarding since 2026-12-13, forward-only). The site is the product; each
 project is a page at `/<slug>`, and none is special in the app.
 ZBCN history starts at 2026-10-25; there is no backfill yet.
 
@@ -71,7 +71,7 @@ public/tokens/                     token images (per-token marks)
 **Config and data**
 ```
 config/projects.json               token registry (source of truth)
-config/projects/<slug>.json        per-token config (tel.json, zebec-network.json, ondo.json, hedera.json)
+config/projects/<slug>.json        per-token config (tel.json, zebec-network.json, ondo.json, hedera.json, vvs-finance.json)
 config/*.json                      shared classification: cex-wallets, dex-contracts, exclusions, chains, holder-tiers; explorer-profiles (site explorer link rules per chain family)
 public/data/                       generated feeds served to the browser: TEL at the root, others in public/data/<slug>/
 data/                              pipeline caches and checkpoints (not served); data/forensics/ = gated wallet flows
@@ -382,6 +382,7 @@ that already cost a run or a PR.
   through `live-data.mjs` without a deploy.
 
 ## Recent work
+- **2026-12-13: VVS Finance (VVS, Cronos) is registered (#244, scaffold; first coin on a new EVM chain).** `config/projects.json` entry (`onboarding: true`), `config/projects/vvs-finance.json` and `config/projects/vvs-finance/` from `tasks/onboard-vvs-finance.answers.json`: forward-only (a backfill from 2021 on the free Cronos RPC would take far more than one run), 9 project wallets (team vesting, reward vault, 7 treasury and allocation wallets; every address checked on evm.cronos.org), 3 custody-only staking contracts (xVVS, Craftsman, VVSBoost), 8 DEX pools, CEX `none-known` (`pipeline.cexSource: none`), 2 unidentified holders above 1% marked `unknown`. The Ethereum copy is left out (bridged secondary). `verify` is red at `check:feeds` until the onboarding run writes the first feeds.
 - **2026-12-13: Cosmos flow feeds (phase 6b of chain adapters; #243).** `vm: cosmos` now passes the whole onboarding runner and the nightly: config validation by field ownership (`VM_CHAIN_FIELDS`, `CHAIN_FIELD_CHECKS`, `VM_REQUIRED_CHAIN_FIELDS` in `chainVms.js`, no vm names in `projects.js`), a block clock (`lib/cosmos/clock.js`, first height at or after a UTC instant, gallop plus bisect, about 35 reads), the exchange-flow scan `scripts/scan-cosmos-flows.js` (capability `eventFlowScan`, `HD_CAP_EVENT_FLOW_SCAN`; the LCD tx search per labelled account and day, exact gross in and out, checked against a balance diff to the base unit), the wallet-flows report `scripts/generate-wallet-flows-cosmos.js` and the ledger source (`lib/cosmos/senderScan.js`, `ledgerSource.js`, `build-ledger.js` takes it through the adapter's `walletFlows()` door). Shared flow scripts ask `projectFlowKit()` for the vm's kit instead of naming Hedera; `flowFeeds` is true for cosmos. A hex-stored Cosmos chain (Cronos EVM) is refused by the flow scan: its value transfers are EVM transactions, not bank events.
 - **2026-12-13: onboarding scaffold fixes found by the first Cronos coin (#242).** `scripts/lib/onboardAnswers.js` writes `pipeline.cexSource` (`list` or `none`) for a coin on an EVM chain with no Dune spellbook model, so its nightly CEX sync does not exit 1; and every scaffold subtracts `holdings` and `team` from circulating (owner rule 2026-11-12), plus `treasury` when one exists. Two registry-wide tests no longer assume every coin configures its own timeouts or keeps registry order in the holders matrix (it sorts by scan timeout). Existing coins' configs are unchanged.
 - **2026-12-13: a Cosmos SDK chain adapter (#240, phase 6a of chain adapters).** New `scripts/lib/cosmos/` (`vm: cosmos`): LCD client with failover and retry over free endpoints, full holder crawl via `denom_owners` with key paging, height pinning checked on every response (a node that ignores the pin fails over; heights never mix), resumable state validated before reuse, a supply gate (exact when pinned), Cosmos staking positions moved off the pool accounts onto delegators, and bech32 to 0x conversion so Cronos EVM native CRO matches Cronoscan. Presets for `cronos-pos` (Cronos POS) and `cronos` (Cronos EVM native). New capability `flowFeeds` keeps the runner's flow steps on evm, solana and hedera until Phase 6b. `node scripts/cosmos-probe.js --chain <key> --pages 3` probes a chain live. Existing coins unchanged.
