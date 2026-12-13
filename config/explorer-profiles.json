@@ -1,0 +1,38 @@
+{
+  "$comment": "Site explorer link rules per chain family (src/lib/explorerLinks.ts reads this; no vm branches live in code). `defaultVm` is used when a chain's vm is absent or unknown. `chainKey`: a chain with that key and no vm belongs to this family. `root`: the explorer root when the chain sets none; `rootFixed` ignores chain.explorer. `templates` use {root}; {address} / {tx} are filled per link. `keepsIdCase`: ids are never lowercased (base58, 0.0.N). `addressPattern` (checked in file order) picks the family for an address with no chain; `addressFallback` takes any address no pattern matches.",
+  "defaultVm": "evm",
+  "profiles": {
+    "evm": {
+      "root": "",
+      "templates": {
+        "token": "{root}/token/{address}",
+        "address": "{root}/address/{address}",
+        "tx": "{root}/tx/{tx}"
+      },
+      "keepsIdCase": false,
+      "addressPattern": "^0x[0-9a-fA-F]{40}$"
+    },
+    "solana": {
+      "chainKey": "solana",
+      "root": "https://solscan.io",
+      "templates": {
+        "token": "{root}/token/{address}",
+        "address": "{root}/account/{address}",
+        "tx": "{root}/tx/{tx}"
+      },
+      "keepsIdCase": true,
+      "addressFallback": true
+    },
+    "hedera": {
+      "root": "https://hashscan.io/mainnet",
+      "rootFixed": true,
+      "templates": {
+        "token": "{root}/token/{address}",
+        "address": "{root}/account/{address}",
+        "tx": "{root}/transaction/{tx}"
+      },
+      "keepsIdCase": true,
+      "addressPattern": "^\\d+\\.\\d+\\.\\d+$"
+    }
+  }
+}

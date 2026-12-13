@@ -504,8 +504,8 @@ lists a Solana chain. An EVM-only project like TEL never loads it
   for Solana, and the Chain Status card marks the chain "(stale)" when its scan
   is more than 1 h older than the feed. EVM entries stay `{ lastBlock }`.
 - **Explorers:** Solscan by default (`/token/`, `/account/`, `/tx/`).
-  `explorer` or `explorerTemplates` override it (`src/lib/explorerLinks.ts`,
-  mirrored in `chainAdapters.js`).
+  `explorer` or `explorerTemplates` override it. The site reads the per-family rules from
+  `config/explorer-profiles.json` (`src/lib/explorerLinks.ts`, no vm branches); `chainAdapters.js` keeps the pipeline copy, held equal by `src/lib/explorerProfilesDrift.test.ts`.
 - **Scope:** `projectChains()` returns EVM chains only by default, so the
   EVM-only scripts (flows, tier outflows, staking discovery, forensics log
   scans) skip Solana. Only `pull-holders-rpc` asks for every VM
