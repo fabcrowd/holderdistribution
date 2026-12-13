@@ -1,0 +1,87 @@
+{
+  "$comment": "Classification labels for KAVA, scaffolded by scripts/add-project.js. Association wallets from onboarding.answers.json are labelled here (category treasury, evidenceTier owner-supplied); label any other non-retail holder not already in a contracts{} role by hand. See docs/MULTI-TOKEN.md.",
+  "addresses": [
+    "kava1jv65s3grqf6v6jl3dp4t6c9t9rk99cd8m2splc",
+    "kava17xpfvakm2amg962yls6f84z3kell8c5lvvhaa6",
+    "kava1m3h30wlvsf8llruxtpukdvsy0km2kum85yn938",
+    "kava10d07y265gmmuvt4z0w9aw880jnsr700jxh8cq5",
+    "kava1cj7njkw2g9fqx4e768zc75dp9sks8u9znxrf0w",
+    "kava1mfru9azs5nua2wxcd4sq64g5nt7nn4n8s2w8cu",
+    "kava1gggszchqvw2l65my03mak6q5qfhz9cn2g0px29",
+    "kava1wq9ts6l7atfn45ryxrtg4a2gwegsh3xha9e6rp",
+    "kava1a42xtwfzphuuu9mdp0es6633wu5mm8fhm789v3",
+    "kava1w9vxuke5dz6hyza2j932qgmxltnfxwl78u920k"
+  ],
+  "labels": {
+    "kava1jv65s3grqf6v6jl3dp4t6c9t9rk99cd8m2splc": {
+      "category": "treasury",
+      "name": "Community pool and unclaimed rewards (distribution module)",
+      "evidenceTier": "contract-analysis",
+      "confidence": "confirmed",
+      "note": "Module account \"distribution\": address = first 20 bytes of sha256(\"distribution\"), classified by the chain's rules (treasury)."
+    },
+    "kava17xpfvakm2amg962yls6f84z3kell8c5lvvhaa6": {
+      "category": "treasury",
+      "name": "Transaction fees in flight (fee_collector module)",
+      "evidenceTier": "contract-analysis",
+      "confidence": "confirmed",
+      "note": "Module account \"fee_collector\": address = first 20 bytes of sha256(\"fee_collector\"), classified by the chain's rules (treasury)."
+    },
+    "kava1m3h30wlvsf8llruxtpukdvsy0km2kum85yn938": {
+      "category": "treasury",
+      "name": "Minting module account (mint module)",
+      "evidenceTier": "contract-analysis",
+      "confidence": "confirmed",
+      "note": "Module account \"mint\": address = first 20 bytes of sha256(\"mint\"), classified by the chain's rules (treasury)."
+    },
+    "kava10d07y265gmmuvt4z0w9aw880jnsr700jxh8cq5": {
+      "category": "escrow",
+      "name": "Governance proposal deposits (gov module)",
+      "evidenceTier": "contract-analysis",
+      "confidence": "confirmed",
+      "note": "Module account \"gov\": address = first 20 bytes of sha256(\"gov\"), classified by the chain's rules (escrow)."
+    },
+    "kava1cj7njkw2g9fqx4e768zc75dp9sks8u9znxrf0w": {
+      "category": "treasury",
+      "name": "Kava inflation distribution account (kavadist module)",
+      "evidenceTier": "contract-analysis",
+      "confidence": "confirmed",
+      "note": "Module account \"kavadist\": address = first 20 bytes of sha256(\"kavadist\"), classified by the chain's rules (treasury)."
+    },
+    "kava1mfru9azs5nua2wxcd4sq64g5nt7nn4n8s2w8cu": {
+      "category": "escrow",
+      "name": "Kava Swap pool funds (swap module)",
+      "evidenceTier": "contract-analysis",
+      "confidence": "confirmed",
+      "note": "Module account \"swap\": address = first 20 bytes of sha256(\"swap\"), classified by the chain's rules (escrow)."
+    },
+    "kava1gggszchqvw2l65my03mak6q5qfhz9cn2g0px29": {
+      "category": "escrow",
+      "name": "Kava liquid staking funds (liquid module)",
+      "evidenceTier": "contract-analysis",
+      "confidence": "confirmed",
+      "note": "Module account \"liquid\": address = first 20 bytes of sha256(\"liquid\"), classified by the chain's rules (escrow)."
+    },
+    "kava1wq9ts6l7atfn45ryxrtg4a2gwegsh3xha9e6rp": {
+      "category": "escrow",
+      "name": "Kava CDP collateral (cdp module)",
+      "evidenceTier": "contract-analysis",
+      "confidence": "confirmed",
+      "note": "Module account \"cdp\": address = first 20 bytes of sha256(\"cdp\"), classified by the chain's rules (escrow)."
+    },
+    "kava1a42xtwfzphuuu9mdp0es6633wu5mm8fhm789v3": {
+      "category": "escrow",
+      "name": "Kava Hard money market funds (hard module)",
+      "evidenceTier": "contract-analysis",
+      "confidence": "confirmed",
+      "note": "Module account \"hard\": address = first 20 bytes of sha256(\"hard\"), classified by the chain's rules (escrow)."
+    },
+    "kava1w9vxuke5dz6hyza2j932qgmxltnfxwl78u920k": {
+      "category": "escrow",
+      "name": "Kava EVM utility account (evmutil module; backs the EVM ukava conversions)",
+      "evidenceTier": "contract-analysis",
+      "confidence": "confirmed",
+      "note": "Module account \"evmutil\": address = first 20 bytes of sha256(\"evmutil\"), classified by the chain's rules (escrow)."
+    }
+  }
+}

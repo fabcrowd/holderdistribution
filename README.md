@@ -4,7 +4,7 @@ On-chain holder analytics for multiple tokens — holder distribution and tiers,
 breakdown, exchange flows, staking and historical growth — published at
 [holderdistribution.com](https://holderdistribution.com) under the **Holder Distribution** brand.
 Registered projects (see `config/projects.json`): **TEL** (Telcoin; Ethereum, Polygon, Base),
-**ZBCN** (Zebec Network; Solana), **ONDO** (Ondo; Ethereum) and **HBAR** (Hedera; native coin; listed since 2026-11-15). The site is the product; each
+**ZBCN** (Zebec Network; Solana), **ONDO** (Ondo; Ethereum), **HBAR** (Hedera; native coin; listed since 2026-11-15) and **KAVA** (Kava; native Cosmos coin; onboarding since 2026-12-14, forward-only). The site is the product; each
 project is a page at `/<slug>`, and none is special in the app.
 ZBCN history starts at 2026-10-25; there is no backfill yet.
 
@@ -71,7 +71,7 @@ public/tokens/                     token images (per-token marks)
 **Config and data**
 ```
 config/projects.json               token registry (source of truth)
-config/projects/<slug>.json        per-token config (tel.json, zebec-network.json, ondo.json, hedera.json)
+config/projects/<slug>.json        per-token config (tel.json, zebec-network.json, ondo.json, hedera.json, kava.json)
 config/*.json                      shared classification: cex-wallets, dex-contracts, exclusions, chains, holder-tiers; explorer-profiles (site explorer link rules per chain family)
 public/data/                       generated feeds served to the browser: TEL at the root, others in public/data/<slug>/
 data/                              pipeline caches and checkpoints (not served); data/forensics/ = gated wallet flows
@@ -382,6 +382,7 @@ that already cost a run or a PR.
   through `live-data.mjs` without a deploy.
 
 ## Recent work
+- **2026-12-14: Kava (KAVA) is registered (#248, scaffold; first native Cosmos coin).** `npm run onboard -- --coin kava --answers tasks/onboard-kava.answers.json --write` wrote the registry entry (`onboarding: true`), `config/projects/kava.json` and `config/projects/kava/`. Contents: forward-only; staking from the chain's staking module; 10 module accounts classified from the chain; 2 treasury wallets (Kava Origin Foundation, the WAGMI ecosystem fund); 2 KAVA-holding venues as `dex` (the Kava Swap module and the WKAVA contract, stored in bech32); 15 exchange wallets from Mintscan's own tags (Binance, Bybit, Gate, KuCoin, Bitget); and 6 untagged holders above 1% marked `unknown`. `verify` is red at `check:feeds` until the onboarding run writes the first feeds.
 - **2026-12-13: native Cosmos coins through `--coin`, KAVA preset (#247).** One native-coin table, `scripts/lib/nativeChains.js`, replaces the hedera literals, so a new native Cosmos coin is one preset plus one row. Other changes: the `kava` preset (kava_2222-10, `ukava`, 6 decimals, LCDs polkachu/publicnode/lavenderfive); tx search in both the `query` and the repeated `events=` form (SDK 0.47 needs `events=`, 0.46 refuses it), with a one-time switch per URL; module accounts classified from the chain (`lib/cosmos/modules.js`); and `normalizeValidAddress` accepting bech32, without which every Cosmos exclusion was dropped from the non-retail sets. Checks now scope to an onboarding coin: `registryTiers` skips top-tier sizing until tiers are derived, the explorer-link oracle covers only the vms it was written for, `coinNeutralGuard` reserves native chain words, and `check-feed-consistency` reports a missing feed as a FAIL line instead of crashing. The nightly matrix for existing coins is identical.
 - **2026-12-13: Cronos free RPC limits (#245).** `PUBLIC_MAX_LOG_RANGE.cronos` is 2000, the exact cap that evm.cronos.org and rpc.vvs.finance enforce. Both are archive nodes, and the scan spreads its chunks across them. `statedBlockCap` now parses "maximum [from, to] blocks distance: N", so a span that is too wide gets clamped instead of failing. publicnode is left out because it is pruned to about 2.5 days. Measured first-scan cost for VVS: about 56k calls, 18 hours or more, so the scan resumes from its partial checkpoint across runs.
 - **2026-12-13: VVS Finance (VVS, Cronos) is registered (#244, scaffold; first coin on a new EVM chain).** `config/projects.json` entry (`onboarding: true`), `config/projects/vvs-finance.json` and `config/projects/vvs-finance/` from `tasks/onboard-vvs-finance.answers.json`: forward-only (a backfill from 2021 on the free Cronos RPC would take far more than one run), 9 project wallets (team vesting, reward vault, 7 treasury and allocation wallets; every address checked on evm.cronos.org), 3 custody-only staking contracts (xVVS, Craftsman, VVSBoost), 8 DEX pools, CEX `none-known` (`pipeline.cexSource: none`), 2 unidentified holders above 1% marked `unknown`. The Ethereum copy is left out (bridged secondary). `verify` is red at `check:feeds` until the onboarding run writes the first feeds.
