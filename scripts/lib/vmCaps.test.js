@@ -16,26 +16,27 @@ describe("VM_CAPS", () => {
     expect(setOf(vmUsesNativeAsset)).toEqual(["cosmos", "hedera"]);
   });
 
-  it("derives STEP_VMS equal to the old literal, with cosmos in none of the flow or ledger steps until its feeds are built", () => {
+  it("derives STEP_VMS equal to the old literal, and cosmos in every flow, tier and ledger step now that its feeds are built", () => {
     expect(STEP_VMS).toEqual({
       "cex-wallets": ["evm"],
       history: ["evm", "solana"],
-      "exchange-flows": ["evm", "solana", "hedera"],
+      "exchange-flows": ["evm", "solana", "hedera", "cosmos"],
       "treasury-cex-history": ["evm"],
-      "tier-outflows": ["evm", "solana", "hedera"],
-      "wallet-flows": ["evm", "solana", "hedera"],
-      ledger: ["evm", "solana", "hedera"],
+      "tier-outflows": ["evm", "solana", "hedera", "cosmos"],
+      "wallet-flows": ["evm", "solana", "hedera", "cosmos"],
+      ledger: ["evm", "solana", "hedera", "cosmos"],
     });
   });
 
   it("is frozen and gives every vm every field", () => {
     expect(Object.isFrozen(VM_CAPS)).toBe(true);
-    for (const vm of CHAIN_VMS) expect(Object.keys(VM_CAPS[vm]).sort()).toEqual(["blockGapFill", "cexCandidates", "cexHistory", "cexSource", "flowFeeds", "historyBackfill", "liveFlowScan", "mirrorFlowScan", "nativeAsset", "pinsToBlock", "scansForwardFromCheckpoint"]);
+    for (const vm of CHAIN_VMS) expect(Object.keys(VM_CAPS[vm]).sort()).toEqual(["blockGapFill", "cexCandidates", "cexHistory", "cexSource", "eventFlowScan", "flowFeeds", "historyBackfill", "liveFlowScan", "mirrorFlowScan", "nativeAsset", "pinsToBlock", "scansForwardFromCheckpoint"]);
   });
 
   it("maps each nightly capability to the vm the old `requires` named", () => {
     expect(vmsWithCapability("liveFlowScan")).toEqual(["solana"]);
     expect(vmsWithCapability("mirrorFlowScan")).toEqual(["hedera"]);
+    expect(vmsWithCapability("eventFlowScan")).toEqual(["cosmos"]);
     expect(vmsWithCapability("blockGapFill")).toEqual(["evm"]);
     expect(vmsWithCapability("cexCandidates")).toEqual(["evm"]);
     expect(vmsWithCapability("evm")).toEqual([]);
@@ -44,10 +45,11 @@ describe("VM_CAPS", () => {
 
   it("derives HD_CAP_* flags equal to the old HD_SOLANA_FLOWS / HD_HEDERA_FLOWS / HD_HAS_EVM truth table", () => {
     const flags = (vms) => capabilityFlags(vms);
-    expect(flags([])).toEqual({ HD_CAP_LIVE_FLOW_SCAN: "false", HD_CAP_MIRROR_FLOW_SCAN: "false", HD_CAP_BLOCK_GAP_FILL: "false", HD_CAP_CEX_CANDIDATES: "false" });
+    expect(flags([])).toEqual({ HD_CAP_LIVE_FLOW_SCAN: "false", HD_CAP_MIRROR_FLOW_SCAN: "false", HD_CAP_EVENT_FLOW_SCAN: "false", HD_CAP_BLOCK_GAP_FILL: "false", HD_CAP_CEX_CANDIDATES: "false" });
     expect(flags(["evm"])).toMatchObject({ HD_CAP_LIVE_FLOW_SCAN: "false", HD_CAP_MIRROR_FLOW_SCAN: "false", HD_CAP_BLOCK_GAP_FILL: "true", HD_CAP_CEX_CANDIDATES: "true" });
     expect(flags(["solana"])).toMatchObject({ HD_CAP_LIVE_FLOW_SCAN: "true", HD_CAP_MIRROR_FLOW_SCAN: "false", HD_CAP_BLOCK_GAP_FILL: "false" });
     expect(flags(["hedera"])).toMatchObject({ HD_CAP_LIVE_FLOW_SCAN: "false", HD_CAP_MIRROR_FLOW_SCAN: "true", HD_CAP_BLOCK_GAP_FILL: "false" });
+    expect(flags(["cosmos"])).toMatchObject({ HD_CAP_EVENT_FLOW_SCAN: "true", HD_CAP_LIVE_FLOW_SCAN: "false", HD_CAP_MIRROR_FLOW_SCAN: "false", HD_CAP_BLOCK_GAP_FILL: "false" });
     expect(flags(["evm", "solana", "hedera"])).toMatchObject({ HD_CAP_LIVE_FLOW_SCAN: "true", HD_CAP_MIRROR_FLOW_SCAN: "true", HD_CAP_BLOCK_GAP_FILL: "true" });
   });
 

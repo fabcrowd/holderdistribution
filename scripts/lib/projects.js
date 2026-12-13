@@ -18,7 +18,7 @@ import { configureProjectRpc } from "./rpc.js";
 import { isEvmAddress, isSolanaAddress } from "./address.js";
 import { canonicalAddressForVm, isAddressForVm } from "./address.js";
 import { SIZING_KEYS } from "./projectSizing.js";
-import { assertChainVm, VM_CHAIN_FIELDS, vmUsesNativeAsset } from "./chainVms.js";
+import { assertChainVm, CHAIN_FIELD_CHECKS, VM_CHAIN_FIELDS, VM_REQUIRED_CHAIN_FIELDS, VM_REUSED_CHAIN_FIELDS, vmUsesNativeAsset } from "./chainVms.js";
 import { BRIDGE_MODES, CHAIN_VMS, SOLANA_CLUSTERS, defaultExplorerTemplates, resolveChainBridge, resolveChainVm } from "./chainAdapters.js";
 
 // `store` and `site` are refused: data/manifests/store.json and site.json share the directory of the coins' manifests.
@@ -132,15 +132,25 @@ export const ROLE_SUPPLY_CATEGORIES = Object.freeze({
 });
 const TEMPLATE_KINDS = ["token", "address", "tx"];
 
-/** Native-coin chain (vm hedera): `asset` replaces tokens[]; the vm's own fields are checked here. */
+/**
+ * Native-coin chain (a vm with nativeAsset: hedera, cosmos): `asset` replaces tokens[]. The fields the vm owns are
+ * checked by value (CHAIN_FIELD_CHECKS) and the ones it needs must be present (VM_REQUIRED_CHAIN_FIELDS); a field
+ * owned by another vm is rejected by the ownership check in validateProjectConfig.
+ */
 function validateNativeAssetChain(c, where, errors) {
-  if (!vmUsesNativeAsset(resolveChainVm(c))) return;
-  if (c.asset?.kind !== "native") errors.push(`${where}: a hedera chain needs asset: { kind: "native", decimals } (the native coin has no token address)`);
+  const vm = resolveChainVm(c);
+  if (!vmUsesNativeAsset(vm)) return;
+  if (c.asset?.kind !== "native") errors.push(`${where}: a ${vm} chain needs asset: { kind: "native", decimals } (the native coin has no token address)`);
   else if (!(Number.isInteger(c.asset.decimals) && c.asset.decimals >= 0 && c.asset.decimals <= 18)) errors.push(`${where}: asset.decimals must be an integer 0-18`);
   if (Array.isArray(c.tokens) && c.tokens.length > 0) errors.push(`${where}: a native-asset chain takes no tokens[]`);
-  for (const f of EVM_ONLY_CHAIN_FIELDS) if (c[f] !== undefined) errors.push(`${where}: ${f} is EVM-only; remove it from a hedera chain`);
-  if (c.mirrorUrl !== undefined && !(typeof c.mirrorUrl === "string" && /^https:\/\/\S+$/.test(c.mirrorUrl))) errors.push(`${where}: mirrorUrl must be an https URL`);
-  if (c.rangeWidth !== undefined && !(Number.isInteger(c.rangeWidth) && c.rangeWidth > 0)) errors.push(`${where}: rangeWidth must be a positive integer`);
+  const reused = VM_REUSED_CHAIN_FIELDS[vm] ?? [];
+  for (const f of EVM_ONLY_CHAIN_FIELDS) if (c[f] !== undefined && !reused.includes(f)) errors.push(`${where}: ${f} is EVM-only; remove it from a ${vm} chain`);
+  for (const f of reused) if (c[f] !== undefined && !(typeof c[f] === "string" && c[f].trim() !== "")) errors.push(`${where}: ${f} must be a non-empty string on a ${vm} chain`);
+  for (const f of VM_REQUIRED_CHAIN_FIELDS[vm] ?? []) if (c[f] === undefined) errors.push(`${where}: a ${vm} chain needs ${f}`);
+  for (const f of VM_CHAIN_FIELDS[vm] ?? []) {
+    const problem = c[f] === undefined ? null : CHAIN_FIELD_CHECKS[f]?.(c[f]);
+    if (problem) errors.push(`${where}: ${f} ${problem}`);
+  }
   if (c.holderFloorTinybar !== undefined) errors.push(`${where}: holderFloorTinybar was removed by the every-positive-balance rule (owner, 2026-11-14): every account with a positive balance is listed; delete the key`);
 }
 
@@ -183,6 +193,7 @@ export function validateProjectConfig(config) {
     }
     const vm = resolveChainVm(c);
     const tokens = Array.isArray(c.tokens) ? c.tokens : [];
+    const native = CHAIN_VMS.includes(vm) && vmUsesNativeAsset(vm); // an unknown vm is reported above, not thrown here
     if (vm === "solana") {
       for (const f of EVM_ONLY_CHAIN_FIELDS) if (c[f] !== undefined) errors.push(`${where}: ${f} is EVM-only; remove it from a Solana chain`);
       if (c.cluster !== undefined && !SOLANA_CLUSTERS.includes(c.cluster)) {
@@ -199,23 +210,23 @@ export function validateProjectConfig(config) {
       for (const [name, v] of Object.entries(c.contracts ?? {})) {
         if (!isSolanaAddress(v?.address)) errors.push(`${where}: contracts.${name} is not a base58 Solana address`);
       }
-    } else if (vm === "hedera") {
+    } else if (native) {
       validateNativeAssetChain(c, where, errors);
     } else if (c.vm !== undefined || c.cluster !== undefined) {
       if (c.cluster !== undefined) errors.push(`${where}: cluster is Solana-only`);
       for (const t of tokens) if (t?.program !== undefined) errors.push(`${where}: token program is Solana-only`);
     }
-    if (vm !== "hedera") {
-      for (const [owner, fields] of Object.entries(VM_CHAIN_FIELDS)) for (const f of fields) if (c[f] !== undefined) errors.push(`${where}: ${f} belongs to vm ${owner} only`);
-      if (c.asset !== undefined) errors.push(`${where}: asset (native coin) is only for vm ${Object.keys(VM_CHAIN_FIELDS).join(" | ")}; use tokens[]`);
+    for (const [owner, fields] of Object.entries(VM_CHAIN_FIELDS)) {
+      if (owner !== vm) for (const f of fields) if (c[f] !== undefined) errors.push(`${where}: ${f} belongs to vm ${owner} only`);
     }
+    if (!native && c.asset !== undefined) errors.push(`${where}: asset (native coin) is only for vm ${Object.keys(VM_CHAIN_FIELDS).join(" | ")}; use tokens[]`);
     if (vm === "evm" && (c.vm !== undefined || c.bridge !== undefined)) {
       // Only chains that opt into the new fields get address checks here, so
       // TEL's existing config is never re-interpreted.
       for (const t of tokens) if (!isEvmAddress(t?.address)) errors.push(`${where}: token ${JSON.stringify(t?.address)} is not a 0x address`);
     }
     for (const [name, v] of Object.entries(c.contracts ?? {})) {
-      if (vm === "hedera" && !isAddressForVm("hedera", v?.address)) errors.push(`${where}: contracts.${name} is not a Hedera 0.0.N address`);
+      if (native && !isAddressForVm(vm, v?.address)) errors.push(`${where}: contracts.${name} is not a ${vm} address`);
       if (v?.role !== undefined && typeof v.role !== "string") errors.push(`${where}: contracts.${name}.role must be a string`);
     }
   }

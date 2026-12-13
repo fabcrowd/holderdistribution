@@ -1,7 +1,8 @@
 /**
  * In-memory stand-in for a Cosmos SDK LCD, for tests only. Serves the endpoints the cosmos adapter reads:
  * blocks/latest, bank supply/by_denom and denom_owners (key paged, never count_total), staking validators,
- * delegations and unbonding_delegations. Like the public nodes it echoes the height it served in the
+ * delegations and unbonding_delegations; with `blockSeconds` it serves blocks/{height} (header time counts back from the
+ * head), and `txs` serves /cosmos/tx/v1beta1/txs for the `query` conditions the flow scan sends. Like the public nodes it echoes the height it served in the
  * Grpc-Metadata-X-Cosmos-Block-Height reply header, and it can ignore or refuse the x-cosmos-block-height request header.
  * `fetch(url, init)` is the injected fetch; `calls` records every request.
  */
@@ -32,6 +33,10 @@ export function createMockLcd({
   fail = () => null, // (path, callIndex, root) => status | "network" | null
   blocked = [], // URL roots that answer 403 to every request (a Cloudflare block)
   ownersTamper = null, // (items, params) => items; edits a denom_owners page
+  blockSeconds = null, // seconds between blocks; serves blocks/{height} with a time that counts back from the head
+  lowestBlock = 1, // blocks/{height} below this answers 500 "height H is not available, lowest height is N"
+  txs = [], // { hash, height, code?, events: [{ type, attributes: [{ key, value }] }] } served by the tx search
+  txPageCap = 100, // the largest page the tx search returns whatever limit is asked
 } = {}) {
   const calls = [];
   const sorted = [...owners].sort((a, b) => (a.address < b.address ? -1 : a.address > b.address ? 1 : 0));
@@ -55,6 +60,15 @@ export function createMockLcd({
     }
     const headers = { "grpc-metadata-x-cosmos-block-height": String(served) };
     const { path, params } = pageOf(url);
+    const byHeight = /^\/cosmos\/base\/tendermint\/v1beta1\/blocks\/(\d+)$/.exec(path);
+    if (byHeight && blockSeconds !== null) {
+      const h = Number(byHeight[1]);
+      if (h > height) return reply(404, "block not found");
+      if (h < lowestBlock) return reply(500, { code: 2, message: `height ${h} is not available, lowest height is ${lowestBlock}`, details: [] });
+      const time = new Date(Date.parse(blockTime) - (height - h) * blockSeconds * 1000).toISOString();
+      return reply(200, { block_id: { hash: `HASH${h}` }, block: { header: { height: String(h), time } } }, headers);
+    }
+    if (path === "/cosmos/tx/v1beta1/txs") return reply(200, searchTxs(params), headers);
     if (path === "/cosmos/base/tendermint/v1beta1/blocks/latest") {
       return reply(200, { block_id: { hash: `HASH${height}` }, block: { header: { height: String(height), time: blockTime } } }, headers);
     }
@@ -84,6 +98,28 @@ export function createMockLcd({
       return reply(200, page(items, params, "unbonding_responses"), headers);
     }
     return reply(404, `no mock for ${path}`);
+  }
+
+  // The tx search: conditions joined by " AND ": transfer.recipient='a', transfer.sender='a', tx.height>=N, tx.height<=N.
+  function searchTxs(params) {
+    const query = params.get("query") ?? "";
+    if (query === "") return { code: 13, message: "query cannot be empty", details: [] };
+    const conditions = query.split(" AND ").map((c) => /^([\w.]+)(>=|<=|=)(.+)$/.exec(c.trim()));
+    if (conditions.some((m) => m === null)) return { code: 3, message: `unreadable query ${query}`, details: [] };
+    const hasTransfer = (tx, attr, value) => tx.events.some((e) => e.type === "transfer" && e.attributes.some((a) => a.key === attr && a.value === value));
+    const matches = (tx) =>
+      conditions.every(([, key, op, raw]) => {
+        const value = raw.replace(/^'|'$/g, "");
+        if (key === "tx.height") return op === ">=" ? tx.height >= Number(value) : op === "<=" ? tx.height <= Number(value) : tx.height === Number(value);
+        if (key === "transfer.recipient") return hasTransfer(tx, "recipient", value);
+        if (key === "transfer.sender") return hasTransfer(tx, "sender", value);
+        return false;
+      });
+    const all = txs.filter(matches).sort((a, b) => a.height - b.height);
+    const limit = Math.min(Number(params.get("limit") ?? 100), txPageCap);
+    const page = Math.max(1, Number(params.get("page") ?? 1));
+    const slice = all.slice((page - 1) * limit, page * limit).map((t) => ({ txhash: t.hash, height: String(t.height), code: t.code ?? 0, events: t.events }));
+    return { txs: [], tx_responses: slice, pagination: null, total: String(all.length) };
   }
 
   return { fetch, calls, sortedOwners: sorted };

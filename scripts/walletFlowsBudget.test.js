@@ -35,7 +35,7 @@ describe("refresh-wallet-flows EVM scan budget", () => {
     expect(commit.run).toContain("wallet-flows-evm-state.json");
     expect(String(commit.if)).toContain("steps.evm.outcome == 'failure'");
     const verify = job.steps.find((s) => s.name === "Verify report");
-    expect(verify.if).toBe("steps.evm.outputs.partial != 'true' && steps.hedera.outputs.partial != 'true'");
+    expect(verify.if).toBe("steps.evm.outputs.partial != 'true' && steps.hedera.outputs.partial != 'true' && steps.cosmos.outputs.partial != 'true'");
   });
 
   it("the generator writes the report only after validation, and nothing else writes it", () => {
@@ -123,5 +123,40 @@ describe("refresh-wallet-flows Hedera scan", () => {
     expect(writes).toBe(1);
     expect(src.indexOf("writeAtomic(outFile")).toBeGreaterThan(src.indexOf("validateWalletFlowsReport(report"));
     expect(src.indexOf("writeAtomic(outFile")).toBeGreaterThan(src.indexOf("if (!state.complete)"));
+  });
+});
+
+describe("refresh-wallet-flows Cosmos scan", () => {
+  const cosmos = job.steps.find((s) => /generate-wallet-flows-cosmos\.js/.test(s.run ?? ""));
+  const names = job.steps.map((s) => s.name);
+
+  it("runs on the eventFlowScan capability, before the commit, with its own budget under the step timeout", () => {
+    expect(cosmos?.id).toBe("cosmos");
+    expect(String(cosmos.if)).toContain("env.HD_CAP_EVENT_FLOW_SCAN == 'true'");
+    expect(names.indexOf(cosmos.name)).toBeLessThan(names.indexOf("Commit if changed"));
+    const budget = Number(cosmos.env?.COSMOS_WALLET_FLOWS_MAX_MS);
+    expect(Number.isFinite(budget) && budget > 0).toBe(true);
+    expect(budget + MIN_TAIL_MS).toBeLessThanOrEqual(Number(cosmos["timeout-minutes"]) * 60_000);
+    expect(job.env?.COSMOS_WALLET_FLOWS_MAX_MS).toBeUndefined();
+  });
+
+  it("commits its state after a partial, failed or cancelled run and flags it like the Hedera scan", () => {
+    const commit = job.steps.find((s) => s.name === "Commit if changed");
+    expect(commit.run).toContain("wallet-flows-cosmos-state.json");
+    for (const outcome of ["failure", "cancelled"]) {
+      expect(String(commit.if)).toContain(`steps.cosmos.outcome == '${outcome}'`);
+      expect(String(commit.env.PARTIAL)).toContain(`steps.cosmos.outcome == '${outcome}'`);
+      expect(String(job.steps.find((s) => s.name === "Flag partial run").if)).toContain(`steps.cosmos.outcome == '${outcome}'`);
+    }
+    expect(commit.env.PARTIAL).toContain("steps.cosmos.outputs.partial == 'true'");
+  });
+
+  it("the generator writes the report only after validation and only from a complete scan", () => {
+    const src = fs.readFileSync(path.resolve(WORKFLOWS_DIR, "..", "..", "scripts", "generate-wallet-flows-cosmos.js"), "utf8");
+    expect(src.split("writeAtomic(outFile").length - 1).toBe(1);
+    expect(src.indexOf("writeAtomic(outFile")).toBeGreaterThan(src.indexOf("validateWalletFlowsReport(report"));
+    expect(src.indexOf("writeAtomic(outFile")).toBeGreaterThan(src.indexOf("if (!state.complete)"));
+    expect(src).not.toMatch(/argv\.includes\("--strict"\)/);
+    expect(src.match(/"partial=true\\n"/g)).toHaveLength(1);
   });
 });

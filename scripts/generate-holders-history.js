@@ -5,6 +5,7 @@ import process from "node:process";
 
 import { reconcileHistoryEntry } from "./lib/holderHistoryReconcile.js";
 import { loadNonRetailSet, normalizeAddress } from "./lib/nonRetailSet.js";
+import { vmHasFlowScan } from "./lib/chainVms.js";
 import { selectPipelineProject, projectChainEntries, projectPaths, projectClassificationPath, projectNonRetailPaths } from "./lib/projects.js";
 import { normalizeAnyAddress } from "./lib/address.js";
 import { shouldEmitRow, inheritAsOf, mergeTopLevelAsOf } from "./lib/asOf.js";
@@ -405,7 +406,7 @@ const main = async () => {
   const asOf = mergeTopLevelAsOf(existingHistory?.asOf, emitRow ? inheritAsOf(snapshot) : null);
   // First live snapshot day, kept across rebuilds: the floor of a first flow scan (lib/firstLiveDate.js).
   const flowChainKeys = projectChainEntries(project.config)
-    .filter((c) => c.vm === "solana" || c.vm === "hedera")
+    .filter((c) => vmHasFlowScan(c.vm))
     .map((c) => c.key);
   // Only the live row this run emits counts; a previousEntry gap-fill row may be dated earlier.
   const liveRowDate = emitRow ? (snapshotEntry?.date ?? summaryEntry?.date ?? null) : null;

@@ -23,7 +23,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { vmsWithCapability } from "./chainVms.js";
+import { CHAIN_VMS, vmsWithCapability } from "./chainVms.js";
 import { loadRegistry, resolveProject, projectChainKeysByVm, projectStakingContracts, projectWorkDir } from "./projects.js";
 
 export const NIGHTLY_JOBS_FILE = "config/nightly-jobs.json";
@@ -45,9 +45,7 @@ export function loadNightlyJobs(root = process.cwd()) {
 
 export function projectCapabilities(project, root = process.cwd()) {
   const caps = new Set();
-  if (projectChainKeysByVm(project.config, "evm").length) caps.add("evm");
-  if (projectChainKeysByVm(project.config, "solana").length) caps.add("solana");
-  if (projectChainKeysByVm(project.config, "hedera").length) caps.add("hedera");
+  for (const vm of CHAIN_VMS) if (projectChainKeysByVm(project.config, vm).length) caps.add(vm);
   if (projectStakingContracts(project, { kind: "stakeChanged" }).length) caps.add("stakeChanged");
   if (projectStakingContracts(project, { kind: "zebecStakeV1" }).length) caps.add("zebecStakeV1");
   if (fs.existsSync(path.resolve(root, projectWorkDir(project), "forensics/wallet-flows.registry.json"))) caps.add("forensicsRegistry");

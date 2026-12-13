@@ -54,6 +54,7 @@ const opt = (argv, name) => {
 };
 
 const DEFAULT_HEDERA_LEDGER_MS = 40 * 60 * 1000;
+const DEFAULT_COSMOS_LEDGER_MS = 40 * 60 * 1000;
 
 export function emptyCheckpoint(slug) {
   return { version: CHECKPOINT_VERSION, slug, updated: null, chains: {}, events: [], botSales: [] };
@@ -114,6 +115,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const ticker = project.config?.ticker ?? project.slug.toUpperCase();
   const types = txTypes.types;
 
+  let ledgerAdapter;
   const coverage = {};
   const crossCheck = [];
   const newEvents = [];
@@ -181,6 +183,35 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
         coverage[chain] = {
           status: res.complete ? "ok" : `partial (${left} of ${res.stats.streams} sender streams behind${res.failed.length ? `; ${res.failed.length} page failures, first: ${res.failed[0].message}` : ""}; resumes next run)`,
           provider: "hedera-mirror",
+          ...res.stats,
+          headTime: res.cursor.headTime,
+        };
+      } else if ((ledgerAdapter = await loadChainAdapter(vm)).walletFlows) {
+        // An adapter that carries its own ledger source (Cosmos): the sender scan and transfers come from its walletFlows door.
+        const kit = await ledgerAdapter.walletFlows();
+        const [{ denom, decimals }] = kit.flowChains({ chains: [{ ...chainCfg, key: chain }] });
+        const senders = [...new Set(wallets.map((w) => ledgerAdapter.normalizeAddress(chainCfg, w.address)))].sort();
+        const skip = kit.cosmosProtocolAddresses(chainCfg);
+        const client = ledgerAdapter.lcdClient(chainCfg);
+        const clock = ledgerAdapter.clock(chainCfg, { client });
+        const target = resolveSettledDate({});
+        const { ends } = await kit.resolveDayEnds(project, { key: chain, clock, firstDate: target, lastDate: target, root });
+        const through = ends[target].block;
+        const sampleFrom = Math.max(1, through - 50_000);
+        const [newer, older] = await Promise.all([clock.timeOf(through), clock.timeOf(sampleFrom)]);
+        const floor = kit.floorHeight({ through, days: historyDays, older: { height: sampleFrom, timestamp: older }, newer: { height: through, timestamp: newer } });
+        const deadlineMs = now() + (Number(process.env.LEDGER_COSMOS_MAX_MS) || DEFAULT_COSMOS_LEDGER_MS);
+        const res = await kit.scanCosmosLedger({ client, chain, symbol: ticker, denom, decimals, senders, skip, checkpoint: ck.chains[chain], through, floor, nowSec, historyDays, deadlineMs, logger, now });
+        if (res.rebuilt) ck.events = ck.events.filter((e) => e.chain !== chain);
+        for (const t of res.transfers) {
+          const ev = classifyTransfer(t, ix, types);
+          if (ev) newEvents.push({ ...ev, uniqueId: t.uniqueId });
+        }
+        ck.chains[chain] = res.cursor;
+        const left = res.stats.streamsBehind;
+        coverage[chain] = {
+          status: res.complete ? "ok" : `partial (${left} of ${res.stats.streams} sender streams behind${res.failed.length ? `; ${res.failed.length} scan failures, first: ${res.failed[0].message}` : ""}; resumes next run)`,
+          provider: "lcd-tx-search",
           ...res.stats,
           headTime: res.cursor.headTime,
         };

@@ -17,12 +17,12 @@ const poolBonded = moduleAccountAddress(BONDED_POOL, { hrp: "cro" });
 const poolNotBonded = moduleAccountAddress(NOT_BONDED_POOL, { hrp: "cro" });
 
 describe("registration", () => {
-  it("is a vm with a loader, native-asset, unpinned, and no flow-scan capability", async () => {
+  it("is a vm with a loader, native-asset, unpinned, and reads flows from the node's transaction search", async () => {
     expect(CHAIN_VMS).toContain("cosmos");
-    expect(VM_CAPS.cosmos).toMatchObject({ nativeAsset: true, pinsToBlock: false, historyBackfill: "none", cexSource: "list", cexHistory: false, liveFlowScan: false, mirrorFlowScan: false, blockGapFill: false, cexCandidates: false });
+    expect(VM_CAPS.cosmos).toMatchObject({ nativeAsset: true, pinsToBlock: false, historyBackfill: "none", cexSource: "list", cexHistory: false, liveFlowScan: false, mirrorFlowScan: false, eventFlowScan: true, blockGapFill: false, cexCandidates: false, flowFeeds: true });
     expect(vmUsesNativeAsset("cosmos")).toBe(true);
     expect(vmPinsToBlock("cosmos")).toBe(false);
-    expect(capabilityFlags(["cosmos"])).toEqual({ HD_CAP_LIVE_FLOW_SCAN: "false", HD_CAP_MIRROR_FLOW_SCAN: "false", HD_CAP_BLOCK_GAP_FILL: "false", HD_CAP_CEX_CANDIDATES: "false" });
+    expect(capabilityFlags(["cosmos"])).toEqual({ HD_CAP_LIVE_FLOW_SCAN: "false", HD_CAP_MIRROR_FLOW_SCAN: "false", HD_CAP_EVENT_FLOW_SCAN: "true", HD_CAP_BLOCK_GAP_FILL: "false", HD_CAP_CEX_CANDIDATES: "false" });
     expect(resolveChainVm(COSMOS_CHAIN_PRESETS.cronos)).toBe("cosmos");
     expect(await loadChainAdapter("cosmos")).toBe(cosmosAdapter);
     expect(await adapterForChain({ key: "x", vm: "cosmos" })).toBe(cosmosAdapter);
@@ -44,8 +44,7 @@ describe("registration", () => {
     expect(cosmosAdapter.isAddress(COSMOS_CHAIN_PRESETS["cronos-pos"], encode(7))).toBe(true);
   });
 
-  it("has no block clock and reads supply as token metadata", async () => {
-    await expect(cosmosAdapter.clock(chain()).firstAtOrAfter()).rejects.toThrow(/live/);
+  it("reads supply as token metadata and health from the supply endpoint", async () => {
     const mock = createMockLcd({ denom: "basecro", owners: [{ address: encode(1), amount: 150_000_000 }] });
     const meta = await cosmosAdapter.tokenMeta(chain(), null, { fetch: mock.fetch });
     expect(meta).toMatchObject({ symbol: "CRO", decimals: 8, supplyRaw: 150_000_000n, supply: 1.5 });

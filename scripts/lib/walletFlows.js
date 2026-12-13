@@ -455,11 +455,12 @@ function validateUnlabelledTrace(trace) {
   return [];
 }
 
-/** Address shape of a report's known wallets per vm kind (evm = lowercase 0x, base58 = Solana, hedera = 0.0.N). */
+/** Address shape of a report's known wallets per vm kind (evm = lowercase 0x, base58 = Solana, hedera = 0.0.N, cosmos = bech32 or 0x). */
 const ADDRESS_PATTERNS = {
   evm: /^0x[0-9a-f]{40}$/,
   base58: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/,
   hedera: /^0\.0\.[1-9]\d{0,15}$/,
+  cosmos: /^(0x[0-9a-f]{40}|[a-z][a-z0-9]*1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{6,})$/,
 };
 
 /** Minimal schema check used by the generator before overwriting the file, and by tests. */

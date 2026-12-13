@@ -66,7 +66,7 @@ import { readWindow, transferWindowName } from "./lib/transferWindow.js";
 import { getTransferLogsCached, sharedScanEnabled } from "./lib/sharedTransferLogs.js";
 import { cutoffScanWindow, readCutoffMap, flowFeedAsOf, settledEndBlock } from "./lib/dayBlocks.js";
 import { chainCaughtUp } from "./lib/tierOutflowsComplete.js";
-import { loadChainAdapter, projectHasVm } from "./lib/chainAdapters.js";
+import { projectFlowKit } from "./lib/chainAdapters.js";
 import { hydrateChainHolders } from "./lib/snapshotFormat.js";
 import { readJsonAt, readSnapshotAtRev, versionsByDate } from "./lib/stateStore.js";
 import { resolveCounterpartyTiers } from "./lib/tierCounterpartyDays.js";
@@ -596,36 +596,36 @@ const applySolanaFlows = async (dayBuckets, snapCommits, snapDates) => {
   return chains.every((c) => cp?.chains?.[c.key]?.complete === true);
 };
 
-// Hedera-only projects (native coin): the same venue-anchored buckets from the day store written by
-// scan-hedera-flows.js (data/<slug>/hedera-flow-days.json). A counterparty's tier is its balance bucket in
+// Native-coin projects (Hedera, Cosmos): the same venue-anchored buckets from the day store written by
+// the vm's flow scan (scan-hedera-flows.js, scan-cosmos-flows.js; data/<slug>/<kit.FLOW_STORE_FILE>). A counterparty's tier is its balance bucket in
 // the latest holder snapshot on/before the day, exactly as for Solana; only deposits to and withdrawals from
 // exchange accounts are measured (wallet-to-wallet moves stay 0, sourceTierSince null). Flow whose counterparty
 // has no tier, and days before the first snapshot, are kept in the "unattributed" tier key, so per day the tier
 // volumes plus unattributed equal exchange-flow-history in/out (the UI reads only the configured tier labels). Returns whether
-// every exchange account has reached the settled end, or null when this project has no Hedera chain.
-const hederaFlowKit = async () => {
-  if (!projectHasVm(project.config, "hedera")) return null;
-  if (Object.keys(CHAINS).length > 0) throw new Error(`project ${project.slug}: EVM and Hedera chains in one project are not supported by the flow feeds`);
-  const kit = await (await loadChainAdapter("hedera")).flows();
-  const [first, ...rest] = kit.hederaFlowChains(project.config);
-  if (!first || rest.length > 0) throw new Error(`project ${project.slug}: expected one Hedera chain for the flow feeds`);
-  return { kit, ...first };
+// every exchange account has reached the settled end, or null when this project has no such chain.
+const settledFlowKit = async () => {
+  const found = await projectFlowKit(project.config);
+  if (!found) return null;
+  if (Object.keys(CHAINS).length > 0) throw new Error(`project ${project.slug}: EVM and ${found.vm} chains in one project are not supported by the flow feeds`);
+  const [first, ...rest] = found.kit.flowChains(project.config);
+  if (!first || rest.length > 0) throw new Error(`project ${project.slug}: expected one ${found.vm} chain for the flow feeds`);
+  return { kit: found.kit, ...first };
 };
 
-const applyHederaFlows = async (hedera, dayBuckets, snapCommits, snapDates) => {
-  if (!hedera) return null;
-  const { key, decimals, kit } = hedera;
-  const store = await readOptionalJson(work("hedera-flow-days.json"));
+const applySettledFlows = async (flow, dayBuckets, snapCommits, snapDates) => {
+  if (!flow) return null;
+  const { key, decimals, kit, chain } = flow;
+  const store = await readOptionalJson(work(kit.FLOW_STORE_FILE));
   if (!store) return false;
   const excl = new Set();
   const addAll = (list) => { for (const a of list ?? []) { const v = (typeof a === "string" ? a : a?.address)?.trim(); if (v) excl.add(v); } };
   addAll((EXCLUSIONS_PATH ? await readOptionalJson(EXCLUSIONS_PATH) : null)?.addresses);
-  addAll(kit.hederaFlowAccounts(project).map((a) => a.id));
+  addAll(kit.flowAccounts(project, chain).map((a) => a.id));
   addAll((projectRoleAddresses(project.config)[key] ?? []).map((r) => r.address));
   // A repeated account row keeps the tier of its last row that has one, as the per-row Map.set did.
   const { tierAt } = await resolveCounterpartyTiers({
     dir: work(COUNTERPARTY_DAYS_DIR),
-    basis: { kind: "hedera", snapshot: SNAP_REL, chains: [key], rowsRule: COUNTERPARTY_ROWS_RULE },
+    basis: { kind: kit.FLOW_BASIS_KIND, snapshot: SNAP_REL, chains: [key], rowsRule: COUNTERPARTY_ROWS_RULE },
     store, snapDates, versions: snapCommits,
     readRows: (snapDate, rev) => snapshotRows(rev, [key]),
     tierOf: (owner, rows) => {
@@ -635,14 +635,14 @@ const applyHederaFlows = async (hedera, dayBuckets, snapCommits, snapDates) => {
       return tier;
     },
   });
-  // The day store is the only source of Hedera day buckets (no EVM chain here), so previously published days
+  // The day store is the only source of day buckets here (no EVM chain here), so previously published days
   // are replaced, never merged: a rebuilt scan must not leave stale days behind.
-  const days = kit.buildHederaTierDays(store, { decimals: { [key]: decimals }, tierAt });
+  const days = kit.buildTierDays(store, { decimals: { [key]: decimals }, tierAt });
   dayBuckets.clear();
   for (const [date, tiers] of days) dayBuckets.set(date, tiers);
   const cp = await readOptionalJson(data("exchange-flow-checkpoint.json"));
-  console.log(`Hedera flows: ${days.size} tier day(s) from the venue store.`);
-  return kit.hederaFlowAsOf(cp?.chains?.[key], key, kit.flowSetHash(kit.hederaFlowAccounts(project))).settled;
+  console.log(`${key} flows: ${days.size} tier day(s) from the venue store.`);
+  return kit.flowAsOf(cp?.chains?.[key], key, kit.flowSetHash(kit.flowAccounts(project, chain))).settled;
 };
 
 const main = async () => {
@@ -737,8 +737,8 @@ const main = async () => {
     await scanChain(chainKey, ctx, checkpoint, dayBuckets, deadlineMs);
   }
   const solanaComplete = await applySolanaFlows(dayBuckets, snapCommits, snapDates);
-  const hedera = await hederaFlowKit();
-  const hederaComplete = await applyHederaFlows(hedera, dayBuckets, snapCommits, snapDates);
+  const settledFlow = await settledFlowKit();
+  const settledComplete = await applySettledFlows(settledFlow, dayBuckets, snapCommits, snapDates);
 
   // Fold this run's fan-out into split counts: a sender that moved TEL to >=2
   // distinct wallets on a day is one split EVENT for its tier that day.
@@ -929,7 +929,7 @@ const main = async () => {
   // Zero chains is vacuously "every chain caught up", which would mark an
   // unscanned Solana project complete and present unmeasured flows as a
   // finished zero. TEL always has its three chains, so this stays the same.
-  const venueComplete = solanaComplete !== null ? solanaComplete : hederaComplete;
+  const venueComplete = solanaComplete !== null ? solanaComplete : settledComplete;
   const complete = venueComplete !== null ? venueComplete : Object.keys(CHAINS).length > 0 && Object.values(chainComplete).every(Boolean);
 
   // Stamp the blocks actually reached: a MAX_BLOCKS_PER_RUN-capped backlog
@@ -939,7 +939,7 @@ const main = async () => {
   const reached = Object.fromEntries(Object.keys(CHAINS).map((c) => [c, checkpoint.chains?.[c]?.lastBlock]));
   const solanaKeys = solanaFlowChains(project.config).map((c) => c.key);
   const scanState = Object.keys(reached).length ? null : (await readOptionalJson(data("exchange-flow-checkpoint.json")))?.chains ?? null;
-  const asOf = hedera ? hedera.kit.hederaFlowAsOf(scanState?.[hedera.key], hedera.key, hedera.kit.flowSetHash(hedera.kit.hederaFlowAccounts(project))) : flowFeedAsOf(cutoffMap, { reached, scanState, solanaKeys });
+  const asOf = settledFlow ? settledFlow.kit.flowAsOf(scanState?.[settledFlow.key], settledFlow.key, settledFlow.kit.flowSetHash(settledFlow.kit.flowAccounts(project, settledFlow.chain))) : flowFeedAsOf(cutoffMap, { reached, scanState, solanaKeys });
 
   await fs.mkdir(path.dirname(DAYS_STORE_PATH), { recursive: true });
   await fs.mkdir(path.dirname(OUT_PATH), { recursive: true });
