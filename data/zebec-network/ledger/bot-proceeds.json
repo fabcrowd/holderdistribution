@@ -1,7 +1,7 @@
 {
  "version": 1,
  "slug": "zebec-network",
- "generated": "2026-12-12T18:03:10.678Z",
+ "generated": "2026-12-13T16:48:04.082Z",
  "status": "no bot cluster mapped",
  "botCluster": null,
  "note": "No bot cluster is mapped for this project.",
@@ -15,7 +15,29 @@
   "destinations": []
  },
  "detection": {
-  "candidates": [],
+  "candidates": [
+   {
+    "chain": "solana",
+    "address": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+    "label": null,
+    "fundings": 7,
+    "amount": 31632043.408563,
+    "funders": [
+     "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine"
+    ],
+    "firstTime": 1789606591,
+    "lastTime": 1797170504,
+    "sampleHashes": [
+     "tDXbTsEPXex9XdKBcmEy7Z2BFNg8dwcWzJvbrycfdVjJKu1nLkcsvc1MZQCWrbSvX2B1YAVCiX5d4S5jEb8zxsT",
+     "3fbXfXmGnK6xM9eBQS8zJpcFdbXU6XGzXpaAqJF957JUfzMoFFyaw48Cw9VQrw2SGvUrWHpJv2B92aRLpghuDSAZ",
+     "3aHp11az6Rd1BBKZjrZarsoe1zmwSDkEFuPEbf1PYpNZ268aPZSjDkNQypfyTfPnNYsmayTAHzpeqtWKmxSVtFut",
+     "5DfxdoDe5sUXSuaPvX58h8KcEqwfksuT5RHvCJ17PuARkqbcwjdV8MPrXquAouf3cWKJW4TE72UAZ1bjJDa6xaQj",
+     "4fP4CMUBRJBkyxkCQM27nmXkvNRh66PGDXGN5Y6sZbGpqcDUi5N4iv49zn5F7Uhro7fsmefSVVTJN1CqkXPB4ZSD"
+    ],
+    "shareOfOutflow": 0.0258,
+    "reason": "Funded 7 times by 1 developer wallet(s); review for a botCluster entry."
+   }
+  ],
   "rule": "Candidates are never counted; confirm one by adding a botCluster to the ledger config (docs/LEDGER.md)."
  }
 }
