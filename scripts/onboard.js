@@ -2,6 +2,8 @@
 /**
  * onboard.js — map a new token from its contract address or mint in one command.
  *
+ *   npm run onboard -- --coin <name | ticker>   (CoinGecko lookup, origin rule; exits 4 refused, 5 ambiguous;
+ *     on success continues as --address <origin> --chain <chain>)
  *   npm run onboard -- --address <0x… | base58 mint> [--chain ethereum] [--include polygon]...
  *     [--slug foo] [--name "Foo"] [--ticker FOO] [--history-start YYYY-MM-DD]
  *     [--wallet <address>:<label>[:class]]... [--answers <file>] [--answers-out <file>]
@@ -39,6 +41,7 @@ import { pathToFileURL } from "node:url";
 import { chainFromProbe, coingeckoPlatformFor, findDeployBlock, inferVm, planOnboarding, probeEvmChain } from "./lib/onboard.js";
 import { FORWARD_ONLY, answersTemplateRelPath, assertAnswers, assertWritable, buildAnswersTemplate, writeBlockers } from "./lib/onboardAnswers.js";
 import { CANDIDATE_CHAINS } from "./lib/tokenChains.js";
+import { CoinResolutionError, NATIVE_CHAINS, describeResolution, lookupCoin } from "./lib/resolveCoin.js";
 
 const SELECTOR = { name: "0x06fdde03", symbol: "0x95d89b41", decimals: "0x313ce567", totalSupply: "0x18160ddd" };
 
@@ -53,6 +56,7 @@ export function parseArgs(argv) {
     };
     if (a === "--address") out.address = v().trim();
     else if (a === "--chain") out.chain = v().toLowerCase();
+    else if (a === "--coin") out.coin = v().trim();
     else if (a === "--include") out.include.push(v().toLowerCase());
     else if (a === "--slug") out.slug = v();
     else if (a === "--name") out.name = v();
@@ -68,12 +72,9 @@ export function parseArgs(argv) {
     else throw new Error(`unknown argument ${a}`);
   }
   if (Object.hasOwn(NATIVE_CHAINS, out.chain ?? "")) out.address ??= "native";
-  if (!out.address && !out.answers) throw new Error("--address <contract or mint> is required (or --chain hedera for HBAR itself, or --answers <file> which carries the address)");
+  if (!out.address && !out.answers && !out.coin) throw new Error("--address <contract or mint> is required (or --coin <name|ticker>, or --chain hedera for HBAR itself, or --answers <file> which carries the address)");
   return out;
 }
-
-/** Chains whose own coin can be onboarded (no contract): adapter vm and default CoinGecko id. */
-const NATIVE_CHAINS = { hedera: { vm: "hedera", coingecko: "hedera-hashgraph" } };
 
 async function nativeFacts(chain) {
   const { loadChainAdapter } = await import("./lib/chainAdapters.js");
@@ -198,7 +199,19 @@ async function discoverChains(chain, address, ticker) {
   const { getPublicFallbackUrls, rpcCall } = await import("./lib/rpc.js");
   const { detectTokenChains } = await import("./lib/tokenChains.js");
   const config = { ticker, chains: [{ key: chain, ...(chain === "solana" ? { vm: "solana" } : {}), origin: true, tokens: [{ address, status: "canonical" }] }] };
-  return detectTokenChains({ config, call: rpcCall, urlsFor: (key) => getPublicFallbackUrls(key), useCoingecko: true });
+  // Discovery probes every candidate chain for the same address. rpcCall retries a dead node for about a minute, so a
+  // URL that has failed once is skipped for the rest of the probe instead of being retried for every address.
+  const dead = new Map();
+  const call = async (url, method, params) => {
+    if (dead.has(url)) throw dead.get(url);
+    try {
+      return await rpcCall(url, method, params);
+    } catch (err) {
+      if (/fetch failed|timed? ?out|aborted|ECONN|ENOTFOUND|EAI_AGAIN|socket/i.test(`${err?.message} ${err?.cause?.code ?? ""}`)) dead.set(url, err);
+      throw err;
+    }
+  };
+  return detectTokenChains({ config, call, urlsFor: (key) => getPublicFallbackUrls(key), useCoingecko: true });
 }
 
 async function downloadImage(url, file) {
@@ -226,8 +239,16 @@ async function initForensicsRegistry(slug, root, logger) {
   logger.log(`write ${path.relative(root, result.path).split(path.sep).join("/")}: ${result.wallets} wallets (and ${result.ledgerWallets} ledger wallet rows synced)`);
 }
 
-export async function main(argv = process.argv.slice(2), { logger = console } = {}) {
+export async function main(argv = process.argv.slice(2), { logger = console, fetchImpl = fetch, sleep } = {}) {
   const args = parseArgs(argv);
+  if (args.coin) {
+    if (args.address || args.chain) throw new Error("--coin cannot be combined with --address or --chain: it resolves them");
+    const resolved = await lookupCoin(args.coin, { fetchImpl, sleep });
+    for (const line of describeResolution(resolved)) logger.log(line);
+    if (resolved.status !== "ok") throw new CoinResolutionError(resolved);
+    args.chain = resolved.origin.chain;
+    args.address = resolved.origin.native ? "native" : resolved.origin.address;
+  }
   const root = path.resolve(args.root ?? process.cwd());
   let answers = null;
   if (args.answers) {
@@ -385,6 +406,7 @@ Next: fill every FILL_ME in it (staking, wallets, DEX pools, CEX list; each deci
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((err) => {
     console.error(`[onboard] ${err.message}`);
-    process.exit(1);
+    // exitCode, not process.exit(): exiting while fetch sockets close aborts Node on Windows (UV_HANDLE_CLOSING)
+    process.exitCode = err.exitCode ?? 1;
   });
 }
