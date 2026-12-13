@@ -13,8 +13,10 @@
  * - Hedera: HashScan (`/token/{address}`, `/account/{address}`,
  *   `/transaction/{tx}`). Ids are `0.0.N` (not hex), never lowercased.
  *
- * Mirrors scripts/lib/chainAdapters.js chainExplorerUrl().
+ * Same defaults as scripts/lib/chainAdapters.js defaultExplorerTemplates(); src/lib/explorerProfilesDrift.test.ts keeps them in step.
  */
+import explorerProfiles from "../../config/explorer-profiles.json";
+
 export type ChainVm = "evm" | "solana" | "hedera";
 export type ExplorerKind = "token" | "address" | "tx";
 export type ExplorerTemplates = Partial<Record<ExplorerKind, string>>;
@@ -26,37 +28,49 @@ export type ExplorerChain = {
   explorerTemplates?: ExplorerTemplates;
 };
 
-export const SOLSCAN = "https://solscan.io";
-/** Mainnet HashScan root; same as scripts/lib/chainAdapters.js (Hedera ignores chain.explorer there too). */
-export const HASHSCAN = "https://hashscan.io/mainnet";
-
-/** chains[].vm, defaulting to "evm"; a chain keyed "solana" without vm is Solana. */
-export const resolveChainVm = (chain: Pick<ExplorerChain, "key" | "vm"> | null | undefined): ChainVm => {
-  if (chain?.vm === "hedera") return "hedera";
-  return chain?.vm === "solana" || (chain?.vm === undefined && chain?.key === "solana") ? "solana" : "evm";
+type Profile = {
+  chainKey?: string;
+  root: string;
+  rootFixed?: boolean;
+  templates: Record<ExplorerKind, string>;
+  keepsIdCase: boolean;
+  addressPattern?: string;
+  addressFallback?: boolean;
 };
+const DEFAULT_VM = explorerProfiles.defaultVm as ChainVm;
+const PROFILES = explorerProfiles.profiles as Record<ChainVm, Profile>;
+const profileOf = (chain: Pick<ExplorerChain, "key" | "vm"> | null | undefined): Profile => PROFILES[resolveChainVm(chain)];
 
-/** Case-sensitive / non-hex ids (base58, 0.0.N) must be kept exactly, never lowercased. */
-const keepsIdCase = (vm: ChainVm): boolean => vm !== "evm";
+/** chains[].vm, else the family whose profile names this chain key, else the profile default ("evm"). */
+export const resolveChainVm = (chain: Pick<ExplorerChain, "key" | "vm"> | null | undefined): ChainVm => {
+  if (chain?.vm && Object.prototype.hasOwnProperty.call(PROFILES, chain.vm)) return chain.vm;
+  if (chain?.vm === undefined) {
+    const implied = (Object.keys(PROFILES) as ChainVm[]).find((vm) => PROFILES[vm].chainKey === chain?.key);
+    if (implied) return implied;
+  }
+  return DEFAULT_VM;
+};
 
 const trimRoot = (s: string | undefined) => (s ?? "").replace(/\/+$/, "");
 
-/** The chain's link templates (defaults for its vm, overridden by explorerTemplates). */
+/** The chain's explorer root: its own (unless the family fixes it), else the family default. */
+export const explorerRoot = (chain: ExplorerChain): string => {
+  const profile = profileOf(chain);
+  return profile.rootFixed ? profile.root : trimRoot(chain.explorer) || profile.root;
+};
+
+/** The chain's link templates (family defaults, overridden by explorerTemplates). */
 export const explorerTemplates = (chain: ExplorerChain): Record<ExplorerKind, string> => {
-  const vm = resolveChainVm(chain);
-  const root = vm === "hedera" ? HASHSCAN : trimRoot(chain.explorer) || (vm === "solana" ? SOLSCAN : "");
-  const defaults: Record<ExplorerKind, string> =
-    vm === "solana"
-      ? { token: `${root}/token/{address}`, address: `${root}/account/{address}`, tx: `${root}/tx/{tx}` }
-      : vm === "hedera"
-        ? { token: `${root}/token/{address}`, address: `${root}/account/{address}`, tx: `${root}/transaction/{tx}` }
-        : { token: `${root}/token/{address}`, address: `${root}/address/{address}`, tx: `${root}/tx/{tx}` };
+  const root = explorerRoot(chain);
+  const defaults = Object.fromEntries(
+    Object.entries(profileOf(chain).templates).map(([kind, t]) => [kind, t.split("{root}").join(root)]),
+  ) as Record<ExplorerKind, string>;
   return { ...defaults, ...(chain.explorerTemplates ?? {}) } as Record<ExplorerKind, string>;
 };
 
 /** Hex lowercased; base58 (Solana) and Hedera ids kept exactly. */
 export const normalizeAddressForChain = (chain: Pick<ExplorerChain, "key" | "vm">, address: string): string =>
-  keepsIdCase(resolveChainVm(chain)) ? address.trim() : address.trim().toLowerCase();
+  profileOf(chain).keepsIdCase ? address.trim() : address.trim().toLowerCase();
 
 /**
  * Link for a token / address / tx on this chain. `lowercase` (EVM only) keeps
@@ -68,19 +82,16 @@ export const chainExplorerLink = (
   id: string,
   { lowercase = false }: { lowercase?: boolean } = {},
 ): string => {
-  const value = keepsIdCase(resolveChainVm(chain)) ? id.trim() : lowercase ? id.trim().toLowerCase() : id;
+  const value = profileOf(chain).keepsIdCase ? id.trim() : lowercase ? id.trim().toLowerCase() : id;
   const t = explorerTemplates(chain)[kind];
   return t.split(kind === "tx" ? "{tx}" : "{address}").join(value);
 };
 
-const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
-const HEDERA_ID = /^\d+\.\d+\.\d+$/;
-
 /**
  * The chain an address belongs to, for rows that carry no chain of their own
  * (supply-reconciliation items). `preferredKey` (e.g. a staking contract's
- * configured chain) wins; otherwise the address shape picks the vm (0x hex =
- * EVM, 0.0.N = Hedera, anything else = Solana) and, among that vm's chains,
+ * configured chain) wins; otherwise the address shape picks the vm
+ * (config/explorer-profiles.json: 0x hex = EVM, 0.0.N = Hedera, else Solana) and, among that vm's chains,
  * the origin chain, else the first.
  */
 export const chainForAddress = <C extends ExplorerChain & { origin?: boolean }>(
@@ -91,15 +102,12 @@ export const chainForAddress = <C extends ExplorerChain & { origin?: boolean }>(
   const preferred = preferredKey ? chains.find((c) => c.key === preferredKey) : undefined;
   if (preferred) return preferred;
   const a = address.trim();
-  const vm: ChainVm = HEDERA_ID.test(a) ? "hedera" : EVM_ADDRESS.test(a) ? "evm" : "solana";
+  const vms = Object.keys(PROFILES) as ChainVm[];
+  const vm =
+    vms.find((v) => PROFILES[v].addressPattern && new RegExp(PROFILES[v].addressPattern!).test(a)) ??
+    vms.find((v) => PROFILES[v].addressFallback) ??
+    DEFAULT_VM;
   const ofVm = chains.filter((c) => resolveChainVm(c) === vm);
   const pool = ofVm.length ? ofVm : chains;
   return pool.find((c) => c.origin) ?? pool[0];
-};
-
-/** Explorer root for display (Solana: Solscan unless configured; Hedera: HashScan). */
-export const explorerRoot = (chain: ExplorerChain): string => {
-  const vm = resolveChainVm(chain);
-  if (vm === "hedera") return HASHSCAN;
-  return trimRoot(chain.explorer) || (vm === "solana" ? SOLSCAN : "");
 };

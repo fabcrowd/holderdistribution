@@ -96,7 +96,6 @@ const ALLOWED_BRANCHES = new Map([
   ["scripts/workflow-paths.js", ENTRY(3, "audit 1.1 (workflow-paths.js:72-73, :171): HD_SOLANA_FLOWS, HD_HEDERA_FLOWS, HD_HAS_EVM switch workflow steps; accident")],
   ["src/components/WalletFlowsPanel.tsx", ENTRY(2, "not in the audit: the panel branches on the vm of a wallet-flow row; accident")],
   ["src/hooks/useChainStatus.ts", ENTRY(1, "not in the audit: the site tells a Solana chain's status shape from an EVM one; real, a checkpoint capability")],
-  ["src/lib/explorerLinks.ts", ENTRY(10, "audit 1.1 (explorerLinks.ts:18-104): the site's own vm resolution and explorer roots, duplicate of chainAdapters; accident")],
   ["src/lib/flowEmptyState.ts", ENTRY(1, "not in the audit: empty-state copy for a Solana chain; accident")],
   ["src/lib/venueFlows.ts", ENTRY(1, "not in the audit: venue flows skip non-EVM chains; accident")],
   [".github/workflows/generate-tier-outflows.yml", ENTRY(1, "not in the audit: a Hedera flow-scan step switched on HD_HEDERA_FLOWS; accident (separate per-family scan)")],
