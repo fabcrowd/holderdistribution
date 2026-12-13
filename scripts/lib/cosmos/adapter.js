@@ -1,0 +1,87 @@
+/**
+ * Cosmos SDK chain adapter (vm: "cosmos"). Loaded ONLY through chainAdapters.loadChainAdapter("cosmos").
+ * Native coin of a Cosmos SDK chain (a bank denom) from public LCD nodes, no key. scanChain() returns the same
+ * pieces as the Solana and Hedera adapters (balances Map, tokenTotals, checkpointData, tokenAccountOwners) plus
+ * the staking `positions`.
+ *
+ * Chain entry (chains[] in the project config):
+ *   asset: { kind: "native", decimals }   denom                    the bank denom
+ *   lcdUrls: [https://...]                 failover order
+ *   bech32Prefix                           the account prefix ("cro", "crc"); needed for bech32 module accounts
+ *   addressFormat: "bech32" | "hex"        how holder rows are stored (scripts/lib/cosmos/address.js)
+ *   staking: "cosmos"                      optional: move delegations and unbonding entries off the pool accounts
+ *   symbol, pageLimit                      optional
+ *
+ * Holder rule (the repo-wide explorer-parity rule): every account with a positive balance is listed, with no
+ * floor and module accounts included; classification happens later.
+ */
+import { chainExplorerUrl } from "../chainAdapters.js";
+import { normalizeCosmosAddress } from "./address.js";
+import { createLcdClient } from "./lcd.js";
+import { createCosmosLedger } from "./ledger.js";
+import { cosmosConfig, rawToNumber, resumeProblem, scanSnapshot } from "./scan.js";
+
+const CLIENT_KEYS = { fetch: "fetch", sleep: "sleep", random: "random", maxAttempts: "maxAttempts", timeoutMs: "timeoutMs", baseMs: "baseMs" };
+
+function clientFor(chain, opts = {}) {
+  if (opts.client) return opts.client;
+  const overrides = Object.fromEntries(Object.entries(CLIENT_KEYS).filter(([k]) => opts[k] !== undefined).map(([k, to]) => [to, opts[k]]));
+  return createLcdClient({ urls: chain?.lcdUrls ?? [], ...overrides });
+}
+
+const addressOptions = (chain) => ({ format: chain?.addressFormat ?? "bech32", hrp: chain?.bech32Prefix ?? null });
+const supplyPath = (denom) => `/cosmos/bank/v1beta1/supply/by_denom?denom=${encodeURIComponent(denom)}`;
+
+export const cosmosAdapter = {
+  vm: "cosmos",
+
+  async health(chain, opts = {}) {
+    const client = clientFor(chain, opts);
+    await client.getJson(supplyPath(cosmosConfig(chain).denom));
+    return client.urls;
+  },
+
+  normalizeAddress: (chain, address) => normalizeCosmosAddress(address, addressOptions(chain)),
+
+  isAddress: (chain, address) => normalizeCosmosAddress(address, addressOptions(chain)) !== null,
+
+  // Reads are live (VM_CAPS pinsToBlock false), so no day cutoff is ever resolved to a block.
+  clock: () => ({
+    async firstAtOrAfter() {
+      throw new Error("cosmos reads the LCD live: there is no block clock to resolve a day cutoff");
+    },
+  }),
+
+  /** The LedgerAdapter (lib/adapter/contract.js) for a chain, over one LCD client. */
+  ledger: (chain, opts = {}) => createCosmosLedger(cosmosConfig(chain), { client: clientFor(chain, opts) }),
+
+  explorerUrl: (chain, kind, id) => chainExplorerUrl({ ...chain, vm: "cosmos" }, kind, id),
+
+  /** Native coin: the token argument is ignored. Supply is exact base units plus a human number. */
+  async tokenMeta(chain, _token, opts = {}) {
+    const cfg = cosmosConfig(chain);
+    const supplyRaw = BigInt((await clientFor(chain, opts).getJson(supplyPath(cfg.denom))).amount.amount);
+    return { symbol: cfg.symbol, name: chain.name ?? cfg.symbol, decimals: cfg.decimals, supplyRaw, supply: rawToNumber(supplyRaw, cfg.decimals) };
+  },
+
+  /** Why a saved scan state cannot be resumed, or null when it can. */
+  resumeProblem: (chain, resume) => resumeProblem(resume, { denom: chain?.denom, chain: chain?.key }),
+
+  async scanHolders(chain, _token, opts = {}) {
+    const scan = await this.scanChain(chain, opts);
+    return { holders: [...scan.balances].map(([address, balance]) => ({ address, balance })), meta: scan.meta, scan };
+  },
+
+  /**
+   * Snapshot of every holder of the native coin. Rejects (never partial) when a page fails after retries, when the
+   * listed rows differ from supply by more than the snapshot allows, or when staking claims exceed their pool account.
+   * opts: { logger, resume, onProgress, now (Date factory), client | fetch/sleep/maxAttempts/... }. `pinBlock` is ignored:
+   * the scan pins itself to the block before the head when the node allows it.
+   */
+  async scanChain(chain, opts = {}) {
+    const cfg = cosmosConfig(chain);
+    const client = clientFor(chain, opts);
+    const normalize = (address) => normalizeCosmosAddress(address, addressOptions(chain));
+    return scanSnapshot(cfg, { client, normalize, resume: opts.resume ?? null, onProgress: opts.onProgress ?? null, now: opts.now, logger: opts.logger });
+  },
+};

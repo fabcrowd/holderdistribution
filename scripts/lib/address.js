@@ -9,6 +9,7 @@
  * For TEL (all hex) the result is byte-for-byte what it was before.
  */
 import { assertChainVm } from "./chainVms.js";
+import { decodeBech32 } from "./cosmos/bech32.js";
 import { parseHederaAddress } from "./hedera/address.js";
 
 const BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -100,6 +101,9 @@ const ADDRESS_RULES = {
   solana: { test: (s) => isSolanaAddress(s), canonical: (s) => s },
   // Folds the checksum and long-zero spellings to 0.0.N; the one implementation (pure, no imports) lives in hedera/address.js.
   hedera: { test: (s) => parseHederaAddress(s) !== null, canonical: (s) => parseHederaAddress(s) ?? s },
+  // A Cosmos account is a checksummed bech32 string or, on a chain stored as hex, a 0x address; both are lowercase.
+  // The per-chain format and prefix rules live in cosmos/address.js; the vm-wide rule here accepts either form.
+  cosmos: { test: (s) => EVM_RE.test(s) || decodeBech32(s) !== null, canonical: (s) => s.toLowerCase() },
 };
 
 const rulesFor = (vm) => ADDRESS_RULES[assertChainVm(vm)];

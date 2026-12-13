@@ -17,8 +17,8 @@
  *                                         { available: false, reason }. Never throws. evm and solana have none
  *                                         (undefined); use stakingInfoFor() to call it.
  *
- * The EVM adapter is in-process and cheap. The Solana and Hedera adapters live under
- * scripts/lib/solana/ and scripts/lib/hedera/ and are only ever imported through loadChainAdapter,
+ * The EVM adapter is in-process and cheap. The Solana, Hedera and Cosmos adapters live under
+ * scripts/lib/solana/, scripts/lib/hedera/ and scripts/lib/cosmos/ and are only ever imported through loadChainAdapter,
  * which callers reach only when a project actually lists such a chain.
  * Nothing here imports them statically, so an EVM-only project (TEL) never
  * loads a byte of Solana or Hedera code.
@@ -99,6 +99,7 @@ const ADAPTER_LOADERS = Object.freeze({
   evm: async () => evmAdapter,
   solana: async () => (await import("./solana/adapter.js")).solanaAdapter,
   hedera: async () => (await import("./hedera/adapter.js")).hederaAdapter,
+  cosmos: async () => (await import("./cosmos/adapter.js")).cosmosAdapter,
 });
 
 /**
