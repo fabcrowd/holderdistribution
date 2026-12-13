@@ -291,7 +291,7 @@ describe("a chain with no key pool (onboarded by config only)", () => {
     });
     const urls = await getUsableRpcUrls("cronos", { logger: { log() {}, warn() {} }, logRange: true });
     expect(urls).toEqual(getPublicFallbackUrls("cronos"));
-    expect(urls).toEqual(["https://evm.cronos.org"]);
+    expect(urls).toEqual(["https://evm.cronos.org", "https://rpc.vvs.finance"]);
     expect(seen.every((u) => !/alchemy/i.test(u))).toBe(true);
   });
 
@@ -318,6 +318,6 @@ describe("keyless public pool is for public-only chains", () => {
       await expect(getUsableRpcUrls(chain, quiet)).resolves.toEqual([]);
     }
     expect(globalThis.fetch).not.toHaveBeenCalled();
-    await expect(getUsableRpcUrls("cronos", quiet)).resolves.toEqual(["https://evm.cronos.org"]);
+    await expect(getUsableRpcUrls("cronos", quiet)).resolves.toEqual(["https://evm.cronos.org", "https://rpc.vvs.finance"]);
   });
 });

@@ -121,7 +121,7 @@ describe("per-chain maxLogRange", () => {
 
   it("the measured public cap applies only while the chain has no key pool; a declared value wins", async () => {
     const { getChainMaxLogRange } = await import("./rpc.js");
-    expect(getChainMaxLogRange("cronos")).toBe(1000);
+    expect(getChainMaxLogRange("cronos")).toBe(2000);
     expect(getChainMaxLogRange("bsc")).toBe(5000);
     expect(getChainMaxLogRange("arbitrum")).toBeNull();
     setEnv("CRONOS_RPC_0", "https://cronos.example.invalid/key");
@@ -137,6 +137,6 @@ describe("per-chain maxLogRange", () => {
   });
 
   it("cronos has a keyless public endpoint", () => {
-    expect(getPublicFallbackUrls("cronos")).toEqual(["https://evm.cronos.org"]);
+    expect(getPublicFallbackUrls("cronos")).toEqual(["https://evm.cronos.org", "https://rpc.vvs.finance"]);
   });
 });
