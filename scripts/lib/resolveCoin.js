@@ -8,6 +8,7 @@
  * The chains it can name come from tokenChains.js (CANDIDATE_CHAINS + SOLANA_CANDIDATE) plus NATIVE_COINS, the
  * native coins an adapter can onboard. A coin whose home is anywhere else is refused, never guessed.
  */
+import { NATIVE_CHAINS, NATIVE_COINS } from "./nativeChains.js";
 import { CANDIDATE_CHAINS, SOLANA_CANDIDATE } from "./tokenChains.js";
 
 export const COINGECKO_API = "https://api.coingecko.com/api/v3";
@@ -16,11 +17,8 @@ export const AMBIGUITY_RANK_RATIO = 2;
 /** CoinGecko platform id -> chain key, for every chain with a token adapter. */
 export const PLATFORM_ADAPTERS = Object.freeze(Object.fromEntries([...CANDIDATE_CHAINS, SOLANA_CANDIDATE].map((c) => [c.coingecko, c.key])));
 
-/** Chains whose own coin can be onboarded (no contract): adapter vm and default CoinGecko id. */
-export const NATIVE_CHAINS = Object.freeze({ hedera: Object.freeze({ vm: "hedera", coingecko: "hedera-hashgraph" }) });
-
-/** CoinGecko coin id -> chain key, for the native coins an adapter can onboard. */
-export const NATIVE_COINS = Object.freeze(Object.fromEntries(Object.entries(NATIVE_CHAINS).map(([chain, n]) => [n.coingecko, chain])));
+// The native-coin table (chains whose own coin can be onboarded, no contract) lives in nativeChains.js.
+export { NATIVE_CHAINS, NATIVE_COINS };
 
 /**
  * Coins whose real home is their own chain, whatever asset_platform_id says (CoinGecko lists CRO as an

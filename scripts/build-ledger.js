@@ -201,7 +201,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
         const [newer, older] = await Promise.all([clock.timeOf(through), clock.timeOf(sampleFrom)]);
         const floor = kit.floorHeight({ through, days: historyDays, older: { height: sampleFrom, timestamp: older }, newer: { height: through, timestamp: newer } });
         const deadlineMs = now() + (Number(process.env.LEDGER_COSMOS_MAX_MS) || DEFAULT_COSMOS_LEDGER_MS);
-        const res = await kit.scanCosmosLedger({ client, chain, symbol: ticker, denom, decimals, senders, skip, checkpoint: ck.chains[chain], through, floor, nowSec, historyDays, deadlineMs, logger, now });
+        const res = await kit.scanCosmosLedger({ client, chain, symbol: ticker, denom, decimals, txSearch: chainCfg.txSearch, senders, skip, checkpoint: ck.chains[chain], through, floor, nowSec, historyDays, deadlineMs, logger, now });
         if (res.rebuilt) ck.events = ck.events.filter((e) => e.chain !== chain);
         for (const t of res.transfers) {
           const ev = classifyTransfer(t, ix, types);

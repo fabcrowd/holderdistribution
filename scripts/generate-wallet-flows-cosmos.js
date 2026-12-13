@@ -203,7 +203,7 @@ async function main(ctx) {
   };
   let res;
   try {
-    res = await kit.scanSenderFlows({ client, denom, senders, cursors: state.cursors, start: floor, through, skip, deadlineMs, onProgress: save });
+    res = await kit.scanSenderFlows({ client, denom, txSearch: chain.txSearch, senders, cursors: state.cursors, start: floor, through, skip, deadlineMs, onProgress: save });
   } catch (error) {
     await writeAtomic(stateFile, `${JSON.stringify(state)}\n`).catch(() => {});
     throw error;

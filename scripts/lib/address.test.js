@@ -44,4 +44,11 @@ describe("address formats", () => {
     expect(normalizeAddressForVm("solana", USDC_MINT)).toBe(USDC_MINT);
     expect(normalizeAddressForVm("evm", HEX)).toBe(HEX.toLowerCase());
   });
+
+  it("the strict normalizer keeps a Cosmos bech32 account (classification sets are built with it), lowercased, and rejects a bad checksum", () => {
+    const kavadist = "kava1cj7njkw2g9fqx4e768zc75dp9sks8u9znxrf0w";
+    expect(normalizeValidAddress(kavadist)).toBe(kavadist);
+    expect(normalizeValidAddress(` ${kavadist.toUpperCase()} `)).toBe(kavadist);
+    expect(normalizeValidAddress(`${kavadist.slice(0, -1)}q`)).toBe(null);
+  });
 });

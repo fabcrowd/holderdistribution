@@ -40,6 +40,7 @@ import { pathToFileURL } from "node:url";
 import { SLUG_RE, validateProjectConfig } from "./lib/projects.js";
 import { canonicalAddressForVm } from "./lib/address.js";
 import { isEvmAddress, isSolanaAddress, LEDGER_WINDOWS, validateLedgerConfig, walletAddressVm } from "./lib/ledger/config.js";
+import { isNativeChain, nativeChainEntry } from "./lib/nativeChains.js";
 import { nightlyPlan } from "./lib/nightlyPlan.js";
 import { inventoryRelPath, validateInventory } from "./lib/chainInventory.js";
 import { MEGA_SUPPLY_DIVISOR } from "./lib/deriveHolderTiers.js";
@@ -110,9 +111,9 @@ export function chainEntry(spec, i) {
   if (!key || !address || decimals === undefined) throw new Error(`--chain ${spec}: use <key>:<token address>:<decimals>[:chainId[:deployBlock]]`);
   const d = Number(decimals);
   if (!Number.isInteger(d) || d < 0 || d > 18) throw new Error(`--chain ${spec}: decimals must be 0-18`);
-  if (key === "hedera") {
-    if (address !== "native") throw new Error(`--chain ${spec}: hedera is the native coin; use hedera:native:<decimals>`);
-    return { key: "hedera", name: "Hedera", vm: "hedera", bridge: "native", ...(i === 0 ? { origin: true } : {}), asset: { kind: "native", decimals: d }, contracts: {} };
+  if (isNativeChain(key)) {
+    if (address !== "native") throw new Error(`--chain ${spec}: ${key} is the native coin; use ${key}:native:<decimals>`);
+    return nativeChainEntry(key, d, i);
   }
   if (key === "solana") {
     if (!isSolanaAddress(address)) throw new Error(`--chain ${spec}: not a base58 mint`);
@@ -312,7 +313,7 @@ export function nextStepsText({ slug, root = null, answers = null, hasImage = tr
   5. npm run onboard:check -- --project ${slug}
 Still manual (the runner does none of these):
   - Verify every address in the answers against an explorer${hasImage ? "" : `; add the token image public/tokens/${slug}.<ext> and "image" in config/projects/${slug}.json`}.
-  - ${nativeCoin ? `Native coin: no answers file. Its classification (treasury accounts, CEX list, DEX role), forensics registry and owner decisions come from the chain adapter (scripts/lib/hedera/*), applied by scripts/onboard.js; a decision changes there, never by hand in the config.` : answers ? `Owner decisions go in config/projects/${slug}/onboarding.answers.json (rerun the scaffold with --answers to apply them), never by hand in the config.` : `No answers file was used: staking, wallets, DEX pools, CEX list and history start are undecided. Run scripts/onboard.js for the template and re-run with --answers.`}
+  - ${nativeCoin ? `Native coin: no answers file. Its classification (treasury accounts, CEX list, DEX role), forensics registry and owner decisions come from the chain adapter (its adapter under scripts/lib/<vm>/), applied by scripts/onboard.js; a decision changes there, never by hand in the config.` : answers ? `Owner decisions go in config/projects/${slug}/onboarding.answers.json (rerun the scaffold with --answers to apply them), never by hand in the config.` : `No answers file was used: staking, wallets, DEX pools, CEX list and history start are undecided. Run scripts/onboard.js for the template and re-run with --answers.`}
   - Optional: a botCluster in config/projects/${slug}/ledger.json if one is known (docs/LEDGER.md).
   - Nightly jobs listed "n/a" above: each needs the missing capability or a nightly.waivers.<jobId> reason in config/projects/${slug}.json (docs/MULTI-TOKEN.md, "Nightly run checklist").`;
 }

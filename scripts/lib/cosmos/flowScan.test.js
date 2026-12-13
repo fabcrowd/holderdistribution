@@ -111,6 +111,65 @@ describe("readAccountWindow", () => {
     };
     await expect(readAccountWindow(clientOf(mock), BINANCE, 100, 200)).rejects.toThrow(/ended at \d+ of \d+/);
   });
+
+  describe("tx search form", () => {
+    const formOf = (call) => (/[?&]events=/.test(call.query) ? "events" : "query");
+    const want = ["A", "B", "SELF"];
+
+    it("a chain that prefers the events form reads it first and never sends the query form", async () => {
+      const mock = createMockLcd({ txs, txForms: ["events"] });
+      const got = await readAccountWindow(clientOf(mock), BINANCE, 100, 200, { txSearch: "events" });
+      expect(got.map((t) => t.txhash).sort()).toEqual(want);
+      expect(new Set(mock.calls.filter((c) => /\/txs$/.test(c.path)).map(formOf))).toEqual(new Set(["events"]));
+    });
+
+    it("sends the repeated events parameters with the account condition and both height bounds", async () => {
+      const mock = createMockLcd({ txs, txForms: ["events"] });
+      await readAccountWindow(clientOf(mock), BINANCE, 100, 200, { txSearch: "events" });
+      const params = new URL(mock.calls.find((c) => /\/txs$/.test(c.path)).url).searchParams;
+      expect(params.getAll("events")).toEqual([`transfer.recipient='${BINANCE}'`, "tx.height>=100", "tx.height<=200"]);
+      expect(params.has("query")).toBe(false);
+    });
+
+    it("falls back to the other form when the node refuses the preferred one, and remembers what worked for that client", async () => {
+      const mock = createMockLcd({ txs, txForms: ["events"] });
+      const client = clientOf(mock);
+      const got = await readAccountWindow(client, BINANCE, 100, 200); // no preference: "query" is refused (400)
+      expect(got.map((t) => t.txhash).sort()).toEqual(want);
+      const afterFirst = mock.calls.length;
+      await readAccountWindow(client, BINANCE, 100, 200);
+      const second = mock.calls.slice(afterFirst).filter((c) => /\/txs$/.test(c.path));
+      expect(second.length).toBeGreaterThan(0);
+      expect(new Set(second.map(formOf))).toEqual(new Set(["events"]));
+    });
+
+    it("keeps the query form for a chain that never needed the other (the default)", async () => {
+      const mock = createMockLcd({ txs, txForms: ["query"] });
+      await readAccountWindow(clientOf(mock), BINANCE, 100, 200);
+      expect(new Set(mock.calls.filter((c) => /\/txs$/.test(c.path)).map(formOf))).toEqual(new Set(["query"]));
+    });
+
+    it("a refusal of both forms is an error, not an empty read; a transient failure is not taken for a refusal", async () => {
+      await expect(readAccountWindow(clientOf(createMockLcd({ txs, txForms: [] })), BINANCE, 100, 200)).rejects.toThrow(/400/);
+      const flaky = createMockLcd({ txs, fail: (p) => (p === "/cosmos/tx/v1beta1/txs" ? 500 : null) });
+      const client = createLcdClient({ urls: ["https://lcd.test"], fetch: flaky.fetch, sleep: async () => {}, random: () => 0, maxAttempts: 2 });
+      await expect(readAccountWindow(client, BINANCE, 100, 200)).rejects.toThrow(/500/);
+      expect(new Set(flaky.calls.map(formOf))).toEqual(new Set(["query"]));
+    });
+
+    it("an SDK 0.46 node answering the events form with its 500 'query cannot be empty' falls back to the query form", async () => {
+      const mock = createMockLcd({ txs });
+      const real = mock.fetch;
+      mock.fetch = async (url, init) => (/[?&]events=/.test(url) ? { ok: false, status: 500, headers: { get: () => null }, text: async () => '{"code":13,"message":"query cannot be empty","details":[]}' } : real(url, init));
+      const got = await readAccountWindow(clientOf(mock), BINANCE, 100, 200, { txSearch: "events" });
+      expect(got.map((t) => t.txhash).sort()).toEqual(want);
+    });
+
+    it("cronos-pos keeps the query form: its preset names no events preference", () => {
+      expect(COSMOS_CHAIN_PRESETS["cronos-pos"].txSearch).toBeUndefined();
+      expect(COSMOS_CHAIN_PRESETS.kava.txSearch).toBe("events");
+    });
+  });
 });
 
 describe("scanCosmosFlows", () => {

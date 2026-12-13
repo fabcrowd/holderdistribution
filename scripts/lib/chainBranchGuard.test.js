@@ -65,7 +65,7 @@ const inAdapterLayer = (relPath) => ADAPTER_FILES.has(relPath) || ADAPTER_DIRS.s
 const ENTRY = (count, reason) => ({ count, reason });
 
 const ALLOWED_BRANCHES = new Map([
-  ["scripts/add-project.js", ENTRY(6, "not in the audit: the add-project CLI picks chain facts per vm and defaults a missing vm to evm (a fifth copy of the which-vm rule, audit 1.1)")],
+  ["scripts/add-project.js", ENTRY(5, "not in the audit: the add-project CLI picks chain facts per vm and defaults a missing vm to evm (a fifth copy of the which-vm rule, audit 1.1)")],
   ["scripts/build-cutoffs.js", ENTRY(1, "audit 1.1 (which-vm rule, c.vm ?? evm); accident: use resolveChainVm")],
   ["scripts/build-ledger.js", ENTRY(3, "audit 1.1 (build-ledger.js:133-170): real, per-vm ledger source dispatched inline; move into the adapter")],
   ["scripts/chain-inventory.js", ENTRY(3, "audit 1.1 (which-vm rule, c.vm ?? evm); accident")],
@@ -79,7 +79,7 @@ const ALLOWED_BRANCHES = new Map([
   ["scripts/lib/networkStake.js", ENTRY(1, "not in the audit: network stake lookup skips non-EVM chains; real, should be the adapter's optional stakingInfo port")],
   ["scripts/lib/nightlyPlan.js", ENTRY(4, "not in the audit: provider order keyed by the vms a project has (alchemy for evm, helius for solana); real provider difference, move behind a capability")],
   ["scripts/lib/onboard.js", ENTRY(11, "audit 1.1 (lib/onboard.js:129-187): discovery facts per vm; real, belongs in an adapter discover port")],
-  ["scripts/lib/onboardAnswers.js", ENTRY(6, "not in the audit: vmOfChain is another copy of the which-vm rule (a key solana or hedera decides the vm), plus answers rules per vm; accident")],
+  ["scripts/lib/onboardAnswers.js", ENTRY(3, "not in the audit: vmOfChain is another copy of the which-vm rule (a key solana or hedera decides the vm), plus answers rules per vm; accident")],
   ["scripts/lib/onboardRun.js", ENTRY(15, "audit 1.1 (onboardRun.js:47-55, :364-510): onboarding steps per vm and the which-vm rule; accident, records the gaps of the per-chain scripts")],
   ["scripts/lib/projects.js", ENTRY(4, "audit 1.1 (projects.js:164-213): config validation per vm; real, duplicates the adapter's isAddress")],
   ["scripts/lib/rpcMetrics.js", ENTRY(1, "not in the audit: reads HD_HAS_EVM to drop the alchemy provider; accident of a workflow flag")],

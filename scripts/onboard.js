@@ -41,7 +41,8 @@ import { pathToFileURL } from "node:url";
 import { chainFromProbe, coingeckoPlatformFor, findDeployBlock, inferVm, planOnboarding, probeEvmChain } from "./lib/onboard.js";
 import { FORWARD_ONLY, answersTemplateRelPath, assertAnswers, assertWritable, buildAnswersTemplate, writeBlockers } from "./lib/onboardAnswers.js";
 import { CANDIDATE_CHAINS } from "./lib/tokenChains.js";
-import { CoinResolutionError, NATIVE_CHAINS, describeResolution, lookupCoin } from "./lib/resolveCoin.js";
+import { CoinResolutionError, describeResolution, lookupCoin } from "./lib/resolveCoin.js";
+import { NATIVE_CHAINS, isNativeChain } from "./lib/nativeChains.js";
 
 const SELECTOR = { name: "0x06fdde03", symbol: "0x95d89b41", decimals: "0x313ce567", totalSupply: "0x18160ddd" };
 
@@ -71,14 +72,20 @@ export function parseArgs(argv) {
     else if (a === "--write") out.write = true;
     else throw new Error(`unknown argument ${a}`);
   }
-  if (Object.hasOwn(NATIVE_CHAINS, out.chain ?? "")) out.address ??= "native";
-  if (!out.address && !out.answers && !out.coin) throw new Error("--address <contract or mint> is required (or --coin <name|ticker>, or --chain hedera for HBAR itself, or --answers <file> which carries the address)");
+  if (isNativeChain(out.chain)) out.address ??= "native";
+  if (!out.address && !out.answers && !out.coin) throw new Error(`--address <contract or mint> is required (or --coin <name|ticker>, or --chain ${Object.keys(NATIVE_CHAINS).join("|")} for that chain's own coin, or --answers <file> which carries the address)`);
   return out;
 }
 
+/** The chain entry a native chain's adapter reads before anything is scaffolded: the table row, with the decimals it fixes (a chain that fixes none reads them itself). */
+const nativeEntry = (chain) => {
+  const row = NATIVE_CHAINS[chain];
+  return { key: chain, ...row.chain, ...(row.decimals !== null ? { asset: { kind: "native", decimals: row.decimals } } : {}) };
+};
+
 async function nativeFacts(chain) {
   const { loadChainAdapter } = await import("./lib/chainAdapters.js");
-  const meta = await (await loadChainAdapter(NATIVE_CHAINS[chain].vm)).tokenMeta({ key: chain }, null);
+  const meta = await (await loadChainAdapter(NATIVE_CHAINS[chain].vm)).tokenMeta(nativeEntry(chain), null);
   return { name: meta.name, symbol: meta.symbol, decimals: meta.decimals, totalSupplyRaw: meta.supplyRaw.toString(), deployBlock: null, deployDate: null };
 }
 
@@ -268,8 +275,11 @@ export async function main(argv = process.argv.slice(2), { logger = console, fet
     if (args.write) assertWritable(answers, args.answers);
     else for (const b of writeBlockers(answers)) logger.warn(`warning: --write will refuse these answers: ${b}`);
   }
-  const native = args.address === "native" && Object.hasOwn(NATIVE_CHAINS, args.chain ?? "") ? NATIVE_CHAINS[args.chain] : null;
-  if (args.write && !answers && !native) {
+  const native = args.address === "native" && isNativeChain(args.chain) ? NATIVE_CHAINS[args.chain] : null;
+  const nativeAdapter = native ? await (await import("./lib/chainAdapters.js")).loadChainAdapter(native.vm) : null;
+  // A native coin whose adapter records the owner decisions itself (nativeDecisions: Hedera) has no answers file; the others use one, with what the adapter decides pre-filled.
+  const noAnswersFile = typeof nativeAdapter?.nativeDecisions === "function";
+  if (args.write && !answers && !noAnswersFile) {
     throw new Error(
       "--write needs the owner's answers file (staking, wallets, DEX pools, CEX list and history start are decided there, never skipped).\n" +
         `  1. npm run onboard -- --address ${args.address}      (dry run: prints discovery, writes tasks/onboard-<slug>.answers.json)\n` +
@@ -315,11 +325,12 @@ export async function main(argv = process.argv.slice(2), { logger = console, fet
   if (args.report) fs.writeFileSync(path.resolve(args.report), `${JSON.stringify({ facts, coingecko, discovery, plan }, null, 2)}\n`);
 
   let templateFile = null;
-  // The native coin has no answers file: its owner decisions come from the chain adapter, so there is no template to fill.
-  if (!answers && !native) {
+  // A native coin that records its decisions in the adapter has no answers file, so there is no template to fill.
+  if (!answers && !noAnswersFile) {
     // A dry run writes nothing tracked: the template goes to tasks/ (gitignored) or --answers-out.
     templateFile = path.resolve(args.answersOut ?? path.join(root, answersTemplateRelPath(plan.slug)));
     const includeCandidates = discovery.chains.filter((r) => (r.status === "candidate" || r.status === "listed-unverified") && r.address).map((r) => `${r.chain} ${r.address}`);
+    const defaults = nativeAdapter?.nativeAnswerDefaults?.(nativeEntry(chain)) ?? null;
     const template = buildAnswersTemplate({
       address: args.address,
       chain,
@@ -327,7 +338,8 @@ export async function main(argv = process.argv.slice(2), { logger = console, fet
       name: plan.name,
       ticker: plan.ticker,
       includeCandidates,
-      historyStart: args.historyStart ?? facts.deployDate ?? (plan.vm === "evm" ? null : FORWARD_ONLY),
+      historyStart: args.historyStart ?? defaults?.historyStart ?? facts.deployDate ?? (plan.vm === "evm" ? null : FORWARD_ONLY),
+      staking: defaults?.staking ?? null,
     });
     fs.mkdirSync(path.dirname(templateFile), { recursive: true });
     fs.writeFileSync(templateFile, `${JSON.stringify(template, null, 2)}\n`);
@@ -341,33 +353,41 @@ export async function main(argv = process.argv.slice(2), { logger = console, fet
   const answersArgs = answers ? ["--answers", path.resolve(args.answers)] : [];
   // The native coin has no answers file to re-apply, so a second run re-applies its classification only (idempotent, byte-stable).
   const registered = JSON.parse(fs.readFileSync(path.join(root, "config/projects.json"), "utf8")).projects.some((p) => p.slug === plan.slug);
-  const rescaffold = Boolean(native && !answers && registered);
+  const rescaffold = Boolean(noAnswersFile && !answers && registered);
   try {
     if (rescaffold) {
       logger.log(`\n${plan.slug} is already scaffolded: re-applying the ${chain} network classification only.`);
     } else {
       logger.log(`\nnode scripts/add-project.js ${[...plan.argv, ...answersArgs].map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(" ")} --inventory <temp>${args.write ? "" : " --dry-run"}`);
-      addProject([...plan.argv, ...answersArgs, ...(native ? ["--native-coin"] : []), "--inventory", invFile, "--root", root, ...(args.write ? [] : ["--dry-run"])], { logger });
+      addProject([...plan.argv, ...answersArgs, ...(noAnswersFile ? ["--native-coin"] : []), "--inventory", invFile, "--root", root, ...(args.write ? [] : ["--dry-run"])], { logger });
     }
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 
-  // The native-coin classification rewrites exclusions.json wholesale, so it only runs on the old no-answers path.
-  if (native && !answers) {
-    const { loadChainAdapter } = await import("./lib/chainAdapters.js");
-    const cls = await (await loadChainAdapter(native.vm)).nativeClassification?.();
+  // The adapter's classification: on the no-answers path it IS the classification (exclusions.json is rewritten);
+  // with an answers file it is merged under the owner's rows (the answers' entries and hand edits win).
+  if (native) {
+    const cls = await nativeAdapter.nativeClassification?.(nativeEntry(chain));
     if (cls) {
-      logger.log(`${args.write ? "apply" : "would apply"} ${chain} network classification: ${cls.exclusions.addresses.length} treasury accounts, ${cls.cexWallets?.wallets.length ?? 0} CEX accounts, contracts ${Object.entries(cls.contracts).map(([k, c]) => `${k}=${c.address}(${c.role})`).join(", ")}, treasury.categories ${JSON.stringify(cls.treasuryCategories)}, workflowTimeoutMinutes ${cls.workflowTimeoutMinutes}, holdersScanTimeoutMinutes ${cls.holdersScanTimeoutMinutes ?? "default"}`);
+      logger.log(`${args.write ? "apply" : "would apply"} ${chain} network classification: ${cls.exclusions.addresses.length} classified network accounts, ${cls.cexWallets?.wallets.length ?? 0} CEX accounts, contracts ${Object.entries(cls.contracts).map(([k, c]) => `${k}=${c.address}(${c.role})`).join(", ")}, treasury.categories ${JSON.stringify(cls.treasuryCategories)}, workflowTimeoutMinutes ${cls.workflowTimeoutMinutes}, holdersScanTimeoutMinutes ${cls.holdersScanTimeoutMinutes ?? "default"}`);
       if (args.write) {
-        fs.writeFileSync(path.join(root, `config/projects/${plan.slug}/exclusions.json`), `${JSON.stringify(cls.exclusions, null, 2)}\n`);
+        const merged = Boolean(answers);
+        const uniq = (list) => [...new Set(list)];
+        const exFile = path.join(root, `config/projects/${plan.slug}/exclusions.json`);
+        // With an answers file the owner's labels (and hand edits) stay: the adapter only adds the accounts the chain defines.
+        const old = merged && fs.existsSync(exFile) ? JSON.parse(fs.readFileSync(exFile, "utf8")) : null;
+        const exclusions = old
+          ? { ...cls.exclusions, ...old, addresses: uniq([...(old.addresses ?? []), ...cls.exclusions.addresses]), labels: { ...cls.exclusions.labels, ...old.labels } }
+          : cls.exclusions;
+        fs.writeFileSync(exFile, `${JSON.stringify(exclusions, null, 2)}\n`);
         const cfgFile = path.join(root, "config/projects", `${plan.slug}.json`);
         const cfg = JSON.parse(fs.readFileSync(cfgFile, "utf8"));
-        cfg.chains = cfg.chains.map((c) => (c.key === chain ? { ...c, contracts: { ...c.contracts, ...cls.contracts } } : c));
-        cfg.treasury = { ...cfg.treasury, categories: cls.treasuryCategories };
-        if (cls.circulatingSubtract) cfg.supply = { ...cfg.supply, circulating: { ...cfg.supply?.circulating, subtract: cls.circulatingSubtract } };
-        if (cls.nightlyWaivers) cfg.nightly = { ...cfg.nightly, waivers: { ...cfg.nightly?.waivers, ...cls.nightlyWaivers } };
-        if (cls.cexWallets) {
+        cfg.chains = cfg.chains.map((c) => (c.key === chain ? { ...c, contracts: merged ? { ...cls.contracts, ...c.contracts } : { ...c.contracts, ...cls.contracts } } : c));
+        cfg.treasury = { ...cfg.treasury, categories: merged ? uniq([...(cfg.treasury?.categories ?? []), ...cls.treasuryCategories]) : cls.treasuryCategories };
+        if (cls.circulatingSubtract) cfg.supply = { ...cfg.supply, circulating: { ...cfg.supply?.circulating, subtract: merged ? uniq([...(cfg.supply?.circulating?.subtract ?? []), ...cls.circulatingSubtract]) : cls.circulatingSubtract } };
+        if (cls.nightlyWaivers) cfg.nightly = { ...cfg.nightly, waivers: merged ? { ...cls.nightlyWaivers, ...cfg.nightly?.waivers } : { ...cfg.nightly?.waivers, ...cls.nightlyWaivers } };
+        if (cls.cexWallets && !merged) {
           const rel = `config/projects/${plan.slug}/cex-wallets.json`;
           fs.writeFileSync(path.join(root, rel), `${JSON.stringify(cls.cexWallets, null, 2)}\n`);
           cfg.classification = { ...cfg.classification, cexWallets: rel };
@@ -378,7 +398,8 @@ export async function main(argv = process.argv.slice(2), { logger = console, fet
           ...(cls.holdersScanTimeoutMinutes ? { holdersScanTimeoutMinutes: cls.holdersScanTimeoutMinutes } : {}),
         };
         fs.writeFileSync(cfgFile, `${JSON.stringify(cfg, null, 2)}\n`);
-        await initForensicsRegistry(plan.slug, root, logger);
+        // With an answers file the registry and ledger wallets come from its wallets section.
+        if (!merged) await initForensicsRegistry(plan.slug, root, logger);
       }
     }
   }
@@ -393,7 +414,7 @@ export async function main(argv = process.argv.slice(2), { logger = console, fet
     logger.log(`\nWrote the answers template ${templateFile} (nothing tracked was written).
 Next: fill every FILL_ME in it (staking, wallets, DEX pools, CEX list; each decision needs evidence), then run:
   npm run onboard -- --address ${args.address} --answers ${templateFile}${rootArg} --write`);
-  } else if (native && !answers) {
+  } else if (noAnswersFile && !answers) {
     logger.log(args.write ? `\n${chain} native coin scaffolded from its chain adapter (no answers file). Next: the steps printed above.` : `\nDry run: nothing written. Run the same command with --write to scaffold the ${chain} native coin.`);
   } else if (!args.write) {
     logger.log(`\nAnswers are valid. Next: run the same command with --write to expand them into ${path.join(root, "config/projects", plan.slug)} (onboarding.answers.json there keeps the record):

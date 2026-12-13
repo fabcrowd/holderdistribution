@@ -106,12 +106,31 @@ const lastEntry = (doc) => {
   return Array.isArray(list) && list.length > 0 ? list[list.length - 1] : null;
 };
 
+const REQUIRED_FEEDS = ["supply-reconciliation.json", "holders-lite.json", "holders-summary.json", "tel-holders.json", "holders-history.json"];
+
 const main = async () => {
   // --- 0. A gated project's forensics registry must exist and list wallets
   // before any feed is trusted; skipped silently for ungated projects.
   const registryProblems = forensicsRegistryProblems(project, { root: ROOT });
   if (registryProblems.length > 0) failures.push(...registryProblems);
   else if (project.config?.gated?.forensics === true) checks.push("forensics registry present");
+
+  // A feed that does not exist yet (a coin before its first run) is a plain FAIL line naming the project, never a crash.
+  const missing = [];
+  for (const rel of REQUIRED_FEEDS) {
+    try {
+      await fs.access(path.resolve(DATA, rel));
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      missing.push(rel);
+    }
+  }
+  if (missing.length > 0) {
+    for (const f of failures) console.error(`  FAIL ${f}`);
+    for (const rel of missing) console.error(`  FAIL ${project.slug}: feed ${rel} is missing (${path.relative(ROOT, path.resolve(DATA, rel)).split(path.sep).join("/")})`);
+    console.error(`\n${failures.length + missing.length} consistency failure(s) — refusing to pass.`);
+    process.exit(1);
+  }
 
   const supply = await read("supply-reconciliation.json");
   const lite = await read("holders-lite.json");

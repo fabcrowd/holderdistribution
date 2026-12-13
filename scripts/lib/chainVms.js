@@ -99,6 +99,8 @@ export const CHAIN_FIELD_CHECKS = Object.freeze({
   addressFormat: (v) => (v === "bech32" || v === "hex" ? null : 'must be "bech32" or "hex"'),
   staking: (v) => (v === "cosmos" ? null : 'must be "cosmos" (or omitted)'),
   symbol: (v) => (nonEmptyString(v) ? null : "must be a non-empty string"),
+  moduleAccounts: (v) => (Array.isArray(v) && v.every((m) => /^[a-z][a-z0-9_]*$/.test(m?.name) && ["treasury", "escrow"].includes(m?.class)) ? null : 'must be a list of { name, class: "treasury" | "escrow", label? } module accounts'),
+  txSearch: (v) => (v === "query" || v === "events" ? null : 'must be "query" or "events"'),
   pageLimit: (v) => (positiveInt(v) && v <= 1000 ? null : "must be an integer 1-1000"),
 });
 
@@ -115,5 +117,5 @@ export const VM_REQUIRED_CHAIN_FIELDS = Object.freeze({
 
 export const VM_CHAIN_FIELDS = Object.freeze({
   hedera: Object.freeze(["mirrorUrl", "rangeWidth"]),
-  cosmos: Object.freeze(["lcdUrls", "denom", "bech32Prefix", "addressFormat", "staking", "symbol", "pageLimit"]),
+  cosmos: Object.freeze(["lcdUrls", "denom", "bech32Prefix", "addressFormat", "staking", "symbol", "pageLimit", "txSearch", "moduleAccounts"]),
 });

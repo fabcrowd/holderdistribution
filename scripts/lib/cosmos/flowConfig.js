@@ -38,7 +38,7 @@ export function cosmosFlowChains(config) {
 /** The module account addresses of a chain: transfers with them are fees, rewards and staking, never exchange flows. */
 export const cosmosModuleAddresses = (chain) => {
   const cfg = cosmosConfig(chain);
-  return new Set(MODULE_ACCOUNT_NAMES.map((name) => moduleAccountAddress(name, { format: cfg.format, hrp: cfg.hrp })));
+  return new Set([...MODULE_ACCOUNT_NAMES, ...cfg.modules].map((name) => moduleAccountAddress(name, { format: cfg.format, hrp: cfg.hrp })));
 };
 
 const addressesOf = (chain, names) => {
