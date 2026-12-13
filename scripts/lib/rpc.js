@@ -66,7 +66,7 @@ const PUBLIC_RPC_FALLBACKS = {
   optimism: ["https://optimism-rpc.publicnode.com"],
   bsc: ["https://bsc-rpc.publicnode.com"],
   avalanche: ["https://avalanche-c-chain-rpc.publicnode.com"],
-  cronos: ["https://evm.cronos.org"],
+  cronos: ["https://evm.cronos.org", "https://rpc.vvs.finance"],
 };
 
 /**
@@ -77,8 +77,12 @@ const PUBLIC_RPC_FALLBACKS = {
  * Not listed: arbitrum (publicnode accepts only ~100-block spans and no history,
  * so use a keyed provider or declare publicUrls) and the TEL chains (they have
  * their own tuned chunk sizes).
+ * cronos departs from "half of max" and uses the full 2000: evm.cronos.org and
+ * rpc.vvs.finance (both archive) accept spans up to exactly 2000 and reject more
+ * with "maximum [from, to] blocks distance: 2000", which statedBlockCap parses.
+ * publicnode accepts 10000 but is pruned (~111.25M and up), so it is not listed.
  */
-const PUBLIC_MAX_LOG_RANGE = { bsc: 5000, optimism: 5000, avalanche: 25000, cronos: 1000 };
+const PUBLIC_MAX_LOG_RANGE = { bsc: 5000, optimism: 5000, avalanche: 25000, cronos: 2000 };
 
 /**
  * Register a chain's RPC wiring from a project config: for every
@@ -644,7 +648,7 @@ const FREE_TIER_RANGE_PATTERN = /up to an?\s+(\d+)\s+block range/i;
 // large for public access", nodies "maximum allowed is 50 blocks", drpc
 // "ranges over 10000 blocks", "query returned more than 10000 results", etc.
 const RANGE_LIMIT_PATTERN =
-  /block range|range (is )?too (large|wide|big)|ranges? over|limited to|maximum allowed|too many (blocks|results)|more than \d+ results|query (returned|exceeded)|response size/i;
+  /block range|blocks distance|range (is )?too (large|wide|big)|ranges? over|limited to|maximum allowed|too many (blocks|results)|more than \d+ results|query (returned|exceeded)|response size/i;
 
 // Widest span each URL has been seen to accept, learned from bisection, so one
 // rejection per URL per process is paid once instead of on every chunk.
@@ -733,10 +737,10 @@ const RESULT_COUNT_PATTERN = /more than \d+ results|too many results|response si
 // scripts/probe-log-ranges.js): Tenderly base "maximum 1000 blocks without an
 // access key", publicnode "exceed maximum block range: 10000", Pocket "(max 10001
 // blocks)". Use the number as-is instead of halving (10000 -> 625 on a 1000 cap).
-const STATED_BLOCK_CAP = /max(?:imum)?(?: block range)?:?\s*\(?\s*(\d[\d,]*)\s*(?:blocks?\b|$)|max(?:imum)? block range:?\s*(\d[\d,]*)/i;
+const STATED_BLOCK_CAP = /blocks distance:\s*(\d[\d,]*)|max(?:imum)?(?: block range)?:?\s*\(?\s*(\d[\d,]*)\s*(?:blocks?\b|$)|max(?:imum)? block range:?\s*(\d[\d,]*)/i;
 export function statedBlockCap(message) {
   const m = STATED_BLOCK_CAP.exec(String(message ?? ""));
-  const n = m ? Number(String(m[1] ?? m[2]).replace(/,/g, "")) : NaN;
+  const n = m ? Number(String(m[1] ?? m[2] ?? m[3]).replace(/,/g, "")) : NaN;
   return Number.isFinite(n) && n >= 1 ? n : null;
 }
 

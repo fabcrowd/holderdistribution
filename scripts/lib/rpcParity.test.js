@@ -58,6 +58,23 @@ describe("measured-issue fixes", () => {
     expect(statedBlockCap("eth_getLogs block range too large (max 10001 blocks)")).toBe(10001);
     expect(statedBlockCap("query returned more than 20000 results")).toBeNull();
   });
+  it("reads the Cronos 'maximum [from, to] blocks distance' cap and clamps to it", async () => {
+    const msg = "maximum [from, to] blocks distance: 2000";
+    expect(statedBlockCap(msg)).toBe(2000);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const spans = [];
+    globalThis.fetch = vi.fn(async (_u, init) => {
+      const f = JSON.parse(init.body).params[0];
+      const span = parseInt(f.toBlock, 16) - parseInt(f.fromBlock, 16) + 1;
+      spans.push(span);
+      const body = span > 2000 ? { jsonrpc: "2.0", id: 1, error: { code: -32000, message: msg } } : { jsonrpc: "2.0", id: 1, result: [] };
+      return new Response(JSON.stringify(body));
+    });
+    const logs = await getLogs("https://evm.cronos.org", { fromBlock: hex(5260), toBlock: hex(5260 + 5999), address: "0x" + "11".repeat(20), topics: [] });
+    expect(logs).toEqual([]);
+    expect(spans[0]).toBe(6000); // rejected, then bisected down instead of failing
+    expect(spans.filter((n) => n <= 2000).length).toBeGreaterThanOrEqual(3);
+  });
   it("Retry-After 0 or missing is a minimum backoff, never an instant retry", () => {
     expect(parseRetryAfter("0")).toBe(0);
     for (const ra of [parseRetryAfter("0"), parseRetryAfter(null)]) expect(backoffMs(0, { retryAfterMs: ra, random: () => 0 })).toBeGreaterThanOrEqual(500);
