@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHAIN_VMS, VM_CAPS, vmPinsToBlock, vmScansForwardFromCheckpoint, vmUsesNativeAsset } from "./chainVms.js";
+import { CHAIN_VMS, VM_CAPS, VM_CAPABILITIES, vmsWithCapability, capabilityFlags, vmPinsToBlock, vmScansForwardFromCheckpoint, vmUsesNativeAsset } from "./chainVms.js";
 import { loadChainAdapter } from "./chainAdapters.js";
 import { STEP_VMS } from "./onboardRun.js";
 
@@ -30,7 +30,25 @@ describe("VM_CAPS", () => {
 
   it("is frozen and gives every vm every field", () => {
     expect(Object.isFrozen(VM_CAPS)).toBe(true);
-    for (const vm of CHAIN_VMS) expect(Object.keys(VM_CAPS[vm]).sort()).toEqual(["cexHistory", "cexSource", "historyBackfill", "nativeAsset", "pinsToBlock", "scansForwardFromCheckpoint"]);
+    for (const vm of CHAIN_VMS) expect(Object.keys(VM_CAPS[vm]).sort()).toEqual(["blockGapFill", "cexCandidates", "cexHistory", "cexSource", "historyBackfill", "liveFlowScan", "mirrorFlowScan", "nativeAsset", "pinsToBlock", "scansForwardFromCheckpoint"]);
+  });
+
+  it("maps each nightly capability to the vm the old `requires` named", () => {
+    expect(vmsWithCapability("liveFlowScan")).toEqual(["solana"]);
+    expect(vmsWithCapability("mirrorFlowScan")).toEqual(["hedera"]);
+    expect(vmsWithCapability("blockGapFill")).toEqual(["evm"]);
+    expect(vmsWithCapability("cexCandidates")).toEqual(["evm"]);
+    expect(vmsWithCapability("evm")).toEqual([]);
+    for (const n of VM_CAPABILITIES) expect(typeof VM_CAPS.evm[n]).toBe("boolean");
+  });
+
+  it("derives HD_CAP_* flags equal to the old HD_SOLANA_FLOWS / HD_HEDERA_FLOWS / HD_HAS_EVM truth table", () => {
+    const flags = (vms) => capabilityFlags(vms);
+    expect(flags([])).toEqual({ HD_CAP_LIVE_FLOW_SCAN: "false", HD_CAP_MIRROR_FLOW_SCAN: "false", HD_CAP_BLOCK_GAP_FILL: "false", HD_CAP_CEX_CANDIDATES: "false" });
+    expect(flags(["evm"])).toMatchObject({ HD_CAP_LIVE_FLOW_SCAN: "false", HD_CAP_MIRROR_FLOW_SCAN: "false", HD_CAP_BLOCK_GAP_FILL: "true", HD_CAP_CEX_CANDIDATES: "true" });
+    expect(flags(["solana"])).toMatchObject({ HD_CAP_LIVE_FLOW_SCAN: "true", HD_CAP_MIRROR_FLOW_SCAN: "false", HD_CAP_BLOCK_GAP_FILL: "false" });
+    expect(flags(["hedera"])).toMatchObject({ HD_CAP_LIVE_FLOW_SCAN: "false", HD_CAP_MIRROR_FLOW_SCAN: "true", HD_CAP_BLOCK_GAP_FILL: "false" });
+    expect(flags(["evm", "solana", "hedera"])).toMatchObject({ HD_CAP_LIVE_FLOW_SCAN: "true", HD_CAP_MIRROR_FLOW_SCAN: "true", HD_CAP_BLOCK_GAP_FILL: "true" });
   });
 
   it("keeps the loader's error for an unknown vm", async () => {

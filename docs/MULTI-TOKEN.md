@@ -996,7 +996,7 @@ Every project gets the same nightly data sets. The job list lives in **one** fil
 | Field | Meaning |
 |---|---|
 | `dataset` | The data set the job produces. Chain-specific variants share one (`staker-balances` / `solana-staking` → `staking`). |
-| `requires` | Capabilities derived from config: `evm`, `solana`, `stakeChanged`, `zebecStakeV1`, `forensicsRegistry`, `ledgerConfig`. |
+| `requires` | Capabilities derived from config. Chain capabilities come from `VM_CAPS` in `scripts/lib/chainVms.js` (`liveFlowScan`, `mirrorFlowScan`, `blockGapFill`, `cexCandidates`, ...; a project has one when any of its chains' VMs carries it). The VM names `evm`, `solana`, `hedera` are still accepted. Project capabilities: `stakeChanged`, `zebecStakeV1`, `forensicsRegistry`, `ledgerConfig`. |
 | `providers` | Data sources in order, cheapest first; `alchemy` is always last. |
 | `alchemyOnly` | No free source exists (archive-state reads). Skipped, not degraded, when the budget is spent. |
 | `alchemyCuPerNight` | Per-project, per-run Alchemy CU budget enforced by `scripts/lib/rpc.js` (via `rpcMetrics.guardAlchemyCall`). `config/budgets.json` keeps the monthly ceiling across all projects. |

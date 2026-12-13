@@ -116,3 +116,28 @@ describe("matrices come from the plan", () => {
     expect(projectOutputPath(tel, "data/{slug}/ledger/ledger.json")).toBe("data/tel/ledger/ledger.json");
   });
 });
+
+describe("requires: capability names and old vm names", () => {
+  const status = (requires, vms) => jobStatusFor({ id: "j", requires, providers: ["public"] }, { slug: "x", config: {} }, new Set(vms)).status;
+
+  it("a capability name is met by a chain on a vm that carries it", () => {
+    expect(status(["liveFlowScan"], ["solana"])).toBe("run");
+    expect(status(["liveFlowScan"], ["evm", "hedera"])).toBe("n/a");
+    expect(status(["mirrorFlowScan"], ["hedera"])).toBe("run");
+    expect(status(["blockGapFill"], ["evm"])).toBe("run");
+    expect(status(["blockGapFill"], ["solana"])).toBe("n/a");
+    expect(status(["cexCandidates"], ["evm"])).toBe("run");
+  });
+
+  it("the old vm names still work and agree with the capability names", () => {
+    const pairs = [["solana", "liveFlowScan"], ["hedera", "mirrorFlowScan"], ["evm", "blockGapFill"], ["evm", "cexCandidates"]];
+    for (const [vmName, cap] of pairs) {
+      for (const vms of [[], ["evm"], ["solana"], ["hedera"], ["evm", "solana", "hedera"]]) expect(status([vmName], vms)).toBe(status([cap], vms));
+    }
+  });
+
+  it("non-vm capabilities are unchanged", () => {
+    expect(status(["stakeChanged"], ["stakeChanged"])).toBe("run");
+    expect(status(["stakeChanged"], ["evm"])).toBe("n/a");
+  });
+});
