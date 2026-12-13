@@ -62,6 +62,7 @@ import {
   resolveProject,
   CLASSIFICATION_KINDS,
 } from "./lib/projects.js";
+import { CHAIN_VMS, capabilityFlags } from "./lib/chainVms.js";
 import { jobEnv, projectRunsJob } from "./lib/nightlyPlan.js";
 
 export function workflowPaths(project, root = process.cwd()) {
@@ -155,6 +156,8 @@ export function workflowMatrix(selection, root = process.cwd(), { job } = {}) {
  *                     project, which stays the one daily publisher
  *                     (scripts/lib/deployTriggers.test.js)
  *   HD_HAS_EVM        any EVM chain: gates the eth_getBlockByNumber gap fill
+ *   HD_CAP_<NAME>     one flag per VM_CAPABILITIES entry (chainVms.js); HD_SOLANA_FLOWS / HD_HEDERA_FLOWS / HD_HAS_EVM
+ *                     are the old spellings of HD_CAP_LIVE_FLOW_SCAN / HD_CAP_MIRROR_FLOW_SCAN / HD_CAP_BLOCK_GAP_FILL
  *   HD_REQUIRED_FILES feeds the verify step requires in HD_DATA_DIR
  */
 export function workflowPlan(project, root = process.cwd()) {
@@ -171,6 +174,7 @@ export function workflowPlan(project, root = process.cwd()) {
     HD_TICKER: project.config?.ticker ?? project.slug.toUpperCase(),
     HD_COMMIT_TAG: project.slug === defaultSlug ? "" : " [skip netlify]",
     HD_HAS_EVM: projectChainKeysByVm(project.config, "evm").length > 0 ? "true" : "false",
+    ...capabilityFlags(CHAIN_VMS.filter((vm) => projectChainKeysByVm(project.config, vm).length > 0)),
     HD_REQUIRED_FILES: required.join(" "),
   };
 }

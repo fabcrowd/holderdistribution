@@ -8,7 +8,9 @@
  * non-empty reason. Parity is the default; a gap must be written down.
  *
  * Capabilities:
- *   evm / solana / hedera  the project declares a chain on that VM
+ *   evm / solana / hedera  the project declares a chain on that VM (old spelling, still accepted)
+ *   liveFlowScan, mirrorFlowScan, blockGapFill, cexCandidates
+ *                       the project declares a chain on a VM with that capability (VM_CAPS in chainVms.js)
  *   stakeChanged        a StakeChanged staking contract (TEL staker balances)
  *   zebecStakeV1        a Zebec stake program (Solana staking)
  *   forensicsRegistry   <workDir>/forensics/wallet-flows.registry.json exists
@@ -21,6 +23,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { vmsWithCapability } from "./chainVms.js";
 import { loadRegistry, resolveProject, projectChainKeysByVm, projectStakingContracts, projectWorkDir } from "./projects.js";
 
 export const NIGHTLY_JOBS_FILE = "config/nightly-jobs.json";
@@ -52,6 +55,9 @@ export function projectCapabilities(project, root = process.cwd()) {
   return caps;
 }
 
+/** True when `caps` holds `name`, or `name` is a vm capability and the project has a chain on a vm that carries it. */
+export const hasCapability = (caps, name) => caps.has(name) || vmsWithCapability(name).some((vm) => caps.has(vm));
+
 /**
  * Providers a job may use for this project. Alchemy serves EVM chains only (no
  * Alchemy Solana nodes), so a project without an EVM chain never lists it.
@@ -70,7 +76,7 @@ export function jobStatusFor(job, project, caps) {
     if (!reason || !String(reason).trim()) throw new Error(`project ${project.slug}: nightly.waivers.${job.id} needs a reason`);
     return { id: job.id, status: "waived", reason: String(reason), providers };
   }
-  const missing = (job.requires ?? []).filter((c) => !caps.has(c));
+  const missing = (job.requires ?? []).filter((c) => !hasCapability(caps, c));
   if (missing.length) return { id: job.id, status: "n/a", reason: `lacks ${missing.join(", ")}`, providers };
   if (providers.length === 0) return { id: job.id, status: "n/a", reason: "alchemyOnly job and no EVM chain (Alchemy serves no Solana chain)", providers };
   return { id: job.id, status: "run", reason: null, providers };

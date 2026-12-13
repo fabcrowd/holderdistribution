@@ -99,7 +99,7 @@
         "scan-solana-flows.js"
       ],
       "requires": [
-        "solana"
+        "liveFlowScan"
       ],
       "providers": [
         "helius",
@@ -118,7 +118,7 @@
         "scan-hedera-flows.js"
       ],
       "requires": [
-        "hedera"
+        "mirrorFlowScan"
       ],
       "providers": [
         "public"
@@ -184,7 +184,7 @@
         "fill-history-gaps.js"
       ],
       "requires": [
-        "evm"
+        "blockGapFill"
       ],
       "providers": [
         "alchemy"
@@ -259,7 +259,7 @@
         "detect-cex-candidates.js"
       ],
       "requires": [
-        "evm"
+        "cexCandidates"
       ],
       "providers": [
         "public"

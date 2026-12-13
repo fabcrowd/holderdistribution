@@ -15,17 +15,37 @@
  *   historyBackfill            "replay" when the holders-history backfill workflow can rebuild the vm, else "none"
  *   cexSource                  where CEX wallets come from: "spellbook" (Dune sync), "list" (answers file only), "none"
  *   cexHistory                 the treasury CEX-history workflow can read the vm
+ * Nightly-job capabilities (config/nightly-jobs.json `requires`; a project has one when a chain of a vm with it is declared):
+ *   liveFlowScan               the exchange-flow scan reads live RPC history (scan-solana-flows.js)
+ *   mirrorFlowScan             the exchange-flow scan reads a mirror node (scan-hedera-flows.js)
+ *   blockGapFill               the history gap fill reads blocks by number (fill-history-gaps.js)
+ *   cexCandidates              CEX candidate detection runs on the vm (detect-cex-candidates.js)
  */
 export const VM_CAPS = Object.freeze({
-  evm: Object.freeze({ nativeAsset: false, pinsToBlock: true, scansForwardFromCheckpoint: true, historyBackfill: "replay", cexSource: "spellbook", cexHistory: true }),
-  solana: Object.freeze({ nativeAsset: false, pinsToBlock: false, scansForwardFromCheckpoint: false, historyBackfill: "replay", cexSource: "list", cexHistory: false }),
-  hedera: Object.freeze({ nativeAsset: true, pinsToBlock: true, scansForwardFromCheckpoint: false, historyBackfill: "none", cexSource: "list", cexHistory: false }),
+  evm: Object.freeze({ nativeAsset: false, pinsToBlock: true, scansForwardFromCheckpoint: true, historyBackfill: "replay", cexSource: "spellbook", cexHistory: true, liveFlowScan: false, mirrorFlowScan: false, blockGapFill: true, cexCandidates: true }),
+  solana: Object.freeze({ nativeAsset: false, pinsToBlock: false, scansForwardFromCheckpoint: false, historyBackfill: "replay", cexSource: "list", cexHistory: false, liveFlowScan: true, mirrorFlowScan: false, blockGapFill: false, cexCandidates: false }),
+  hedera: Object.freeze({ nativeAsset: true, pinsToBlock: true, scansForwardFromCheckpoint: false, historyBackfill: "none", cexSource: "list", cexHistory: false, liveFlowScan: false, mirrorFlowScan: true, blockGapFill: false, cexCandidates: false }),
 });
 
 export const CHAIN_VMS = Object.freeze(Object.keys(VM_CAPS));
 
 /** The vms whose capability `pick(caps)` is truthy, in CHAIN_VMS order. */
 export const vmsWith = (pick) => CHAIN_VMS.filter((vm) => pick(VM_CAPS[vm]));
+
+/** The boolean capability names a nightly job may `require`, in addition to a vm name. */
+export const VM_CAPABILITIES = Object.freeze(["liveFlowScan", "mirrorFlowScan", "blockGapFill", "cexCandidates"]);
+
+/** The vms that have capability `name` (empty for a name that is not a capability). */
+export const vmsWithCapability = (name) => (VM_CAPABILITIES.includes(name) ? vmsWith((c) => c[name] === true) : []);
+
+/** Env flag of a capability: liveFlowScan -> HD_CAP_LIVE_FLOW_SCAN. */
+export const capabilityFlagName = (name) => `HD_CAP_${name.replace(/([A-Z])/g, "_$1").toUpperCase()}`;
+
+/** { HD_CAP_<NAME>: "true"|"false" } for a project that declares chains on `vms`. */
+export function capabilityFlags(vms) {
+  const have = new Set(vms);
+  return Object.fromEntries(VM_CAPABILITIES.map((n) => [capabilityFlagName(n), vmsWithCapability(n).some((vm) => have.has(vm)) ? "true" : "false"]));
+}
 
 /** Throws for a vm that has no adapter, so an unknown vm can never pass as EVM or Solana. */
 export function assertChainVm(vm) {
