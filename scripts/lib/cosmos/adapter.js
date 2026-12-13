@@ -70,6 +70,46 @@ export const cosmosAdapter = {
     return { symbol: cfg.symbol, name: chain.name ?? cfg.symbol, decimals: cfg.decimals, supplyRaw, supply: rawToNumber(supplyRaw, cfg.decimals) };
   },
 
+  /**
+   * Classification a project on this chain's native coin starts with (onboard.js writes it): the module accounts
+   * (modules.js) as exclusions, the buckets they fill, and the job limits of a full denom_owners crawl. Merged with
+   * the owner's answers file, never instead of it: wallets, DEX pools, the CEX list and large holders stay the owner's.
+   * The limits are an estimate (a crawl reads 1000 owners a page; the live Kava probe of 2026-12-13 gives the rate in
+   * the PR), to be replaced by the first full nightly's measured time.
+   */
+  async nativeClassification(chain) {
+    const { cosmosModuleExclusions } = await import("./modules.js");
+    return {
+      exclusions: cosmosModuleExclusions(chain),
+      contracts: {},
+      treasuryCategories: ["treasury"],
+      circulatingSubtract: ["treasury", "holdings", "team"],
+      // nightly.waivers (config/nightly-jobs.json ids): the data sets whose job needs a capability this vm lacks (VM_CAPS).
+      nightlyWaivers: {
+        "history-gaps": "fill-history-gaps.js only repairs EVM block-timestamp gaps; a Cosmos coin's history is forward-only from its first snapshot (the LCD cannot replay past balances).",
+        "cex-candidates": "detect-cex-candidates.js scans an EVM transfer graph only; Cosmos exchange accounts come from reviewed lists (answers file cex section).",
+      },
+      workflowTimeoutMinutes: 270,
+      holdersScanTimeoutMinutes: 120,
+    };
+  },
+
+  /**
+   * Answers a native coin of this vm decides itself, in the answers-file shape (onboarding-answers/1), so the template
+   * starts with them filled: no history replay exists (forward-only), and staking is the chain's own module, which
+   * scan.js already moves from the pool accounts to the delegators (stake.js), so there is no contract to list.
+   */
+  nativeAnswerDefaults(chain) {
+    return {
+      historyStart: "forward-only",
+      staking: {
+        decision: "none",
+        evidence: `Cosmos SDK staking module (chain entry staking: "${chain?.staking ?? "cosmos"}"): delegations and unbonding entries are read from the LCD and moved off the bonded and not-bonded pool accounts to the delegators by scripts/lib/cosmos/stake.js; there is no staking contract to list.`,
+        contracts: [],
+      },
+    };
+  },
+
   /** Why a saved scan state cannot be resumed, or null when it can. */
   resumeProblem: (chain, resume) => resumeProblem(resume, { denom: chain?.denom, chain: chain?.key }),
 

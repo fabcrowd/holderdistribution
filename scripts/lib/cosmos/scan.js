@@ -50,7 +50,7 @@ export function cosmosConfig(chain) {
   if (format !== "bech32" && format !== "hex") throw new Error(`chain ${chain?.key}: addressFormat must be "bech32" or "hex"`);
   const urls = chain?.lcdUrls ?? [];
   if (!Array.isArray(urls) || urls.length === 0) throw new Error(`chain ${chain?.key}: lcdUrls must list at least one LCD URL`);
-  return { key: chain.key, denom, decimals, format, hrp: chain.bech32Prefix ?? null, urls, staking: chain.staking === "cosmos", pageLimit: chain.pageLimit ?? LCD_PAGE_LIMIT, symbol: chain.symbol ?? chain.asset?.symbol ?? denom, name: chain.name };
+  return { key: chain.key, denom, decimals, format, hrp: chain.bech32Prefix ?? null, urls, staking: chain.staking === "cosmos", pageLimit: chain.pageLimit ?? LCD_PAGE_LIMIT, symbol: chain.symbol ?? chain.asset?.symbol ?? denom, name: chain.name, modules: (chain.moduleAccounts ?? []).map((m) => m.name) };
 }
 
 /** Why a saved scan state cannot be resumed, or null when it can. */
@@ -186,7 +186,7 @@ export async function scanSnapshot(cfg, opts) {
   log(`${rows.size} accounts hold ${bankTotal} ${cfg.denom} (supply ${supplyRaw}, ${pages} pages)`);
 
   const moduleAddress = (name) => moduleAccountAddress(name, { format: cfg.format, hrp: cfg.hrp });
-  const moduleAccounts = MODULE_ACCOUNT_NAMES.map((name) => ({ name, address: moduleAddress(name), balanceRaw: rows.get(moduleAddress(name)) ?? 0n }));
+  const moduleAccounts = [...MODULE_ACCOUNT_NAMES, ...cfg.modules].map((name) => ({ name, address: moduleAddress(name), balanceRaw: rows.get(moduleAddress(name)) ?? 0n }));
 
   let stake = null;
   const positions = { bonded: new Map(), unbonding: new Map() };

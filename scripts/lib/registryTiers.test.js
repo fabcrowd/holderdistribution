@@ -4,11 +4,34 @@ import { loadRegistry, loadProjectConfig } from "./projects.js";
 import { projectHolderTiers } from "./holderTiers.js";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
-const slugs = loadRegistry(ROOT).map((p) => p.slug);
+const registry = loadRegistry(ROOT);
+const slugs = registry.map((p) => p.slug);
 
 // The largest tier's floor may be at most this share of the supply target, so
 // a project is never left with another token's (e.g. TEL's 100B) tier edges.
 const MAX_TOP_TIER_SHARE = 0.05;
+
+/**
+ * A coin still being onboarded (`onboarding: true`) has no tiers of its own until the runner derives them from its first
+ * snapshot (holders.distributionTiers, scripts/derive-holder-tiers.js; check-go-live refuses to publish it without them).
+ * Until then it reads the shared default ladder, whose top tier suits a 10B+ supply, so sizing is checked only once the tiers
+ * are the coin's own.
+ */
+export const topTierSizingApplies = (entry, config) => !(entry?.onboarding === true && !config?.holders?.distributionTiers);
+
+describe("top tier sizing applies to a coin's own tiers only", () => {
+  const onboarding1p08B = { entry: { slug: "fixture", onboarding: true }, config: { supply: { target: 1_082_846_736 }, holders: { megaHolderThreshold: 216_569_347 } } };
+  it("a scaffolded onboarding coin of 1.08B supply on the default ladder breaks the sizing rule, and is exempt until its tiers are derived", () => {
+    const tiers = projectHolderTiers(onboarding1p08B.config).distributionTiers;
+    expect(tiers[0].min).toBeGreaterThan(onboarding1p08B.config.supply.target * MAX_TOP_TIER_SHARE);
+    expect(topTierSizingApplies(onboarding1p08B.entry, onboarding1p08B.config)).toBe(false);
+  });
+  it("applies once the onboarding coin has derived tiers, and always to a live coin", () => {
+    const derived = { ...onboarding1p08B.config, holders: { ...onboarding1p08B.config.holders, distributionTiers: [{ label: "10M+", min: 10_000_000, max: null }] } };
+    expect(topTierSizingApplies(onboarding1p08B.entry, derived)).toBe(true);
+    expect(topTierSizingApplies({ slug: "live" }, onboarding1p08B.config)).toBe(true);
+  });
+});
 
 describe("registry-wide distribution tiers", () => {
   it("has projects to check", () => expect(slugs.length).toBeGreaterThan(0));
@@ -39,7 +62,7 @@ describe("registry-wide distribution tiers", () => {
 
       it("sizes the top tier to the supply target", () => {
         const target = config.supply?.target;
-        if (!target) return;
+        if (!target || !topTierSizingApplies(registry.find((p) => p.slug === slug), config)) return;
         expect(tiers[0].min).toBeLessThanOrEqual(target * MAX_TOP_TIER_SHARE);
       });
     });

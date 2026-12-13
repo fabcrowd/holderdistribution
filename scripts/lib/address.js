@@ -82,14 +82,17 @@ export function normalizeAnyAddress(value) {
 }
 
 /**
- * Strict normalizer: a valid EVM address (lowercased), a valid Solana address
- * (as written) or a Hedera `0.0.N` id (checksum folded); null for anything else.
+ * Strict normalizer: a valid EVM address (lowercased), a Cosmos bech32 account (checksum verified, lowercased; the
+ * chain's prefix is not checked here), a valid Solana address (as written) or a Hedera `0.0.N` id (checksum folded);
+ * null for anything else.
  * A long-zero `0x…` spelling stays an EVM address here: only `0.0.N` forms are Hedera.
  */
 export function normalizeValidAddress(value) {
   if (typeof value !== "string") return null;
   const s = value.trim();
   if (EVM_RE.test(s)) return s.toLowerCase();
+  // Before Solana: a bech32 string passes only with a valid checksum, which a base58 key does not.
+  if (decodeBech32(s) !== null) return s.toLowerCase();
   if (isSolanaAddress(s)) return s;
   if (s.startsWith("0.0.")) return parseHederaAddress(s);
   return null;

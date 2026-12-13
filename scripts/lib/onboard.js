@@ -6,6 +6,7 @@
  */
 import { isEvmAddress, isSolanaAddress } from "./address.js";
 import { buildInventory } from "./chainInventory.js";
+import { nativeChainVm } from "./nativeChains.js";
 import { CANDIDATE_CHAINS, SOLANA_CANDIDATE } from "./tokenChains.js";
 import { SLUG_RE } from "./projects.js";
 
@@ -144,7 +145,7 @@ export function planOnboarding({ address, chain, facts, coingecko = null, discov
 
   const configChains = [
     isNative
-      ? { key: chain, vm: chain, origin: true, asset: { kind: "native", decimals: origin.decimals } }
+      ? { key: chain, vm: nativeChainVm(chain), origin: true, asset: { kind: "native", decimals: origin.decimals } }
       : { key: chain, ...(isSolana ? { vm: "solana" } : {}), origin: true, tokens: [{ address: origin.address, decimals: origin.decimals, status: "canonical" }] },
     ...Object.entries(included).map(([key, t]) => ({ key, ...(key === "solana" ? { vm: "solana" } : {}), tokens: [{ address: t.address, decimals: t.decimals, status: "canonical" }] })),
   ];
@@ -184,5 +185,5 @@ export function planOnboarding({ address, chain, facts, coingecko = null, discov
     ...(historyStart ? ["--history-start", historyStart] : []),
     ...(overrides.wallets ?? []).flatMap((w) => ["--wallet", w]),
   ];
-  return { slug, name, ticker, vm: isNative ? chain : isSolana ? "solana" : "evm", supplyTarget, historyStart, image, inventory, argv, notes };
+  return { slug, name, ticker, vm: isNative ? nativeChainVm(chain) : isSolana ? "solana" : "evm", supplyTarget, historyStart, image, inventory, argv, notes };
 }

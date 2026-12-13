@@ -49,10 +49,10 @@ export function planLedgerResume({ checkpoint, hash, floor }) {
  * @param {number} p.floor height at or below the start of the history window (senderScan.floorHeight)
  * @returns {Promise<{ transfers: object[], cursor: object, stats: object, rebuilt: boolean, complete: boolean, failed: object[] }>}
  */
-export async function scanCosmosLedger({ client, chain, symbol, denom, decimals, senders, skip, checkpoint, through, floor, nowSec, historyDays, deadlineMs, logger = console, now = Date.now }) {
+export async function scanCosmosLedger({ client, chain, symbol, denom, decimals, txSearch, senders, skip, checkpoint, through, floor, nowSec, historyDays, deadlineMs, logger = console, now = Date.now }) {
   const hash = scanHash(senders, skip);
   const { cursors, rebuilt } = planLedgerResume({ checkpoint, hash, floor });
-  const res = await scanSenderFlows({ client, denom, senders, cursors, start: floor, through, skip, deadlineMs, logger, now });
+  const res = await scanSenderFlows({ client, denom, txSearch, senders, cursors, start: floor, through, skip, deadlineMs, logger, now });
   const behind = senders.filter((s) => res.cursors[s].until < through);
   const cut = nowSec - historyDays * SECONDS_PER_DAY;
   return {

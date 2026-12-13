@@ -2,7 +2,7 @@
  * In-memory stand-in for a Cosmos SDK LCD, for tests only. Serves the endpoints the cosmos adapter reads:
  * blocks/latest, bank supply/by_denom and denom_owners (key paged, never count_total), staking validators,
  * delegations and unbonding_delegations; with `blockSeconds` it serves blocks/{height} (header time counts back from the
- * head), and `txs` serves /cosmos/tx/v1beta1/txs for the `query` conditions the flow scan sends. Like the public nodes it echoes the height it served in the
+ * head), and `txs` serves /cosmos/tx/v1beta1/txs for the `query` or repeated `events` conditions the flow scan sends (`txForms` says which a node accepts; the other answers 400 like an SDK 0.47 node). Like the public nodes it echoes the height it served in the
  * Grpc-Metadata-X-Cosmos-Block-Height reply header, and it can ignore or refuse the x-cosmos-block-height request header.
  * `fetch(url, init)` is the injected fetch; `calls` records every request.
  */
@@ -37,6 +37,7 @@ export function createMockLcd({
   lowestBlock = 1, // blocks/{height} below this answers 500 "height H is not available, lowest height is N"
   txs = [], // { hash, height, code?, events: [{ type, attributes: [{ key, value }] }] } served by the tx search
   txPageCap = 100, // the largest page the tx search returns whatever limit is asked
+  txForms = ["query", "events"], // tx search forms the node accepts; any other answers 400 "must declare at least one event to search"
 } = {}) {
   const calls = [];
   const sorted = [...owners].sort((a, b) => (a.address < b.address ? -1 : a.address > b.address ? 1 : 0));
@@ -68,7 +69,10 @@ export function createMockLcd({
       const time = new Date(Date.parse(blockTime) - (height - h) * blockSeconds * 1000).toISOString();
       return reply(200, { block_id: { hash: `HASH${h}` }, block: { header: { height: String(h), time } } }, headers);
     }
-    if (path === "/cosmos/tx/v1beta1/txs") return reply(200, searchTxs(params), headers);
+    if (path === "/cosmos/tx/v1beta1/txs") {
+      if (!txForms.includes(params.has("events") ? "events" : "query")) return reply(400, { code: 3, message: "must declare at least one event to search", details: [] });
+      return reply(200, searchTxs(params), headers);
+    }
     if (path === "/cosmos/base/tendermint/v1beta1/blocks/latest") {
       return reply(200, { block_id: { hash: `HASH${height}` }, block: { header: { height: String(height), time: blockTime } } }, headers);
     }
@@ -100,9 +104,9 @@ export function createMockLcd({
     return reply(404, `no mock for ${path}`);
   }
 
-  // The tx search: conditions joined by " AND ": transfer.recipient='a', transfer.sender='a', tx.height>=N, tx.height<=N.
+  // The tx search: conditions (joined by " AND " in `query`, one per `events` parameter): transfer.recipient='a', transfer.sender='a', tx.height>=N, tx.height<=N.
   function searchTxs(params) {
-    const query = params.get("query") ?? "";
+    const query = params.has("events") ? params.getAll("events").join(" AND ") : (params.get("query") ?? "");
     if (query === "") return { code: 13, message: "query cannot be empty", details: [] };
     const conditions = query.split(" AND ").map((c) => /^([\w.]+)(>=|<=|=)(.+)$/.exec(c.trim()));
     if (conditions.some((m) => m === null)) return { code: 3, message: `unreadable query ${query}`, details: [] };

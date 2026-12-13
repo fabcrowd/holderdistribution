@@ -139,7 +139,7 @@ const save = async ({ newEvents, cursors }) => {
   await persist();
 };
 
-const res = await kit.scanCosmosFlows({ client, denom, accounts, cursors: state.accounts, start: startBlock, dayEnds, modules: kit.cosmosModuleAddresses(chain), deadlineMs, onProgress: save });
+const res = await kit.scanCosmosFlows({ client, denom, txSearch: chain.txSearch, accounts, cursors: state.accounts, start: startBlock, dayEnds, modules: kit.cosmosModuleAddresses(chain), deadlineMs, onProgress: save });
 state = { ...state, accounts: Object.fromEntries(accounts.map((a) => [a.id, { exchange: a.exchange, until: res.cursors[a.id].until }])) };
 const left = behind();
 const final = { ...state, lastBlock: state.throughBlock, complete: left.length === 0 && res.failed.length === 0 };

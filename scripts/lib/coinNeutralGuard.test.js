@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CHAIN_VMS } from "./chainVms.js";
+import { NATIVE_CHAINS } from "./nativeChains.js";
 import { assertNoProblems, compareToAllowlist, listFiles, listSourceFiles, matchLines, readRepoFile, repo, scanSource, stripYamlComments } from "./guardScan.js";
 
 // Owner rule (2026-11-18): every coin is treated the same, and no shared code names a coin. A difference
@@ -50,7 +51,7 @@ const ALLOWED_COIN_LITERALS = new Map([
   ["netlify/functions-src/gatedProjects.ts", ENTRY(1, "fallback default project slug when the registry is empty (audit 1.2, netlify); accident")],
   ["scripts/lib/hedera/adapter.js", ENTRY(2, "native asset symbol HBAR written in the adapter; real ledger fact that belongs in the chain entry's asset config")],
   ["scripts/lib/hedera/ledgerSource.js", ENTRY(1, "native asset symbol HBAR written in the ledger source; real ledger fact that belongs in the chain entry's asset config")],
-  ["scripts/lib/resolveCoin.js", ENTRY(1, "CoinGecko id of the native coin in onboarding discovery (audit 1.1, onboard.js:259-266); real, belongs in an adapter discover port")],
+  ["scripts/lib/nativeChains.js", ENTRY(1, "CoinGecko id of the native coin in onboarding discovery (audit 1.1, onboard.js:259-266); real, belongs in an adapter discover port. Moved here from resolveCoin.js with the native-chain table; the table's chain words (kava, hedera) are reserved by reservedChainWords, so its other rows need no entry")],
   ["scripts/lib/walletFlows.js", ENTRY(20, "distribution classes grouped under the telcoin category in a shared module (audit 1.2, telcoin category); accident Also the default coin's field name tel as a key or property.")],
   ["scripts/probe-log-ranges.js", ENTRY(3, "probe token symbols per chain (ONDO, TEL); diagnostic script, accident: read the registry")],
   ["scripts/reconcile-supply.js", ENTRY(1, "fallback ticker TEL when the config has none; accident")],
@@ -168,6 +169,8 @@ export const reservedChainWords = (chainsJson, configs) => {
   const norm = (word) => (typeof word === "string" ? word.trim().toLowerCase() : "");
   const chainWords = (chain) => [chain?.key, chain?.name, chain?.shortName].map(norm).filter(Boolean);
   for (const vm of CHAIN_VMS) fixed.add(norm(vm));
+  // A native-coin chain (nativeChains.js) is a chain first: its key and name are chain words, so registering its coin needs no entry here.
+  for (const [key, row] of Object.entries(NATIVE_CHAINS)) [key, row.chain?.name].map(norm).filter(Boolean).forEach((w) => fixed.add(w));
   for (const chain of Object.values(chainsJson ?? {})) chainWords(chain).forEach((w) => fixed.add(w));
   for (const [slug, cfg] of Object.entries(configs ?? {})) {
     for (const chain of cfg?.chains ?? []) {
@@ -534,6 +537,12 @@ describe("chain words are not coin words", () => {
     expect(real.has("eth", "other")).toBe(true); // tel's chains[] short name, reserved for any other coin
     expect(real.has("eth", "tel")).toBe(false);
     expect(real.has("sol", "other")).toBe(false);
+  });
+
+  it("reserves the key and name of every native-coin chain, for its own coin too", () => {
+    const real = reservedChainWords(readJson("config/chains.json"), {});
+    for (const word of Object.keys(NATIVE_CHAINS)) expect(real.has(word, word), word).toBe(true);
+    expect(real.has("kava", "kava")).toBe(true);
   });
 });
 

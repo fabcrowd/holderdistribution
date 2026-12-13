@@ -57,7 +57,7 @@ export function senderEvents(tx, { denom, account, skip }) {
  * @param {number} p.start height a new sender starts after
  * @param {number} p.through last height to read
  */
-export async function scanSenderFlows({ client, denom, senders, cursors, start, through, skip, deadlineMs = Infinity, onProgress = null, chunk = CHUNK_HEIGHTS, logger = console, now = Date.now }) {
+export async function scanSenderFlows({ client, denom, txSearch, senders, cursors, start, through, skip, deadlineMs = Infinity, onProgress = null, chunk = CHUNK_HEIGHTS, logger = console, now = Date.now }) {
   const next = Object.fromEntries(senders.map((s) => [s, { until: cursors?.[s]?.until ?? start }]));
   const stats = { chunks: 0, transactions: 0, events: 0 };
   const events = [];
@@ -73,7 +73,7 @@ export async function scanSenderFlows({ client, denom, senders, cursors, start, 
       const to = Math.min(from + chunk - 1, through);
       let fresh = [];
       try {
-        const txs = await readAccountWindow(client, account, from, to);
+        const txs = await readAccountWindow(client, account, from, to, { txSearch });
         stats.transactions += txs.length;
         fresh = txs.flatMap((tx) => senderEvents(tx, { denom, account, skip }));
       } catch (e) {

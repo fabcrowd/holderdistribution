@@ -89,7 +89,9 @@ const syntheticChains: Array<{ label: string; chain: ExplorerChain & { origin?: 
   { label: "unknown vm falls back to evm", chain: { key: "x", vm: "tron" as unknown as "evm", explorer: "https://x.test" } },
 ];
 
-const allChains = (): Array<{ label: string; chain: ExplorerChain }> => [...registryChains(), ...syntheticChains];
+// The oracle was written for evm, solana and hedera only: a registered Cosmos chain is checked against the cosmos profile below.
+const oracleRegistryChains = () => registryChains().filter(({ chain }) => chain.vm !== "cosmos");
+const allChains = (): Array<{ label: string; chain: ExplorerChain }> => [...oracleRegistryChains(), ...syntheticChains];
 
 describe("explorer links parity with the pre-profile implementation", () => {
   it("covers every registered project and chain", () => {
@@ -120,6 +122,15 @@ describe("explorer links parity with the pre-profile implementation", () => {
     // 12 ids x 3 kinds x 2 lowercase modes per chain
     expect(cases).toBe(allChains().length * SAMPLE_IDS.length * KINDS.length * 2);
     expect(cases).toBeGreaterThan(500);
+  });
+
+  it("a Cosmos chain follows the cosmos profile: Mintscan account and tx links on its own root, addresses lowercased", () => {
+    const kava: ExplorerChain = { key: "kava", vm: "cosmos", explorer: "https://mintscan.io/kava/" };
+    const address = "kava1cj7njkw2g9fqx4e768zc75dp9sks8u9znxrf0w";
+    expect(resolveChainVm(kava)).toBe("cosmos");
+    expect(chainExplorerLink(kava, "address", address.toUpperCase(), { lowercase: true })).toBe(`https://mintscan.io/kava/address/${address}`);
+    expect(chainExplorerLink(kava, "tx", "ABC123")).toBe("https://mintscan.io/kava/tx/ABC123");
+    expect(chainForAddress([{ key: "ethereum" }, { ...kava, origin: true }], address)?.key).toBe("kava");
   });
 
   it("projectChainMeta equals the old computation for every project", () => {

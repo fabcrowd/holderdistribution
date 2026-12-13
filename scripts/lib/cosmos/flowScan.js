@@ -98,24 +98,75 @@ export function classifyCosmosTx(tx, { denom, owner, roles, modules }) {
   return { events, audit };
 }
 
-const queryPath = (condition, from, to, page) => {
-  const query = `${condition} AND tx.height>=${from} AND tx.height<=${to}`;
-  return `/cosmos/tx/v1beta1/txs?query=${encodeURIComponent(query)}&order_by=ORDER_BY_ASC&limit=${FLOW_PAGE_LIMIT}&page=${page}`;
+export const TX_SEARCH_FORMS = Object.freeze(["query", "events"]);
+const OTHER_FORM = { query: "events", events: "query" };
+
+/**
+ * Path of one tx search page in one of the two forms an LCD accepts for the same search:
+ *   "query"   ?query=<cond> AND tx.height>=a AND tx.height<=b       (the form every node took until Kava)
+ *   "events"  ?events=<cond>&events=tx.height>=a&events=tx.height<=b (SDK 0.47 nodes: the `query` form fails there with
+ *             "must declare at least one event" for a height range; measured on Kava 2026-12-13)
+ */
+export const txSearchPath = (condition, from, to, page, form = "query") => {
+  const tail = `order_by=ORDER_BY_ASC&limit=${FLOW_PAGE_LIMIT}&page=${page}`;
+  if (form === "events") {
+    const events = [condition, `tx.height>=${from}`, `tx.height<=${to}`].map((e) => `events=${encodeURIComponent(e)}`).join("&");
+    return `/cosmos/tx/v1beta1/txs?${events}&${tail}`;
+  }
+  return `/cosmos/tx/v1beta1/txs?query=${encodeURIComponent(`${condition} AND tx.height>=${from} AND tx.height<=${to}`)}&${tail}`;
 };
+
+/**
+ * A node refusing the search form, not a transient failure: the 400 an SDK 0.47 node answers for the `query` form
+ * ("must declare at least one event"), or the 500 an SDK 0.46 node answers for the `events` form ("query cannot be empty";
+ * measured on cryptocom-api.polkachu.com 2026-12-13, which takes `query` only).
+ */
+const refusesForm = (e) => e?.status === 400 || e?.status === 501 || /must declare at least one event|query cannot be empty/.test(String(e?.body ?? ""));
+
+// What each client's nodes took, per URL. The client prefers the URL that answered last, so that URL's form goes first.
+const learned = new WeakMap();
+
+function firstForm(client, preset) {
+  const memory = learned.get(client);
+  return (memory?.last && memory.byUrl.get(memory.last)) || (TX_SEARCH_FORMS.includes(preset) ? preset : "query");
+}
+
+function remember(client, url, form) {
+  const memory = learned.get(client) ?? { byUrl: new Map(), last: null };
+  memory.byUrl.set(url, form);
+  memory.last = url;
+  learned.set(client, memory);
+}
+
+/** One page of a tx search: the preferred form first, the other once when every node refuses it; the one that worked is remembered per URL. */
+async function searchPage(client, condition, from, to, page, preset) {
+  const first = firstForm(client, preset);
+  let refused;
+  for (const form of [first, OTHER_FORM[first]]) {
+    try {
+      const { body, url } = await client.request(txSearchPath(condition, from, to, page, form));
+      remember(client, url, form);
+      return body;
+    } catch (e) {
+      if (!refusesForm(e)) throw e;
+      refused ??= e;
+    }
+  }
+  throw refused;
+}
 
 /**
  * Every tx response of one account that sent or received in heights [from, to], once each (a self transfer
  * matches both queries). Throws when the pages do not add up to the node's own total: a short read is never kept.
  */
-export async function readAccountWindow(client, account, from, to) {
+export async function readAccountWindow(client, account, from, to, { txSearch } = {}) {
   const byHash = new Map();
   for (const direction of ["recipient", "sender"]) {
     const condition = `transfer.${direction}='${account}'`;
     let seen = 0;
     for (let page = 1; ; page += 1) {
       if (page > MAX_PAGES_PER_QUERY) throw new Error(`cosmos tx search: ${account} ${from}-${to} did not end after ${MAX_PAGES_PER_QUERY} pages`);
-      const path = queryPath(condition, from, to, page);
-      const body = await client.getJson(path);
+      const body = await searchPage(client, condition, from, to, page, txSearch);
       const rows = body?.tx_responses;
       const total = Number(body?.total);
       if (!Array.isArray(rows) || !Number.isSafeInteger(total) || total < 0) throw new Error(`cosmos tx search: unreadable reply for ${account} ${from}-${to}`);
@@ -137,6 +188,7 @@ export async function readAccountWindow(client, account, from, to) {
  * @param {object} p
  * @param {{ getJson: Function }} p.client
  * @param {string} p.denom bank denom of the coin
+ * @param {string} [p.txSearch] the chain's preferred tx search form ("query" | "events"); the other is tried when a node refuses it
  * @param {Array<{ id: string, exchange: string }>} p.accounts labelled accounts in config order (ids normalized)
  * @param {Record<string, { until: number }>} p.cursors previous cursors (missing = start at p.start)
  * @param {number} p.start height a new account starts after (end of the day before the floor)
@@ -145,7 +197,7 @@ export async function readAccountWindow(client, account, from, to) {
  * @param {number} [p.deadlineMs] stop cleanly before the next window once passed
  * @param {(page: { newEvents: object[], cursors: object }) => Promise<void>} [p.onProgress] called after every window
  */
-export async function scanCosmosFlows({ client, denom, accounts, cursors, start, dayEnds, modules, deadlineMs = Infinity, onProgress = null, logger = console, now = Date.now }) {
+export async function scanCosmosFlows({ client, denom, txSearch, accounts, cursors, start, dayEnds, modules, deadlineMs = Infinity, onProgress = null, logger = console, now = Date.now }) {
   const roles = { cex: new Map(accounts.map((a) => [a.id, a.exchange])) };
   const through = dayEnds.at(-1)?.block ?? start;
   const next = Object.fromEntries(accounts.map((a) => [a.id, { until: cursors?.[a.id]?.until ?? start }]));
@@ -165,7 +217,7 @@ export async function scanCosmosFlows({ client, denom, accounts, cursors, start,
       const from = next[id].until + 1;
       let fresh;
       try {
-        const txs = await readAccountWindow(client, id, from, day.block);
+        const txs = await readAccountWindow(client, id, from, day.block, { txSearch });
         fresh = [];
         for (const tx of txs) {
           stats.transactions += 1;

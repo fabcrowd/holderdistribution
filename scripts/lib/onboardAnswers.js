@@ -17,6 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { canonicalAddressForVm, isAddressForVm } from "./address.js";
+import { NATIVE_CHAINS, isNativeChain, nativeChainVm } from "./nativeChains.js";
 import { CANDIDATE_CHAINS } from "./tokenChains.js";
 import { SPELLBOOK_EVM_CHAIN_NAMES } from "./duneCex.js";
 import { SLUG_RE, projectChainKeysByVm } from "./projects.js";
@@ -32,9 +33,9 @@ export const STAKING_DECISIONS = Object.freeze(["none", "contracts", "unresolved
 const STAKING_KIND_VM = { stakeChanged: "evm", zebecStakeV1: "solana" };
 const CONFIDENCE = ["high", "medium", "low"];
 const TOP_KEYS = ["version", "address", "chain", "slug", "name", "ticker", "include", "historyStart", "staking", "wallets", "dex", "cex", "largeHolders", "copy"];
-const CHAIN_KEYS = [...CANDIDATE_CHAINS.map((c) => c.key), "solana", "hedera"];
+const CHAIN_KEYS = [...CANDIDATE_CHAINS.map((c) => c.key), "solana", ...Object.keys(NATIVE_CHAINS)];
 
-export const vmOfChain = (key) => (key === "solana" ? "solana" : key === "hedera" ? "hedera" : "evm");
+export const vmOfChain = (key) => (key === "solana" ? "solana" : (nativeChainVm(key) ?? "evm"));
 export const answersRelPath = (slug) => `config/projects/${slug}/onboarding.answers.json`;
 export const answersTemplateRelPath = (slug) => `tasks/onboard-${slug}.answers.json`;
 const relPaths = (slug) => ({
@@ -75,8 +76,8 @@ export function validateAnswers(raw) {
   if (!CHAIN_KEYS.includes(chain)) bad("chain", `${JSON.stringify(raw.chain)} is not supported; use one of: ${CHAIN_KEYS.join(", ")} (the origin chain of the token)`);
   const vm = vmOfChain(chain);
   let address = typeof raw.address === "string" ? raw.address.trim() : "";
-  if (chain === "hedera") {
-    if (address !== "native") bad("address", 'a hedera project is the native coin; use "native"');
+  if (isNativeChain(chain)) {
+    if (address !== "native") bad("address", `a ${chain} project is the native coin; use "native"`);
   } else if (CHAIN_KEYS.includes(chain)) {
     if (!isAddressForVm(vm, address)) bad("address", `${JSON.stringify(raw.address)} is not a valid ${vm} address for chain ${chain} (EVM: 0x + 40 hex; Solana: base58 mint)`);
     else address = canonicalAddressForVm(vm, address);
@@ -89,7 +90,7 @@ export function validateAnswers(raw) {
   if (raw.include !== undefined && !Array.isArray(raw.include)) bad("include", 'must be an array of chain keys, e.g. ["polygon"] (copies of the token on other chains that you confirmed are the same token)');
   for (const c of Array.isArray(raw.include) ? raw.include : []) {
     const key = String(c).trim().toLowerCase();
-    if (key === chain || key === "hedera" || !CHAIN_KEYS.includes(key)) bad("include", `${JSON.stringify(c)} is not an extra chain; use chain keys other than the origin (${chain}) from: ${CHAIN_KEYS.filter((k) => k !== "hedera" && k !== chain).join(", ")}`);
+    if (key === chain || isNativeChain(key) || !CHAIN_KEYS.includes(key)) bad("include", `${JSON.stringify(c)} is not an extra chain; use chain keys other than the origin (${chain}) from: ${CHAIN_KEYS.filter((k) => !isNativeChain(k) && k !== chain).join(", ")}`);
     else include.push(key);
   }
   const projectChains = uniq([chain, ...include]);
@@ -302,7 +303,7 @@ export function assertAnswers(raw, label = "answers file") {
 }
 
 /** A pre-filled answers file whose decision fields fail validation until a person (or model) answers them. */
-export function buildAnswersTemplate({ address, chain, slug, name, ticker, includeCandidates = [], historyStart = null }) {
+export function buildAnswersTemplate({ address, chain, slug, name, ticker, includeCandidates = [], historyStart = null, staking = null }) {
   return {
     $readme: `Fill every ${PLACEHOLDER} (and delete the example wallet row), then run: npm run onboard -- --address ${address} --answers <this file> --write. Validation errors say what to fix. Every decision needs evidence (a URL or a sentence).`,
     version: ANSWERS_VERSION,
@@ -315,7 +316,8 @@ export function buildAnswersTemplate({ address, chain, slug, name, ticker, inclu
     ...(includeCandidates.length ? { $includeCandidates: `copies discovery found; move a chain key into include[] only after you confirmed it is the same token and bridged: ${includeCandidates.join(", ")}` } : {}),
     historyStart: historyStart ?? PLACEHOLDER,
     $historyStartHow: HOW.historyStart,
-    staking: { decision: PLACEHOLDER, evidence: PLACEHOLDER, contracts: [], $howTo: HOW.staking, $contractRow: { chain, address: PLACEHOLDER, kind: STAKING_KINDS.join(" | "), label: PLACEHOLDER, deployBlock: "integer, required for stakeChanged" } },
+    // `staking` is a decision the chain adapter already made (a native coin whose staking is the chain's own module): written filled, still validated like any other.
+    staking: staking ?? { decision: PLACEHOLDER, evidence: PLACEHOLDER, contracts: [], $howTo: HOW.staking, $contractRow: { chain, address: PLACEHOLDER, kind: STAKING_KINDS.join(" | "), label: PLACEHOLDER, deployBlock: "integer, required for stakeChanged" } },
     wallets: [{ chain, address: PLACEHOLDER, label: PLACEHOLDER, class: WALLET_CLASSES.join(" | "), source: PLACEHOLDER, confidence: CONFIDENCE.join(" | ") }],
     $walletsHow: HOW.wallets,
     dex: { decision: PLACEHOLDER, evidence: PLACEHOLDER, pools: [], $howTo: HOW.dex },
