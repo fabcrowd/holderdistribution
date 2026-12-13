@@ -1,6 +1,6 @@
 {
   "layout": "sharded-v1",
-  "generatedAt": "2026-12-12T17:39:54.720Z",
+  "generatedAt": "2026-12-13T16:20:37.918Z",
   "thresholds": {
     "retail": 5,
     "megaHolder": 10000000000,
@@ -23,7 +23,7 @@
     "mirrorResidual": 0,
     "backingResidual": 0,
     "v3Residual": 0,
-    "crossCheckTotal": 49999999999.32131,
+    "crossCheckTotal": 49999999999.30173,
     "tokens": {
       "legacy": {
         "hedera": 50000000000
@@ -64,15 +64,15 @@
         }
       },
       "metrics": {
-        "holderCount": 4847033,
-        "totalBalance": 38799187414.13096,
+        "holderCount": 4847288,
+        "totalBalance": 38785421347.232994,
         "retail": {
-          "count": 429658,
-          "balance": 38798255234.330734
+          "count": 429761,
+          "balance": 38784489062.745834
         },
         "underThreshold": {
-          "count": 4417375,
-          "balance": 932180.5158038007
+          "count": 4417527,
+          "balance": 932285.2028039701
         },
         "mega": {
           "count": 0,
@@ -80,7 +80,7 @@
         },
         "excluded": {
           "count": 553,
-          "balance": 11200812585.190659
+          "balance": 11214578652.06911
         }
       },
       "holdersOmitted": [
@@ -134,34 +134,33 @@
         "0.0.73",
         "0.0.462",
         "0.0.436",
-        "0.0.615421",
         "0.0.452",
         "0.0.455",
+        "0.0.615421",
         "0.0.801",
         "0.0.480",
         "0.0.453",
         "0.0.483",
         "0.0.456",
-        "0.0.611791",
         "0.0.76",
         "0.0.431",
         "0.0.98",
+        "0.0.611791",
         "0.0.83",
         "0.0.1686714",
         "0.0.84",
-        "0.0.1155594",
+        "0.0.1134089",
         "0.0.420",
         "0.0.454",
         "0.0.451",
         "0.0.450",
         "0.0.430",
+        "0.0.1155594",
         "0.0.458",
         "0.0.457",
         "0.0.1686716",
-        "0.0.1134089",
         "0.0.700",
         "0.0.411",
-        "0.0.1133968",
         "0.0.37073",
         "0.0.412",
         "0.0.400",
@@ -216,6 +215,7 @@
         "0.0.473",
         "0.0.615422",
         "0.0.201",
+        "0.0.1133968",
         "0.0.484",
         "0.0.709",
         "0.0.527",
@@ -641,15 +641,15 @@
     }
   },
   "combined": {
-    "holderCount": 4847033,
-    "totalBalance": 38799187414.13096,
+    "holderCount": 4847288,
+    "totalBalance": 38785421347.232994,
     "retail": {
-      "count": 429658,
-      "balance": 38798255234.330734
+      "count": 429761,
+      "balance": 38784489062.745834
     },
     "underThreshold": {
-      "count": 4417375,
-      "balance": 932180.5158038007
+      "count": 4417527,
+      "balance": 932285.2028039701
     },
     "mega": {
       "count": 0,
@@ -657,7 +657,7 @@
     },
     "excluded": {
       "count": 553,
-      "balance": 11200812585.190659
+      "balance": 11214578652.06911
     }
   },
   "chainOrder": [
@@ -665,14 +665,14 @@
   ],
   "source": {
     "type": "rpc",
-    "snapshotDate": "2026-12-11",
-    "refreshedAt": "2026-12-12T17:39:54.720Z",
+    "snapshotDate": "2026-12-12",
+    "refreshedAt": "2026-12-13T16:20:37.918Z",
     "upstream": "rpc"
   },
   "asOf": {
-    "date": "2026-12-11",
+    "date": "2026-12-12",
     "blocks": {
-      "hedera": 103414061
+      "hedera": 103453288
     },
     "settled": true
   },
@@ -680,95 +680,95 @@
     "idWidth": 1000000,
     "order": "total-desc-id-asc",
     "column": "hedera_balance",
-    "rows": 4847586,
+    "rows": 4847841,
     "files": [
       {
         "file": "wallets-000.tsv",
         "lo": 0,
         "hi": 1000000,
-        "rows": 514021,
-        "bytes": 9016751,
-        "sha256": "47f1eeef9592accb09765211e3472e00a83d1201f6ce65ad5003928d7f40ab10"
+        "rows": 514022,
+        "bytes": 9016770,
+        "sha256": "a417dd8050446296599faffb75bdb5e0363ff9eb9700a5ca43ff776daf19b3c3"
       },
       {
         "file": "wallets-001.tsv",
         "lo": 1000000,
         "hi": 2000000,
-        "rows": 453009,
-        "bytes": 7866688,
-        "sha256": "2f1ea0ee38f01c0f2d8d6ab7d15c6185747551875ff3aed63c0b3715c11bb997"
+        "rows": 453010,
+        "bytes": 7866696,
+        "sha256": "60c79210e5f386d20ef4466d323bc38b02be3f8f8f2ef1233d435ae671630142"
       },
       {
         "file": "wallets-002.tsv",
         "lo": 2000000,
         "hi": 3000000,
         "rows": 594892,
-        "bytes": 10811475,
-        "sha256": "75d307e098ac7261e247e90879a8cb31d9eab5cb525322a89a159e774fc8dcd6"
+        "bytes": 10811464,
+        "sha256": "36422ef4c68c94db0969bb99351fc0f0d3dcfa1d66c50ab02f02e17eee04de7b"
       },
       {
         "file": "wallets-003.tsv",
         "lo": 3000000,
         "hi": 4000000,
-        "rows": 513721,
-        "bytes": 9637450,
-        "sha256": "d10c151962e181979618058c993a0889a776ae6d7acb811e709be9ffd8a625cf"
+        "rows": 513719,
+        "bytes": 9637402,
+        "sha256": "9a26afaa633016b1b918a3ea1fa11447bd2d6cb3c73bfc484055cd4bd76e1c7e"
       },
       {
         "file": "wallets-004.tsv",
         "lo": 4000000,
         "hi": 5000000,
         "rows": 310895,
-        "bytes": 5373085,
-        "sha256": "f197007c711c3703bc371077a7a32c5f1fcd6fa05623057f191f15ebdfefa8ce"
+        "bytes": 5373090,
+        "sha256": "1664a7e374dd765ae3f60e3a66c6fc275741c849286fa0de7487db8974862c53"
       },
       {
         "file": "wallets-005.tsv",
         "lo": 5000000,
         "hi": 6000000,
-        "rows": 527649,
-        "bytes": 9609464,
-        "sha256": "13a2ec26ad1053d617b1f36bf0d35ec066a1e64e8114ccdeaa337c8f34e76924"
+        "rows": 527652,
+        "bytes": 9609525,
+        "sha256": "e66e296828642718365df7eac2a59cebef101b69e4eb15e403c550e3f2a31734"
       },
       {
         "file": "wallets-006.tsv",
         "lo": 6000000,
         "hi": 7000000,
-        "rows": 472662,
-        "bytes": 8717869,
-        "sha256": "0269f8005c6deca6da063d6e59d84ae75512c1479002664951eb163513673d13"
+        "rows": 472663,
+        "bytes": 8717854,
+        "sha256": "1c57d9574b69b9d9628773b188e77e0ce0268f31df659b2ebefd88f548cff779"
       },
       {
         "file": "wallets-007.tsv",
         "lo": 7000000,
         "hi": 8000000,
-        "rows": 583387,
-        "bytes": 10987728,
-        "sha256": "84cd39fe95830a304ddc1840faf7e87cdcf7de404680bd0ca3d0270396da9ed1"
+        "rows": 583389,
+        "bytes": 10987777,
+        "sha256": "2b6d8613cecc07ebc4e8b207cfd05b5aef4f070f6a63f57c2e12c3d52151e39d"
       },
       {
         "file": "wallets-008.tsv",
         "lo": 8000000,
         "hi": 9000000,
-        "rows": 306544,
-        "bytes": 5485751,
-        "sha256": "2e3122abf33c4cae524fe7f50d4a70450bbf913167bb0cc6993c4aa9b7acd853"
+        "rows": 306547,
+        "bytes": 5485813,
+        "sha256": "8f3f9e9c6a3b1821892730705f97edb43d296694c475b055dafba6078ef0f112"
       },
       {
         "file": "wallets-009.tsv",
         "lo": 9000000,
         "hi": 10000000,
-        "rows": 201410,
-        "bytes": 3524705,
-        "sha256": "a8989b90ed7265342cf13db0fcae0f6c97610a82dd8f0cb5c20c1406f4b75930"
+        "rows": 201415,
+        "bytes": 3524862,
+        "sha256": "660fac5da11228664444057e830bcaa65d5edfcaa2aef50591ac73a8ad1d8806"
       },
       {
         "file": "wallets-010.tsv",
         "lo": 10000000,
         "hi": 11000000,
-        "rows": 369396,
-        "bytes": 6499868,
-        "sha256": "db3e235c6132362b9de8f75e463cc9f9cbb16f1de29f034d89cc74621f3ccee8"
+        "rows": 369637,
+        "bytes": 6504989,
+        "sha256": "4ca76205a1332503c417ef39c41cccee03cca79bdf3edf19c7662c10f21c95b7"
       }
     ]
   }
