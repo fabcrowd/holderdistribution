@@ -199,7 +199,7 @@ describe("expansion into a scratch root", () => {
     // treasury.categories lists only the bucket proven never to reach 0 (append-treasury-history aborts on an omitted category); team/holdings stay out
     expect(cfg.treasury.categories).toEqual(["treasury"]);
     // owner decision 2026-11-12: team/holdings (and treasury/association) leave circulating
-    expect(cfg.supply.circulating.subtract).toEqual(["treasury", "holdings"]);
+    expect(cfg.supply.circulating.subtract).toEqual(["holdings", "team", "treasury"]);
     expect(cfg.supply.developerHoldings.subcategories.map((s) => s.category).sort()).toEqual(["holdings", "staking", "treasury"]);
 
     // staking: contracts decision keeps the funding-wallets feed on, no waiver
@@ -276,7 +276,7 @@ describe("expansion into a scratch root", () => {
     const treasury = { chain: "ethereum", address: "0x000000000000000000000000000000000000ca5e", label: "Treasury", class: "treasury", source: "docs page", confidence: "low" };
     const files = scaffold({ slug: "foo", name: "Foo", ticker: "FOO", chains: [evmSpec], stables: [], wallets: [] }, registry).files;
     const first = applyAnswers(files, validateAnswers(teamOnly([treasury])).answers, { slug: "foo" });
-    expect(first["config/projects/foo.json"].supply.circulating.subtract).toEqual(["treasury", "holdings"]);
+    expect(first["config/projects/foo.json"].supply.circulating.subtract).toEqual(["holdings", "team", "treasury"]);
     const removed = [];
     const second = applyAnswers(first, validateAnswers({ ...teamOnly(), wallets: [treasury] }).answers, { slug: "foo", onRemoved: (r) => removed.push(r) });
     const cfg = second["config/projects/foo.json"];
@@ -285,15 +285,15 @@ describe("expansion into a scratch root", () => {
       "config/projects/foo/ledger.json|0x00000000000000000000000000000000000c1a55|Team A",
       "data/foo/forensics/wallet-flows.registry.json|0x00000000000000000000000000000000000c1a55|Team A",
     ]));
-    expect(removed.some((r) => /supply\.circulating\.subtract "holdings"/.test(r.label))).toBe(true);
-    expect(cfg.supply.circulating.subtract).toEqual(["treasury"]);
+    expect(removed.some((r) => /supply\.circulating\.subtract/.test(r.label))).toBe(false); // holdings and team stay subtracted on every coin
+    expect(cfg.supply.circulating.subtract).toEqual(["holdings", "team", "treasury"]);
     expect(cfg.supply.developerHoldings.subcategories.map((s) => s.category)).toEqual(["treasury"]);
     expect(cfg.treasury.categories).toEqual(["treasury"]);
     // a hand-written holdings wallet keeps its bucket even when the answers no longer list one
     const handHeld = structuredClone(first);
     handHeld["config/projects/foo.json"].chains[0].contracts.handHoldings = { address: "0x00000000000000000000000000000000000dead1", role: "holdings" };
     const kept = applyAnswers(handHeld, validateAnswers({ ...teamOnly(), wallets: [treasury] }).answers, { slug: "foo" });
-    expect(kept["config/projects/foo.json"].supply.circulating.subtract).toEqual(["treasury", "holdings"]);
+    expect(kept["config/projects/foo.json"].supply.circulating.subtract).toEqual(["holdings", "team", "treasury"]);
   });
 
   it("treasury.categories never lists team/holdings and stays an empty list (not absent) for a token with no treasury wallet", () => {
@@ -301,7 +301,7 @@ describe("expansion into a scratch root", () => {
     const files = scaffold({ slug: "foo", name: "Foo", ticker: "FOO", chains: [evmSpec], stables: [], wallets: [] }, registry).files;
     const cfg = applyAnswers(files, validateAnswers(answers).answers, { slug: "foo" })["config/projects/foo.json"];
     expect(cfg.treasury.categories).toEqual([]);
-    expect(cfg.supply.circulating.subtract).toEqual(["holdings"]);
+    expect(cfg.supply.circulating.subtract).toEqual(["holdings", "team"]);
   });
 
   it("--wallet goes through the same expansion: role + label, never left as retail", () => {
@@ -331,7 +331,7 @@ describe("expansion into a scratch root", () => {
       expect(subtract, cls).toContain("holdings");
       expect(categories, cls).toContain("holdings");
     }
-    for (const cls of ["escrow", "reward-vault"]) expect(subtractFor(cls)[0], cls).not.toContain("holdings");
+    for (const cls of ["escrow", "reward-vault"]) expect(subtractFor(cls)[0], cls).toEqual(["holdings", "team"]); // only the always-on pair, nothing the class adds
   });
 
   it("appliedMismatches flags a team wallet whose category was dropped from circulating.subtract", () => {
@@ -452,6 +452,41 @@ describe("re-applying changed answers", () => {
   const goneRows = (events) => events.removed.filter((r) => r.address !== "-");
   const contractsAt = (files, chain = "ethereum") => Object.values(files[CFG].chains.find((c) => c.key === chain).contracts);
 
+  describe("pipeline.cexSource", () => {
+    const cronosSpec = "cronos:0x00000000000000000000000000000000000f00d3:18";
+    const CRO_CEX = "0x00000000000000000000000000000000000c3c3c";
+    const cexAnswers = (chain, cex) => {
+      const cronosExample = JSON.parse(JSON.stringify({ ...example(), largeHolders: [] }).replaceAll('"ethereum"', `"${chain}"`));
+      const { errors, answers } = validateAnswers({ ...cronosExample, cex });
+      expect(errors).toEqual([]);
+      return answers;
+    };
+    const listCex = { decision: "list", evidence: "labelled", wallets: [{ chain: "cronos", address: CRO_CEX, exchange: "Crypto.com", source: "https://cronoscan.com", confidence: "high" }] };
+    const noneCex = { decision: "none-known", evidence: "checked cronoscan labels" };
+    const sourceOf = (files) => files[CFG].pipeline?.cexSource;
+
+    it("writes list / none for a chain without a spellbook model and re-apply switches or drops it", () => {
+      const base = fresh([cronosSpec]);
+      const listed = applyAnswers(base, cexAnswers("cronos", listCex), { slug: "foo" });
+      expect(sourceOf(listed)).toBe("list");
+      const none = applyAnswers(listed, cexAnswers("cronos", noneCex), { slug: "foo" });
+      expect(sourceOf(none)).toBe("none");
+      expect(none).toEqual(applyAnswers(base, cexAnswers("cronos", noneCex), { slug: "foo" }));
+      expect(sourceOf(applyAnswers(none, cexAnswers("cronos", { decision: "spellbook", evidence: "sync" }), { slug: "foo" }))).toBeUndefined();
+    });
+
+    it("leaves the field absent for spellbook-covered chains whatever the decision", () => {
+      const files = applyAnswers(fresh(), answersOf([wallet(A1, "team", "Wallet A")], { cex: { decision: "none-known", evidence: "checked" } }), { slug: "foo" });
+      expect(sourceOf(files)).toBeUndefined();
+      expect(files[CFG].pipeline?.historyStart).toBeDefined();
+    });
+
+    it("keeps historyStart when it sets the field", () => {
+      const files = applyAnswers(fresh([cronosSpec]), cexAnswers("cronos", noneCex), { slug: "foo" });
+      expect(files[CFG].pipeline).toEqual({ historyStart: "2023-04-12", cexSource: "none" });
+    });
+  });
+
   it("a class change is one reclassified line, not a removal, and equals a fresh apply of the new answers", () => {
     const first = applyAnswers(fresh(), answersOf([wallet(A1, "team", "Wallet A")]), { slug: "foo" });
     const next = answersOf([wallet(A1, "treasury", "Wallet A")]);
@@ -509,14 +544,14 @@ describe("re-applying changed answers", () => {
     const teamOnly = answersOf([wallet(A1, "team", "Team A")]);
     const second = applyAnswers(first, teamOnly, { slug: "foo" });
     expect(second[CFG].treasury.categories).toEqual([]);
-    expect(second[CFG].supply.circulating.subtract).toEqual(["holdings"]);
+    expect(second[CFG].supply.circulating.subtract).toEqual(["holdings", "team"]);
     expect(second[CFG].supply.developerHoldings.subcategories.map((s) => s.category)).toEqual(["holdings"]);
 
     const handHeld = structuredClone(first);
     handHeld[CFG].chains[0].contracts.handTreasury = { address: "0x00000000000000000000000000000000000dead2", role: "treasury" };
     const kept = applyAnswers(handHeld, teamOnly, { slug: "foo" });
     expect(kept[CFG].treasury.categories).toEqual(["treasury"]);
-    expect(kept[CFG].supply.circulating.subtract).toEqual(["treasury", "holdings"]);
+    expect(kept[CFG].supply.circulating.subtract).toEqual(["holdings", "team", "treasury"]);
   });
 
   it("a hand-added circulating.subtract category the answers never produced survives a re-apply", () => {
@@ -524,8 +559,8 @@ describe("re-applying changed answers", () => {
     first[CFG].supply.circulating.subtract.push("council");
     const teamOnly = answersOf([wallet(A1, "team", "Team A")]);
     const second = applyAnswers(first, teamOnly, { slug: "foo" });
-    expect(second[CFG].supply.circulating.subtract).toEqual(["holdings", "council"]);
-    expect(applyAnswers(second, teamOnly, { slug: "foo" })[CFG].supply.circulating.subtract).toEqual(["holdings", "council"]);
+    expect(second[CFG].supply.circulating.subtract).toEqual(["holdings", "team", "council"]);
+    expect(applyAnswers(second, teamOnly, { slug: "foo" })[CFG].supply.circulating.subtract).toEqual(["holdings", "team", "council"]);
   });
 
   it("the CLI prints one reclassified line (not a removed line) for a class change and warns about a hand-written conflict", () => {

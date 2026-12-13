@@ -91,7 +91,8 @@ describe("matrices come from the plan", () => {
       expect(workflowMatrix("all", process.cwd(), { job: job.id }).include.map((e) => e.slug).sort()).toEqual([...want].sort());
     }
     expect(workflowMatrix(all[0], process.cwd(), { job: "cex-candidates" }).include).toHaveLength(1);
-    expect(workflowMatrix("all").include.map((e) => e.slug)).toEqual(workflowMatrix("all", process.cwd(), { job: "holders" }).include.map((e) => e.slug));
+    // The holders job reorders by scan timeout (workflowMatrix), so compare the project sets, not the order.
+    expect(workflowMatrix("all").include.map((e) => e.slug).sort()).toEqual(workflowMatrix("all", process.cwd(), { job: "holders" }).include.map((e) => e.slug).sort());
   });
 
   it("scheduled data workflows no longer hardcode TEL", () => {
