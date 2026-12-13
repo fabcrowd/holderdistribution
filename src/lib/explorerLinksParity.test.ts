@@ -86,7 +86,7 @@ const syntheticChains: Array<{ label: string; chain: ExplorerChain & { origin?: 
   { label: "hedera override", chain: { key: "hedera", vm: "hedera", explorerTemplates: { tx: "https://example.test/t/{tx}", token: "https://example.test/k/{address}" } } },
   { label: "hedera key without vm is evm", chain: { key: "hedera" } },
   { label: "evm override", chain: { key: "ethereum", explorer: "https://etherscan.io", explorerTemplates: { tx: "https://example.test/tx/{tx}" } } },
-  { label: "unknown vm falls back to evm", chain: { key: "x", vm: "cosmos" as unknown as "evm", explorer: "https://x.test" } },
+  { label: "unknown vm falls back to evm", chain: { key: "x", vm: "tron" as unknown as "evm", explorer: "https://x.test" } },
 ];
 
 const allChains = (): Array<{ label: string; chain: ExplorerChain }> => [...registryChains(), ...syntheticChains];

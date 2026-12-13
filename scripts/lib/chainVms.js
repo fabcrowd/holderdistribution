@@ -10,11 +10,15 @@
  *   nativeAsset                chains[] entry declares `asset: { kind: "native", decimals }` instead of `tokens[]`
  *   pinsToBlock                reads can be pinned to a day-boundary block; the rest read "live" (unsettled).
  *                              Hedera: a mirror snapshot at or before the block's end, settled forward by replay (lib/hedera/settle.js)
+ *                              Cosmos: false by default. An LCD reads one height only when it honors x-cosmos-block-height; the scan probes that
+ *                              itself and pins its own crawl (lib/cosmos/scan.js), but no day cutoff is resolved to a block
  *   scansForwardFromCheckpoint the scan runs forward from the checkpoint's block, so a checkpoint already past the
  *                              settled block cannot be read at it. Hedera reads a whole snapshot at any past time
  *   historyBackfill            "replay" when the holders-history backfill workflow can rebuild the vm, else "none"
  *   cexSource                  where CEX wallets come from: "spellbook" (Dune sync), "list" (answers file only), "none"
  *   cexHistory                 the treasury CEX-history workflow can read the vm
+ *   flowFeeds                  the exchange-flow, tier-outflow, wallet-flow and ledger steps of the onboarding runner can read the vm
+ *                              (STEP_VMS in onboardRun.js); false stops those steps with a reason instead of dispatching a workflow that cannot read it
  * Nightly-job capabilities (config/nightly-jobs.json `requires`; a project has one when a chain of a vm with it is declared):
  *   liveFlowScan               the exchange-flow scan reads live RPC history (scan-solana-flows.js)
  *   mirrorFlowScan             the exchange-flow scan reads a mirror node (scan-hedera-flows.js)
@@ -22,9 +26,10 @@
  *   cexCandidates              CEX candidate detection runs on the vm (detect-cex-candidates.js)
  */
 export const VM_CAPS = Object.freeze({
-  evm: Object.freeze({ nativeAsset: false, pinsToBlock: true, scansForwardFromCheckpoint: true, historyBackfill: "replay", cexSource: "spellbook", cexHistory: true, liveFlowScan: false, mirrorFlowScan: false, blockGapFill: true, cexCandidates: true }),
-  solana: Object.freeze({ nativeAsset: false, pinsToBlock: false, scansForwardFromCheckpoint: false, historyBackfill: "replay", cexSource: "list", cexHistory: false, liveFlowScan: true, mirrorFlowScan: false, blockGapFill: false, cexCandidates: false }),
-  hedera: Object.freeze({ nativeAsset: true, pinsToBlock: true, scansForwardFromCheckpoint: false, historyBackfill: "none", cexSource: "list", cexHistory: false, liveFlowScan: false, mirrorFlowScan: true, blockGapFill: false, cexCandidates: false }),
+  evm: Object.freeze({ nativeAsset: false, pinsToBlock: true, scansForwardFromCheckpoint: true, historyBackfill: "replay", cexSource: "spellbook", cexHistory: true, liveFlowScan: false, mirrorFlowScan: false, blockGapFill: true, cexCandidates: true, flowFeeds: true }),
+  solana: Object.freeze({ nativeAsset: false, pinsToBlock: false, scansForwardFromCheckpoint: false, historyBackfill: "replay", cexSource: "list", cexHistory: false, liveFlowScan: true, mirrorFlowScan: false, blockGapFill: false, cexCandidates: false, flowFeeds: true }),
+  hedera: Object.freeze({ nativeAsset: true, pinsToBlock: true, scansForwardFromCheckpoint: false, historyBackfill: "none", cexSource: "list", cexHistory: false, liveFlowScan: false, mirrorFlowScan: true, blockGapFill: false, cexCandidates: false, flowFeeds: true }),
+  cosmos: Object.freeze({ nativeAsset: true, pinsToBlock: false, scansForwardFromCheckpoint: false, historyBackfill: "none", cexSource: "list", cexHistory: false, liveFlowScan: false, mirrorFlowScan: false, blockGapFill: false, cexCandidates: false, flowFeeds: false }),
 });
 
 export const CHAIN_VMS = Object.freeze(Object.keys(VM_CAPS));
@@ -70,4 +75,7 @@ export const vmScansForwardFromCheckpoint = (vm) => VM_CAPS[assertChainVm(vm)].s
 export const vmUsesNativeAsset = (vm) => VM_CAPS[assertChainVm(vm)].nativeAsset;
 
 /** Chain-entry fields only one vm understands; a derived chain copies them through, any other vm rejects them. */
-export const VM_CHAIN_FIELDS = Object.freeze({ hedera: Object.freeze(["mirrorUrl", "rangeWidth"]) });
+export const VM_CHAIN_FIELDS = Object.freeze({
+  hedera: Object.freeze(["mirrorUrl", "rangeWidth"]),
+  cosmos: Object.freeze(["lcdUrls", "denom", "bech32Prefix", "addressFormat", "staking", "symbol", "pageLimit"]),
+});

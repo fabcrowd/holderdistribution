@@ -7,16 +7,16 @@ const setOf = (pick) => CHAIN_VMS.filter(pick).sort();
 
 describe("VM_CAPS", () => {
   it("keeps the vm list", () => {
-    expect([...CHAIN_VMS]).toEqual(["evm", "solana", "hedera"]);
+    expect([...CHAIN_VMS]).toEqual(["evm", "solana", "hedera", "cosmos"]);
   });
 
   it("derives the same flag sets as the old literals", () => {
     expect(setOf(vmPinsToBlock)).toEqual(["evm", "hedera"]);
     expect(setOf(vmScansForwardFromCheckpoint)).toEqual(["evm"]);
-    expect(setOf(vmUsesNativeAsset)).toEqual(["hedera"]);
+    expect(setOf(vmUsesNativeAsset)).toEqual(["cosmos", "hedera"]);
   });
 
-  it("derives STEP_VMS equal to the old literal", () => {
+  it("derives STEP_VMS equal to the old literal, with cosmos in none of the flow or ledger steps until its feeds are built", () => {
     expect(STEP_VMS).toEqual({
       "cex-wallets": ["evm"],
       history: ["evm", "solana"],
@@ -30,7 +30,7 @@ describe("VM_CAPS", () => {
 
   it("is frozen and gives every vm every field", () => {
     expect(Object.isFrozen(VM_CAPS)).toBe(true);
-    for (const vm of CHAIN_VMS) expect(Object.keys(VM_CAPS[vm]).sort()).toEqual(["blockGapFill", "cexCandidates", "cexHistory", "cexSource", "historyBackfill", "liveFlowScan", "mirrorFlowScan", "nativeAsset", "pinsToBlock", "scansForwardFromCheckpoint"]);
+    for (const vm of CHAIN_VMS) expect(Object.keys(VM_CAPS[vm]).sort()).toEqual(["blockGapFill", "cexCandidates", "cexHistory", "cexSource", "flowFeeds", "historyBackfill", "liveFlowScan", "mirrorFlowScan", "nativeAsset", "pinsToBlock", "scansForwardFromCheckpoint"]);
   });
 
   it("maps each nightly capability to the vm the old `requires` named", () => {

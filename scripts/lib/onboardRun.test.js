@@ -222,11 +222,11 @@ describe("onboardingSteps", () => {
   });
 
   it("stops loudly for a vm no workflow can read", () => {
-    const config = baseConfig({ chains: [{ key: "x", vm: "cosmos" }], classification: { cexWallets: "config/projects/foo/cex-wallets.json" }, holders: { defaultTiers: "test" } });
+    const config = baseConfig({ chains: [{ key: "x", vm: "tron" }], classification: { cexWallets: "config/projects/foo/cex-wallets.json" }, holders: { defaultTiers: "test" } });
     const files = complete(baseConfig({ holders: { defaultTiers: "test" } }));
     delete files["public/data/foo/exchange-flow-history.json"];
     const ids = byId(steps(config, files));
-    expect(ids["exchange-flows"]).toMatchObject({ done: false, blocked: expect.stringMatching(/not built for vm cosmos/) });
+    expect(ids["exchange-flows"]).toMatchObject({ done: false, blocked: expect.stringMatching(/not built for vm tron/) });
     expect(ids["exchange-flows"].action).toBeUndefined();
   });
 

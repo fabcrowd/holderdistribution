@@ -13,11 +13,14 @@
  * - Hedera: HashScan (`/token/{address}`, `/account/{address}`,
  *   `/transaction/{tx}`). Ids are `0.0.N` (not hex), never lowercased.
  *
+ * - Cosmos: the chain sets its own explorer root (Mintscan for a bech32 chain, an EVM explorer for a hex one);
+ *   links follow the EVM shape and ids are lowercased.
+ *
  * Same defaults as scripts/lib/chainAdapters.js defaultExplorerTemplates(); src/lib/explorerProfilesDrift.test.ts keeps them in step.
  */
 import explorerProfiles from "../../config/explorer-profiles.json";
 
-export type ChainVm = "evm" | "solana" | "hedera";
+export type ChainVm = "evm" | "solana" | "hedera" | "cosmos";
 export type ExplorerKind = "token" | "address" | "tx";
 export type ExplorerTemplates = Partial<Record<ExplorerKind, string>>;
 

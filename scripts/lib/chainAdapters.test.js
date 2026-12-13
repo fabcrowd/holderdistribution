@@ -60,7 +60,7 @@ describe("chain adapter registry", () => {
     const a = await loadChainAdapter("solana");
     expect(a.vm).toBe("solana");
     expect(loadedAdapterVms()).toContain("solana");
-    await expect(loadChainAdapter("cosmos")).rejects.toThrow(/unknown chain vm/i);
+    await expect(loadChainAdapter("tron")).rejects.toThrow(/unknown chain vm/i);
   });
 
   it("builds explorer links: Solscan for Solana (case kept), root paths for EVM", () => {

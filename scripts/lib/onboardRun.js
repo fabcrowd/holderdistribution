@@ -48,11 +48,11 @@ export function pickActiveRun(runs, nowMs) {
 export const STEP_VMS = Object.freeze({
   "cex-wallets": vmsWith((c) => c.cexSource === "spellbook"),
   history: vmsWith((c) => c.historyBackfill === "replay"),
-  "exchange-flows": [...CHAIN_VMS],
+  "exchange-flows": vmsWith((c) => c.flowFeeds),
   "treasury-cex-history": vmsWith((c) => c.cexHistory),
-  "tier-outflows": [...CHAIN_VMS],
-  "wallet-flows": [...CHAIN_VMS],
-  ledger: [...CHAIN_VMS],
+  "tier-outflows": vmsWith((c) => c.flowFeeds),
+  "wallet-flows": vmsWith((c) => c.flowFeeds),
+  ledger: vmsWith((c) => c.flowFeeds),
 });
 const unsupported = (id, vms) => vms.filter((vm) => !(STEP_VMS[id] ?? []).includes(vm));
 

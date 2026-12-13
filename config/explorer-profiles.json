@@ -33,6 +33,16 @@
       },
       "keepsIdCase": true,
       "addressPattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "cosmos": {
+      "root": "",
+      "templates": {
+        "token": "{root}/token/{address}",
+        "address": "{root}/address/{address}",
+        "tx": "{root}/tx/{tx}"
+      },
+      "keepsIdCase": false,
+      "addressPattern": "^[a-z]{2,10}1(?:[02-9ac-hj-np-z]{38}|[02-9ac-hj-np-z]{58})$"
     }
   }
 }
