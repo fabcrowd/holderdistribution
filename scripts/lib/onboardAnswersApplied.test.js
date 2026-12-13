@@ -6,7 +6,9 @@ import os from "node:os";
 import path from "node:path";
 import { main as addProject } from "../add-project.js";
 import { answersRelPath, appliedMismatches, assertAnswers, readProjectFiles } from "./onboardAnswers.js";
-import { loadRegistry } from "./projects.js";
+import { loadProjectConfig, loadRegistry } from "./projects.js";
+import { resolveCirculatingSubtract } from "./circulatingSubtract.js";
+import { DEFAULT_TIMEOUT_MINUTES, workflowMatrix } from "../workflow-paths.js";
 
 const repo = path.resolve(import.meta.dirname, "../..");
 const quiet = { log() {}, warn() {} };
@@ -37,6 +39,17 @@ describe("recorded onboarding answers are still reflected in the config", () => 
 
   it("holds on a freshly onboarded fixture", () => {
     expect(projectsMismatches(fixtureRoot())).toEqual([]);
+  });
+
+  it("a fresh scaffold passes the registry-wide gates with default config", () => {
+    const root = fixtureRoot();
+    const cfg = loadProjectConfig("example-token", root);
+    expect(resolveCirculatingSubtract(cfg.supply)).toEqual(expect.arrayContaining(["team", "holdings"]));
+    expect(cfg.pipeline?.workflowTimeoutMinutes).toBeUndefined();
+    for (const job of [undefined, "holders"]) {
+      const { include } = workflowMatrix("example-token", root, { job });
+      expect(include[0].timeout).toBe(DEFAULT_TIMEOUT_MINUTES);
+    }
   });
 
   it("fails when a wallet loses its label/role, staking drifts, or history changes", () => {

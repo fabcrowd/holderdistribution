@@ -18,7 +18,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { canonicalAddressForVm, isAddressForVm } from "./address.js";
 import { CANDIDATE_CHAINS } from "./tokenChains.js";
-import { SLUG_RE } from "./projects.js";
+import { SPELLBOOK_EVM_CHAIN_NAMES } from "./duneCex.js";
+import { SLUG_RE, projectChainKeysByVm } from "./projects.js";
 
 export const ANSWERS_VERSION = "onboarding-answers/1";
 export const FORWARD_ONLY = "forward-only";
@@ -351,6 +352,9 @@ export const WALLET_EFFECTS = Object.freeze({
   escrow: { role: "escrow", registry: ["escrow", "Escrow"], sub: ["escrow", "Escrow"] },
   "reward-vault": { role: "staking", ledger: ["holdings", "Reward vault"], registry: ["holdings", "Reward vault"], sub: ["staking", "Reward vaults"] },
 });
+// Owner decision 2026-11-12: team and holdings leave circulating on every coin but TEL, so every scaffold lists both
+// (a category with no wallets subtracts 0); scripts/lib/registryCirculating.test.js enforces it registry-wide.
+const ALWAYS_SUBTRACTED = ["holdings", "team"];
 const CLASS_ORDER = ["treasury", "association", "team", "holdings", "escrow", "reward-vault"];
 
 // Re-applying must not reorder files: marked entries are replaced in place, hand entries stay where they are,
@@ -494,10 +498,10 @@ function applyWallets(out, rel, answers, { onRemoved, onReclassified, onConflict
   reportStale(rel.config, "treasury.categories", dropCategories);
   cfg.treasury = { ...cfg.treasury, categories: uniq([...(cfg.treasury?.categories ?? []).filter((c) => !dropCategories.includes(c)), ...next.categories]) };
 
-  const dropSubtract = stale("subtract", next.subtract);
+  const dropSubtract = stale("subtract", next.subtract).filter((c) => !ALWAYS_SUBTRACTED.includes(c));
   reportStale(rel.config, "supply.circulating.subtract", dropSubtract);
   const supply = { ...cfg.supply };
-  const subtract = uniq([...(supply.circulating?.subtract ?? []).filter((c) => !dropSubtract.includes(c)), ...next.subtract]);
+  const subtract = uniq([...(supply.circulating?.subtract ?? []).filter((c) => !dropSubtract.includes(c)), ...ALWAYS_SUBTRACTED, ...next.subtract]);
   if (subtract.length || supply.circulating) supply.circulating = { ...supply.circulating, subtract };
 
   const nextSubCategories = next.subs.map(([category]) => category);
@@ -542,6 +546,18 @@ function applyCex(out, rel, answers, onRemoved) {
     : [];
   file.wallets = mergeList(file.wallets, "cex", rows, (r) => canon(r.address), (address, label) => onRemoved?.({ file: rel.cex, address, label }));
   out[rel.config].classification = { ...out[rel.config].classification, cexWallets: rel.cex };
+  setCexSource(out[rel.config], answers.cex.decision);
+}
+
+// The nightly CEX sync refuses an EVM chain without a Dune spellbook model unless the project says its list is owner-maintained,
+// so a project on such a chain records the answers' decision as pipeline.cexSource. Other projects keep the default (field absent).
+function setCexSource(cfg, decision) {
+  const noModel = projectChainKeysByVm(cfg, "evm").some((k) => !Object.hasOwn(SPELLBOOK_EVM_CHAIN_NAMES, k));
+  const source = noModel ? { list: "list", "none-known": "none" }[decision] : undefined;
+  const { cexSource: _old, ...pipeline } = cfg.pipeline ?? {};
+  if (source) pipeline.cexSource = source;
+  if (Object.keys(pipeline).length) cfg.pipeline = pipeline;
+  else delete cfg.pipeline;
 }
 
 /**

@@ -27,7 +27,7 @@ describe("workflowMatrix", () => {
     expect(skipped).toEqual([]);
     expect(include.map((p) => p.slug)).toEqual(registered);
     expect(registered[0]).toBe("tel");
-    const configured = include.map((p) => resolveProject(p.slug, repo).config?.pipeline?.workflowTimeoutMinutes);
+    const configured = include.map((p) => resolveProject(p.slug, repo).config?.pipeline?.workflowTimeoutMinutes ?? DEFAULT_TIMEOUT_MINUTES);
     expect(include.map((p) => p.timeout)).toEqual(configured);
     expect(include[0].ticker).toBe("TEL");
   });
