@@ -66,6 +66,10 @@ jobs:
         # A Hedera project's tier flows are built from this scan's day store (mirror node, no key).
         if: ${{ env.HD_HEDERA_FLOWS == 'true' }}
         run: node scripts/scan-hedera-flows.js
+      - name: Scan Cosmos flows
+        # A Cosmos project's flows come from the node's transaction search (public LCD, no key); the feed below is built from this scan's store.
+        if: ${{ env.HD_CAP_EVENT_FLOW_SCAN == 'true' }}
+        run: node scripts/scan-cosmos-flows.js
 
       - name: Generate tier outflows
         env:
@@ -85,7 +89,7 @@ jobs:
           git config user.email "action@github.com"
           git config user.name "github-actions[bot]"
           # date-blocks.json: the scan resolves and saves any day cutoff it lacks; left unstaged it breaks the rebase.
-          FILES=$(node scripts/workflow-paths.js files public/data/tier-outflows.json data/tier-outflows-days.json data/tier-outflows-checkpoint.json public/data/exchange-flow-checkpoint.json data/hedera-flow-days.json data/tier-counterparty-days public/data/date-blocks.json)
+          FILES=$(node scripts/workflow-paths.js files public/data/tier-outflows.json data/tier-outflows-days.json data/tier-outflows-checkpoint.json public/data/exchange-flow-checkpoint.json data/hedera-flow-days.json data/cosmos-flow-days.json data/tier-counterparty-days public/data/date-blocks.json)
           [ -n "$FILES" ] && git add $FILES
           # git diff misses new untracked files — check the staged index instead.
           if [ -z "$FILES" ] || git diff --cached --quiet -- $FILES; then

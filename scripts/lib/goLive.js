@@ -9,6 +9,7 @@ import path from "node:path";
 import { loadRegistry, projectClassificationPath, projectDataPath, projectNonRetailPaths, projectRoleAddresses, projectWorkPath } from "./projects.js";
 import { normalizeAddress } from "./nonRetailSet.js";
 import { projectHasVm } from "./chainAdapters.js";
+import { resolveChainVm, vmHasSettledFlowScan } from "./chainVms.js";
 import { NULL_TX_RETRY_RUNS } from "./solana/flowScan.js";
 import { forensicsRegistryProblems } from "./walletFlowsProject.js";
 import { evaluateProjectHealth, isUnhealthy } from "./feedHealth.js";
@@ -242,7 +243,7 @@ function allFeedProblems(project, root, now) {
     ...healthProblems(project, root, now, missing),
     ...tierOutflowsProblems(project, root),
     ...heldCursorProblems(project, root),
-    ...hederaFlowProblems(project, root),
+    ...settledFlowProblems(project, root),
     ...largestTierProblems(project, root),
   ];
 }
@@ -272,14 +273,15 @@ function heldCursorProblems(project, root) {
 }
 
 /**
- * A Hedera project's flow feeds claim a day only once every exchange account has been scanned to the settled
- * end (scripts/scan-hedera-flows.js). While any account is behind, or a page failed after retries, the cursor
- * is held on purpose and the feeds stamp no day, so the project is not live-ready (the Solana held-cursor rule).
+ * A native-coin project's flow feeds (a vm with a settled-end flow scan: Hedera, Cosmos) claim a day only once
+ * every exchange account has been scanned to the settled end (scripts/scan-hedera-flows.js, scan-cosmos-flows.js).
+ * While any account is behind, or a page failed after retries, the cursor is held on purpose and the feeds stamp
+ * no day, so the project is not live-ready (the Solana held-cursor rule).
  */
-function hederaFlowProblems(project, root) {
-  if (!projectHasVm(project.config, "hedera")) return [];
+function settledFlowProblems(project, root) {
+  const keys = (project.config.chains ?? []).filter((c) => vmHasSettledFlowScan(resolveChainVm(c))).map((c) => c.key);
+  if (keys.length === 0) return [];
   const chains = readJson(projectDataPath(project, "exchange-flow-checkpoint.json", root))?.chains ?? {};
-  const keys = (project.config.chains ?? []).filter((c) => c.vm === "hedera").map((c) => c.key);
   return keys.flatMap((key) => {
     const state = chains[key];
     if (!state) return [`${project.slug}: ${key} flow scan has not run (no cursors in exchange-flow-checkpoint.json)`];

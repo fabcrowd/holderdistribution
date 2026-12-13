@@ -24,7 +24,7 @@
  * loads a byte of Solana or Hedera code.
  */
 import { isAddressForVm, normalizeAddressForVm } from "./address.js";
-import { assertChainVm, CHAIN_VMS, resolveChainVm } from "./chainVms.js";
+import { assertChainVm, CHAIN_VMS, resolveChainVm, vmHasSettledFlowScan } from "./chainVms.js";
 import { findFirstBlockAtOrAfter } from "./dayBlocks.js";
 import { getUsableRpcUrls } from "./rpc.js";
 
@@ -133,6 +133,19 @@ export async function nativeDecisionsFor(config) {
     if (typeof adapter.nativeDecisions === "function") return adapter.nativeDecisions();
   }
   return null;
+}
+
+/**
+ * The flow kit (the adapter's `flows()` door) of the project's native-coin chain whose vm scans flows to the settled
+ * end (mirrorFlowScan or eventFlowScan in chainVms.js), with its vm, or null for any other project. Shared flow
+ * scripts ask this instead of naming a vm; a project on evm or solana loads no adapter module here.
+ * @returns {Promise<{ vm: string, adapter: object, kit: object }|null>}
+ */
+export async function projectFlowKit(config) {
+  const vm = CHAIN_VMS.filter(vmHasSettledFlowScan).find((v) => projectHasVm(config, v));
+  if (!vm) return null;
+  const adapter = await loadChainAdapter(vm);
+  return { vm, adapter, kit: await adapter.flows() };
 }
 
 /**

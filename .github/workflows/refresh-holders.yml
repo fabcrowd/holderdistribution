@@ -537,6 +537,20 @@ jobs:
           HD_JOB_ID: hedera-flows   # config/nightly-jobs.json
         run: node scripts/nightly-status.js run --feed hedera-flows --label "Hedera flow scan (exchange and tier flows for Hedera projects are stale)" -- node scripts/scan-hedera-flows.js
 
+      - name: Scan Cosmos flows
+        # Writes the per-day store (data/<slug>/cosmos-flow-days.json) and the chain checkpoint that
+        # scan-exchange-flows.js and generate-tier-outflows.js publish from, so it must run first. Gated on the
+        # eventFlowScan capability (config/nightly-jobs.json, scripts/lib/chainVms.js), not on a slug. It reads the
+        # node's transaction search per labelled account and day (public LCD, no key), up to the last height of
+        # the settled day. Non-fatal: it resumes from its checkpoint tomorrow, and the feeds stamp no day until it has caught up.
+        if: ${{ env.HD_CAP_EVENT_FLOW_SCAN == 'true' }}
+        id: cosmos
+        continue-on-error: true
+        timeout-minutes: 45
+        env:
+          HD_JOB_ID: cosmos-flows   # config/nightly-jobs.json
+        run: node scripts/nightly-status.js run --feed cosmos-flows --label "Cosmos flow scan (exchange and tier flows for Cosmos projects are stale)" -- node scripts/scan-cosmos-flows.js
+
       - name: Scan exchange flows
         id: flows
         continue-on-error: true
@@ -600,7 +614,7 @@ jobs:
       - name: Commit downstream feeds
         if: ${{ env.HD_SKIP_DOWNSTREAM != '1' }}
         run: |
-          FILES=$(node scripts/workflow-paths.js files public/data/exchange-flow-history.json public/data/exchange-flow-checkpoint.json public/data/tier-outflows.json data/tier-outflows-days.json data/tier-outflows-checkpoint.json data/solana-flow-days.json data/hedera-flow-days.json data/tier-counterparty-days public/data/holders-history.json data/holders-asof-blocks.json public/data/date-blocks.json data/rpc-usage.json public/data/pipeline-status.json)
+          FILES=$(node scripts/workflow-paths.js files public/data/exchange-flow-history.json public/data/exchange-flow-checkpoint.json public/data/tier-outflows.json data/tier-outflows-days.json data/tier-outflows-checkpoint.json data/solana-flow-days.json data/hedera-flow-days.json data/cosmos-flow-days.json data/tier-counterparty-days public/data/holders-history.json data/holders-asof-blocks.json public/data/date-blocks.json data/rpc-usage.json public/data/pipeline-status.json)
           for f in $FILES; do [ -e "$f" ] && git add "$f"; done
           if git diff --cached --quiet; then
             echo "No downstream changes to commit"
@@ -609,7 +623,7 @@ jobs:
             git checkout -- .
             bash scripts/push-main.sh
           fi
-          echo "solana=${{ steps.solana.outcome }} hedera=${{ steps.hedera.outcome }} flows=${{ steps.flows.outcome }} tiers=${{ steps.tiers.outcome }} gaps=${{ steps.gaps.outcome }}"
+          echo "solana=${{ steps.solana.outcome }} hedera=${{ steps.hedera.outcome }} cosmos=${{ steps.cosmos.outcome }} flows=${{ steps.flows.outcome }} tiers=${{ steps.tiers.outcome }} gaps=${{ steps.gaps.outcome }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUSH_MAIN_SOFT: '1'
@@ -727,6 +741,7 @@ jobs:
           OUTCOME_HOLDERS_RETRY: ${{ steps.holders_retry.outcome }}
           OUTCOME_SOLANA: ${{ steps.solana.outcome }}
           OUTCOME_HEDERA: ${{ steps.hedera.outcome }}
+          OUTCOME_COSMOS: ${{ steps.cosmos.outcome }}
           OUTCOME_FLOWS: ${{ steps.flows.outcome }}
           OUTCOME_TIERS: ${{ steps.tiers.outcome }}
           OUTCOME_GAPS: ${{ steps.gaps.outcome }}
@@ -744,6 +759,7 @@ jobs:
           holders-snapshot|OUTCOME_HOLDERS_RETRY|fail|Holders snapshot scan failed on public RPC and on the retry (holders and every feed derived from it are not updated)
           solana-flows|OUTCOME_SOLANA|fail|Solana flow scan (exchange and tier flows for Solana projects are stale)
           hedera-flows|OUTCOME_HEDERA|fail|Hedera flow scan (exchange and tier flows for Hedera projects are stale)
+          cosmos-flows|OUTCOME_COSMOS|fail|Cosmos flow scan (exchange and tier flows for Cosmos projects are stale)
           exchange-flows|OUTCOME_FLOWS|fail|Exchange flows scan
           tier-outflows|OUTCOME_TIERS|fail|Tier outflows generation
           history-gaps|OUTCOME_GAPS|fail|Holders-history gap fill

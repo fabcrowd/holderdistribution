@@ -17,6 +17,7 @@
  */
 import { chainExplorerUrl } from "../chainAdapters.js";
 import { normalizeCosmosAddress } from "./address.js";
+import { createCosmosClock } from "./clock.js";
 import { createLcdClient } from "./lcd.js";
 import { createCosmosLedger } from "./ledger.js";
 import { cosmosConfig, rawToNumber, resumeProblem, scanSnapshot } from "./scan.js";
@@ -45,12 +46,17 @@ export const cosmosAdapter = {
 
   isAddress: (chain, address) => normalizeCosmosAddress(address, addressOptions(chain)) !== null,
 
-  // Reads are live (VM_CAPS pinsToBlock false), so no day cutoff is ever resolved to a block.
-  clock: () => ({
-    async firstAtOrAfter() {
-      throw new Error("cosmos reads the LCD live: there is no block clock to resolve a day cutoff");
-    },
-  }),
+  // Reads are live (VM_CAPS pinsToBlock false); the clock maps a UTC instant to a height for the flow scan's day windows.
+  clock: (chain, opts = {}) => createCosmosClock(() => clientFor(chain, opts)),
+
+  /** The LCD client the other methods use (failover and retries live in it; share one across a run). */
+  lcdClient: (chain, opts = {}) => clientFor(chain, opts),
+
+  /** Exchange-flow scan, classification and config helpers (lib/cosmos/flows.js), loaded on demand. */
+  flows: () => import("./flows.js"),
+
+  /** Wallet-flow scan, report helpers and developer-wallet ledger source (lib/cosmos/walletFlows.js), loaded on demand. */
+  walletFlows: () => import("./walletFlows.js"),
 
   /** The LedgerAdapter (lib/adapter/contract.js) for a chain, over one LCD client. */
   ledger: (chain, opts = {}) => createCosmosLedger(cosmosConfig(chain), { client: clientFor(chain, opts) }),

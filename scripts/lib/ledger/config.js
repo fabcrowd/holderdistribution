@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { assertChainVm } from "../chainVms.js";
+import { decodeBech32 } from "../cosmos/bech32.js";
 import { loadProjectClassification, projectRoleAddresses, SLUG_RE } from "../projects.js";
 
 export const LEDGER_WINDOWS = ["24h", "72h", "30d", "90d"];
@@ -22,8 +23,11 @@ const TX_TYPES_FILE = "config/ledger-tx-types.json";
 export const isEvmAddress = (a) => EVM_RE.test(String(a ?? ""));
 export const isSolanaAddress = (a) => SOL_RE.test(String(a ?? "")) && !String(a).startsWith("0x");
 export const isHederaAddress = (a) => HEDERA_RE.test(String(a ?? ""));
+/** A bech32 account with a valid checksum (Cosmos SDK chains; a hex-stored chain's accounts are EVM addresses here). */
+export const isCosmosAddress = (a) => decodeBech32(String(a ?? "")) !== null;
 /** Developer-wallet address test per vm (ledger wallets carry no vm of their own). */
-const WALLET_ADDRESS_TESTS = { evm: isEvmAddress, solana: isSolanaAddress, hedera: isHederaAddress };
+// cosmos is tested before solana: a bech32 account can also look like a base58 string, but never the other way round (checksum).
+const WALLET_ADDRESS_TESTS = { evm: isEvmAddress, cosmos: isCosmosAddress, solana: isSolanaAddress, hedera: isHederaAddress };
 /** The vm a developer-wallet address belongs to, or null when it matches none. */
 export const walletAddressVm = (a) => Object.keys(WALLET_ADDRESS_TESTS).find((vm) => WALLET_ADDRESS_TESTS[vm](a)) ?? null;
 /** Canonical form: EVM lowercased, base58 and Hedera ids untouched. */

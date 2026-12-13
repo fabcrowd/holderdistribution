@@ -119,6 +119,16 @@ jobs:
           HEDERA_WALLET_FLOWS_MAX_MS: '2400000'
         continue-on-error: true
         run: node scripts/nightly-status.js run --feed wallet-flows-hedera --label "Wallet-flows Hedera report failed (state saved, report not rebuilt)" -- node scripts/generate-wallet-flows-hedera.js
+      - name: Generate Cosmos report (keeps previous file on failure)
+        id: cosmos
+        # A Cosmos project's flows come from the node's transaction search (public LCD, no key). Gated on the
+        # eventFlowScan capability (scripts/lib/chainVms.js), like the flow scan. The step budget stays under the step timeout.
+        if: ${{ env.HD_CAP_EVENT_FLOW_SCAN == 'true' }}
+        timeout-minutes: 55
+        env:
+          COSMOS_WALLET_FLOWS_MAX_MS: '2400000'
+        continue-on-error: true
+        run: node scripts/nightly-status.js run --feed wallet-flows-cosmos --label "Wallet-flows Cosmos report failed (state saved, report not rebuilt)" -- node scripts/generate-wallet-flows-cosmos.js
       - name: Record RPC usage
         id: usage
         continue-on-error: true
@@ -126,9 +136,9 @@ jobs:
       - name: Commit if changed
         # Also after a killed EVM step: the per-segment state it already saved is what the next run resumes from.
         # A step that hits timeout-minutes is reported as failure or cancelled depending on the runner: accept both.
-        if: ${{ success() || steps.evm.outcome == 'failure' || steps.evm.outcome == 'cancelled' || steps.hedera.outcome == 'failure' || steps.hedera.outcome == 'cancelled' }}
+        if: ${{ success() || steps.evm.outcome == 'failure' || steps.evm.outcome == 'cancelled' || steps.hedera.outcome == 'failure' || steps.hedera.outcome == 'cancelled' || steps.cosmos.outcome == 'failure' || steps.cosmos.outcome == 'cancelled' }}
         env:
-          PARTIAL: ${{ steps.evm.outputs.partial == 'true' || steps.hedera.outputs.partial == 'true' || steps.hedera.outcome == 'failure' || steps.hedera.outcome == 'cancelled' }}
+          PARTIAL: ${{ steps.evm.outputs.partial == 'true' || steps.hedera.outputs.partial == 'true' || steps.hedera.outcome == 'failure' || steps.hedera.outcome == 'cancelled' || steps.cosmos.outputs.partial == 'true' || steps.cosmos.outcome == 'failure' || steps.cosmos.outcome == 'cancelled' }}
           PUSH_MAIN_SOFT: '1'
           PUSH_MAIN_FEED: wallet-flows-commit
           PUSH_MAIN_LABEL: Wallet-flows commit
@@ -148,6 +158,9 @@ jobs:
           # Hedera scan state (per-stream cursors + 90-day raw sender events), written by generate-wallet-flows-hedera.js.
           HEDERA_STATE="$HD_WORK_DIR/forensics/wallet-flows-hedera-state.json"
           if [ -f "$HEDERA_STATE" ]; then FILES="$FILES $HEDERA_STATE"; fi
+          # Cosmos scan state (per-sender height cursors + 90-day raw sender events), written by generate-wallet-flows-cosmos.js.
+          COSMOS_STATE="$HD_WORK_DIR/forensics/wallet-flows-cosmos-state.json"
+          if [ -f "$COSMOS_STATE" ]; then FILES="$FILES $COSMOS_STATE"; fi
           if [ -f "$HD_WORK_DIR/rpc-usage.json" ]; then FILES="$FILES $HD_WORK_DIR/rpc-usage.json"; fi
           git add $FILES
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
@@ -162,7 +175,7 @@ jobs:
       # warns and records "wallet-flows" in the nightly status (severity fail once the published report is
       # older than go-live's limit: re-dispatch continues the scan). It never turns the job red.
       - name: Flag partial run
-        if: ${{ !cancelled() && (steps.evm.outputs.partial == 'true' || steps.hedera.outputs.partial == 'true' || steps.hedera.outcome == 'failure' || steps.hedera.outcome == 'cancelled') }}
+        if: ${{ !cancelled() && (steps.evm.outputs.partial == 'true' || steps.hedera.outputs.partial == 'true' || steps.hedera.outcome == 'failure' || steps.hedera.outcome == 'cancelled' || steps.cosmos.outputs.partial == 'true' || steps.cosmos.outcome == 'failure' || steps.cosmos.outcome == 'cancelled') }}
         run: |
           echo "::warning title=wallet-flows partial::$HD_PROJECT_SLUG scan is still catching up; the report was not rebuilt this run."
           echo "### wallet-flows ($HD_PROJECT_SLUG): partial run" >> "$GITHUB_STEP_SUMMARY"
@@ -192,7 +205,7 @@ jobs:
           EOF
       - name: Verify report
         id: verify
-        if: steps.evm.outputs.partial != 'true' && steps.hedera.outputs.partial != 'true'
+        if: steps.evm.outputs.partial != 'true' && steps.hedera.outputs.partial != 'true' && steps.cosmos.outputs.partial != 'true'
         continue-on-error: true
         run: node scripts/nightly-status.js run --feed wallet-flows-verify --label "Wallet-flows go-live check failed (report missing or stale)" -- node scripts/check-go-live.js --project "$HD_PROJECT_SLUG" --section wallet-flows
       - name: Record step outcomes (timeouts and crashes the wrapper could not see)
@@ -201,12 +214,14 @@ jobs:
           OUTCOME_EVM: ${{ steps.evm.outcome }}
           OUTCOME_SOLANA: ${{ steps.solana.outcome }}
           OUTCOME_HEDERA: ${{ steps.hedera.outcome }}
+          OUTCOME_COSMOS: ${{ steps.cosmos.outcome }}
           OUTCOME_USAGE: ${{ steps.usage.outcome }}
           OUTCOME_VERIFY: ${{ steps.verify.outcome }}
         run: |
           node scripts/nightly-status.js outcome --feed wallet-flows-evm --outcome "$OUTCOME_EVM" --label "Wallet-flows EVM report"
           node scripts/nightly-status.js outcome --feed wallet-flows-solana --outcome "$OUTCOME_SOLANA" --label "Wallet-flows Solana report"
           node scripts/nightly-status.js outcome --feed wallet-flows-hedera --outcome "$OUTCOME_HEDERA" --label "Wallet-flows Hedera report"
+          node scripts/nightly-status.js outcome --feed wallet-flows-cosmos --outcome "$OUTCOME_COSMOS" --label "Wallet-flows Cosmos report"
           node scripts/nightly-status.js outcome --feed rpc-usage --severity warn --outcome "$OUTCOME_USAGE" --label "RPC usage summary"
           node scripts/nightly-status.js outcome --feed wallet-flows-verify --outcome "$OUTCOME_VERIFY" --label "Wallet-flows go-live check"
       - name: Publish nightly status
