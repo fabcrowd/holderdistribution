@@ -95,27 +95,25 @@ const loaded = new Set();
 /** vms whose adapter module has been loaded in this process (test hook). */
 export const loadedAdapterVms = () => [...loaded];
 
+const ADAPTER_LOADERS = Object.freeze({
+  evm: async () => evmAdapter,
+  solana: async () => (await import("./solana/adapter.js")).solanaAdapter,
+  hedera: async () => (await import("./hedera/adapter.js")).hederaAdapter,
+});
+
 /**
  * The adapter for a vm. The Solana and Hedera modules are imported lazily, here only, so
  * they are never loaded for a project without such a chain.
  */
 export async function loadChainAdapter(vm) {
-  if (vm === "evm") {
-    loaded.add("evm");
-    return evmAdapter;
+  const load = Object.hasOwn(ADAPTER_LOADERS, vm) ? ADAPTER_LOADERS[vm] : undefined;
+  if (!load) {
+    assertChainVm(vm);
+    throw new Error(`chain vm ${JSON.stringify(vm)} has no adapter loader`);
   }
-  if (vm === "solana") {
-    const mod = await import("./solana/adapter.js");
-    loaded.add("solana");
-    return mod.solanaAdapter;
-  }
-  if (vm === "hedera") {
-    const mod = await import("./hedera/adapter.js");
-    loaded.add("hedera");
-    return mod.hederaAdapter;
-  }
-  assertChainVm(vm);
-  throw new Error(`chain vm ${JSON.stringify(vm)} has no adapter loader`);
+  const adapter = await load();
+  loaded.add(vm);
+  return adapter;
 }
 
 /** Adapter for a chains[] entry. */

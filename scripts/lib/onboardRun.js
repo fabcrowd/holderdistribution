@@ -11,6 +11,7 @@
  * block of exact commands and file+field, so a weak model can resolve it from
  * the message alone. The builders for those messages live here.
  */
+import { CHAIN_VMS, vmsWith } from "./chainVms.js";
 import { projectHolderTiers } from "./holderTiers.js";
 import { tierFingerprint } from "./tierFingerprint.js";
 import { deriveHolderTiers, MAX_TIER_SHARE, MEGA_SUPPLY_DIVISOR } from "./deriveHolderTiers.js";
@@ -45,13 +46,13 @@ export function pickActiveRun(runs, nowMs) {
  * VM stops with a reason instead of dispatching a workflow that cannot read it.
  */
 export const STEP_VMS = Object.freeze({
-  "cex-wallets": ["evm"],
-  history: ["evm", "solana"],
-  "exchange-flows": ["evm", "solana", "hedera"],
-  "treasury-cex-history": ["evm"],
-  "tier-outflows": ["evm", "solana", "hedera"],
-  "wallet-flows": ["evm", "solana", "hedera"],
-  ledger: ["evm", "solana", "hedera"],
+  "cex-wallets": vmsWith((c) => c.cexSource === "spellbook"),
+  history: vmsWith((c) => c.historyBackfill === "replay"),
+  "exchange-flows": [...CHAIN_VMS],
+  "treasury-cex-history": vmsWith((c) => c.cexHistory),
+  "tier-outflows": [...CHAIN_VMS],
+  "wallet-flows": [...CHAIN_VMS],
+  ledger: [...CHAIN_VMS],
 });
 const unsupported = (id, vms) => vms.filter((vm) => !(STEP_VMS[id] ?? []).includes(vm));
 

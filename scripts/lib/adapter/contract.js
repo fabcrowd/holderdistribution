@@ -45,6 +45,15 @@
  *   AdapterReadError with code TOO_MANY_UNSORTED; the caller then reads the interval in two halves (changes
  *   compose: A to M, then M to B) or the adapter sorts its changes.
  *
+ * Optional capability fields (documentation only, no runtime check). The static per-vm table that shared code
+ * reads synchronously is VM_CAPS in scripts/lib/chainVms.js; these are the same facts an adapter may declare:
+ * @property {boolean} [nativeAsset]  the chain entry declares `asset: { kind: "native", decimals }`, not `tokens[]`.
+ * @property {boolean} [pinsToBlock]  reads can be pinned to a day-boundary block (else "live" only).
+ * @property {boolean} [scansForwardFromCheckpoint]  the scan runs forward from the checkpoint's block.
+ * @property {"replay"|"none"} [historyBackfill]  whether the holders-history backfill workflow can rebuild it.
+ * @property {"spellbook"|"list"|"none"} [cexSource]  where CEX wallets come from.
+ * @property {boolean} [cexHistory]  the treasury CEX-history workflow can read the vm.
+ *
  * @typedef {object} PageCheck
  * Added to every page reply so a short, long or repeated page can be told from a correct one.
  * @property {number} count   rows this page should hold.
