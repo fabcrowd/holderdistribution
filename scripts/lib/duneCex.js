@@ -28,6 +28,40 @@ export const SPELLBOOK_CEX_MODELS = {
   },
 };
 
+/**
+ * Dune's per-chain spellbook CEX model (`cex_<name>.addresses`, under
+ * models/_sector/cex/addresses/chains/<name>/) by this repo's chain key, checked
+ * 2026-12-13. Every one is derived from the single chain-agnostic static list above
+ * (cex_evms_addresses), so the row floor is the same for every covered chain. A chain
+ * with no entry (cronos) has no Dune CEX labels at all: the EVM list would parse fine
+ * and still say nothing about it, so a project on it must keep its CEX list by hand
+ * (`pipeline.cexSource: "list"`) instead of passing the sync silently.
+ */
+export const SPELLBOOK_EVM_CHAIN_NAMES = Object.freeze({
+  ethereum: "ethereum",
+  polygon: "polygon",
+  base: "base",
+  arbitrum: "arbitrum",
+  optimism: "optimism",
+  bsc: "bnb",
+  avalanche: "avalanche_c",
+});
+
+/**
+ * Checks that every EVM chain a project maps has a spellbook CEX model.
+ * Returns { uncovered, ownerList }; throws when a chain has none and the project does
+ * not declare its CEX list owner-maintained (`cexSource === "list"`).
+ */
+export function checkSpellbookChainCoverage(chainKeys, cexSource = undefined) {
+  const uncovered = (chainKeys ?? []).filter((k) => !Object.hasOwn(SPELLBOOK_EVM_CHAIN_NAMES, k));
+  if (uncovered.length === 0) return { uncovered, ownerList: false };
+  if (cexSource === "list" || cexSource === "none") return { uncovered, ownerList: true };
+  throw new Error(
+    `no Dune spellbook CEX model for EVM chain(s) ${uncovered.join(", ")} (modelled: ${Object.keys(SPELLBOOK_EVM_CHAIN_NAMES).join(", ")}); ` +
+      'the sync would pass with zero rows for them. Set "pipeline": { "cexSource": "list" } in the project config and keep the CEX list in the answers file.',
+  );
+}
+
 /** Model URL per wired VM (derived from SPELLBOOK_CEX_MODELS). */
 export const SPELLBOOK_CEX_SQL_URLS = Object.fromEntries(Object.entries(SPELLBOOK_CEX_MODELS).map(([vm, m]) => [vm, m.url]));
 

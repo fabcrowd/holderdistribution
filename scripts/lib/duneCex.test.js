@@ -9,6 +9,8 @@ import {
   intersectCexWithHolders,
   SPELLBOOK_CEX_SQL_URLS,
   SPELLBOOK_CEX_MODELS,
+  SPELLBOOK_EVM_CHAIN_NAMES,
+  checkSpellbookChainCoverage,
   spellbookMinRowsForVm,
   hasSpellbookModel,
   spellbookUrlForVm,
@@ -224,5 +226,24 @@ describe("hasSpellbookModel / spellbookMinRowsForVm", () => {
     expect(spellbookMinRowsForVm("evm")).toBe(1000);
     for (const vm of Object.keys(SPELLBOOK_CEX_MODELS)) expect(spellbookMinRowsForVm(vm)).toBeGreaterThan(0);
     expect(() => spellbookMinRowsForVm("hedera")).toThrow(/hedera/);
+  });
+});
+
+describe("spellbook per-chain coverage", () => {
+  it("maps this repo's chain keys to Dune's spellbook chain names", () => {
+    expect(SPELLBOOK_EVM_CHAIN_NAMES).toMatchObject({ ethereum: "ethereum", bsc: "bnb", arbitrum: "arbitrum", optimism: "optimism", avalanche: "avalanche_c" });
+    expect(Object.hasOwn(SPELLBOOK_EVM_CHAIN_NAMES, "cronos")).toBe(false);
+  });
+
+  it("passes when every EVM chain has a model", () => {
+    expect(checkSpellbookChainCoverage(["ethereum", "polygon", "base", "bsc"])).toEqual({ uncovered: [], ownerList: false });
+    expect(checkSpellbookChainCoverage([])).toEqual({ uncovered: [], ownerList: false });
+  });
+
+  it("fails loudly for a chain with no spellbook model unless the CEX list is owner-maintained", () => {
+    expect(() => checkSpellbookChainCoverage(["ethereum", "cronos"])).toThrow(/cronos.*cexSource.*list/s);
+    expect(() => checkSpellbookChainCoverage(["cronos"], "spellbook")).toThrow(/cronos/);
+    expect(checkSpellbookChainCoverage(["ethereum", "cronos"], "list")).toEqual({ uncovered: ["cronos"], ownerList: true });
+    expect(checkSpellbookChainCoverage(["cronos"], "none")).toEqual({ uncovered: ["cronos"], ownerList: true });
   });
 });

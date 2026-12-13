@@ -33,15 +33,21 @@ const EARLIEST_AVAILABLE = /earliest available (\d+)/i;
  * the chain's keyless public endpoints for a keyed pool, or the keys for a public
  * pool (rpc.js getReserveRpcUrls). Once added they stay in the rotation.
  *
+ * `maxRange` (number, or per call the 4th argument `{ maxRange }`): a chain's block-span cap
+ * for eth_getLogs (rpc.js getChainMaxLogRange, from chains[].rpc.maxLogRange). A
+ * filter wider than it is split into consecutive sub-ranges that each go through
+ * the failover, and their logs are concatenated in block order. Absent or null:
+ * the filter is sent as given.
+ *
  * Returns a function with its own memory, so tests and runs do not share state.
  * `getLogsWithFailover.lastServedUrl` is the URL that answered last, so a
  * sequential scan can keep asking the endpoint that just worked.
  *
  * @param {(url: string, filter: object) => Promise<object[]>} getLogsImpl
  * @param {{warn?: Function}} [logger]
- * @param {{ sleep?: (ms: number) => Promise<void>, reserve?: string[] | (() => string[] | Promise<string[]>) }} [opts]
+ * @param {{ sleep?: (ms: number) => Promise<void>, reserve?: string[] | (() => string[] | Promise<string[]>), maxRange?: number | null }} [opts]
  */
-export function createLogsFailover(getLogsImpl, logger = console, { sleep = (ms) => new Promise((r) => setTimeout(r, ms)), reserve = null } = {}) {
+export function createLogsFailover(getLogsImpl, logger = console, { sleep = (ms) => new Promise((r) => setTimeout(r, ms)), reserve = null, maxRange = null } = {}) {
   const noHistoryBelow = new Map();
   const demoted = new Set();
   let alchemySpent = false;
@@ -56,8 +62,18 @@ export function createLogsFailover(getLogsImpl, logger = console, { sleep = (ms)
     return reserveUrls;
   };
 
-  async function getLogsWithFailover(rpcUrls, preferredIdx, filter) {
+  async function getLogsWithFailover(rpcUrls, preferredIdx, filter, { maxRange: callMaxRange = maxRange } = {}) {
     const from = Number.parseInt(filter.fromBlock, 16);
+    const to = Number.parseInt(filter.toBlock, 16);
+    if (callMaxRange > 0 && Number.isFinite(from) && Number.isFinite(to) && to - from + 1 > callMaxRange) {
+      const logs = [];
+      for (let start = from; start <= to; start += callMaxRange) {
+        const end = Math.min(start + callMaxRange - 1, to);
+        const part = { ...filter, fromBlock: "0x" + start.toString(16), toBlock: "0x" + end.toString(16) };
+        logs.push(...(await getLogsWithFailover(rpcUrls, preferredIdx, part, { maxRange: null })));
+      }
+      return logs;
+    }
     const serves = (u) => !(Number.isFinite(from) && from < (noHistoryBelow.get(u) ?? 0));
     const ordered = (list, start = 0) => {
       const order = [];

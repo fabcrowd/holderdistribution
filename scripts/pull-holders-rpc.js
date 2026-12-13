@@ -6,7 +6,7 @@ import { keccak256 } from "ethereum-cryptography/keccak";
 import { utf8ToBytes } from "ethereum-cryptography/utils";
 import { loadEnv } from "./loadEnv.js";
 import { buildChainStatus } from "./lib/chainStatus.js";
-import { getUsableRpcUrls, rpcCall, getLogs } from "./lib/rpc.js";
+import { getUsableRpcUrls, rpcCall, getLogs, capLogSpan } from "./lib/rpc.js";
 import { createLogsFailover } from "./lib/logsFailover.js";
 import { attributeStakedBalances, attributeStakingReceipts } from "./lib/stakingCustody.js";
 import { attributeSolanaStakingBalances } from "./lib/solanaStaking.js";
@@ -425,6 +425,7 @@ async function fetchChainBalances(chainKey, chainConfig, topic0, checkpoint = nu
       chunkSize = Math.min(n, 50000);
     }
   }
+  chunkSize = capLogSpan(chainKey, chunkSize); // chains[].rpc.maxLogRange; no-op when the chain declares none
 
   if (partialOk) {
     console.log(`Resuming ${chainKey} from partial checkpoint: block ${fromBlock} (${Object.keys(partial.rawBalances).length} addresses, saved ${partial.savedAt}).`);
@@ -578,7 +579,7 @@ async function scanStakingReceipts(chainKey, rpcUrls, module, topic0, headBlock,
   const usable = checkpoint && Number.isFinite(checkpoint.lastBlock) && checkpoint.fromBlock === module.deployBlock;
   const fromBlock = usable ? checkpoint.lastBlock + 1 : module.deployBlock;
   const envChunk = Number(process.env[`${chainKey.toUpperCase()}_V3_GETLOGS_CHUNK_SIZE`]);
-  const chunkSize = Number.isFinite(envChunk) && envChunk > 0 ? envChunk : (V3_CHUNK_DEFAULTS[chainKey] ?? 2_000);
+  const chunkSize = capLogSpan(chainKey, Number.isFinite(envChunk) && envChunk > 0 ? envChunk : (V3_CHUNK_DEFAULTS[chainKey] ?? 2_000));
   console.log(`  ${chainKey}: ${module.name ?? "staking module"} ${address} receipts from block ${fromBlock}${usable ? " (checkpoint)" : " (deployment block)"}, chunk ${chunkSize}`);
   // Keep the full raw state (no dust floor): a position is exact, and a
   // dropped sub-dust remainder would surface as a negative after a later burn.
@@ -617,7 +618,7 @@ const V3_CHUNK_DEFAULTS = { ethereum: 100_000, polygon: 2_000, base: 100_000 };
 
 async function scanV3(chainKey, rpcUrls, tokens, topic0, toBlock, legacyChunkSize, checkpoint) {
   const envChunk = Number(process.env[`${chainKey.toUpperCase()}_V3_GETLOGS_CHUNK_SIZE`]);
-  const chunkSize = Number.isFinite(envChunk) && envChunk > 0 ? envChunk : (V3_CHUNK_DEFAULTS[chainKey] ?? legacyChunkSize);
+  const chunkSize = capLogSpan(chainKey, Number.isFinite(envChunk) && envChunk > 0 ? envChunk : (V3_CHUNK_DEFAULTS[chainKey] ?? legacyChunkSize));
   const deployBlock = tokens.v3.deployBlock;
   if (!deployBlock) {
     throw new Error(`${chainKey}: tokens.v3.deployBlock is missing in config/chains.json — refusing to scan v3 from genesis`);

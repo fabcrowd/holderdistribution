@@ -50,7 +50,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
-import { getUsableRpcUrls, getLogs, rpcCall } from "./lib/rpc.js";
+import { getUsableRpcUrls, getLogs, rpcCall, capLogSpan } from "./lib/rpc.js";
 import { reconcileParts } from "./lib/reconcileParts.js";
 import { coverageFor, firstAttributedDate } from "./lib/attributionCoverage.js";
 import { classifyReceiptLogs, dexSubClass, LP_EVENT_TOPICS } from "./lib/dexTransferClass.js";
@@ -178,7 +178,7 @@ const chainEntry = (chainKey) => {
   const declared = Number((project.config?.chains ?? []).find((c) => c.key === chainKey)?.blocksPerDay);
   return {
     token: tokenFor(chainKey),
-    chunk: Number(process.env[`FLOW_CHUNK_${chainKey.toUpperCase()}`] ?? tuned?.chunk ?? 1000),
+    chunk: capLogSpan(chainKey, Number(process.env[`FLOW_CHUNK_${chainKey.toUpperCase()}`] ?? tuned?.chunk ?? 1000)),
     blocksPerDay: tuned?.blocksPerDay ?? (Number.isFinite(declared) && declared > 0 ? declared : 43200),
     divisor: divisorFor(chainKey),
   };
