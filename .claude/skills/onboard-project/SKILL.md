@@ -60,13 +60,14 @@ The nightly also writes the coin to the store (dual-write since 2026-11-21; `doc
 
 ## Step 0. Resolve the coin
 **Do:**
-1. Search CoinGecko: `https://api.coingecko.com/api/v3/search?query=<name or ticker>`. Take the coin whose name or symbol matches exactly; if several match, the one with the best `market_cap_rank`. Say which you picked and why.
-2. Read `https://api.coingecko.com/api/v3/coins/<id>?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false`. `platforms` lists the contract address or mint per chain. Cross-check the address on the project's own site or docs before using it; an address from one source is not verified.
-3. Pick the origin chain: the chain the token was first issued on (the project's docs say so; a bridged copy is a mirror). That address goes to Step 2. The other chains' addresses are `include` candidates (Step 3).
+1. Run `npm run onboard -- --coin <name or ticker>` first. It does the CoinGecko lookup (exact name or symbol, best `market_cap_rank`), applies the origin rule (native coin, else CoinGecko's `asset_platform_id` when an adapter exists, else the first supported platform, flagged as an assumption) and prints the origin chain and address, the `include` candidates and any assumptions. On success it continues as `--address <origin> --chain <chain>` (or `--chain hedera` for HBAR). Exit 4 means refused (the coin lives only on chains with no adapter, or is a native coin of one); exit 5 means ambiguous (it lists the candidates).
+2. Cross-check the printed address on the project's own site or docs before using it; an address from one source is not verified. Say which coin you picked and why (the output says).
+3. The tool's origin is CoinGecko's view. If the project's docs say the token was first issued elsewhere (a bridged copy is a mirror), use that chain: rerun with `--address <addr> --chain <origin>`. The other chains' addresses are `include` candidates (Step 3).
 
 **Pass:** you can say in one line which coin, which address, which origin chain, and why.
 **If it fails:**
-- Two different coins are equally plausible: ask the owner which.
+- Exit 5 (ambiguous), or two different coins are equally plausible: ask the owner which.
+- Exit 4 (refused): say the reason in one line and stop.
 - It cannot be onboarded yet: any other native coin (BTC, ETH, SOL itself), a Hedera token (`0.0.N`), a token on a VM with no adapter. Say so in one line and stop; building a new adapter is a separate job the owner decides. What can be onboarded: an EVM token (chains in `config/chains.json`), a Solana SPL or Token-2022 mint, and HBAR (`npm run onboard -- --chain hedera`, see "Hedera").
 - It is already in `config/projects.json`: this is a rerun. Do Step 1, then go to Step 7.
 
