@@ -35,6 +35,7 @@ export const CANDIDATE_CHAINS = [
   { key: "optimism", name: "OP Mainnet", chainId: 10, explorer: "https://optimistic.etherscan.io", coingecko: "optimistic-ethereum" },
   { key: "bsc", name: "BNB Smart Chain", chainId: 56, explorer: "https://bscscan.com", coingecko: "binance-smart-chain" },
   { key: "avalanche", name: "Avalanche C-Chain", chainId: 43114, explorer: "https://snowtrace.io", coingecko: "avalanche" },
+  { key: "cronos", name: "Cronos", chainId: 25, explorer: "https://cronoscan.com", coingecko: "cronos" },
 ];
 
 /** The Solana candidate (non-EVM; probed by mint metadata, not eth_getCode). */

@@ -1197,3 +1197,14 @@ snapshot); it reaches the site at the next manual deploy. All data comes from th
   `ledger` have Hedera branches (`docs/NIGHTLY-FRAMEWORK.md`).
 - **Not built:** DEX and WHBAR look-through (WHBAR counts as DEX), swap decoding, onward-hop tracing
   of unlabelled recipients, a bot cluster, and history before the first snapshot.
+
+## Adding an EVM chain (config only)
+
+An ERC-20 on an EVM chain that is in `CANDIDATE_CHAINS` (`scripts/lib/tokenChains.js`) needs no code. Steps:
+
+1. Measure the chain's free RPC: `npm run probe:chain -- --chain <key> [--url <https url>]`. It prints the largest `eth_getLogs` span the endpoint accepts and whether it serves old blocks (archive). It prints the host only, never a keyed URL.
+2. A chain with no key pool is a public-only chain when it is listed in `PUBLIC_MAX_LOG_RANGE` (`scripts/lib/rpc.js`) or its project config sets `rpc.maxLogRange` or `rpc.publicUrls`. Only public-only chains fall back to free URLs when no `<PREFIX>_RPC_n` key exists; ethereum, polygon and base still need keys, as before. Public-only chains never touch the Alchemy budget.
+3. `chains[].rpc.maxLogRange` (half the probed maximum) caps every log scan's span on that chain.
+4. Exchange wallets: chains with a Dune spellbook model (`SPELLBOOK_EVM_CHAIN_NAMES` in `scripts/lib/duneCex.js`: ethereum, polygon, base, bsc, arbitrum, optimism, avalanche) use `cex.decision "spellbook"`. A chain without one (cronos) needs `pipeline.cexSource: "list"` (or `"none"`); otherwise the CEX sync exits 1 instead of passing with no rows.
+
+Measured 2026-12-13 on free keyless endpoints: bsc 10,000 blocks (archive), avalanche 50,000 (archive), cronos 2,000 (archive), optimism 10,000 (recent blocks only), arbitrum about 100 and no history (needs a keyed provider).

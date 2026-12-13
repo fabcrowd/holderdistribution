@@ -103,6 +103,24 @@ describe("UI consumers with a Solana chain", () => {
     expect(addressExplorerUrl("arbitrum", "0xabc", { arbitrum: "https://arbiscan.io/" })).toBe("https://arbiscan.io/address/0xabc");
   });
 
+  it("EVM chains onboarded by config alone link through their chain explorer root", () => {
+    const cases: [string, string][] = [
+      ["bsc", "https://bscscan.com"],
+      ["arbitrum", "https://arbiscan.io"],
+      ["optimism", "https://optimistic.etherscan.io"],
+      ["avalanche", "https://snowtrace.io"],
+      ["cronos", "https://cronoscan.com"],
+    ];
+    for (const [key, root] of cases) {
+      const chain: ProjectChain = { key, name: key, chainId: 1, explorer: `${root}/`, tokens: [] };
+      expect(resolveChainVm(chain)).toBe("evm");
+      expect(explorerRoot(chain)).toBe(root);
+      expect(chainExplorerLink(chain, "token", "0xABC", { lowercase: true })).toBe(`${root}/token/0xabc`);
+      expect(chainExplorerLink(chain, "address", "0xabc")).toBe(`${root}/address/0xabc`);
+      expect(chainExplorerLink(chain, "tx", "0xdef")).toBe(`${root}/tx/0xdef`);
+    }
+  });
+
   it("isChainStale only flags a scan more than an hour behind the feed", () => {
     const gen = "2026-10-25T12:00:00.000Z";
     expect(isChainStale({ lastBlock: 1 }, gen)).toBe(false);

@@ -276,3 +276,48 @@ describe("workflow cost guards", () => {
     });
   }
 });
+
+describe("a chain with no key pool (onboarded by config only)", () => {
+  afterEach(() => {
+    delete process.env.CRONOS_RPC_0;
+    delete process.env.HD_JOB_ID;
+  });
+
+  it("uses only its keyless public endpoints and never touches Alchemy", async () => {
+    const seen = [];
+    globalThis.fetch = vi.fn(async (url) => {
+      seen.push(String(url));
+      return jsonResponse({ jsonrpc: "2.0", id: 1, result: "0x1" });
+    });
+    const urls = await getUsableRpcUrls("cronos", { logger: { log() {}, warn() {} }, logRange: true });
+    expect(urls).toEqual(getPublicFallbackUrls("cronos"));
+    expect(urls).toEqual(["https://evm.cronos.org"]);
+    expect(seen.every((u) => !/alchemy/i.test(u))).toBe(true);
+  });
+
+  it("returns no URLs for a chain with neither keys nor public endpoints", async () => {
+    globalThis.fetch = vi.fn();
+    await expect(getUsableRpcUrls("nowhere", { logger: { log() {}, warn() {} } })).resolves.toEqual([]);
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
+
+  it("keeps its configured keys ahead of the public list once a key exists", async () => {
+    process.env.CRONOS_RPC_0 = "https://cronos.example.invalid/key";
+    globalThis.fetch = vi.fn(async () => jsonResponse({ jsonrpc: "2.0", id: 1, result: "0x1" }));
+    await expect(getUsableRpcUrls("cronos", { logger: { log() {}, warn() {} } })).resolves.toEqual(["https://cronos.example.invalid/key"]);
+  });
+});
+
+describe("keyless public pool is for public-only chains", () => {
+  const KEYS = ["ETH", "MATIC", "BASE", "CRONOS"].map((p) => `${p}_RPC_0`);
+  it("ethereum, polygon and base without keys still get no pool; cronos gets its public endpoint", async () => {
+    for (const k of KEYS) delete process.env[k];
+    globalThis.fetch = vi.fn(async () => jsonResponse({ jsonrpc: "2.0", id: 1, result: "0x1" }));
+    const quiet = { logger: { log() {}, warn() {} } };
+    for (const chain of ["ethereum", "polygon", "base"]) {
+      await expect(getUsableRpcUrls(chain, quiet)).resolves.toEqual([]);
+    }
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    await expect(getUsableRpcUrls("cronos", quiet)).resolves.toEqual(["https://evm.cronos.org"]);
+  });
+});

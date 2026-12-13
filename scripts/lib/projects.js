@@ -152,6 +152,10 @@ function validateNativeAssetChain(c, where, errors) {
 export function validateProjectConfig(config) {
   const errors = [];
   const warnings = [];
+  const cexSource = config?.pipeline?.cexSource;
+  if (cexSource !== undefined && !["spellbook", "list", "none"].includes(cexSource)) {
+    errors.push(`pipeline.cexSource: unknown value ${JSON.stringify(cexSource)} (use spellbook | list | none)`);
+  }
   const chains = Array.isArray(config?.chains) ? config.chains : [];
   const keys = new Set();
   for (const c of chains) {

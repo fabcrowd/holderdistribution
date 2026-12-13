@@ -100,3 +100,43 @@ describe("chains a project declares beyond ethereum/polygon/base", () => {
     expect(() => configureProjectRpc({ chains: [{ key: "solana", rpc: { envPrefix: "SOLANA_RPC" } }] })).toThrow(/must not end in _RPC \(use SOLANA/);
   });
 });
+
+describe("per-chain maxLogRange", () => {
+  it("TEL's chains declare none and keep their chunk sizes untouched", async () => {
+    const { getChainMaxLogRange, capLogSpan } = await import("./rpc.js");
+    configureProjectRpc(resolveProject("tel", ROOT).config);
+    for (const chain of ["ethereum", "polygon", "base"]) {
+      expect(getChainMaxLogRange(chain)).toBeNull();
+      expect(capLogSpan(chain, 10_000)).toBe(10_000);
+    }
+  });
+
+  it("a project's rpc.maxLogRange caps spans, never raises them", async () => {
+    const { getChainMaxLogRange, capLogSpan } = await import("./rpc.js");
+    configureProjectRpc({ chains: [{ key: "linea", rpc: { maxLogRange: 800 } }] });
+    expect(getChainMaxLogRange("linea")).toBe(800);
+    expect(capLogSpan("linea", 10_000)).toBe(800);
+    expect(capLogSpan("linea", 100)).toBe(100);
+  });
+
+  it("the measured public cap applies only while the chain has no key pool; a declared value wins", async () => {
+    const { getChainMaxLogRange } = await import("./rpc.js");
+    expect(getChainMaxLogRange("cronos")).toBe(1000);
+    expect(getChainMaxLogRange("bsc")).toBe(5000);
+    expect(getChainMaxLogRange("arbitrum")).toBeNull();
+    setEnv("CRONOS_RPC_0", "https://cronos.example.invalid/key");
+    expect(getChainMaxLogRange("cronos")).toBeNull();
+    configureProjectRpc({ chains: [{ key: "cronos", rpc: { maxLogRange: 500 } }] });
+    expect(getChainMaxLogRange("cronos")).toBe(500);
+  });
+
+  it("rejects a non-positive or fractional maxLogRange", () => {
+    for (const bad of [0, -5, 1.5, "100"]) {
+      expect(() => configureProjectRpc({ chains: [{ key: "x", rpc: { maxLogRange: bad } }] })).toThrow(/maxLogRange/);
+    }
+  });
+
+  it("cronos has a keyless public endpoint", () => {
+    expect(getPublicFallbackUrls("cronos")).toEqual(["https://evm.cronos.org"]);
+  });
+});

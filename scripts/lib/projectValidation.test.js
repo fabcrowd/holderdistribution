@@ -160,3 +160,12 @@ describe("project resolution with Solana", () => {
     expect(projectChainsAllVms(tel, repo)).toEqual(chainsJson);
   });
 });
+
+describe("pipeline.cexSource", () => {
+  it("accepts spellbook, list and none; rejects anything else with a clear message", () => {
+    for (const v of ["spellbook", "list", "none"]) expect(validateProjectConfig({ ...MIXED, pipeline: { cexSource: v } }).errors).toEqual([]);
+    expect(validateProjectConfig({ ...MIXED, pipeline: { cexSource: "dune" } }).errors).toEqual([
+      'pipeline.cexSource: unknown value "dune" (use spellbook | list | none)',
+    ]);
+  });
+});

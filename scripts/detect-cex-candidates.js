@@ -31,7 +31,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { loadEnv } from "./loadEnv.js";
-import { getUsableRpcUrls, getLogs, rpcCall } from "./lib/rpc.js";
+import { getUsableRpcUrls, getLogs, rpcCall, capLogSpan } from "./lib/rpc.js";
 import { loadNonRetailSet, normalizeAddress } from "./lib/nonRetailSet.js";
 import { selectPipelineProject, projectPaths, projectChains, projectNonRetailPaths, projectWork } from "./lib/projects.js";
 import { projectSizing } from "./lib/projectSizing.js";
@@ -170,7 +170,7 @@ const main = async () => {
     if (onChain.length === 0) continue;
 
     console.log(`Scanning ${onChain.length} candidate(s) on ${chainKey}...`);
-    const { chunkSize } = rpcSettingsFor(chainKey);
+    const chunkSize = capLogSpan(chainKey, rpcSettingsFor(chainKey).chunkSize);
     const lookback = lookbackFor(chainKey);
     const latestHex = await rpcCall(rpcUrls[0], "eth_blockNumber", []);
     const latestBlock = Number.parseInt(String(latestHex), 16);

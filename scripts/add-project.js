@@ -54,6 +54,7 @@ const KNOWN_EVM = {
   optimism: { name: "OP Mainnet", chainId: 10, explorer: "https://optimistic.etherscan.io" },
   bsc: { name: "BNB Chain", chainId: 56, explorer: "https://bscscan.com" },
   avalanche: { name: "Avalanche C-Chain", chainId: 43114, explorer: "https://snowtrace.io" },
+  cronos: { name: "Cronos", chainId: 25, explorer: "https://cronoscan.com" },
 };
 /** Default stablecoins (verified mainnet contracts); override or extend with --stable. */
 const DEFAULT_STABLES = {

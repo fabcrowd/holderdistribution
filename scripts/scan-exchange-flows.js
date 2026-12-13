@@ -32,7 +32,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
-import { getUsableRpcUrls, getLogs, rpcCall } from "./lib/rpc.js";
+import { getUsableRpcUrls, getLogs, rpcCall, capLogSpan } from "./lib/rpc.js";
 import { loadEnv } from "./loadEnv.js";
 import { selectPipelineProject, projectPaths, projectWork, projectChains, projectClassificationPath } from "./lib/projects.js";
 import { exchangeFlowChains } from "./lib/exchangeFlowChains.js";
@@ -128,8 +128,9 @@ const scanChain = async (chainKey, cexSet, dexSet, checkpoint, dayBuckets) => {
 
   // Build ordered chunk list, process in parallel batches (one RPC key each).
   const chunks = [];
-  for (let start = from; start <= end; start += cfg.chunk) {
-    chunks.push([start, Math.min(start + cfg.chunk - 1, end)]);
+  const chunk = capLogSpan(chainKey, cfg.chunk); // chains[].rpc.maxLogRange; no-op when the chain declares none
+  for (let start = from; start <= end; start += chunk) {
+    chunks.push([start, Math.min(start + chunk - 1, end)]);
   }
   const conc = Math.min(rpcUrls.length, 8);
   let lastGood = from - 1;

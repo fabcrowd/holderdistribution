@@ -45,7 +45,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
-import { getUsableRpcUrls, getLogs, rpcCall } from "./lib/rpc.js";
+import { getUsableRpcUrls, getLogs, rpcCall, capLogSpan } from "./lib/rpc.js";
 import { createLogsFailover } from "./lib/logsFailover.js";
 import { confirmationsFor, createLogScanner, parseSource } from "./lib/logSource.js";
 import { anchorSeconds, parseWalletFlowArgs } from "./lib/walletFlowArgs.js";
@@ -127,7 +127,7 @@ try {
 }
 const AS_OF = BACKFILL.asOf;
 /** Initial getLogs span per chain; rpc.getLogs bisects automatically when a node refuses. */
-const SPAN = (chain) => PLAN.logSpan(chain);
+const SPAN = (chain) => capLogSpan(chain, PLAN.logSpan(chain));
 const MAX_RECEIPTS = Number(process.env.WALLET_FLOWS_MAX_RECEIPTS) || 2500;
 const SIZING = projectSizing(PROJECT.config);
 const MIN_SELLER_TEL = Number(process.env.WALLET_FLOWS_MIN_SELLER_TEL) || SIZING.minSellerTokens;

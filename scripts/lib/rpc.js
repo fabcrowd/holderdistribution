@@ -66,7 +66,19 @@ const PUBLIC_RPC_FALLBACKS = {
   optimism: ["https://optimism-rpc.publicnode.com"],
   bsc: ["https://bsc-rpc.publicnode.com"],
   avalanche: ["https://avalanche-c-chain-rpc.publicnode.com"],
+  cronos: ["https://evm.cronos.org"],
 };
+
+/**
+ * Widest eth_getLogs block span (half of what scripts/probe-chain.js measured on
+ * 2026-12-13) for the keyless endpoints above. Applies only to a chain with no
+ * key pool (a scan on public URLs only); a project declares its own with
+ * chains[].rpc.maxLogRange, which always wins. Absent = no cap (today's behavior).
+ * Not listed: arbitrum (publicnode accepts only ~100-block spans and no history,
+ * so use a keyed provider or declare publicUrls) and the TEL chains (they have
+ * their own tuned chunk sizes).
+ */
+const PUBLIC_MAX_LOG_RANGE = { bsc: 5000, optimism: 5000, avalanche: 25000, cronos: 1000 };
 
 /**
  * Register a chain's RPC wiring from a project config: for every
@@ -98,12 +110,47 @@ export function configureProjectRpc(projectConfig) {
       }
       entry.publicUrls = rpc.publicUrls;
     }
+    if (rpc.maxLogRange !== undefined) {
+      if (!Number.isInteger(rpc.maxLogRange) || rpc.maxLogRange < 1) {
+        throw new Error(`chain ${chain.key}: rpc.maxLogRange must be a positive integer block span (got ${JSON.stringify(rpc.maxLogRange)})`);
+      }
+      entry.maxLogRange = rpc.maxLogRange;
+    }
     registeredChains.set(chain.key, entry);
     usableUrlCache.delete(chain.key);
     registered.push(chain.key);
   }
   return registered;
 }
+
+/**
+ * Block-span cap for eth_getLogs on this chain: the project's chains[].rpc.maxLogRange,
+ * else the measured public-endpoint cap when the chain has no key pool, else null
+ * (no cap: callers keep their own chunk size).
+ */
+export function getChainMaxLogRange(chainKey) {
+  const declared = registeredChains.get(chainKey)?.maxLogRange;
+  if (declared) return declared;
+  if (getAllRpcUrls(chainKey).length > 0) return null;
+  return PUBLIC_MAX_LOG_RANGE[chainKey] ?? null;
+}
+
+/**
+ * A chain served by keyless public endpoints only: it has a measured public cap
+ * (PUBLIC_MAX_LOG_RANGE) or its project declares rpc.maxLogRange / rpc.publicUrls.
+ * ethereum, polygon and base are not public-only (no declaration, not in the table),
+ * so without keys they still get no pool, exactly as before.
+ */
+export function isPublicOnlyChain(chainKey) {
+  const declared = registeredChains.get(chainKey);
+  return Object.hasOwn(PUBLIC_MAX_LOG_RANGE, chainKey) || declared?.maxLogRange !== undefined || declared?.publicUrls !== undefined;
+}
+
+/** `span` limited to the chain's maxLogRange (unchanged when the chain has none). */
+export const capLogSpan = (chainKey, span) => {
+  const max = getChainMaxLogRange(chainKey);
+  return max ? Math.min(span, max) : span;
+};
 
 export function getPublicFallbackUrls(chainKey) {
   if (/^(off|false|0|no)$/i.test(process.env.PUBLIC_RPC_FALLBACK ?? "")) return [];
@@ -273,7 +320,9 @@ export async function getUsableRpcUrls(chainKey, { logger = console, logRange = 
   }
   if (configured.length === 0) {
     const publicUrls = getPublicFallbackUrls(chainKey);
-    if (alchemyBlocked() && publicUrls.length > 0) {
+    // A public-only chain with no key pool (onboarded by config only) is served by the keyless
+    // endpoints and never touches Alchemy or its budget.
+    if ((alchemyBlocked() || (isPublicOnlyChain(chainKey) && getAllRpcUrls(chainKey).length === 0)) && publicUrls.length > 0) {
       const publicUsable = (await probeUrls(publicUrls)).filter((r) => r.ok).map((r) => r.url);
       usableUrlCache.set(cacheKey, publicUsable);
       return publicUsable;

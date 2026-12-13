@@ -49,6 +49,7 @@ import {
   parseSpellbookCexSql,
   parseSpellbookEvmCexSql,
   spellbookMinRowsForVm,
+  checkSpellbookChainCoverage,
   spellbookUrlForVm,
 } from "./lib/duneCex.js";
 
@@ -90,6 +91,16 @@ if (SOURCE !== "spellbook") fail(2, `unknown --source "${SOURCE}" (spellbook).`)
 if (!hasSpellbookModel(VM)) {
   console.log(`::notice::no spellbook CEX model for vm "${VM}" (${project.slug}); CEX list is owner-maintained`);
   process.exit(0);
+}
+// A project with no EVM chain has nothing to check here.
+try {
+  const { uncovered, ownerList } = checkSpellbookChainCoverage(projectChainKeysByVm(project.config, "evm"), project.config?.pipeline?.cexSource);
+  if (ownerList) {
+    console.log(`::notice::no spellbook CEX model for ${uncovered.join(", ")} (${project.slug}); pipeline.cexSource is list, so the CEX list is owner-maintained`);
+    process.exit(0);
+  }
+} catch (e) {
+  fail(1, e.message);
 }
 try {
   spellbookUrlForVm(VM);

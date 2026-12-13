@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodeAbiString, decodeUint, detectTokenChains, platformsToChains, probeToken } from "./tokenChains.js";
+import { CANDIDATE_CHAINS, decodeAbiString, decodeUint, detectTokenChains, platformsToChains, probeToken } from "./tokenChains.js";
 
 const enc = (s) => {
   const hex = Buffer.from(s, "utf8").toString("hex");
@@ -78,5 +78,16 @@ describe("detectTokenChains", () => {
     const fetchImpl = async () => ({ ok: false, status: 429 });
     const r = await detectTokenChains({ config: telLike, call: stubCall({}), urlsFor, useCoingecko: true, fetchImpl });
     expect(r.candidates).toEqual([]);
+  });
+});
+
+describe("CANDIDATE_CHAINS", () => {
+  it("lists cronos with its chain id, explorer and CoinGecko platform", () => {
+    expect(CANDIDATE_CHAINS.find((c) => c.key === "cronos")).toEqual({ key: "cronos", name: "Cronos", chainId: 25, explorer: "https://cronoscan.com", coingecko: "cronos" });
+  });
+
+  it("finds a same-address token on cronos", async () => {
+    const r = await detectTokenChains({ config: telLike, call: stubCall({ "rpc://cronos": { [A]: "TEL" } }), urlsFor });
+    expect(r.chains.find((c) => c.chain === "cronos")).toMatchObject({ status: "candidate", chainId: 25, explorer: `https://cronoscan.com/token/${A}` });
   });
 });

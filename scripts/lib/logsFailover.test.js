@@ -118,3 +118,45 @@ describe("createLogsFailover: Alchemy budget and the reserve (run 45975348118, 2
     await expect(f(keys, 0, filter(1))).rejects.toThrow(/Alchemy budget/);
   });
 });
+
+describe("createLogsFailover maxRange", () => {
+  const span = (fl) => Number.parseInt(fl.toBlock, 16) - Number.parseInt(fl.fromBlock, 16) + 1;
+
+  it("splits a filter wider than maxRange into consecutive sub-ranges and joins the logs in order", async () => {
+    const seen = [];
+    const impl = async (_url, fl) => {
+      seen.push([Number.parseInt(fl.fromBlock, 16), Number.parseInt(fl.toBlock, 16)]);
+      return [{ from: Number.parseInt(fl.fromBlock, 16) }];
+    };
+    const f = createLogsFailover(impl, quiet, { maxRange: 10 });
+    const logs = await f(["a"], 0, filter(100, 124));
+    expect(seen).toEqual([[100, 109], [110, 119], [120, 124]]);
+    expect(logs).toEqual([{ from: 100 }, { from: 110 }, { from: 120 }]);
+  });
+
+  it("sends the filter untouched without maxRange or when it already fits", async () => {
+    const impl = vi.fn(async () => []);
+    await createLogsFailover(impl, quiet)(["a"], 0, filter(1, 5000));
+    await createLogsFailover(impl, quiet, { maxRange: 5000 })(["a"], 0, filter(1, 5000));
+    expect(impl.mock.calls.map(([, fl]) => span(fl))).toEqual([5000, 5000]);
+  });
+
+  it("a per-call maxRange overrides the default, and null turns it off", async () => {
+    const impl = vi.fn(async () => []);
+    const f = createLogsFailover(impl, quiet, { maxRange: 100 });
+    await f(["a"], 0, filter(1, 50), { maxRange: 20 });
+    expect(impl.mock.calls.map(([, fl]) => span(fl))).toEqual([20, 20, 10]);
+    impl.mockClear();
+    await f(["a"], 0, filter(1, 500), { maxRange: null });
+    expect(impl).toHaveBeenCalledTimes(1);
+  });
+
+  it("still fails over per sub-range", async () => {
+    const impl = vi.fn(async (url) => {
+      if (url === "a") throw new Error("boom");
+      return [{ ok: url }];
+    });
+    const f = createLogsFailover(impl, quiet, { maxRange: 10 });
+    await expect(f(["a", "b"], 0, filter(1, 20))).resolves.toEqual([{ ok: "b" }, { ok: "b" }]);
+  });
+});
