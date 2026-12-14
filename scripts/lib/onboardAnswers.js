@@ -20,7 +20,7 @@ import { canonicalAddressForVm, isAddressForVm } from "./address.js";
 import { NATIVE_CHAINS, isNativeChain, nativeChainVm } from "./nativeChains.js";
 import { CANDIDATE_CHAINS } from "./tokenChains.js";
 import { SPELLBOOK_EVM_CHAIN_NAMES } from "./duneCex.js";
-import { SLUG_RE, projectChainKeysByVm } from "./projects.js";
+import { ROLE_SUPPLY_CATEGORIES, SLUG_RE, projectChainKeysByVm } from "./projects.js";
 
 // /2 adds chainsEvidence and notCovered (every platform CoinGecko lists is either covered or named as left out). /1 files
 // written before that (config/projects/*/onboarding.answers.json) stay valid without them: the fields are required only for
@@ -508,6 +508,52 @@ function walletDerived(wallets) {
   };
 }
 
+/** The name setContracts/projectRoleAddresses fall back to for an entry nobody named: `<class>-<last 8 of the address>` (optionally `-<n>`). */
+const isAutoName = (name, address) => name == null || new RegExp(`^[a-z-]+-${tail(address)}(-\\d+)?$`).test(String(name));
+/** A label the chain adapter wrote for a module account (modules.js cosmosModuleExclusions): a generic rule, which an explicit answers row overrides. */
+const isModuleLabel = (l) => !l?.fromAnswers && /^Module account "/.test(l?.note ?? "");
+
+/**
+ * Exclusions labels (name = the answers' label) for role entries the answers list. The Supply tab shows the label name, and
+ * reconcile-supply otherwise names a contracts{} entry by its key (`treasury-84xjqy60`). A hand-written label keeps its name
+ * unless that name is the auto placeholder; a chain-module label is replaced, so the answers' class wins over the module rule.
+ * Returns the Map of labels this section owns (fromAnswers is added by mergeObject).
+ */
+function roleLabels(ex, entries) {
+  const wanted = new Map();
+  for (const e of entries) {
+    const cur = ex.labels?.[e.address];
+    if (isModuleLabel(cur)) delete ex.labels[e.address];
+    else if (cur && !cur.fromAnswers) {
+      if (isAutoName(cur.name, e.address)) ex.labels[e.address] = { ...cur, name: e.name };
+      continue;
+    }
+    wanted.set(e.address, { category: e.category, name: e.name, evidenceTier: "owner-supplied", confidence: e.confidence, note: e.note });
+  }
+  return wanted;
+}
+
+const addLabelledAddresses = (ex, wanted) => {
+  ex.addresses = [...(ex.addresses ?? []), ...[...wanted.keys()].filter((a) => !(ex.addresses ?? []).includes(a))];
+};
+
+// Labels of the default Developer holdings groups (src/lib/supplyBreakdown.ts DEFAULT_DEVELOPER_HOLDINGS); a Cosmos chain says what its escrow is.
+const DEVELOPER_GROUP_LABELS = Object.freeze({ treasury: "Treasury", council: "Council / ops Safes", "staking-contract": "Staking contract", holdings: "Holdings", team: "Team wallets", staking: "Reward vaults / contracts", escrow: "Escrow" });
+const COSMOS_ESCROW_LABEL = "Escrow (funds held by chain modules)";
+
+/** Every non-retail, non-cex, non-dex category in the exclusions labels gets a developerHoldings subcategory, or its coin appears on no chart slice. */
+function applyDeveloperSubcategories(out, rel) {
+  const cfg = out[rel.config];
+  const categories = new Set(Object.values(out[rel.exclusions]?.labels ?? {}).map((l) => l?.category));
+  const subs = [...(cfg.supply?.developerHoldings?.subcategories ?? [])];
+  const cosmos = projectChainKeysByVm(cfg, "cosmos").length > 0;
+  for (const [category, label] of Object.entries(DEVELOPER_GROUP_LABELS)) {
+    if (!categories.has(category) || subs.some((s) => s.category === category)) continue;
+    subs.push({ category, label: category === "escrow" && cosmos ? COSMOS_ESCROW_LABEL : label });
+  }
+  if (subs.length) cfg.supply = { ...cfg.supply, developerHoldings: { ...cfg.supply?.developerHoldings, subcategories: subs } };
+}
+
 const CLASS_BUCKET = { treasury: "treasury", association: "treasury", holdings: "holdings", escrow: "escrow" };
 
 /** Buckets still used by a wallet nobody re-derives from the answers' wallets section (hand-written contracts{} roles, labels, ledger and registry rows, answers staking contracts). */
@@ -570,6 +616,10 @@ function applyWallets(out, rel, answers, { onRemoved, onReclassified, onConflict
       note: `${w.source}. Association-controlled wallet: counts as Treasury, not retail (onboarding.answers.json).`,
     }]),
   );
+  const roleWallets = merged.filter((m) => WALLET_EFFECTS[m.class].role).map((w) => ({
+    address: w.address, name: w.label, category: ROLE_SUPPLY_CATEGORIES[WALLET_EFFECTS[w.class].role], confidence: w.confidence, note: `${w.source} (onboarding.answers.json class ${w.class})`,
+  }));
+  for (const [a, l] of roleLabels(ex, roleWallets)) wantedLabels.set(a, l);
   ex.labels = mergeObject(ex.labels, "wallets", wantedLabels, removed(rel.exclusions));  ex.addresses = [...(ex.addresses ?? []).filter((a) => !previous.includes(a) || wantedLabels.has(a)), ...[...wantedLabels.keys()].filter((a) => !(ex.addresses ?? []).includes(a))];
   cfg.classification = { ...cfg.classification, exclusions: rel.exclusions };
 
@@ -624,6 +674,13 @@ function applyStaking(out, rel, answers, onRemoved) {
 
 function applyDex(out, rel, answers, onRemoved) {
   setContracts(out[rel.config], "dex", answers.dex.pools.map((p) => ({ chain: p.chain, address: p.address, role: "dex", prefix: "dex", label: p.label, comment: p.source })), (address, label) => onRemoved?.({ file: rel.config, address, label }));
+  const ex = out[rel.exclusions];
+  if (!ex) return;
+  const pools = new Map(answers.dex.pools.map((p) => [p.address, p]));
+  const wanted = roleLabels(ex, [...pools.values()].map((p) => ({ address: p.address, name: p.label, category: ROLE_SUPPLY_CATEGORIES.dex, confidence: p.confidence ?? "medium", note: `${p.source} (onboarding.answers.json dex pool)` })));
+  const stillListed = (address) => pools.has(address);
+  ex.labels = mergeObject(ex.labels, "dex", wanted, (address, label) => { if (!stillListed(address)) onRemoved?.({ file: rel.exclusions, address, label }); });
+  addLabelledAddresses(ex, wanted);
 }
 
 function applyCex(out, rel, answers, onRemoved) {
@@ -670,6 +727,7 @@ export function applyAnswers(files, answers, { slug, sections, onRemoved, onRecl
   if (on.has("staking")) applyStaking(out, rel, answers, onRemoved);
   if (on.has("dex")) applyDex(out, rel, answers, onRemoved);
   if (on.has("cex")) applyCex(out, rel, answers, onRemoved);
+  if ((on.has("wallets") || on.has("dex")) && out[rel.exclusions]) applyDeveloperSubcategories(out, rel);
   if (on.has("history")) {
     const pipeline = { ...out[rel.config].pipeline };
     if (answers.historyStart === FORWARD_ONLY) delete pipeline.historyStart;
