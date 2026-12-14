@@ -22,7 +22,11 @@ import { CANDIDATE_CHAINS } from "./tokenChains.js";
 import { SPELLBOOK_EVM_CHAIN_NAMES } from "./duneCex.js";
 import { SLUG_RE, projectChainKeysByVm } from "./projects.js";
 
-export const ANSWERS_VERSION = "onboarding-answers/1";
+// /2 adds chainsEvidence and notCovered (every platform CoinGecko lists is either covered or named as left out). /1 files
+// written before that (config/projects/*/onboarding.answers.json) stay valid without them: the fields are required only for
+// a new scaffold, which always writes /2.
+export const ANSWERS_VERSION = "onboarding-answers/2";
+export const LEGACY_ANSWERS_VERSION = "onboarding-answers/1";
 export const FORWARD_ONLY = "forward-only";
 export const PLACEHOLDER = "FILL_ME";
 export const WALLET_CLASSES = Object.freeze(["treasury", "team", "holdings", "association", "escrow", "reward-vault"]);
@@ -32,7 +36,7 @@ export const STAKING_KINDS = Object.freeze(["stakeChanged", "zebecStakeV1", "cus
 export const STAKING_DECISIONS = Object.freeze(["none", "contracts", "unresolved"]);
 const STAKING_KIND_VM = { stakeChanged: "evm", zebecStakeV1: "solana" };
 const CONFIDENCE = ["high", "medium", "low"];
-const TOP_KEYS = ["version", "address", "chain", "slug", "name", "ticker", "include", "historyStart", "staking", "wallets", "dex", "cex", "largeHolders", "copy"];
+const TOP_KEYS = ["version", "address", "chain", "slug", "name", "ticker", "include", "chainsEvidence", "notCovered", "historyStart", "staking", "wallets", "dex", "cex", "largeHolders", "copy"];
 const CHAIN_KEYS = [...CANDIDATE_CHAINS.map((c) => c.key), "solana", ...Object.keys(NATIVE_CHAINS)];
 
 export const vmOfChain = (key) => (key === "solana" ? "solana" : (nativeChainVm(key) ?? "evm"));
@@ -48,6 +52,8 @@ const relPaths = (slug) => ({
 });
 
 const HOW = {
+  chainsEvidence: "a URL or one sentence saying where the project's OWN site or docs list the chains it is on (CoinGecko alone is one source). Compare that list with $chainCoverage; a chain the project names that CoinGecko lacks goes in notCovered.",
+  notCovered: "[{platform, reason}]: every platform in $chainCoverage with status unsupported or unreachable (and, for a native coin, every candidate copy, which cannot be scaffolded yet), plus any chain the project names that CoinGecko lacks. The final report lists them as left out. Use [] only when $chainCoverage has none.",
   historyStart: 'a date YYYY-MM-DD (the token deploy date for EVM; the date holder history should start on) or "forward-only" (no backfill; history starts at the first snapshot). Pick one on purpose.',
   staking: 'look in the project docs/app for "stake"/"staking"/"vault"/"lockup" and open the token\'s top holders on the explorer for a contract holding a big balance. "contracts" = you found one and verified its address (list it). "none" = you searched the project docs and the explorer and NO staking, locking or vote-escrow mechanism exists (cite the pages in evidence); the site then states the token has no staking. If a mechanism exists and you cannot verify its address, set "unresolved" and stop: --write refuses it until the owner supplies the address or a source.',
   wallets: "treasury, team, foundation, allocation, escrow and reward-vault wallets from the project docs, a published wallet-disclosure post, or the explorer's labelled top holders. At least one is required (go-live needs a non-empty forensics registry). Delete the FILL_ME example row.",
@@ -60,6 +66,8 @@ const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const filled = (v) => typeof v === "string" && v.trim().length >= 3 && !v.trim().startsWith(PLACEHOLDER);
 const canon = (a) => (/^0x/i.test(a) ? a.toLowerCase() : a);
 const tail = (a) => canon(a).slice(-8).toLowerCase();
+/** CoinGecko platform ids are lower-case, but an owner types them: match trimmed and case-insensitively. */
+const platformKey = (v) => String(v ?? "").trim().toLowerCase();
 const uniq = (list) => [...new Set(list)];
 
 /** Normalises + validates an answers object. Errors name the field, the allowed values and what to do. */
@@ -70,7 +78,8 @@ export function validateAnswers(raw) {
 
   const unknown = Object.keys(raw).filter((k) => !k.startsWith("$") && !TOP_KEYS.includes(k));
   if (unknown.length) bad("answers", `unknown field(s) ${unknown.join(", ")}; allowed: ${TOP_KEYS.join(", ")}. Remove or rename them.`);
-  if (raw.version !== ANSWERS_VERSION) bad("version", `must be "${ANSWERS_VERSION}", got ${JSON.stringify(raw.version)}`);
+  const current = raw.version === ANSWERS_VERSION;
+  if (!current && raw.version !== LEGACY_ANSWERS_VERSION) bad("version", `must be "${ANSWERS_VERSION}" (or "${LEGACY_ANSWERS_VERSION}" for a file written before chain coverage), got ${JSON.stringify(raw.version)}`);
 
   const chain = typeof raw.chain === "string" ? raw.chain.trim().toLowerCase() : "";
   if (!CHAIN_KEYS.includes(chain)) bad("chain", `${JSON.stringify(raw.chain)} is not supported; use one of: ${CHAIN_KEYS.join(", ")} (the origin chain of the token)`);
@@ -94,6 +103,37 @@ export function validateAnswers(raw) {
     else include.push(key);
   }
   const projectChains = uniq([chain, ...include]);
+
+  // chain coverage: required for a new scaffold (/2), checked whenever present
+  let chainsEvidence;
+  if (current || raw.chainsEvidence !== undefined) {
+    if (!filled(raw.chainsEvidence)) bad("chainsEvidence", `required: ${HOW.chainsEvidence} (not empty, not ${PLACEHOLDER})`);
+    else chainsEvidence = raw.chainsEvidence.trim();
+  }
+  // A new scaffold's file must carry discovery's own coverage record: without it the notCovered check below has nothing to compare with.
+  if (current && !Array.isArray(raw.$chainCoverage)) bad("$chainCoverage", "missing. Keep the $chainCoverage array that the template carries (discovery's record of every platform CoinGecko lists); regenerate the template with: npm run onboard -- --address <token>");
+  let notCovered;
+  if (raw.notCovered === undefined ? current : false) bad("notCovered", `missing. ${HOW.notCovered}`);
+  else if (raw.notCovered !== undefined) {
+    if (!Array.isArray(raw.notCovered)) bad("notCovered", `must be an array. ${HOW.notCovered}`);
+    else {
+      notCovered = [];
+      raw.notCovered.forEach((r, i) => {
+        const where = `notCovered[${i}]`;
+        if (!isObj(r)) return bad(where, "must be an object {platform, reason}");
+        if (!filled(r.platform)) bad(`${where}.platform`, "required: the CoinGecko platform id or the chain name the project names");
+        if (!filled(r.reason)) bad(`${where}.reason`, "required: one sentence on why it is left out");
+        if (filled(r.platform) && filled(r.reason)) {
+          if (notCovered.some((n) => platformKey(n.platform) === platformKey(r.platform))) bad(where, `duplicate platform ${r.platform}; list each once`);
+          else notCovered.push({ platform: r.platform.trim(), reason: r.reason.trim() });
+        }
+      });
+      // $chainCoverage is discovery's own record in the template: every row it could not cover must be named here (an included copy is covered).
+      for (const g of coverageGaps(Array.isArray(raw.$chainCoverage) ? raw.$chainCoverage : [], isNativeChain(chain))) {
+        if (!include.includes(g.chain) && !notCovered.some((n) => platformKey(n.platform) === platformKey(g.platform))) bad("notCovered", `${g.platform} (${g.reason}) is in $chainCoverage but not in notCovered; add {"platform": "${g.platform}", "reason": "..."} so the report says it is left out`);
+      }
+    }
+  }
 
   if (raw.historyStart !== FORWARD_ONLY) {
     const s = raw.historyStart;
@@ -256,13 +296,16 @@ export function validateAnswers(raw) {
 
   if (errors.length) return { errors, answers: null };
   const answers = {
-    version: ANSWERS_VERSION,
+    version: raw.version,
     address,
     chain,
     ...(raw.slug ? { slug: raw.slug } : {}),
     ...(raw.name ? { name: raw.name.trim() } : {}),
     ...(raw.ticker ? { ticker: raw.ticker.trim().toUpperCase() } : {}),
     include,
+    ...(chainsEvidence ? { chainsEvidence } : {}),
+    ...(notCovered ? { notCovered } : {}),
+    ...(Array.isArray(raw.$chainCoverage) ? { $chainCoverage: raw.$chainCoverage } : {}),
     historyStart: raw.historyStart,
     staking,
     wallets,
@@ -295,6 +338,38 @@ export function assertWritable(answers, label = "answers file") {
   if (blockers.length) throw new Error(`${label} cannot be written yet:\n  - ${blockers.join("\n  - ")}`);
 }
 
+/**
+ * The coverage rows that are left out unless included: unsupported and unreachable ones, and, for a native coin, every
+ * candidate copy (a mixed native + EVM snapshot cannot shard yet). `{platform, chain, reason}`.
+ */
+export function coverageGaps(rows, native) {
+  return (rows ?? [])
+    .filter((r) => r?.platform && (r.status === "unsupported" || r.status === "unreachable" || (native && r.status === "candidate")))
+    .map((r) => ({ platform: r.platform, chain: r.chain ?? null, reason: r.status === "candidate" ? "a mixed native + EVM snapshot cannot shard yet (snapshotShards and snapshotShardsHashed are single-chain only)" : r.reason }));
+}
+
+/**
+ * Live discovery rows the answers neither include nor name in notCovered (any status: a candidate or other-symbol copy
+ * that is not included is left out too, and the report must say so). Compared at --write time, where the file's own
+ * $chainCoverage can no longer be trusted. Empty when every row is decided.
+ */
+export function coverageMissing(coverage, answers) {
+  const named = new Set((answers?.notCovered ?? []).map((n) => platformKey(n.platform)));
+  return (coverage ?? []).filter((r) => r?.platform && !(r.chain && (answers?.include ?? []).includes(r.chain)) && !named.has(platformKey(r.platform)));
+}
+
+/** Throws one Error with a Fix: block naming the exact notCovered rows to add (or the chains to move into include). Version-1 files predate the field and are skipped. */
+export function assertCoverageDecided(coverage, answers, label = "answers file") {
+  if (!answers?.notCovered) return;
+  const missing = coverageMissing(coverage, answers);
+  if (!missing.length) return;
+  const rows = missing.map((r) => `    {"platform": ${JSON.stringify(r.platform)}, "reason": ${JSON.stringify(`${r.status}: ${r.reason}`)}}`);
+  throw new Error(
+    `${label}: ${missing.length} platform(s) that CoinGecko lists are neither in include nor in notCovered, so the report would not say they are left out.\n` +
+      `  Fix: add these rows to notCovered (with your own reason), or, for a copy you confirmed is the same token, move its chain into include:\n${rows.join(",\n")}`,
+  );
+}
+
 /** Throws one Error naming every problem, for CLI use. */
 export function assertAnswers(raw, label = "answers file") {
   const { errors, answers } = validateAnswers(raw);
@@ -303,7 +378,7 @@ export function assertAnswers(raw, label = "answers file") {
 }
 
 /** A pre-filled answers file whose decision fields fail validation until a person (or model) answers them. */
-export function buildAnswersTemplate({ address, chain, slug, name, ticker, includeCandidates = [], historyStart = null, staking = null }) {
+export function buildAnswersTemplate({ address, chain, slug, name, ticker, includeCandidates = [], chainCoverage = [], historyStart = null, staking = null }) {
   return {
     $readme: `Fill every ${PLACEHOLDER} (and delete the example wallet row), then run: npm run onboard -- --address ${address} --answers <this file> --write. Validation errors say what to fix. Every decision needs evidence (a URL or a sentence).`,
     version: ANSWERS_VERSION,
@@ -313,6 +388,16 @@ export function buildAnswersTemplate({ address, chain, slug, name, ticker, inclu
     name,
     ticker,
     include: [],
+    $chainCoverage: chainCoverage,
+    chainsEvidence: PLACEHOLDER,
+    $chainsEvidenceHow: HOW.chainsEvidence,
+    // Pre-filled from discovery; add the chains the project's own site names that CoinGecko lacks.
+    notCovered: [
+      ...coverageGaps(chainCoverage, isNativeChain(chain)).map(({ platform, reason }) => ({ platform, reason })),
+      // A copy that is neither unsupported nor unreachable is left out unless included; --write refuses a file that does not say so.
+      ...coverageMissing(chainCoverage, { include: [], notCovered: coverageGaps(chainCoverage, isNativeChain(chain)) }).map((r) => ({ platform: r.platform, reason: `not included: ${r.status}, ${r.reason}; move ${r.chain ?? r.platform} into include[] only after confirming it is the same token` })),
+    ],
+    $notCoveredHow: HOW.notCovered,
     ...(includeCandidates.length ? { $includeCandidates: `copies discovery found; move a chain key into include[] only after you confirmed it is the same token and bridged: ${includeCandidates.join(", ")}` } : {}),
     historyStart: historyStart ?? PLACEHOLDER,
     $historyStartHow: HOW.historyStart,

@@ -62,9 +62,10 @@ The nightly also writes the coin to the store (dual-write since 2026-11-21; `doc
 **Do:**
 1. Run `npm run onboard -- --coin <name or ticker>` first. It does the CoinGecko lookup (exact name or symbol, best `market_cap_rank`), applies the origin rule (native coin, else CoinGecko's `asset_platform_id` when an adapter exists, else the first supported platform, flagged as an assumption) and prints the origin chain and address, the `include` candidates and any assumptions. On success it continues as `--address <origin> --chain <chain>` (or `--chain hedera` for HBAR). Exit 4 means refused (the coin lives only on chains with no adapter, or is a native coin of one); exit 5 means ambiguous (it lists the candidates).
 2. Cross-check the printed address on the project's own site or docs before using it; an address from one source is not verified. Say which coin you picked and why (the output says).
-3. The tool's origin is CoinGecko's view. If the project's docs say the token was first issued elsewhere (a bridged copy is a mirror), use that chain: rerun with `--address <addr> --chain <origin>`. The other chains' addresses are `include` candidates (Step 3).
+3. Chains: most projects are on several. Open the project's own site or docs (a "chains", "networks", "bridge" or "contracts" page) and write down every chain it names, with the contract or denom where given. This is the second source for `chainsEvidence` (Step 3); CoinGecko alone is one source. A chain the project names that CoinGecko does not list still goes in the coverage (`notCovered`, Step 3).
+4. The tool's origin is CoinGecko's view. If the project's docs say the token was first issued elsewhere (a bridged copy is a mirror), use that chain: rerun with `--address <addr> --chain <origin>`. The other chains' addresses are `include` candidates (Step 3).
 
-**Pass:** you can say in one line which coin, which address, which origin chain, and why.
+**Pass:** you can say in one line which coin, which address, which origin chain, and why, and you have the project's own list of chains from its site or docs.
 **If it fails:**
 - Exit 5 (ambiguous), or two different coins are equally plausible: ask the owner which.
 - Exit 4 (refused): say the reason in one line and stop.
@@ -85,8 +86,8 @@ The nightly also writes the coin to the store (dual-write since 2026-11-21; `doc
 
 ## Step 2. Discovery
 **Do:** `git status` and say what is already modified. Run `npm run onboard -- --address <addr>`. Add `--chain <origin>` if it cannot find the chain. It writes an answers template to `tasks/onboard-<slug>.answers.json` and nothing tracked. Unsupported address shapes stop with a message (`0.0.N` is a Hedera token, not supported; HBAR itself is `npm run onboard -- --chain hedera`, see "Hedera").
-**Pass:** it prints slug, name, ticker, decimals, `supply.target`, deploy block, CoinGecko id, chains, and says `Wrote the answers template`. Decimals and supply are on-chain reads, so they are the project's own facts, but they have one source. Cross-check both against one independent source: Solana Solscan, SolanaFM or explorer.solana.com; EVM the chain's Etherscan-family explorer; CoinGecko for supply. If an explorer blocks fetches, use the next one on the list. If none is reachable, write "decimals/supply unverified (on-chain read only)" in the report and go on; do not stop.
-**If it fails:** decimals or supply cannot be read. If public nodes fail (SSL or 429), set `PUBLIC_RPC_URLS_<CHAIN>=<url>` and rerun. Copies on other chains are listed in `$includeCandidates`.
+**Pass:** it prints slug, name, ticker, decimals, `supply.target`, deploy block, CoinGecko id, chains, the chain coverage table, and says `Wrote the answers template`. The coverage table has one row per platform CoinGecko lists for the coin (a native coin too), with status `candidate` (an adapter exists and the on-chain probe confirmed the symbol; `DECIMALS MISMATCH` means the copy's decimals differ from the origin's, so it may be a different asset), `contract-other-symbol`, `unsupported` (no adapter for that platform) or `unreachable` (probe failed or found no contract). Nothing CoinGecko lists is dropped. Decimals and supply are on-chain reads, so they are the project's own facts, but they have one source. Cross-check both against one independent source: Solana Solscan, SolanaFM or explorer.solana.com; EVM the chain's Etherscan-family explorer; CoinGecko for supply. If an explorer blocks fetches, use the next one on the list. If none is reachable, write "decimals/supply unverified (on-chain read only)" in the report and go on; do not stop.
+**If it fails:** decimals or supply cannot be read. If public nodes fail (SSL or 429), set `PUBLIC_RPC_URLS_<CHAIN>=<url>` and rerun. Copies on other chains are listed in `$includeCandidates`; the full table is `$chainCoverage` in the template.
 
 ## Step 3. Fill the answers file
 **Do:** first the owner-question pass below (only if something is unsettled), then fill every `FILL_ME` in `tasks/onboard-<slug>.answers.json` by the field rules below. Complete example: `config/onboarding.answers.example.json` (fictional addresses). Check it with `npm run onboard -- --address <addr> --answers <file>` (dry run, prints the validation errors).
@@ -143,7 +144,11 @@ Standing owner rules. A project-controlled wallet is always `treasury`, `associa
 
 Wallets already labelled non-retail never reach the review.
 
-**include:** a chain key only for addresses that the project's docs, or the CoinGecko contracts list for the same coin, give for this token (`$includeCandidates`). Otherwise leave it out and say so in the report.
+**chainsEvidence (required, new scaffolds):** a URL or one sentence saying where the project's own site or docs list its chains, and how that list compares with `$chainCoverage` (same chains, or which differ). Never "CoinGecko" alone.
+
+**notCovered (required, may be `[]`):** `[{platform, reason}]`. The template pre-fills every `unsupported` or `unreachable` row of `$chainCoverage`; validation refuses the file if one is missing. Re-check each `unreachable` row once (the explorer, another RPC) and either `include` it or keep it with the reason. Add every chain the project's own site names that CoinGecko lacks (platform = the chain name, reason = no CoinGecko listing and no adapter, or whatever applies). The final report (Step 11, item 7) lists every `notCovered` row as left out.
+
+**include:** a chain key only for addresses that the project's docs, or the CoinGecko contracts list for the same coin, give for this token (`$includeCandidates`). A candidate with `DECIMALS MISMATCH` needs the project's docs to say it is the same token. For a native coin (Kava, Hedera) `include` is refused at scaffold time: a native snapshot plus an EVM copy would be one mixed snapshot, and `snapshotShards` and `snapshotShardsHashed` are single-chain only. Keep such a copy out of `include`; the template already lists it in `notCovered`. Otherwise leave it out and say so in the report.
 
 **Disagreeing sources:** if sources disagree on decimals or supply, the on-chain value from discovery wins. Record the disagreement in the evidence text.
 
@@ -242,7 +247,7 @@ Every stop ends with `Fix:`. Do what it says, merge to `main`, dispatch again.
 4. **Nightly.** The token is in the nightly (the matrix line from item 2), and its job limits.
 5. **Evidence.** The six gates with their result, the visual check (views clean, screenshot folder as a full path), the verifier's verdict, the `ci.yml` run and the commit it ran on, the PR numbers.
 6. **What was automatic and what was manual.**
-7. **What I decided for you.** The coin and address picked and why, origin chain, `include` chains, staking decision, each wallet and its class, large holders marked `"unknown"`, `low` rows left out, the store inputs (H and the file list), anything unverified, files changed.
+7. **What I decided for you.** The coin and address picked and why, origin chain, `include` chains, the chains left out (every `notCovered` row with its reason, and `chainsEvidence`; `npm run onboard -- ... --report <file>` writes them as `notCovered`), staking decision, each wallet and its class, large holders marked `"unknown"`, `low` rows left out, the store inputs (H and the file list), anything unverified, files changed.
 8. **Left to fix.** Open defects in this onboarding, or "None".
 9. **Your decisions.** Each one with the exact words that approve it (for example "merge 187"). It ends with: say "check the nightly" tomorrow.
 10. **Not part of this onboarding.** Findings about other tokens or the pipeline, one line each, not fixed.

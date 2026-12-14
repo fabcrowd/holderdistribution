@@ -85,7 +85,10 @@ export function resolveCoin(detail) {
     return { status: "refused", coinId, reason: `${label} is the native coin of ${NATIVE_HOMES[coinId]}; no adapter yet` };
   }
   if (Object.hasOwn(NATIVE_COINS, coinId)) {
-    return { status: "ok", coinId, origin: { chain: NATIVE_COINS[coinId], native: true }, include: [], assumptions: [] };
+    // Copies on other chains with an adapter are include candidates, as for a contract token. Onboard.js discovery
+    // confirms them on-chain; scaffolding one for a native origin is refused there until a mixed snapshot can shard.
+    const include = supportedPlatforms(detail.platforms).map(({ chain, address }) => ({ chain, address }));
+    return { status: "ok", coinId, origin: { chain: NATIVE_COINS[coinId], native: true }, include, assumptions: [] };
   }
   if (detail?.asset_platform_id == null) {
     return { status: "refused", coinId, reason: `${label} is a native coin with no adapter yet (adapters exist for ${supportedList()})` };

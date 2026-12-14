@@ -38,9 +38,9 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
-import { chainFromProbe, coingeckoPlatformFor, findDeployBlock, inferVm, planOnboarding, probeEvmChain } from "./lib/onboard.js";
-import { FORWARD_ONLY, answersTemplateRelPath, assertAnswers, assertWritable, buildAnswersTemplate, writeBlockers } from "./lib/onboardAnswers.js";
-import { CANDIDATE_CHAINS } from "./lib/tokenChains.js";
+import { assertIncludesScaffoldable, chainFromProbe, coingeckoPlatformFor, findDeployBlock, inferVm, planOnboarding, probeEvmChain } from "./lib/onboard.js";
+import { FORWARD_ONLY, answersTemplateRelPath, assertAnswers, assertWritable, assertCoverageDecided, buildAnswersTemplate, coverageGaps, writeBlockers } from "./lib/onboardAnswers.js";
+import { CANDIDATE_CHAINS, formatCoverage } from "./lib/tokenChains.js";
 import { CoinResolutionError, describeResolution, lookupCoin } from "./lib/resolveCoin.js";
 import { NATIVE_CHAINS, isNativeChain } from "./lib/nativeChains.js";
 
@@ -94,7 +94,7 @@ async function coingeckoCoin(id) {
     const res = await fetch(`https://api.coingecko.com/api/v3/coins/${id}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false`, { headers: { accept: "application/json" } });
     if (!res.ok) return null;
     const body = await res.json();
-    return { id: body.id ?? id, name: body.name ?? null, symbol: body.symbol ?? null, image: body.image?.large ?? null, platforms: body.platforms ?? {} };
+    return { id: body.id ?? id, name: body.name ?? null, symbol: body.symbol ?? null, image: body.image?.large ?? null, platforms: body.platforms ?? {}, detailPlatforms: body.detail_platforms ?? {} };
   } catch {
     return null;
   }
@@ -196,16 +196,21 @@ async function coingeckoListing(chain, address) {
     const res = await fetch(`https://api.coingecko.com/api/v3/coins/${platform}/contract/${id}`, { headers: { accept: "application/json" } });
     if (!res.ok) return null;
     const body = await res.json();
-    return { id: body.id ?? null, name: body.name ?? null, symbol: body.symbol ?? null, image: body.image?.large ?? null, platforms: body.platforms ?? {} };
+    return { id: body.id ?? null, name: body.name ?? null, symbol: body.symbol ?? null, image: body.image?.large ?? null, platforms: body.platforms ?? {}, detailPlatforms: body.detail_platforms ?? {} };
   } catch {
     return null;
   }
 }
 
-async function discoverChains(chain, address, ticker) {
+/**
+ * One discovery path for every coin. A contract token seeds the same-address probe with its own address; a native coin has
+ * no contract, so it is looked up by its CoinGecko listing alone. Either way every platform the listing names comes back as
+ * a coverage row (discovery.coverage).
+ */
+async function discoverChains(chain, address, ticker, { native = false, coingecko = null, originDecimals = null } = {}) {
   const { getPublicFallbackUrls, rpcCall } = await import("./lib/rpc.js");
   const { detectTokenChains } = await import("./lib/tokenChains.js");
-  const config = { ticker, chains: [{ key: chain, ...(chain === "solana" ? { vm: "solana" } : {}), origin: true, tokens: [{ address, status: "canonical" }] }] };
+  const config = { ticker, chains: [{ key: chain, ...(chain === "solana" ? { vm: "solana" } : {}), origin: true, tokens: native ? [] : [{ address, status: "canonical" }] }] };
   // Discovery probes every candidate chain for the same address. rpcCall retries a dead node for about a minute, so a
   // URL that has failed once is skipped for the rest of the probe instead of being retried for every address.
   const dead = new Map();
@@ -218,7 +223,8 @@ async function discoverChains(chain, address, ticker) {
       throw err;
     }
   };
-  return detectTokenChains({ config, call, urlsFor: (key) => getPublicFallbackUrls(key), useCoingecko: true });
+  const listing = coingecko ? { platforms: coingecko.platforms ?? {}, detailPlatforms: coingecko.detailPlatforms ?? {} } : null;
+  return detectTokenChains({ config, call, urlsFor: (key) => getPublicFallbackUrls(key), useCoingecko: !native, listing, originDecimals });
 }
 
 async function downloadImage(url, file) {
@@ -296,14 +302,15 @@ export async function main(argv = process.argv.slice(2), { logger = console, fet
   logger.log(`Discovery for ${native ? `the ${chain} native coin` : args.address} on ${chain} (public node, keyless CoinGecko)...`);
   const facts = native ? await nativeFacts(chain) : vm === "solana" ? await solanaFacts(args.address) : await evmFacts(chain, args.address);
   const coingecko = native ? await coingeckoCoin(args.coingecko ?? native.coingecko) : await coingeckoListing(chain, args.address);
-  // A native coin has no contract to look for on other chains.
-  const discovery = native ? { chains: [] } : await discoverChains(chain, args.address, args.ticker ?? facts.symbol ?? coingecko?.symbol ?? "");
+  const discovery = await discoverChains(chain, args.address, args.ticker ?? facts.symbol ?? coingecko?.symbol ?? "", { native: Boolean(native), coingecko, originDecimals: facts.decimals });
   const included = {};
   for (const key of args.include) {
     const row = discovery.chains.find((r) => r.chain === key && (r.status === "candidate" || r.status === "listed-unverified"));
     if (!row?.address || !Number.isInteger(row.decimals)) throw new Error(`--include ${key}: no verified copy of the token on ${key} in discovery`);
     included[key] = { address: row.address, decimals: row.decimals };
   }
+  // After the lookup, so an unknown chain still gets its own message first.
+  assertIncludesScaffoldable({ native: Boolean(native), chain, include: args.include, coverage: discovery.coverage });
 
   const plan = planOnboarding({
     address: args.address,
@@ -320,9 +327,18 @@ export async function main(argv = process.argv.slice(2), { logger = console, fet
   logger.log(`  deploy block ${facts.deployBlock ?? "unknown"}  history start ${plan.historyStart ?? (answers || plan.vm !== "evm" ? FORWARD_ONLY : "unset")}${facts.program ? `  token program ${facts.program}` : ""}`);
   logger.log(`  coingecko ${coingecko?.id ?? "not listed"}  image ${plan.image?.path ?? "none"}`);
   logger.log(`  chains: ${plan.inventory.chains.map((r) => `${r.chain}=${r.status}`).join(", ")}`);
+  if (!coingecko) logger.log("  chain coverage: not computed, CoinGecko did not answer for this coin. Re-run, and list the chains from the project's own site in the answers file.");
+  else for (const line of formatCoverage(discovery.coverage ?? [])) logger.log(line);
+  // Live discovery is the truth: a file that dropped its own $chainCoverage cannot hide a row from the write.
+  if (answers && args.write) assertCoverageDecided(discovery.coverage, answers, args.answers);
+  else if (answers) try { assertCoverageDecided(discovery.coverage, answers, args.answers); } catch (error) { logger.warn(`warning: --write will refuse this: ${error.message}`); }
+  const gaps = coverageGaps(discovery.coverage, Boolean(native));
+  for (const g of gaps) logger.log(`  not covered: ${g.platform}: ${g.reason}`);
   for (const n of plan.notes) logger.log(`  note: ${n}`);
 
-  if (args.report) fs.writeFileSync(path.resolve(args.report), `${JSON.stringify({ facts, coingecko, discovery, plan }, null, 2)}\n`);
+  // The report data the onboarding report (skill Step 11) reads: the answers file's notCovered once it exists, else discovery's gaps.
+  const notCovered = answers?.notCovered ?? gaps.map(({ platform, reason }) => ({ platform, reason }));
+  if (args.report) fs.writeFileSync(path.resolve(args.report), `${JSON.stringify({ facts, coingecko, discovery, notCovered, plan }, null, 2)}\n`);
 
   let templateFile = null;
   // A native coin that records its decisions in the adapter has no answers file, so there is no template to fill.
@@ -338,6 +354,7 @@ export async function main(argv = process.argv.slice(2), { logger = console, fet
       name: plan.name,
       ticker: plan.ticker,
       includeCandidates,
+      chainCoverage: discovery.coverage ?? [],
       historyStart: args.historyStart ?? defaults?.historyStart ?? facts.deployDate ?? (plan.vm === "evm" ? null : FORWARD_ONLY),
       staking: defaults?.staking ?? null,
     });
