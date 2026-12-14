@@ -1,5 +1,5 @@
 /**
- * File access for holder snapshots in any layout (legacy, slim-v1, sharded-v1); past revisions: stateStore.js.
+ * File access for holder snapshots in any layout (legacy, slim-v1, sharded-v1, sharded-v2); past revisions: stateStore.js.
  * Readers return what a bare JSON.parse returned before, except that a sharded head is
  * assembled (and verified) from its shard directory.
  */
@@ -25,10 +25,14 @@ import {
   shardProblem,
   shardTriggerBytes,
 } from "./snapshotShards.js";
+import { SNAPSHOT_LAYOUT_SHARDED_V2, assembleSnapshotV2, buildShardsV2, shardV2Problem } from "./snapshotShardsHashed.js";
 
 const MIB = 1024 * 1024;
 
-const isSharded = (head) => head?.layout === SNAPSHOT_LAYOUT_SHARDED;
+const isSharded = (head) => head?.layout === SNAPSHOT_LAYOUT_SHARDED || head?.layout === SNAPSHOT_LAYOUT_SHARDED_V2;
+
+const assembleHead = (head, loadShard) =>
+  head.layout === SNAPSHOT_LAYOUT_SHARDED_V2 ? assembleSnapshotV2(head, loadShard) : assembleSnapshot(head, loadShard);
 
 const missingShardError = (headPath, file, cause) =>
   new Error(`Shard ${file} of ${headPath} is missing or unreadable (${cause.code ?? cause.message})`, { cause });
@@ -46,12 +50,12 @@ const diskShardLoader = (headPath) => {
 
 export const readSnapshotSync = (file) => {
   const head = JSON.parse(readFileSync(file, "utf8"));
-  return isSharded(head) ? assembleSnapshot(head, diskShardLoader(file)) : head;
+  return isSharded(head) ? assembleHead(head, diskShardLoader(file)) : head;
 };
 
 export const readSnapshot = async (file) => {
   const head = JSON.parse(await readFile(file, "utf8"));
-  return isSharded(head) ? assembleSnapshot(head, diskShardLoader(file)) : head;
+  return isSharded(head) ? assembleHead(head, diskShardLoader(file)) : head;
 };
 
 const headOnly = (head) => (isSharded(head) ? { ...head, rowsLoaded: false } : head);
@@ -72,7 +76,7 @@ export const parseSnapshotFrom = (repoRelPath, headText, loadShard) => {
   const head = JSON.parse(headText);
   if (!isSharded(head)) return head;
   const dir = shardDirFor(repoRelPath);
-  return assembleSnapshot(head, (file) => loadShard(`${dir}/${file}`));
+  return assembleHead(head, (file) => loadShard(`${dir}/${file}`));
 };
 
 const removeShardDir = (file) => rm(shardDirFor(file), { recursive: true, force: true });
@@ -82,7 +86,7 @@ const SHARD_ROUND_TRIP_ERROR = "does not survive the sharded round trip; nothing
 /** Assemble from the built Buffers and compare with the original before anything touches disk. */
 const verifyShardRoundTrip = (snapshot, built, file) => {
   const buffers = new Map(built.shards.map((shard) => [shard.file, shard.data]));
-  const assembled = assembleSnapshot(JSON.parse(built.headText), (name) => buffers.get(name));
+  const assembled = assembleHead(JSON.parse(built.headText), (name) => buffers.get(name));
   const rebuilt = hydrateChainHolders(assembled);
   const key = findHoldersMismatch(snapshot, rebuilt);
   if (key !== null) throw new Error(`Sharded snapshot ${file}: chain "${key}" holders ${SHARD_ROUND_TRIP_ERROR}.`);
@@ -102,7 +106,9 @@ const decideLayout = (snapshot, file, log) => {
   if (estimateSlimBytes(snapshot) < shardTriggerBytes()) return "single";
   const problem = shardProblem(snapshot);
   if (problem === null) return SNAPSHOT_LAYOUT_SHARDED;
-  log.warn(`${file} is large enough to shard but cannot be (${problem}); writing a single file.`);
+  const problemV2 = shardV2Problem(snapshot);
+  if (problemV2 === null) return SNAPSHOT_LAYOUT_SHARDED_V2;
+  log.warn(`${file} is large enough to shard but cannot be (${problem}; ${problemV2}); writing a single file.`);
   return "single";
 };
 
@@ -113,8 +119,8 @@ const writeSingle = async (file, snapshot, log) => {
   return { layout: snapshotLayout(snapshot) === SNAPSHOT_LAYOUT_SLIM ? SNAPSHOT_LAYOUT_SLIM : "legacy", bytes: Buffer.byteLength(text), files: 1 };
 };
 
-const writeSharded = async (file, snapshot, log) => {
-  const built = buildShards(snapshot);
+const writeSharded = async (file, snapshot, log, layout) => {
+  const built = layout === SNAPSHOT_LAYOUT_SHARDED_V2 ? buildShardsV2(snapshot) : buildShards(snapshot);
   verifyShardRoundTrip(snapshot, built, file);
   const headBytes = Buffer.byteLength(built.headText);
   gateSize(headBytes, file, log);
@@ -134,14 +140,14 @@ const writeSharded = async (file, snapshot, log) => {
   await rename(tmpHead, file);
 
   const bytes = built.shards.reduce((sum, shard) => sum + shard.bytes, headBytes);
-  return { layout: SNAPSHOT_LAYOUT_SHARDED, bytes, files: built.shards.length + 1, rows: snapshot.wallets.length };
+  return { layout, bytes, files: built.shards.length + 1, rows: snapshot.wallets.length };
 };
 
 /** Writes the snapshot in the layout it needs; returns `{ layout, bytes, files }` (files includes the head). */
 export const writeSnapshotFiles = async (file, snapshot, { log = console } = {}) => {
   await mkdir(dirname(file), { recursive: true });
   const layout = decideLayout(snapshot, file, log);
-  const result = layout === SNAPSHOT_LAYOUT_SHARDED ? await writeSharded(file, snapshot, log) : await writeSingle(file, snapshot, log);
+  const result = layout === "single" ? await writeSingle(file, snapshot, log) : await writeSharded(file, snapshot, log, layout);
   const rows = result.rows ?? snapshot.wallets?.length ?? 0;
   log.log?.(`Wrote ${file}: layout ${result.layout}, ${rows} wallets, ${result.files} file(s), ${(result.bytes / MIB).toFixed(2)} MiB.`);
   return { layout: result.layout, bytes: result.bytes, files: result.files };

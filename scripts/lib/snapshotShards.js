@@ -25,7 +25,7 @@ const SHARD_TRIGGER_ENV = "HD_SNAPSHOT_SHARD_BYTES";
 const SHARD_FILE_PATTERN = /^wallets-\d{3,}\.tsv$/;
 const ADDRESS_PATTERN = /^0\.0\.(0|[1-9]\d*)$/;
 const ADDRESS_PREFIX = "0.0.";
-const TOTAL_KEY = "total_telcoin_balance";
+export const TOTAL_KEY = "total_telcoin_balance";
 const BALANCE_SUFFIX = "_balance";
 const ROW_SEPARATOR_BYTES = 2; // ",\n" between wallet rows in the slim text
 
