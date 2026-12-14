@@ -438,6 +438,7 @@ describe("re-applying changed answers", () => {
   const CFG = "config/projects/foo.json";
   const LEDGER = "config/projects/foo/ledger.json";
   const REGISTRY = "data/foo/forensics/wallet-flows.registry.json";
+  const EXCLUSIONS = "config/projects/foo/exclusions.json";
   const wallet = (address, cls, label, chain = "ethereum") => ({ chain, address, label, class: cls, source: "docs page", confidence: "low" });
   const answersOf = (wallets, over = {}) => {
     const { errors, answers } = validateAnswers({ ...example(), largeHolders: [], wallets, ...over });
@@ -502,7 +503,8 @@ describe("re-applying changed answers", () => {
     const { events, hooks } = collect();
     applyAnswers(first, answersOf([wallet(A1, "team", "Wallet A renamed")]), hooks);
     expect(events.reclassified).toEqual([expect.objectContaining({ address: A1, from: { class: "team", label: "Wallet A" }, to: { class: "team", label: "Wallet A renamed" } })]);
-    expect(goneRows(events).map((r) => `${r.file}|${r.address}`).sort()).toEqual([`${CFG}|${T1}`, `${LEDGER}|${T1}`, `${REGISTRY}|${T1}`].sort());
+    // The removed wallet's exclusions label is a real file change (its row is dropped), so it is reported like the other three files.
+    expect(goneRows(events).map((r) => `${r.file}|${r.address}`).sort()).toEqual([`${CFG}|${T1}`, `${EXCLUSIONS}|${T1}`, `${LEDGER}|${T1}`, `${REGISTRY}|${T1}`].sort());
   });
 
   it("a hand-written row for an answers wallet survives, is not duplicated or reclassified, and is reported as a conflict (warning, not a validation error)", () => {
