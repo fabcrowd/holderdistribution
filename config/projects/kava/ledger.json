@@ -1,0 +1,89 @@
+{
+  "$comment": "Developer-wallet ledger config for KAVA, scaffolded by scripts/add-project.js. Add relays, extra venues and a botCluster (with funding split) by hand; see docs/LEDGER.md.",
+  "version": 1,
+  "slug": "kava",
+  "windows": [
+    "24h",
+    "72h",
+    "30d",
+    "90d"
+  ],
+  "historyDays": 90,
+  "providers": {
+    "evm": {
+      "primary": "alchemy",
+      "method": "alchemy_getAssetTransfers",
+      "crossCheck": "etherscan"
+    },
+    "solana": {
+      "envKeys": [
+        "SOLANA_RPC_0",
+        "SOLANA_RPC_1"
+      ]
+    }
+  },
+  "chains": [
+    "kava"
+  ],
+  "developerWallets": [
+    {
+      "address": "kava1yjj0hv0uaxucrjlua27h92nt9nf72084xjqy60",
+      "label": "Kava Origin Foundation",
+      "group": "Treasury",
+      "entityClass": "treasury",
+      "chains": [
+        "kava"
+      ],
+      "confidence": "high",
+      "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Kava Origin Foundation address that received funds from the community pool by Prop 205\"; 37.6M KAVA on 2026-12-13",
+      "fromAnswers": "wallets"
+    },
+    {
+      "address": "kava1jq5dtpgx0f7xlfv2whjq3ng800wxazhxkmwe33",
+      "label": "Kava WAGMI ecosystem fund",
+      "group": "Treasury",
+      "entityClass": "treasury",
+      "chains": [
+        "kava"
+      ],
+      "confidence": "medium",
+      "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"WAGMI address that received funds from the community pool by Prop 163, 167, 170 and 25 more\"",
+      "fromAnswers": "wallets"
+    }
+  ],
+  "stablecoins": {
+    "kava": []
+  },
+  "venues": {
+    "useProjectCexList": true,
+    "useProjectDexList": true,
+    "projectRoles": {
+      "dex": [
+        "dex"
+      ],
+      "staking": [
+        "staking"
+      ]
+    },
+    "cex": {},
+    "dex": {},
+    "bridges": {},
+    "custody": {},
+    "staking": {}
+  },
+  "relays": {},
+  "botCluster": null,
+  "trace": {
+    "maxHops": 2,
+    "stopAt": [
+      "cex",
+      "bridge",
+      "developer",
+      "custody",
+      "known"
+    ],
+    "minUsd": 100,
+    "proceedAssets": {},
+    "maxSales": 300
+  }
+}
