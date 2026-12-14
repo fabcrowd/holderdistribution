@@ -4,7 +4,7 @@ On-chain holder analytics for multiple tokens — holder distribution and tiers,
 breakdown, exchange flows, staking and historical growth — published at
 [holderdistribution.com](https://holderdistribution.com) under the **Holder Distribution** brand.
 Registered projects (see `config/projects.json`): **TEL** (Telcoin; Ethereum, Polygon, Base),
-**ZBCN** (Zebec Network; Solana), **ONDO** (Ondo; Ethereum) and **HBAR** (Hedera; native coin; listed since 2026-11-15). The site is the product; each
+**ZBCN** (Zebec Network; Solana), **ONDO** (Ondo; Ethereum), **HBAR** (Hedera; native coin; listed since 2026-11-15) and **KAVA** (Kava; native Cosmos coin; onboarding since 2026-12-14, forward-only). The site is the product; each
 project is a page at `/<slug>`, and none is special in the app.
 ZBCN history starts at 2026-10-25; there is no backfill yet.
 
@@ -71,7 +71,7 @@ public/tokens/                     token images (per-token marks)
 **Config and data**
 ```
 config/projects.json               token registry (source of truth)
-config/projects/<slug>.json        per-token config (tel.json, zebec-network.json, ondo.json, hedera.json)
+config/projects/<slug>.json        per-token config (tel.json, zebec-network.json, ondo.json, hedera.json, kava.json)
 config/*.json                      shared classification: cex-wallets, dex-contracts, exclusions, chains, holder-tiers; explorer-profiles (site explorer link rules per chain family)
 public/data/                       generated feeds served to the browser: TEL at the root, others in public/data/<slug>/
 data/                              pipeline caches and checkpoints (not served); data/forensics/ = gated wallet flows
@@ -382,6 +382,7 @@ that already cost a run or a PR.
   through `live-data.mjs` without a deploy.
 
 ## Recent work
+- **2026-12-14: Kava (KAVA) registered again (#252, scaffold).** Same answers as #248, which was reverted in #250 until #251 could shard its 2.9M-row snapshot. The answers: forward-only; the chain's staking module; 10 module accounts classified from the chain; 2 treasury wallets (Kava Origin Foundation, the WAGMI fund); the Kava Swap module and WKAVA (bech32) as `dex`; 15 exchange wallets from Mintscan's own tags; 6 untagged holders above 1% marked `unknown`. The first run's scan already proved parity: 2,872,470 accounts hold exactly the 1,082,846,736.319376 KAVA supply.
 - **2026-12-14: Git rule rewritten: full standing grant, never ask (#249).** The owner asked that auto mode run to completion. CLAUDE.md now grants local commands, branches, commits, pushes, pull requests, merges on green checks and workflow dispatches in every conversation, with no permission question. Destructive actions (force-push, history rewrite, discarding work, skipping checks, settings, secrets, deploys) are avoided by taking the safe path, not asked. The PreToolUse git-gate hook was removed from the local settings, so `tasks/git-audit.jsonl` no longer records commands; the pull request list and the pre-push secret scan stay.
 - **2026-12-14: Kava (KAVA) is registered (#248, scaffold; first native Cosmos coin).** `npm run onboard -- --coin kava --answers tasks/onboard-kava.answers.json --write` wrote the registry entry (`onboarding: true`), `config/projects/kava.json` and `config/projects/kava/`. Contents: forward-only; staking from the chain's staking module; 10 module accounts classified from the chain; 2 treasury wallets (Kava Origin Foundation, the WAGMI ecosystem fund); 2 KAVA-holding venues as `dex` (the Kava Swap module and the WKAVA contract, stored in bech32); 15 exchange wallets from Mintscan's own tags (Binance, Bybit, Gate, KuCoin, Bitget); and 6 untagged holders above 1% marked `unknown`. `verify` is red at `check:feeds` until the onboarding run writes the first feeds.
 - **2026-12-14: snapshots of any address type can be sharded (#251).** New layout `sharded-v2` (`scripts/lib/snapshotShardsHashed.js`). Each row goes to a bucket from sha256(address); a power-of-two bucket count is stored in the head, with at most 100k rows per bucket. Rows inside a shard are in ascending address order, so a wallet stays in one shard and git can delta it night to night. Every shard is checked by bytes, sha256, header, order and total on read. Hedera keeps `sharded-v1` byte for byte. Found by KAVA's first run: 2,872,470 bech32 accounts (318 MiB) could not be stored. A 2.9M-row synthetic set now writes 32 shards of at most 4.4 MiB (139 MiB in total) in 23.5 s and reads back identical in 4.2 s.

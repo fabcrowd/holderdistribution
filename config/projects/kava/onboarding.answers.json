@@ -1,0 +1,201 @@
+{
+  "version": "onboarding-answers/1",
+  "address": "native",
+  "chain": "kava",
+  "slug": "kava",
+  "name": "Kava",
+  "ticker": "KAVA",
+  "include": [],
+  "historyStart": "forward-only",
+  "staking": {
+    "decision": "none",
+    "evidence": "Cosmos SDK staking module (chain entry staking: \"cosmos\"): delegations and unbonding entries are read from the LCD and moved off the bonded and not-bonded pool accounts to the delegators by scripts/lib/cosmos/stake.js; there is no staking contract to list.",
+    "contracts": []
+  },
+  "wallets": [
+    {
+      "chain": "kava",
+      "address": "kava1yjj0hv0uaxucrjlua27h92nt9nf72084xjqy60",
+      "label": "Kava Origin Foundation",
+      "class": "treasury",
+      "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Kava Origin Foundation address that received funds from the community pool by Prop 205\"; 37.6M KAVA on 2026-12-13",
+      "confidence": "high"
+    },
+    {
+      "chain": "kava",
+      "address": "kava1jq5dtpgx0f7xlfv2whjq3ng800wxazhxkmwe33",
+      "label": "Kava WAGMI ecosystem fund",
+      "class": "treasury",
+      "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"WAGMI address that received funds from the community pool by Prop 163, 167, 170 and 25 more\"",
+      "confidence": "medium"
+    }
+  ],
+  "dex": {
+    "decision": "pools",
+    "evidence": "KAVA is held by two trading venues on the chain itself: the Kava Swap module account (Mintscan tag \"Swap\": \"holds liquidity pool reserves\") and the WKAVA contract on Kava EVM (eth_call symbol() = WKAVA on https://evm.kava.io; holds about 8.67M KAVA on 2026-12-13). EVM DEX pools hold WKAVA, not KAVA, so the WKAVA contract stands for them.",
+    "pools": [
+      {
+        "chain": "kava",
+        "address": "kava1mfru9azs5nua2wxcd4sq64g5nt7nn4n8s2w8cu",
+        "label": "Kava Swap module",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address"
+      },
+      {
+        "chain": "kava",
+        "address": "kava1epk8crhm66jfkd0gw9x97kwenhsf5gjmwk84s8",
+        "label": "WKAVA (wrapped KAVA)",
+        "source": "https://evm.kava.io eth_call symbol() returns WKAVA (EVM 0xc86c7C0eFbd6A49B35E8714C5f59D99De09A225b; same 20 bytes in bech32)"
+      }
+    ]
+  },
+  "cex": {
+    "decision": "list",
+    "evidence": "Exchange wallets tagged on Mintscan, the Kava chain explorer (CosmosLabsKR/chainlist chain/kava/address.json, type WELL_KNOWN): 15 wallets of Binance, Bybit, Gate, KuCoin and Bitget. Other listed venues (CoinGecko tickers: Kraken, Coinbase, OKX, Upbit, HTX, MEXC, Crypto.com) have no public label on Kava; no unlabelled address was added.",
+    "wallets": [
+      {
+        "chain": "kava",
+        "address": "kava1vqhpcrvf9260aj689p3mqkkd3vdvflqp0vc469",
+        "exchange": "Bitget",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Bitget exchange\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava155svs6sgxe55rnvs6ghprtqu0mh69kehlxmsky",
+        "exchange": "Gate",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Gate exchange\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava1jm068whkhkxk48gx80ppm2m0nwy677pr2tn7lv",
+        "exchange": "Gate",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Gate exchange\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava1hpcfdtv84srdq7n9a7mhnnmd3jwuda97n3fcu4",
+        "exchange": "Gate",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Gate exchange\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava19yhugy8qzps8rur4mnp6tnz8w6nh7qrqu7l49x",
+        "exchange": "Gate",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Gate exchange\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava1xunyznpjmj9jv5e2zwngp2qrzmulr2ggyd4rl3",
+        "exchange": "Gate",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Gate exchange\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava1n5ukn9q2r5vrgt6su0e6cvm5lyxe2cn9af99p2",
+        "exchange": "Gate",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Gate exchange\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava1j54k02xavngndh0w36npz7ny8c8cy798n8kvhq",
+        "exchange": "Binance",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Binance exchange\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava1rsu5g9e6hm39v3ttzjvzn879qxk4h0t0lq2jsr",
+        "exchange": "Bybit",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Bybit exchange\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava173qp8xnzk2unj6vutvlqn7ywgpry4wdu2nkp6k",
+        "exchange": "Bybit",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Bybit exchange\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava1lzwhh8yxfavfh06n4qss2yrky2e4a2jq96dzp8",
+        "exchange": "Bybit",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Bybit exchange\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava1p5rs093e2te0hfva6phjksj6eeqtfyh79f2t7d",
+        "exchange": "Gate",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Gate exchange hot wallet\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava1rhvnrxs3t5mt6rm3cfmggnm8zut83ctmzhk76n",
+        "exchange": "KuCoin",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"KuCoin exchange\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava16csklsvaka6al9m55m3n2fsnrknarx3vqffayy",
+        "exchange": "KuCoin",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"KuCoin exchange\"",
+        "confidence": "high"
+      },
+      {
+        "chain": "kava",
+        "address": "kava1ld48xwlhajwwq37pc5ve7xzqzpfwkp3dcv73cs",
+        "exchange": "KuCoin",
+        "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"KuCoin exchange\"",
+        "confidence": "high"
+      }
+    ],
+    "rejected": []
+  },
+  "largeHolders": [
+    {
+      "chain": "kava",
+      "address": "kava1sqs3scg4mc9wuepn6xtm99k93xqthz6936ftcy",
+      "decision": "unknown",
+      "note": "Checked Mintscan tags and account type on 2026-12-13: 136.5M KAVA, plain account, untagged on Mintscan, last send 2026-11-01. Not an exchange, treasury or team wallet by any public label."
+    },
+    {
+      "chain": "kava",
+      "address": "kava1je8773qcza3ltm5wmhapyny663m9wr32794kgy",
+      "decision": "unknown",
+      "note": "Checked Mintscan tags and account type on 2026-12-13: 96.9M KAVA, EVM contract 0x964fef44181763f5ee8eddfa124c9ad476570e2a with owner() 0x39c51795519b50fe6e55e4f50d24b28e02d35fc4; no name() or symbol(); untagged. Not an exchange, treasury or team wallet by any public label."
+    },
+    {
+      "chain": "kava",
+      "address": "kava1j9ndpumh2dak38cdspfu9y8dc0jagaxxgc9h46",
+      "decision": "unknown",
+      "note": "Checked Mintscan tags and account type on 2026-12-13: 89.6M KAVA, plain account, untagged, active 2026-12-10. Not an exchange, treasury or team wallet by any public label."
+    },
+    {
+      "chain": "kava",
+      "address": "kava1lsmt5a8vqqus5fwslx8pyyemgjtg4y6ukr67sz",
+      "decision": "unknown",
+      "note": "Checked Mintscan tags and account type on 2026-12-13: 64.5M KAVA, plain account, untagged. Not an exchange, treasury or team wallet by any public label."
+    },
+    {
+      "chain": "kava",
+      "address": "kava1sxz5e97ykjgqthlxceelq9ul9y5xgffr6xm988",
+      "decision": "unknown",
+      "note": "Checked Mintscan tags and account type on 2026-12-13: 40.0M KAVA, plain account, untagged, never sent a tx. Not an exchange, treasury or team wallet by any public label."
+    },
+    {
+      "chain": "kava",
+      "address": "kava13v7zjycsh7kh3rdldwetdjp9g8ydf79y6meu35",
+      "decision": "unknown",
+      "note": "Checked Mintscan tags and account type on 2026-12-13: 37.8M KAVA, plain account, untagged, never sent a tx. Not an exchange, treasury or team wallet by any public label."
+    }
+  ]
+}
