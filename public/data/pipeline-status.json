@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "tel",
-  "generatedAt": "2026-12-13T14:41:08.927Z",
+  "generatedAt": "2026-12-14T15:54:26.569Z",
   "healthy": true,
   "problems": [],
   "jobs": [
@@ -23,7 +23,7 @@
           "path": "public/data/holders-summary.json",
           "maxAgeHours": 30,
           "ageHours": 0.2,
-          "generatedAt": "2026-12-13T14:27:48.609Z",
+          "generatedAt": "2026-12-14T15:40:17.823Z",
           "timestampSource": "field",
           "status": "fresh"
         },
@@ -31,7 +31,7 @@
           "path": "public/data/holders-history.json",
           "maxAgeHours": 30,
           "ageHours": 0.2,
-          "generatedAt": "2026-12-13T14:27:52.965Z",
+          "generatedAt": "2026-12-14T15:40:21.414Z",
           "timestampSource": "field",
           "status": "fresh"
         },
@@ -39,7 +39,7 @@
           "path": "public/data/supply-reconciliation.json",
           "maxAgeHours": 30,
           "ageHours": 0.2,
-          "generatedAt": "2026-12-13T14:27:56.240Z",
+          "generatedAt": "2026-12-14T15:40:24.520Z",
           "timestampSource": "field",
           "status": "fresh"
         },
@@ -47,13 +47,13 @@
           "path": "public/data/cex-wallets.json",
           "maxAgeHours": 30,
           "ageHours": 0.2,
-          "generatedAt": "2026-12-13T14:27:49.934Z",
+          "generatedAt": "2026-12-14T15:40:18.985Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -75,13 +75,13 @@
           "path": "public/data/exchange-flow-history.json",
           "maxAgeHours": 30,
           "ageHours": 0.2,
-          "generatedAt": "2026-12-13T14:29:22.823Z",
+          "generatedAt": "2026-12-14T15:41:57.351Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -103,13 +103,13 @@
           "path": "public/data/tier-outflows.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-13T14:41:07.747Z",
+          "generatedAt": "2026-12-14T15:54:25.666Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -117,7 +117,7 @@
       "id": "solana-flows",
       "workflow": "refresh-holders.yml",
       "status": "n/a",
-      "reason": "lacks solana",
+      "reason": "lacks liveFlowScan",
       "providers": [
         "public"
       ],
@@ -131,7 +131,21 @@
       "id": "hedera-flows",
       "workflow": "refresh-holders.yml",
       "status": "n/a",
-      "reason": "lacks hedera",
+      "reason": "lacks mirrorFlowScan",
+      "providers": [
+        "public"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 0,
+      "budgetMode": "enforce",
+      "health": "n/a",
+      "outputs": []
+    },
+    {
+      "id": "cosmos-flows",
+      "workflow": "refresh-holders.yml",
+      "status": "n/a",
+      "reason": "lacks eventFlowScan",
       "providers": [
         "public"
       ],
@@ -159,13 +173,13 @@
           "path": "public/data/funding-wallets.json",
           "maxAgeHours": 30,
           "ageHours": 0.3,
-          "generatedAt": "2026-12-13T14:24:16.488Z",
+          "generatedAt": "2026-12-14T15:36:20.660Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -197,7 +211,7 @@
       "health": "ok",
       "outputs": [],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -219,14 +233,14 @@
         {
           "path": "data/forensics/wallet-flows.json",
           "maxAgeHours": 30,
-          "ageHours": 9.1,
-          "generatedAt": "2026-12-13T05:36:03.096Z",
+          "ageHours": 11,
+          "generatedAt": "2026-12-14T04:53:06.011Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -248,14 +262,14 @@
         {
           "path": "data/tel/ledger/ledger.json",
           "maxAgeHours": 30,
-          "ageHours": 20.8,
-          "generatedAt": "2026-12-12T17:50:10.000Z",
+          "ageHours": 23.3,
+          "generatedAt": "2026-12-13T16:35:12.000Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -273,7 +287,7 @@
       "health": "ok",
       "outputs": [],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -291,7 +305,7 @@
       "health": "ok",
       "outputs": [],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     }
