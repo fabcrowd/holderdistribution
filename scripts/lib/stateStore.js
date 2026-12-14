@@ -7,7 +7,9 @@
  */
 
 import { execFileSync } from "node:child_process";
+import { parseEverCheckpoint } from "./everCheckpoint.js";
 import { parseSnapshotFrom } from "./snapshotIo.js";
+import { shardDirFor } from "./snapshotShards.js";
 
 const MIB = 1024 * 1024;
 const DEFAULT_MAX_BUFFER = 512 * MIB;
@@ -48,4 +50,11 @@ export const readJsonAt = (rev, file, opts = {}) => JSON.parse(readTextAt(rev, f
 export const readSnapshotAtRev = (rev, repoRelPath, { cwd = process.cwd(), maxBuffer = DEFAULT_MAX_BUFFER } = {}) => {
   const show = (path, encoding) => git(["show", `${rev}:${path}`], { cwd, maxBuffer, encoding, stdio: QUIET_STDIO });
   return parseSnapshotFrom(repoRelPath, show(repoRelPath, "utf8"), (shardPath) => show(shardPath, null));
+};
+
+/** The ever-held checkpoint at `rev` in either layout; a sharded head is assembled from the shard files at the same rev. */
+export const readEverCheckpointAtRev = (rev, repoRelPath, { cwd = process.cwd(), maxBuffer = DEFAULT_MAX_BUFFER } = {}) => {
+  const show = (path, encoding) => git(["show", `${rev}:${path}`], { cwd, maxBuffer, encoding, stdio: QUIET_STDIO });
+  const dir = shardDirFor(repoRelPath);
+  return parseEverCheckpoint(show(repoRelPath, "utf8"), (file) => show(`${dir}/${file}`, null));
 };

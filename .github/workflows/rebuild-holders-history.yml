@@ -106,6 +106,7 @@ jobs:
         run: |
           FILES=$(node scripts/workflow-paths.js files public/data/holders-history.json \
                   public/data/holders-ever-checkpoint.json \
+                  public/data/holders-ever-checkpoint.d \
                   public/data/date-blocks.json)
           [ -n "$FILES" ] && git add $FILES
           # data/rebuild-transfers-<chain>.json is DELIBERATELY not added here.
