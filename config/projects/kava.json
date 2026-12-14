@@ -30,7 +30,122 @@
     }
   },
   "holders": {
-    "megaHolderThreshold": 216569347.2
+    "megaHolderThreshold": 250000000,
+    "$comment": "Derived by the onboarding runner (scripts/onboard-run.js) from kava's own snapshot of 2026-12-14 (2878804 retail holders with a positive balance; non-retail and mega wallets excluded). Tiers below 1 are included when sub-1 wallets would otherwise exceed the tier share limit; retailThreshold comes from the at-or-above-1 ladder. distributionTiers labels are JOIN KEYS into holder-transitions.json / tier-outflows.json / holders-history.json: changing them needs the history replay and downstream regeneration (README).",
+    "distributionTiers": [
+      {
+        "label": "10M+",
+        "min": 10000000,
+        "max": null
+      },
+      {
+        "label": "2.5M-10M",
+        "min": 2500000,
+        "max": 10000000
+      },
+      {
+        "label": "250K-2.5M",
+        "min": 250000,
+        "max": 2500000
+      },
+      {
+        "label": "25K-250K",
+        "min": 25000,
+        "max": 250000
+      },
+      {
+        "label": "5K-25K",
+        "min": 5000,
+        "max": 25000
+      },
+      {
+        "label": "1K-5K",
+        "min": 1000,
+        "max": 5000
+      },
+      {
+        "label": "250-1K",
+        "min": 250,
+        "max": 1000
+      },
+      {
+        "label": "10-250",
+        "min": 10,
+        "max": 250
+      },
+      {
+        "label": "2.5-10",
+        "min": 2.5,
+        "max": 10
+      },
+      {
+        "label": "1-2.5",
+        "min": 1,
+        "max": 2.5
+      },
+      {
+        "label": "0.0001-1",
+        "min": 0.0001,
+        "max": 1
+      },
+      {
+        "label": "0.00001-0.0001",
+        "min": 0.00001,
+        "max": 0.0001
+      },
+      {
+        "label": "<0.00001",
+        "min": 0,
+        "max": 0.00001
+      }
+    ],
+    "balanceRanges": [
+      {
+        "label": "<1",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "label": "1–10",
+        "min": 1,
+        "max": 10
+      },
+      {
+        "label": "10–100",
+        "min": 10,
+        "max": 100
+      },
+      {
+        "label": "100–1K",
+        "min": 100,
+        "max": 1000
+      },
+      {
+        "label": "1K–10K",
+        "min": 1000,
+        "max": 10000
+      },
+      {
+        "label": "10K–100K",
+        "min": 10000,
+        "max": 100000
+      },
+      {
+        "label": "100K+",
+        "min": 100000,
+        "max": null
+      }
+    ],
+    "retailThreshold": 2.5,
+    "concentrationBuckets": [
+      10,
+      25,
+      50,
+      100,
+      250,
+      500,
+      1000
+    ]
   },
   "chains": [
     {
