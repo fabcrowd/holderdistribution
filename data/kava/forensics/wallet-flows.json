@@ -1,0 +1,210 @@
+{
+ "version": 1,
+ "generated": "2026-12-14T03:53:17.686Z",
+ "generator": "scripts/generate-wallet-flows-cosmos.js",
+ "project": "kava",
+ "priceUsd": 0.02310615,
+ "priceSource": "CoinGecko simple/price (kava)",
+ "chains": [
+  "kava"
+ ],
+ "asOf": {
+  "date": "2026-12-13",
+  "through": 23934952,
+  "anchor": "2026-12-13T23:59:56.699Z",
+  "settled": true
+ },
+ "notes": [
+  "Outflows are first-hop KAVA transfers from each wallet, classified by destination; sends to known deposit relays count as CEX.",
+  "Reaching a sell venue is not proof of a market sale: it can be market making, OTC settlement or treasury operations.",
+  "Labels marked medium/low confidence come from this repo's own forensics, not from Kava.",
+  "USD values use the price above and are rough.",
+  "KAVA outflows are first-hop bank transfers sent by the project-controlled accounts, classified by recipient (exchange list, DEX, staking pool, another project account, or unlabelled). Windows end at the settled day end 2026-12-13T23:59:56.699Z.",
+  "Onward hops from unlabelled recipients are not traced. Fees, staking-reward legs and minted coins are not flows. Moves with no transaction (an unbonding payout or commission credited by the chain at a block boundary) are not outflows."
+ ],
+ "notTraced": [],
+ "distribution": {
+  "totalSupply": 1082846736,
+  "counted": 1082846736,
+  "classes": [
+   {
+    "key": "treasury",
+    "label": "Treasury",
+    "group": "telcoin",
+    "tel": 128598641,
+    "share": 0.11875978082379983
+   },
+   {
+    "key": "association",
+    "label": "Association & council",
+    "group": "telcoin",
+    "tel": 0,
+    "share": 0
+   },
+   {
+    "key": "holdings",
+    "label": "Team & holdings",
+    "group": "telcoin",
+    "tel": 0,
+    "share": 0
+   },
+   {
+    "key": "escrow",
+    "label": "Escrow & custody",
+    "group": "locked",
+    "tel": 5347576,
+    "share": 0.004938441973004923
+   },
+   {
+    "key": "staking",
+    "label": "Staking",
+    "group": "locked",
+    "tel": 0,
+    "share": 0
+   },
+   {
+    "key": "cex",
+    "label": "Centralised exchanges",
+    "group": "market",
+    "tel": 66065774,
+    "share": 0.06101119539902547
+   },
+   {
+    "key": "dex",
+    "label": "DEX pools",
+    "group": "market",
+    "tel": 8670857,
+    "share": 0.008007464430309426
+   },
+   {
+    "key": "bots",
+    "label": "Tracked sellers",
+    "group": "market",
+    "tel": 0,
+    "share": 0
+   },
+   {
+    "key": "other",
+    "label": "Other labelled",
+    "group": "other",
+    "tel": 0,
+    "share": 0
+   },
+   {
+    "key": "retail",
+    "label": "Retail & unlabelled holders",
+    "group": "retail",
+    "tel": 874163889,
+    "share": 0.8072831173738603
+   }
+  ],
+  "movedFromRetail": [],
+  "source": "public/data/kava/supply-reconciliation.json"
+ },
+ "telcoinTotals": {
+  "24h": {
+   "total": 0,
+   "usd": 0,
+   "byVenue": {}
+  },
+  "72h": {
+   "total": 0,
+   "usd": 0,
+   "byVenue": {}
+  },
+  "30d": {
+   "total": 0,
+   "usd": 0,
+   "byVenue": {}
+  },
+  "90d": {
+   "total": 0,
+   "usd": 0,
+   "byVenue": {}
+  }
+ },
+ "knownWallets": [
+  {
+   "label": "Kava Origin Foundation",
+   "group": "Treasury",
+   "entityClass": "treasury",
+   "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"Kava Origin Foundation address that received funds from the community pool by Prop 205\"; 37.6M KAVA on 2026-12-13",
+   "confidence": "high",
+   "address": "kava1yjj0hv0uaxucrjlua27h92nt9nf72084xjqy60",
+   "chains": [
+    "kava"
+   ],
+   "balance": 37629975,
+   "balanceDetail": {
+    "kava": 37629975
+   },
+   "balanceUsd": 869484,
+   "outflows": {
+    "24h": {},
+    "72h": {},
+    "30d": {},
+    "90d": {}
+   },
+   "sellVenue": {
+    "24h": 0,
+    "72h": 0,
+    "30d": 0,
+    "90d": 0
+   },
+   "sellVenueUsd90d": 0,
+   "sampleTxs": [],
+   "verdict": "inactive (no outflows in window)"
+  },
+  {
+   "label": "Kava WAGMI ecosystem fund",
+   "group": "Treasury",
+   "entityClass": "treasury",
+   "source": "Mintscan address tag (https://github.com/CosmosLabsKR/chainlist/blob/main/chain/kava/address.json), shown on https://www.mintscan.io/kava/address: \"WAGMI address that received funds from the community pool by Prop 163, 167, 170 and 25 more\"",
+   "confidence": "medium",
+   "address": "kava1jq5dtpgx0f7xlfv2whjq3ng800wxazhxkmwe33",
+   "chains": [
+    "kava"
+   ],
+   "balance": 131627,
+   "balanceDetail": {
+    "kava": 131627
+   },
+   "balanceUsd": 3041,
+   "outflows": {
+    "24h": {},
+    "72h": {},
+    "30d": {},
+    "90d": {}
+   },
+   "sellVenue": {
+    "24h": 0,
+    "72h": 0,
+    "30d": 0,
+    "90d": 0
+   },
+   "sellVenueUsd90d": 0,
+   "sampleTxs": [],
+   "verdict": "inactive (no outflows in window)"
+  }
+ ],
+ "fundingLinks": [],
+ "botCluster": {
+  "label": "None tracked",
+  "chain": "kava",
+  "addresses": [],
+  "balance": 0,
+  "dexSales": {
+   "24h": 0,
+   "72h": 0,
+   "30d": 0,
+   "90d": 0
+  },
+  "cexDeposits": {
+   "24h": 0,
+   "72h": 0,
+   "30d": 0,
+   "90d": 0
+  }
+ },
+ "largeSellers": []
+}
