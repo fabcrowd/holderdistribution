@@ -4,7 +4,7 @@ On-chain holder analytics for multiple tokens — holder distribution and tiers,
 breakdown, exchange flows, staking and historical growth — published at
 [holderdistribution.com](https://holderdistribution.com) under the **Holder Distribution** brand.
 Registered projects (see `config/projects.json`): **TEL** (Telcoin; Ethereum, Polygon, Base),
-**ZBCN** (Zebec Network; Solana), **ONDO** (Ondo; Ethereum) and **HBAR** (Hedera; native coin; listed since 2026-11-15). The site is the product; each
+**ZBCN** (Zebec Network; Solana), **ONDO** (Ondo; Ethereum), **HBAR** (Hedera; native coin; listed since 2026-11-15) and **KAVA** (Kava; native Cosmos coin; onboarding since 2026-12-14, forward-only). The site is the product; each
 project is a page at `/<slug>`, and none is special in the app.
 ZBCN history starts at 2026-10-25; there is no backfill yet.
 
@@ -71,7 +71,7 @@ public/tokens/                     token images (per-token marks)
 **Config and data**
 ```
 config/projects.json               token registry (source of truth)
-config/projects/<slug>.json        per-token config (tel.json, zebec-network.json, ondo.json, hedera.json)
+config/projects/<slug>.json        per-token config (tel.json, zebec-network.json, ondo.json, hedera.json, kava.json)
 config/*.json                      shared classification: cex-wallets, dex-contracts, exclusions, chains, holder-tiers; explorer-profiles (site explorer link rules per chain family)
 public/data/                       generated feeds served to the browser: TEL at the root, others in public/data/<slug>/
 data/                              pipeline caches and checkpoints (not served); data/forensics/ = gated wallet flows
@@ -382,6 +382,7 @@ that already cost a run or a PR.
   through `live-data.mjs` without a deploy.
 
 ## Recent work
+- **2026-12-14: Kava (KAVA) registered with chain coverage (#256, scaffold).** First coin on answers `onboarding-answers/2`. Judgement is unchanged from #252: forward-only, the chain's staking module, 2 treasury wallets, the Swap module and WKAVA as `dex`, 15 Mintscan-tagged exchange wallets, and 6 untagged holders above 1% marked `unknown`. New in this scaffold: `chainsEvidence` cites kava.io and the Kava EVM docs (one native KAVA on both sides). `notCovered` records CoinGecko's BNB Chain copy (18 decimals; mixed native + EVM snapshots cannot shard yet, and its backing is unidentified) and the Osmosis IBC copy (no IBC preset; its KAVA stays in the Kava chain's IBC escrow, so the home-chain list still sums to supply).
 - **2026-12-14: onboarding finds every chain a coin is on (#255).** Discovery reads CoinGecko `platforms` and `detail_platforms` for every coin, native coins included. Each listed platform becomes one coverage row: candidate (adapter exists and the symbol is confirmed on-chain, with any decimals mismatch flagged), other-symbol, unsupported or unreachable. Answers version `onboarding-answers/2` adds `chainsEvidence` (the project's own site or docs on its chains) and `notCovered`. `--write` refuses unless every live coverage row outside `include` is listed in `notCovered` with a reason, so no chain is dropped silently. /1 files stay valid. A native coin's EVM copy is refused at scaffold time for now, because a mixed snapshot of millions of rows cannot shard yet. KAVA shows its BNB Chain copy (18 decimals) and its Osmosis IBC copy.
 - **2026-12-14: the ever-held list shards when it would pass 90 MiB (#254).** `scripts/lib/everCheckpoint.js` is now the only reader and writer of `holders-ever-checkpoint.json`. Below 90 MiB of text it writes the same single JSON as before, byte for byte, so TEL, ONDO, ZBCN and HBAR (64.4 MiB) are unchanged. At or above 90 MiB it writes a small head plus `holders-ever-checkpoint.d/addresses-NNN.txt`, bucketed by sha256(address) like `sharded-v2` and checked on read (bytes, sha256, order, counts). The workflows stage and discard the `.d` folder, and `stateStore.readEverCheckpointAtRev` reads a past version of either form. Found by KAVA's second run, whose 126 MB file GitHub refused. Measured: 2.9M addresses gives 32 files and 122 MiB, written in 33 s and read in 12 s.
 - **2026-12-14: Kava (KAVA) registered again (#252, scaffold).** Same answers as #248, which was reverted in #250 until #251 could shard its 2.9M-row snapshot. The answers: forward-only; the chain's staking module; 10 module accounts classified from the chain; 2 treasury wallets (Kava Origin Foundation, the WAGMI fund); the Kava Swap module and WKAVA (bech32) as `dex`; 15 exchange wallets from Mintscan's own tags; 6 untagged holders above 1% marked `unknown`. The first run's scan already proved parity: 2,872,470 accounts hold exactly the 1,082,846,736.319376 KAVA supply.
