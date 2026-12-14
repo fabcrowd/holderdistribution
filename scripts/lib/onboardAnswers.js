@@ -511,7 +511,9 @@ function walletDerived(wallets) {
 /** The name setContracts/projectRoleAddresses fall back to for an entry nobody named: `<class>-<last 8 of the address>` (optionally `-<n>`). */
 const isAutoName = (name, address) => name == null || new RegExp(`^[a-z-]+-${tail(address)}(-\\d+)?$`).test(String(name));
 /** A label the chain adapter wrote for a module account (modules.js cosmosModuleExclusions): a generic rule, which an explicit answers row overrides. */
-const isModuleLabel = (l) => !l?.fromAnswers && /^Module account "/.test(l?.note ?? "");
+const isModuleLabel = (l) => !l?.fromAnswers && /^Module account "/.test(l?.note ?? "") && TAKEOVER_CATEGORIES.has(l?.category);
+// Categories an answers row may take over or rename; a cex, retail or bridge-lock row is never touched (the label wins over the role).
+const TAKEOVER_CATEGORIES = new Set(Object.values(ROLE_SUPPLY_CATEGORIES).filter((c) => c !== "cex" && c !== "bridge-lock"));
 
 /**
  * Exclusions labels (name = the answers' label) for role entries the answers list. The Supply tab shows the label name, and
@@ -525,7 +527,7 @@ function roleLabels(ex, entries) {
     const cur = ex.labels?.[e.address];
     if (isModuleLabel(cur)) delete ex.labels[e.address];
     else if (cur && !cur.fromAnswers) {
-      if (isAutoName(cur.name, e.address)) ex.labels[e.address] = { ...cur, name: e.name };
+      if (TAKEOVER_CATEGORIES.has(cur.category) && isAutoName(cur.name, e.address)) ex.labels[e.address] = { ...cur, name: e.name };
       continue;
     }
     wanted.set(e.address, { category: e.category, name: e.name, evidenceTier: "owner-supplied", confidence: e.confidence, note: e.note });

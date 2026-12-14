@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { applyAnswers, readProjectFiles, validateAnswers } from "./onboardAnswers.js";
+import { buildReconciliation } from "./reconcileSupply.js";
+import { projectRoleAddresses, ROLE_SUPPLY_CATEGORIES } from "./projects.js";
 import { developerGroups, resolveDeveloperHoldings } from "../../src/lib/supplyBreakdown";
 
 const repo = path.resolve(import.meta.dirname, "../..");
@@ -72,6 +74,44 @@ describe("an answers class beats the chain module rule", () => {
     const labels = apply(preFixFiles())[EX].labels;
     expect(labels[SWAP]).toMatchObject({ category: "dex", name: "Kava Swap module", fromAnswers: "dex" });
     expect(labels.kava1gggszchqvw2l65my03mak6q5qfhz9cn2g0px29.category).toBe("escrow");
+  });
+});
+
+describe("an answers label never takes over a cex or retail row", () => {
+  it("a cex-category label with an auto name keeps its category and name when the address is an answers wallet", () => {
+    const files = preFixFiles();
+    files[EX].labels[ORIGIN] = { category: "cex", name: "treasury-84xjqy60", evidenceTier: "owner-supplied", confidence: "high" };
+    const label = apply(files)[EX].labels[ORIGIN];
+    expect(label).toEqual({ category: "cex", name: "treasury-84xjqy60", evidenceTier: "owner-supplied", confidence: "high" });
+  });
+
+  it("a module-note label in a cex category is not replaced either", () => {
+    const files = preFixFiles();
+    files[EX].labels[SWAP] = { category: "cex", name: "x", note: 'Module account "swap": ...' };
+    expect(apply(files)[EX].labels[SWAP].category).toBe("cex");
+  });
+});
+
+describe("a wallet that is both a contracts{} role and an exclusions label is counted once", () => {
+  const A = "kava1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  const R = "kava1rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr";
+  const snap = { chainOrder: ["kava"], totals: { originChain: "kava" }, wallets: [{ address: A, kava_balance: 100 }, { address: R, kava_balance: 900 }] };
+  const cfg = { chains: [{ key: "kava", vm: "cosmos", contracts: { "treasury-aaaaaaaa": { address: A, role: "treasury" } } }] };
+  const reconcile = (exclusions) => {
+    const merged = exclusions;
+    return buildReconciliation(snap, merged, { wallets: [] }, { totalSupply: 1000, circulatingSubtract: ["treasury"] });
+  };
+  it("role only, label only and both give the same treasury bucket and circulating", async () => {
+    const { mergeRoleExclusions } = await import("./reconcileSupply.js");
+    const roles = projectRoleAddresses(cfg);
+    const label = { [A]: { category: "treasury", name: "Origin" } };
+    const roleOnly = reconcile(mergeRoleExclusions({ addresses: [], labels: {} }, roles, ROLE_SUPPLY_CATEGORIES));
+    const both = reconcile(mergeRoleExclusions({ addresses: [A], labels: label }, roles, ROLE_SUPPLY_CATEGORIES));
+    expect(both.categories.treasury).toBe(100);
+    expect(both.categories).toEqual(roleOnly.categories);
+    expect(both.circulating).toBe(roleOnly.circulating);
+    expect(both.circulating).toBe(900);
+    expect(both.items.find((i) => i.address === A).name).toBe("Origin");
   });
 });
 
