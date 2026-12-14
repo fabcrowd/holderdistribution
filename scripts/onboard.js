@@ -297,6 +297,13 @@ export async function main(argv = process.argv.slice(2), { logger = console, fet
   if (!native && vm === "hedera") throw new Error("0.0.N is a Hedera token (HTS) or account: HTS tokens are not supported yet. For HBAR itself use --chain hedera");
   if (!vm) throw new Error(`unsupported address ${args.address}: expected a 0x EVM contract, a base58 Solana mint, or --chain hedera`);
   const chain = args.chain ?? (vm === "solana" ? "solana" : await resolveEvmChain(args.address, logger));
+  if (typeof nativeAdapter?.nativeGuard === "function") {
+    // A check the chain's adapter runs before scaffolding (cosmos: a funded module account nobody classified would be listed as a retail holder): --write refuses, a dry run warns.
+    const text = await nativeAdapter.nativeGuard(nativeEntry(chain));
+    if (text && args.write) throw new Error(text);
+    if (text) logger.warn(`warning: --write will refuse this: ${text}`);
+    else logger.log("native guard: passed");
+  }
   if (vm === "evm" && !CANDIDATE_CHAINS.some((c) => c.key === chain)) throw new Error(`--chain ${chain}: not an EVM chain this repo can scan (${CANDIDATE_CHAINS.map((c) => c.key).join(", ")})`);
 
   logger.log(`Discovery for ${native ? `the ${chain} native coin` : args.address} on ${chain} (public node, keyless CoinGecko)...`);

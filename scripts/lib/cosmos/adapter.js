@@ -94,6 +94,13 @@ export const cosmosAdapter = {
     };
   },
 
+  /** Pre-scaffold check (onboard.js): text naming every module account that holds the coin and has no class (moduleGuard.js), "" when none. */
+  async nativeGuard(chain, opts = {}) {
+    const guard = await import("./moduleGuard.js");
+    const holdings = guard.unclassifiedModuleHoldings(chain, await guard.fetchModuleAccountBalances(chain, clientFor(chain, opts)));
+    return guard.moduleGuardMessage(chain, holdings);
+  },
+
   /**
    * Answers a native coin of this vm decides itself, in the answers-file shape (onboarding-answers/1), so the template
    * starts with them filled: no history replay exists (forward-only), and staking is the chain's own module, which

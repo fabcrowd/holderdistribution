@@ -120,6 +120,6 @@ describe("native Cosmos classification", () => {
     expect(Object.keys(cls.nightlyWaivers).sort()).toEqual(["cex-candidates", "history-gaps"]);
     expect(Object.values(cls.nightlyWaivers).every((r) => r.length > 20)).toBe(true);
     expect(cls.treasuryCategories).toEqual(["treasury"]);
-    expect(cls.exclusions.addresses).toHaveLength(10);
+    expect(cls.exclusions.addresses).toHaveLength(12);
   });
 });

@@ -10,7 +10,9 @@
     "kava1gggszchqvw2l65my03mak6q5qfhz9cn2g0px29",
     "kava1wq9ts6l7atfn45ryxrtg4a2gwegsh3xha9e6rp",
     "kava1a42xtwfzphuuu9mdp0es6633wu5mm8fhm789v3",
-    "kava1w9vxuke5dz6hyza2j932qgmxltnfxwl78u920k"
+    "kava1w9vxuke5dz6hyza2j932qgmxltnfxwl78u920k",
+    "kava17d2wax0zhjrrecvaszuyxdf5wcu5a0p4qlx3t5",
+    "kava19pk5wfhpqkrttyv62a7kh5jgpy0e9vefshe40w"
   ],
   "labels": {
     "kava1jv65s3grqf6v6jl3dp4t6c9t9rk99cd8m2splc": {
@@ -82,6 +84,20 @@
       "evidenceTier": "contract-analysis",
       "confidence": "confirmed",
       "note": "Module account \"evmutil\": address = first 20 bytes of sha256(\"evmutil\"), classified by the chain's rules (escrow)."
+    },
+    "kava17d2wax0zhjrrecvaszuyxdf5wcu5a0p4qlx3t5": {
+      "category": "treasury",
+      "name": "Kava community pool (community module)",
+      "evidenceTier": "contract-analysis",
+      "confidence": "confirmed",
+      "note": "Module account \"community\": address = first 20 bytes of sha256(\"community\"), classified by the chain's rules (treasury)."
+    },
+    "kava19pk5wfhpqkrttyv62a7kh5jgpy0e9vefshe40w": {
+      "category": "escrow",
+      "name": "Kava savings module funds (savings module)",
+      "evidenceTier": "contract-analysis",
+      "confidence": "confirmed",
+      "note": "Module account \"savings\": address = first 20 bytes of sha256(\"savings\"), classified by the chain's rules (escrow)."
     }
   }
 }

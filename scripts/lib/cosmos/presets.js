@@ -32,7 +32,7 @@ export const COSMOS_CHAIN_PRESETS = Object.freeze({
     // SDK 0.47: the tx search takes the repeated `events` form, not `query` (flowScan.js txSearchPath).
     txSearch: "events",
     // Module accounts beyond the standard ones (modules.js), with how each is classified (protocol-controlled = treasury,
-    // user funds held by a module = escrow). All six hold bank ukava.
+    // user funds held by a module = escrow). All eight hold bank ukava.
     moduleAccounts: Object.freeze([
       Object.freeze({ name: "kavadist", class: "treasury", label: "Kava inflation distribution account (kavadist module)" }),
       Object.freeze({ name: "swap", class: "escrow", label: "Kava Swap pool funds (swap module)" }),
@@ -40,6 +40,8 @@ export const COSMOS_CHAIN_PRESETS = Object.freeze({
       Object.freeze({ name: "cdp", class: "escrow", label: "Kava CDP collateral (cdp module)" }),
       Object.freeze({ name: "hard", class: "escrow", label: "Kava Hard money market funds (hard module)" }),
       Object.freeze({ name: "evmutil", class: "escrow", label: "Kava EVM utility account (evmutil module; backs the EVM ukava conversions)" }),
+      Object.freeze({ name: "community", class: "treasury", label: "Kava community pool (community module)" }),
+      Object.freeze({ name: "savings", class: "escrow", label: "Kava savings module funds (savings module)" }),
     ]),
     // Kava EVM (evm.kava.io, chain 2222) is this same chain: eth_getBalance = bank ukava x 1e12 plus an akava fraction
     // (< 1e12 wei) held by x/evmutil that the LCD does not expose. Holders are listed by bank ukava: Mintscan parity is
