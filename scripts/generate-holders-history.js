@@ -10,6 +10,7 @@ import { selectPipelineProject, projectChainEntries, projectPaths, projectClassi
 import { normalizeAnyAddress } from "./lib/address.js";
 import { shouldEmitRow, inheritAsOf, mergeTopLevelAsOf } from "./lib/asOf.js";
 import { readSnapshot } from "./lib/snapshotIo.js";
+import { readEverCheckpoint, writeEverCheckpoint } from "./lib/everCheckpoint.js";
 import { generatorFirstLiveDate } from "./lib/firstLiveDate.js";
 
 // `--project <slug>` (or HD_PROJECT); defaults to TEL. Ported: reads and writes
@@ -338,7 +339,7 @@ const main = async () => {
   // back out of sync with a bulk recompute after the next reclassification.
   const EVER_CHECKPOINT_PATH = data("holders-ever-checkpoint.json");
   if (snapshot?.wallets && snapshotDate && emitRow) {
-    const everData = await readOptionalJson(EVER_CHECKPOINT_PATH);
+    const everData = await readEverCheckpoint(EVER_CHECKPOINT_PATH);
     // Forward-only. A reconstructed past day (pull-holders-rpc.js --as-of, via
     // fill-history-gaps.js) must not fold its wallets into a set that has
     // already moved past it, and must never stamp the checkpoint back to its
@@ -372,11 +373,7 @@ const main = async () => {
           entry.cumulativeHolders = cumulativeHolders;
         }
       }
-      await fs.writeFile(
-        EVER_CHECKPOINT_PATH,
-        JSON.stringify({ generatedAt: snapshotDate, cumulativeHolders, addresses: Array.from(everSet).sort() }),
-        "utf8",
-      );
+      await writeEverCheckpoint(EVER_CHECKPOINT_PATH, { generatedAt: snapshotDate, cumulativeHolders, addresses: everSet });
     }
   }
 

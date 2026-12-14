@@ -77,6 +77,7 @@ import { readCutoffMap } from "./lib/dayBlocks.js";
 import { buildAsOf } from "./lib/asOf.js";
 import { readSnapshot } from "./lib/snapshotIo.js";
 import { keepFirstLiveDate } from "./lib/firstLiveDate.js";
+import { writeEverCheckpoint } from "./lib/everCheckpoint.js";
 
 await loadEnv();
 const project = selectPipelineProject("rebuild-holders-history-solana", { ported: true });
@@ -340,11 +341,7 @@ async function main() {
     "utf8",
   );
   console.log(`Wrote ${HISTORY_PATH} (${entries.length} entries).`);
-  await fs.writeFile(
-    EVER_PATH,
-    JSON.stringify({ generatedAt: last?.date ?? null, cumulativeHolders: state.cumulativeHolders, addresses: [...state.firstSeen.keys()].sort() }),
-    "utf8",
-  );
+  await writeEverCheckpoint(EVER_PATH, { generatedAt: last?.date ?? null, cumulativeHolders: state.cumulativeHolders, addresses: state.firstSeen.keys() });
   console.log(`Wrote ${EVER_PATH}.`);
 }
 
