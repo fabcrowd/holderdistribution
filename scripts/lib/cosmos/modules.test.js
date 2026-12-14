@@ -15,6 +15,14 @@ describe("cosmos module accounts", () => {
 
   it("a preset adds its own modules after the standard ones", () => {
     const names = cosmosModules(COSMOS_CHAIN_PRESETS.kava).map((m) => m.name);
-    expect(names).toEqual(["distribution", "fee_collector", "mint", "gov", "kavadist", "swap", "liquid", "cdp", "hard", "evmutil"]);
+    expect(names).toEqual(["distribution", "fee_collector", "mint", "gov", "kavadist", "swap", "liquid", "cdp", "hard", "evmutil", "community", "savings"]);
+  });
+
+  it("kava's community and savings modules derive to the live addresses", () => {
+    const ex = cosmosModuleExclusions(COSMOS_CHAIN_PRESETS.kava);
+    expect(ex.addresses).toContain("kava17d2wax0zhjrrecvaszuyxdf5wcu5a0p4qlx3t5");
+    expect(ex.addresses).toContain("kava19pk5wfhpqkrttyv62a7kh5jgpy0e9vefshe40w");
+    expect(ex.labels["kava17d2wax0zhjrrecvaszuyxdf5wcu5a0p4qlx3t5"].category).toBe("treasury");
+    expect(ex.labels["kava19pk5wfhpqkrttyv62a7kh5jgpy0e9vefshe40w"].category).toBe("escrow");
   });
 });
