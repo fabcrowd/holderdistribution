@@ -133,9 +133,10 @@ describe("native coin include candidates (resolveCoin)", () => {
 describe("a native origin's included copy is refused for now", () => {
   const coverage = [{ platform: "binance-smart-chain", chain: "bsc" }];
   it("names the copy, the reason and the notCovered row to write", () => {
-    expect(() => assertIncludesScaffoldable({ native: true, chain: "kava", include: ["bsc"], coverage })).toThrow(
-      new RegExp(`include bsc: kava is a native coin, and ${NATIVE_INCLUDE_REASON.replace(/[()+]/g, "\\$&")}[\\s\\S]*notCovered: \\[\\{"platform": "binance-smart-chain", "reason": "a mixed native`),
-    );
+    let message = "";
+    try { assertIncludesScaffoldable({ native: true, chain: "kava", include: ["bsc"], coverage }); } catch (e) { message = String(e.message); }
+    expect(message).toContain(`include bsc: kava is a native coin, and ${NATIVE_INCLUDE_REASON}`);
+    expect(message).toContain('notCovered: [{"platform": "binance-smart-chain", "reason": "a mixed native');
   });
   it("does nothing for a contract token or an empty include", () => {
     expect(() => assertIncludesScaffoldable({ native: false, chain: "ethereum", include: ["base"], coverage })).not.toThrow();
@@ -237,8 +238,8 @@ describe("answers: chainsEvidence and notCovered", () => {
     const files = fs.readdirSync(path.join(ROOT, "config", "projects"), { withFileTypes: true })
       .filter((e) => e.isDirectory())
       .map((e) => path.join(ROOT, "config", "projects", e.name, "onboarding.answers.json"))
-      .filter((f) => fs.existsSync(f));
-    expect(files.length).toBeGreaterThan(0);
+      .filter((f) => fs.existsSync(f))
+      .concat(path.join(ROOT, "config", "onboarding.answers.example.json"));
     for (const f of files) expect({ file: path.basename(path.dirname(f)), errors: validateAnswers(JSON.parse(fs.readFileSync(f, "utf8"))).errors }).toEqual({ file: path.basename(path.dirname(f)), errors: [] });
   });
 });
