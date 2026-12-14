@@ -319,6 +319,29 @@ describe("last-entry age (stale dated rows behind a fresh generatedAt)", () => {
     expect(evaluateFeed(flow, { generatedAt: hoursAgo(1), entries: [] }, NOW).status).toBe("stale-tail");
   });
 
+  describe("empty feed with an asOf date", () => {
+    const empty = (asOf) => ({ generatedAt: hoursAgo(1), asOf, entries: [] });
+
+    it("is healthy when the settled asOf date is within the limit", () => {
+      const r = evaluateFeed(flow, empty({ date: "2026-10-27", settled: true }), NOW);
+      expect(r.status).toBe("healthy");
+    });
+
+    it("is stale-tail when the settled asOf date is older than the limit", () => {
+      expect(evaluateFeed(flow, empty({ date: "2026-10-01", settled: true }), NOW).status).toBe("stale-tail");
+    });
+
+    it("is stale-tail when asOf is not settled", () => {
+      expect(evaluateFeed(flow, empty({ date: "2026-10-27", settled: false }), NOW).status).toBe("stale-tail");
+      expect(evaluateFeed(flow, empty({ date: "2026-10-27" }), NOW).status).toBe("stale-tail");
+    });
+
+    it("never lets a fresh asOf override a stale last dated row", () => {
+      const d = { ...doc("2025-10-27"), asOf: { date: "2026-10-27", settled: true } };
+      expect(evaluateFeed(flow, d, NOW).status).toBe("stale-tail");
+    });
+  });
+
   it("reports a missing file as missing", () => {
     expect(evaluateFeed(flow, null, NOW).status).toBe("missing");
   });
