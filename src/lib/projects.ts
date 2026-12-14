@@ -35,6 +35,8 @@ export type ProjectChain = {
   bridge?: "native" | "lock-mint" | "burn-mint";
   /** Pipeline: the supply-origin chain (bridged copies elsewhere are mirrors). */
   origin?: boolean;
+  /** Native staking marker (e.g. "cosmos": delegation moves balances to delegators; no staking contract). */
+  staking?: string;
   /** Pipeline: first block the base-token scan starts from (EVM only). */
   fromBlock?: number;
   /** Explorer root. Optional on Solana (defaults to Solscan). */

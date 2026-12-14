@@ -1,12 +1,9 @@
 {
   "schemaVersion": 1,
   "project": "kava",
-  "generatedAt": "2026-12-14T03:47:54.230Z",
-  "healthy": false,
-  "problems": [
-    "wallet-flows: missing",
-    "ledger: missing"
-  ],
+  "generatedAt": "2026-12-14T18:11:32.569Z",
+  "healthy": true,
+  "problems": [],
   "jobs": [
     {
       "id": "holders",
@@ -25,7 +22,7 @@
           "path": "public/data/kava/holders-summary.json",
           "maxAgeHours": 30,
           "ageHours": 0.1,
-          "generatedAt": "2026-12-14T03:43:53.067Z",
+          "generatedAt": "2026-12-14T18:07:00.089Z",
           "timestampSource": "field",
           "status": "fresh"
         },
@@ -33,7 +30,7 @@
           "path": "public/data/kava/holders-history.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-14T03:45:56.468Z",
+          "generatedAt": "2026-12-14T18:09:09.562Z",
           "timestampSource": "field",
           "status": "fresh"
         },
@@ -41,7 +38,7 @@
           "path": "public/data/kava/supply-reconciliation.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-14T03:47:20.465Z",
+          "generatedAt": "2026-12-14T18:10:37.986Z",
           "timestampSource": "field",
           "status": "fresh"
         },
@@ -49,7 +46,7 @@
           "path": "public/data/kava/cex-wallets.json",
           "maxAgeHours": 30,
           "ageHours": 0.1,
-          "generatedAt": "2026-12-14T03:44:27.371Z",
+          "generatedAt": "2026-12-14T18:07:36.213Z",
           "timestampSource": "field",
           "status": "fresh"
         }
@@ -76,7 +73,7 @@
           "path": "public/data/kava/exchange-flow-history.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-14T03:47:44.869Z",
+          "generatedAt": "2026-12-14T18:11:22.661Z",
           "timestampSource": "field",
           "status": "fresh"
         }
@@ -103,7 +100,7 @@
           "path": "public/data/kava/tier-outflows.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-14T03:47:45.044Z",
+          "generatedAt": "2026-12-14T18:11:22.841Z",
           "timestampSource": "field",
           "status": "fresh"
         }
@@ -211,15 +208,15 @@
       "alchemyOnly": false,
       "alchemyCuBudget": 0,
       "budgetMode": "enforce",
-      "health": "missing",
+      "health": "ok",
       "outputs": [
         {
           "path": "data/kava/forensics/wallet-flows.json",
           "maxAgeHours": 30,
-          "ageHours": null,
-          "generatedAt": null,
-          "timestampSource": null,
-          "status": "missing"
+          "ageHours": 13.2,
+          "generatedAt": "2026-12-14T04:57:24.521Z",
+          "timestampSource": "field",
+          "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
@@ -239,15 +236,15 @@
       "alchemyOnly": false,
       "alchemyCuBudget": 0,
       "budgetMode": "enforce",
-      "health": "missing",
+      "health": "ok",
       "outputs": [
         {
           "path": "data/kava/ledger/ledger.json",
           "maxAgeHours": 30,
-          "ageHours": null,
-          "generatedAt": null,
-          "timestampSource": null,
-          "status": "missing"
+          "ageHours": 14.2,
+          "generatedAt": "2026-12-14T04:01:42.000Z",
+          "timestampSource": "field",
+          "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
