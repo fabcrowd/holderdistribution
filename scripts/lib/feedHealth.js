@@ -179,7 +179,13 @@ export function lastEntryAgeDays(doc, now) {
   return utcDay(now) - utcDay(Math.max(...times));
 }
 
-/** One feed's status: placeholder | missing | no-timestamp | stale | stale-tail | healthy. */
+/**
+ * One feed's status: placeholder | missing | no-timestamp | stale | stale-tail | healthy.
+ * A feed with no dated rows (a new forward-only coin whose first scannable day
+ * has not settled) is legitimately empty, so its tail falls back to the settled
+ * `asOf.date`: the scan's own completeness signal. Feeds that have dated rows
+ * never use asOf, so a stale last row is still caught.
+ */
 export function evaluateFeed(feed, doc, now) {
   if (feed.placeholder) return { ...feed, status: "placeholder", ageMs: null };
   if (!doc) return { ...feed, status: "missing", ageMs: null };
@@ -188,7 +194,11 @@ export function evaluateFeed(feed, doc, now) {
   const ageMs = now - generatedAt;
   if (ageMs > feed.thresholdMs) return { ...feed, status: "stale", ageMs };
   if (feed.maxLastEntryAgeDays === undefined) return { ...feed, status: "healthy", ageMs };
-  const tailAgeDays = lastEntryAgeDays(doc, now);
+  let tailAgeDays = lastEntryAgeDays(doc, now);
+  if (tailAgeDays === null && doc.asOf?.settled === true) {
+    const asOfMs = Date.parse(`${doc.asOf.date}T00:00:00Z`);
+    if (Number.isFinite(asOfMs)) tailAgeDays = utcDay(now) - utcDay(asOfMs);
+  }
   const stale = tailAgeDays === null || tailAgeDays > feed.maxLastEntryAgeDays;
   return { ...feed, status: stale ? "stale-tail" : "healthy", ageMs, tailAgeDays };
 }
