@@ -101,6 +101,7 @@ jobs:
         run: |
           FILES=$(node scripts/workflow-paths.js files public/data/holders-history.json \
                   public/data/holders-ever-checkpoint.json \
+                  public/data/holders-ever-checkpoint.d \
                   data/holders-replay-solana.checkpoint.json)
           [ -n "$FILES" ] && git add $FILES
           if git diff --cached --quiet; then

@@ -104,6 +104,7 @@ import { readJsonOptional } from "./lib/readJsonOptional.js";
 import { readSnapshot } from "./lib/snapshotIo.js";
 import { readJsonAt, readSnapshotAtRev, versionsByDate } from "./lib/stateStore.js";
 import { extractHeldAddresses, advanceEverHeld } from "./lib/everHeldReplay.js";
+import { writeEverCheckpoint } from "./lib/everCheckpoint.js";
 import { selectPipelineProject, projectPaths, projectNonRetailPaths, projectClassificationPath } from "./lib/projects.js";
 
 // `--project <slug>` (or HD_PROJECT); defaults to TEL. Ported: the project's
@@ -581,15 +582,11 @@ const main = async () => {
   // Persist the corrected running set so the daily incremental script
   // continues from a correctly-classified baseline instead of the old,
   // CEX-polluted one it would otherwise keep adding to.
-  await fs.writeFile(
-    EVER_CHECKPOINT_PATH,
-    JSON.stringify({
-      generatedAt: latestEverDate ?? new Date().toISOString().slice(0, 10),
-      cumulativeHolders: everSeen.size,
-      addresses: Array.from(everSeen).sort(),
-    }),
-    "utf8",
-  );
+  await writeEverCheckpoint(EVER_CHECKPOINT_PATH, {
+    generatedAt: latestEverDate ?? new Date().toISOString().slice(0, 10),
+    cumulativeHolders: everSeen.size,
+    addresses: everSeen,
+  });
   console.log(`Wrote ${EVER_CHECKPOINT_PATH}`);
 };
 

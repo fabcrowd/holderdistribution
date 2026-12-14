@@ -17,6 +17,9 @@
 // B runs (two passes above 64 buckets); memory one bucket at a time (tableFormats.js header).
 import { loadRegistry, resolveProject } from "../projects.js";
 import { workflowPlan } from "../../workflow-paths.js";
+import fs from "node:fs";
+import path from "node:path";
+import { isEverShardedHeadText } from "../everCheckpoint.js";
 import { EVER_SET_FIELDS, everSetFormat } from "./tableFormats.js";
 
 export const ROWS_PER_BUCKET = 262_144;
@@ -33,9 +36,27 @@ export function specsFor({ dataDir, requiredFiles }) {
     .map((t) => ({ table: t.table, path: `${dataDir}/${t.file}`, fields: t.fields, rowsPerBucket: ROWS_PER_BUCKET, format: t.format }));
 }
 
+// A checkpoint in the sharded layout (everCheckpoint.js: a head JSON plus <name>.d/addresses-NNN.txt) is not one
+// table file the format can rebuild: its spec is retired, so the head and the shard files are packed as blobs and
+// restore can still write the single file of a night stored before the switch.
+const isShardedHead = (root, relPath) => {
+  let fd;
+  try {
+    fd = fs.openSync(path.resolve(root, relPath), "r");
+    const buf = Buffer.alloc(64);
+    return isEverShardedHeadText(buf.toString("utf8", 0, fs.readSync(fd, buf, 0, 64, 0)));
+  } catch (err) {
+    if (err.code === "ENOENT") return false;
+    throw err;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+  }
+};
+
 // slug: a registered coin (config/projects.json; an unknown slug throws, as every registry reader does).
 export function tableSpecsFor(slug, layout, root = process.cwd()) {
   if (!loadRegistry(root).some((p) => p.slug === slug)) throw new Error(`table specs: unknown project "${slug}" (config/projects.json)`);
   const project = resolveProject(slug, root);
-  return specsFor({ dataDir: layout.dataDir, requiredFiles: workflowPlan(project, root).HD_REQUIRED_FILES.split(/\s+/).filter(Boolean) });
+  const specs = specsFor({ dataDir: layout.dataDir, requiredFiles: workflowPlan(project, root).HD_REQUIRED_FILES.split(/\s+/).filter(Boolean) });
+  return specs.map((s) => (s.table === "everHeld" && isShardedHead(root, s.path) ? { ...s, retired: true } : s));
 }

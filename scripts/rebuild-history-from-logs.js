@@ -127,6 +127,7 @@ import { resolveStakeChangedTarget } from "./lib/stakerTarget.js";
 import { endOfDayLabel } from "./relabel-midnight-history.js";
 import { readSnapshot } from "./lib/snapshotIo.js";
 import { keepFirstLiveDate } from "./lib/firstLiveDate.js";
+import { writeEverCheckpoint } from "./lib/everCheckpoint.js";
 
 // `--project <slug>` (or HD_PROJECT); defaults to TEL. Ported: the project's
 // data dir, work dir (transfer caches), chain map, non-retail lists and
@@ -546,15 +547,11 @@ async function main() {
   );
   console.log(`Wrote ${HISTORY_PATH}`);
 
-  await fs.writeFile(
-    EVER_CHECKPOINT_PATH,
-    JSON.stringify({
-      generatedAt: entries[entries.length - 1]?.date ?? endDate,
-      cumulativeHolders: everCount,
-      addresses: [...firstSeen.keys()].sort(),
-    }),
-    "utf8",
-  );
+  await writeEverCheckpoint(EVER_CHECKPOINT_PATH, {
+    generatedAt: entries[entries.length - 1]?.date ?? endDate,
+    cumulativeHolders: everCount,
+    addresses: firstSeen.keys(),
+  });
   console.log(`Wrote ${EVER_CHECKPOINT_PATH}`);
 }
 
