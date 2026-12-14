@@ -1171,7 +1171,7 @@ const CexCustodyPanel = ({ items }: { items: SupplyReconciliationItem[] }) => {
   );
 };
 
-const DeveloperPanel = ({
+export const DeveloperPanel = ({
   items,
   developer,
   committed,
@@ -1199,7 +1199,7 @@ const DeveloperPanel = ({
               "supply.developer.description",
               "{ticker} held by the creators and affiliates of {name}, not in public hands. Sub-categories keep the original reconciliation categories; balances checked on-chain.",
             )}
-            {committed != null && escrowTotal > 0 ? (
+            {committed != null && committed > 0 && escrowTotal > 0 ? (
               <>
                 {" "}Of the escrow, {formatCompactAmount(committed)} is contractually committed back to{" "}
                 {entities.associationShort} treasury and excluded from circulating.

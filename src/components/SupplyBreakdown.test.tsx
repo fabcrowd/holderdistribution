@@ -8,6 +8,10 @@ const state = vi.hoisted(() => ({ project: {} as unknown }));
 vi.mock("@/hooks/useProject", () => ({
   useProject: () => ({ slug: "stub", project: state.project }),
 }));
+vi.mock("@/components/ForensicsGate", async (orig) => ({
+  ...(await orig<Record<string, unknown>>()),
+  useForensicsUnlock: () => ({ password: null, status: "locked", unlock: () => {} }),
+}));
 vi.mock("@/hooks/useProjectCopy", async () => {
   const pc = await import("@/lib/projectCopy");
   return {
@@ -25,7 +29,7 @@ vi.mock("@/hooks/useProjectCopy", async () => {
   };
 });
 
-const { ResidualPanel, itemExplorerHref } = await import("./SupplyBreakdown");
+const { ResidualPanel, DeveloperPanel, itemExplorerHref } = await import("./SupplyBreakdown");
 
 const evm = (key: string, name: string, explorer: string, origin = false) => ({ key, name, origin, explorer, tokens: [] });
 const stub = (over: Partial<ProjectConfig>): ProjectConfig =>
@@ -116,5 +120,24 @@ describe("itemExplorerHref", () => {
     expect(itemExplorerHref(project, { address: "0.0.1234567", category: "treasury" })).toBe(
       "https://hashscan.io/mainnet/account/0.0.1234567",
     );
+  });
+});
+
+describe("DeveloperPanel committed-escrow sentence", () => {
+  const escrow = [{ address: ADDR, category: "escrow", name: "Escrow", balance: 5e6, counted: false }] as never;
+  const developer = { subcategories: [{ category: "escrow", label: "Escrow" }] } as never;
+  const render = (committed: number | null) => {
+    state.project = stub({ chains: [ETH] as never });
+    const html = renderToStaticMarkup(<DeveloperPanel items={escrow} developer={developer} committed={committed} />);
+    return (new JSDOM(html).window.document.body.textContent ?? "").replace(/\s+/g, " ");
+  };
+
+  it("omits the sentence when nothing is committed", () => {
+    expect(render(0)).not.toContain("contractually committed");
+    expect(render(null)).not.toContain("contractually committed");
+  });
+
+  it("shows the sentence when an amount is committed", () => {
+    expect(render(2e6)).toContain("Of the escrow, 2.00M is contractually committed back to");
   });
 });
