@@ -1,12 +1,15 @@
 {
-  "$readme": "A complete, valid onboarding-answers/1 example with FICTIONAL addresses. Copy it to tasks/onboard-<slug>.answers.json (or generate a template with `npm run onboard -- --address <token>`), replace every value with what you verified, and run `npm run onboard -- --address <token> --answers <file> --write`. Fields starting with $ are ignored. Every decision needs evidence: a URL or one sentence.",
-  "version": "onboarding-answers/1",
+  "$readme": "A complete, valid onboarding-answers/2 example with FICTIONAL addresses. Copy it to tasks/onboard-<slug>.answers.json (or generate a template with `npm run onboard -- --address <token>`), replace every value with what you verified, and run `npm run onboard -- --address <token> --answers <file> --write`. Fields starting with $ are ignored. Every decision needs evidence: a URL or one sentence.",
+  "version": "onboarding-answers/2",
   "address": "0x00000000000000000000000000000000000f00d1",
   "chain": "ethereum",
   "slug": "example-token",
   "name": "Example Token",
   "ticker": "EXMP",
   "include": [],
+  "chainsEvidence": "https://docs.example.org/chains lists Ethereum as the only chain; CoinGecko lists the same single platform",
+  "$chainCoverage": [],
+  "notCovered": [],
   "historyStart": "2023-04-12",
   "staking": {
     "$decisions": "\"contracts\" = you found the mechanism and verified its address (list it). \"none\" = you searched the project docs and the explorer and NO staking, locking or vote-escrow mechanism exists. \"unresolved\" = a mechanism exists but you cannot verify its address: stop; --write refuses it until the owner supplies the address or a source.",

@@ -23,6 +23,22 @@ export function inferVm(address) {
 export const coingeckoPlatformFor = (chainKey) =>
   chainKey === "solana" ? SOLANA_CANDIDATE.coingecko : (CANDIDATE_CHAINS.find((c) => c.key === chainKey)?.coingecko ?? null);
 
+export const NATIVE_INCLUDE_REASON = "a mixed native + EVM snapshot cannot shard yet (snapshotShards and snapshotShardsHashed are single-chain only)";
+
+/**
+ * A native coin's copies on other chains cannot be scaffolded yet. Throws one Error naming each included copy and the
+ * notCovered row to write instead; does nothing for a contract token or an empty include.
+ * @param {{native: boolean, chain: string, include: string[], coverage?: Array<{chain: string|null, platform: string}>}} p
+ */
+export function assertIncludesScaffoldable({ native, chain, include, coverage = [] }) {
+  if (!native || !include.length) return;
+  const rows = include.map((key) => `{"platform": "${coverage.find((r) => r.chain === key)?.platform ?? key}", "reason": "${NATIVE_INCLUDE_REASON}"}`);
+  throw new Error(
+    `include ${include.join(", ")}: ${chain} is a native coin, and ${NATIVE_INCLUDE_REASON}. Scaffolding its copy on another chain is refused for now.\n` +
+      `  Remove ${include.join(", ")} from include and list the copy in notCovered so the report says it is left out:\n  notCovered: [${rows.join(", ")}]`,
+  );
+}
+
 /** A registry slug from a CoinGecko id or a display name: lower-case, [a-z0-9-], 32 chars max. */
 export function slugify(value) {
   const s = String(value ?? "")

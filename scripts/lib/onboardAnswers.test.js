@@ -213,7 +213,7 @@ describe("expansion into a scratch root", () => {
     expect(cfg.description).toMatch(/governance token/);
 
     const record = readJson(root, `config/projects/${slug}/onboarding.answers.json`);
-    expect(record).toMatchObject({ version: "onboarding-answers/1", slug, historyStart: "2023-04-12", largeHolders: [expect.objectContaining({ decision: "labelled" })] });
+    expect(record).toMatchObject({ version: "onboarding-answers/2", slug, historyStart: "2023-04-12", largeHolders: [expect.objectContaining({ decision: "labelled" })] });
     expect(resolveProject(slug, root).slug).toBe(slug);
   });
 

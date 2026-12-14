@@ -119,6 +119,85 @@ export async function coingeckoPlatforms({ platform, address, fetchImpl = fetch 
   }
 }
 
+const sameAddress = (a, b) => (/^0x/i.test(String(a)) ? String(a).toLowerCase() === String(b).toLowerCase() : a === b);
+
+/**
+ * One coverage row per platform CoinGecko lists for the coin (nothing is dropped silently):
+ *   { platform, chain|null, address, decimals|null, status, reason }
+ *   candidate             an adapter exists and the on-chain probe confirmed the symbol (decimalsMismatch is set when
+ *                         the copy's decimals differ from the origin's)
+ *   contract-other-symbol an adapter exists, code is there, the symbol is not the ticker
+ *   unsupported           no adapter for the platform (or an address no adapter can read)
+ *   unreachable           the probe failed, found no code, or was not run
+ * The origin's own platform entry is skipped (it is the origin, not a copy). `decimals` is the on-chain value when
+ * probed, else CoinGecko's detail_platforms decimal_place.
+ *
+ * @param {object} p
+ * @param {Record<string, string>} p.platforms CoinGecko `platforms`
+ * @param {Record<string, {decimal_place?: number|null}>} [p.detailPlatforms] CoinGecko `detail_platforms`
+ * @param {Array<object>} [p.results] the per-chain probe rows of detectTokenChains
+ * @param {Array<{key: string, addresses: string[]}>} [p.configured] chains already in the config, with their token addresses
+ * @param {number|null} [p.originDecimals]
+ */
+export function chainCoverage({ platforms, detailPlatforms = {}, results = [], configured = [], originDecimals = null, candidates = CANDIDATE_CHAINS }) {
+  const adapters = new Map([...candidates, SOLANA_CANDIDATE].map((c) => [c.coingecko, c]));
+  const rows = [];
+  for (const [platform, raw] of Object.entries(platforms ?? {})) {
+    const address = typeof raw === "string" ? raw.trim() : "";
+    // CoinGecko keys a native coin's own home chain as "" with an empty address: it is the coin itself, not a copy.
+    if (!platform || !address) continue;
+    const cgDecimals = Number.isInteger(detailPlatforms?.[platform]?.decimal_place) ? detailPlatforms[platform].decimal_place : null;
+    const adapter = adapters.get(platform);
+    const row = { platform, chain: adapter?.key ?? null, address, decimals: cgDecimals };
+    if (!adapter) {
+      const why = address.startsWith("ibc/") ? "no Cosmos IBC preset" : "no adapter for this platform";
+      rows.push({ ...row, status: "unsupported", reason: `${platform}: ${why}` });
+      continue;
+    }
+    const own = configured.find((c) => c.key === adapter.key);
+    if (own?.addresses.some((a) => sameAddress(a, address))) continue;
+    const solana = adapter === SOLANA_CANDIDATE;
+    if (!(solana ? isSolanaAddress(address) : ADDRESS_RE.test(address))) {
+      rows.push({ ...row, status: "unsupported", reason: `${platform}: ${address} is not a valid ${solana ? "Solana" : "EVM"} address` });
+      continue;
+    }
+    if (own) {
+      rows.push({ ...row, status: "unsupported", reason: `${platform}: a second address on the origin chain ${adapter.key}; an older generation or another token, check the project's docs` });
+      continue;
+    }
+    const probed = results.find((r) => r.chain === adapter.key);
+    if (probed?.status === "candidate" || probed?.status === "contract-other-symbol") {
+      const decimals = Number.isInteger(probed.decimals) ? probed.decimals : cgDecimals;
+      const out = { ...row, decimals, status: probed.status, ...(probed.symbol ? { symbol: probed.symbol } : {}) };
+      if (probed.address && !sameAddress(probed.address, address)) {
+        rows.push({ ...out, status: "contract-other-symbol", reason: `CoinGecko lists ${address}; discovery found a different contract at ${probed.address}, so the listed address was not confirmed` });
+      } else if (probed.status === "candidate") {
+        const mismatch = Number.isInteger(decimals) && Number.isInteger(originDecimals) && decimals !== originDecimals;
+        rows.push({ ...out, ...(mismatch ? { decimalsMismatch: true } : {}), reason: `symbol ${probed.symbol ?? "(none)"} confirmed on-chain${mismatch ? `; DECIMALS MISMATCH: ${decimals} here vs ${originDecimals} on the origin` : ""}` });
+      } else {
+        rows.push({ ...out, reason: `a contract is there but its symbol is "${probed.symbol ?? ""}", not the ticker` });
+      }
+      continue;
+    }
+    const why =
+      probed?.status === "rpc-error" ? `public RPC failed${probed.error ? ` (${probed.error})` : ""}`
+        : probed?.status === "listed-unverified" ? "listed by CoinGecko but not confirmed on-chain (no probe for this chain); check the mint on the explorer"
+          : probed?.status === "not-found" ? "no contract with the ticker's symbol at the listed address (CoinGecko lists it; check the explorer)"
+            : "not probed";
+    rows.push({ ...row, status: "unreachable", reason: `${platform}: ${why}` });
+  }
+  return rows;
+}
+
+/** Human-readable lines for the onboarding CLI. */
+export function formatCoverage(rows) {
+  if (!rows.length) return ["  chain coverage: CoinGecko lists no other platform for this coin"];
+  return [
+    "  chain coverage (every platform CoinGecko lists):",
+    ...rows.map((r) => `    ${r.platform} -> ${r.chain ?? "no adapter"}  ${r.status}  decimals ${r.decimals ?? "?"}  ${r.address}  ${r.reason}`),
+  ];
+}
+
 /**
  * Builds the discovery report for a project.
  *
@@ -130,8 +209,11 @@ export async function coingeckoPlatforms({ platform, address, fetchImpl = fetch 
  * @param {Function} [p.fetchImpl]
  * @param {(mint: string) => Promise<{status: string, symbol?: string|null, decimals?: number, program?: string, error?: string}>} [p.solanaProbe]
  *   confirms a Solana mint (default: none -> "listed-unverified")
+ * @param {{platforms: object, detailPlatforms?: object}|null} [p.listing] the coin's CoinGecko `platforms` and
+ *   `detail_platforms`, already fetched (a native coin has no contract to look it up by); used instead of the contract lookup
+ * @param {number|null} [p.originDecimals] the origin's decimals, to flag a copy whose decimals differ
  */
-export async function detectTokenChains({ config, call, urlsFor, useCoingecko = false, fetchImpl = fetch, candidates = CANDIDATE_CHAINS, solanaProbe = null }) {
+export async function detectTokenChains({ config, call, urlsFor, useCoingecko = false, fetchImpl = fetch, candidates = CANDIDATE_CHAINS, solanaProbe = null, listing = null, originDecimals = null }) {
   const configured = new Map((config.chains ?? []).map((c) => [c.key, c]));
   const isSolanaChain = (c) => c?.vm === "solana" || (c?.vm === undefined && c?.key === "solana");
   const canonicalOf = (c) => (c.tokens ?? []).find((t) => t.status === "canonical") ?? (c.tokens ?? []).at(-1);
@@ -144,7 +226,12 @@ export async function detectTokenChains({ config, call, urlsFor, useCoingecko = 
 
   let listed = {};
   let listedSolana = null;
-  if (useCoingecko && origin && originChain) {
+  let platformsAll = {};
+  if (listing?.platforms) {
+    platformsAll = listing.platforms;
+    listed = platformsToChains(platformsAll, candidates);
+    listedSolana = solanaPlatformAddress(platformsAll);
+  } else if (useCoingecko && origin && originChain) {
     const platform = isSolanaChain(originChain)
       ? SOLANA_CANDIDATE.coingecko
       : candidates.find((c) => c.key === originChain.key)?.coingecko;
@@ -152,6 +239,7 @@ export async function detectTokenChains({ config, call, urlsFor, useCoingecko = 
     const originTokens = [origin, ...(originChain.tokens ?? []).filter((t) => t !== origin)];
     for (const t of platform ? originTokens : []) {
       const platforms = await coingeckoPlatforms({ platform, address: t.address, fetchImpl });
+      platformsAll = platforms;
       listed = platformsToChains(platforms, candidates);
       listedSolana = solanaPlatformAddress(platforms);
       if (Object.keys(listed).length || listedSolana) break;
@@ -226,8 +314,16 @@ export async function detectTokenChains({ config, call, urlsFor, useCoingecko = 
   return {
     ticker,
     checkedAt: new Date().toISOString(),
-    methods: useCoingecko ? ["same-address-rpc", "coingecko-platforms"] : ["same-address-rpc"],
+    methods: useCoingecko || listing ? ["same-address-rpc", "coingecko-platforms"] : ["same-address-rpc"],
     candidates: results.filter((r) => r.status === "candidate"),
     chains: results,
+    coverage: chainCoverage({
+      platforms: platformsAll,
+      detailPlatforms: listing?.detailPlatforms ?? {},
+      results,
+      configured: (config.chains ?? []).map((c) => ({ key: c.key, addresses: (c.tokens ?? []).map((t) => t.address).filter(Boolean) })),
+      originDecimals,
+      candidates,
+    }),
   };
 }

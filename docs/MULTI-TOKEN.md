@@ -426,6 +426,24 @@ node scripts/detect-token-chains.js --address 0x… --chain ethereum --ticker AB
   map. This finds bridged copies at different addresses. Each listed address is
   then confirmed on-chain with the same probe. If CoinGecko rate-limits or does
   not list the token, the report still uses the RPC results.
+- **Chain coverage (every coin, contract or native):** onboarding reads
+  CoinGecko `/coins/<id>` `platforms` and `detail_platforms` (decimals) once and
+  prints one row per listed platform, `{platform, chain|null, address, decimals,
+  status, reason}`, in `discovery.coverage` and as `$chainCoverage` in the answers
+  template. Status is `candidate` (adapter exists, on-chain probe confirmed the symbol;
+  `decimalsMismatch` when the decimals differ from the origin's), `contract-other-symbol`,
+  `unsupported` (no adapter, e.g. an `ibc/` denom has no Cosmos IBC preset) or
+  `unreachable` (probe failed, no code, or Solana mint not probed). A native coin has no contract
+  to seed the same-address probe, so it uses CoinGecko's listing alone (Kava's BSC copy is a
+  `candidate`). Nothing CoinGecko lists is dropped. The origin's own platform entry is skipped.
+- **Project's own list:** CoinGecko is one source. The answers file's `chainsEvidence`
+  names where the project's site or docs list its chains; a chain it names that CoinGecko
+  lacks goes in `notCovered`. `notCovered: [{platform, reason}]` must name every
+  `unsupported`/`unreachable` row (and, for a native origin, every candidate copy), and
+  the onboarding report lists them as left out (`--report` writes them as `notCovered`).
+- **Native origin + EVM copy:** `include` is refused at scaffold time (a mixed
+  native + EVM snapshot cannot shard: `snapshotShards` and `snapshotShardsHashed` are
+  single-chain only). The copy is recorded in `notCovered`.
 - **Statuses:** each chain is marked `configured`, `candidate` (code plus a
   matching symbol), `contract-other-symbol` (code exists but is a different
   token, so do not add it), `not-found` or `rpc-error`.
@@ -827,7 +845,7 @@ This section is the summary and the reference for what each command does.
    chain discovery. It writes a pre-filled answers template to `tasks/onboard-<slug>.answers.json`
    (or `--answers-out`) and nothing tracked. Pass `PUBLIC_RPC_URLS_<CHAIN>=<url>` when the
    default public nodes are unreachable.
-2. **Answers file** (`onboarding-answers/1`, schema and validation in `scripts/lib/onboardAnswers.js`,
+2. **Answers file** (`onboarding-answers/2`; /1 files written before chain coverage still validate without `chainsEvidence` and `notCovered`, which only a new scaffold requires, schema and validation in `scripts/lib/onboardAnswers.js`,
    complete example `config/onboarding.answers.example.json`): the only place judgement goes.
    It holds the token address and chain, `include` chains, `historyStart` (a date or
    `"forward-only"`), staking contracts, `none` (docs and explorer searched, no mechanism) or
