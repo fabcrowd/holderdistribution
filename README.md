@@ -4,7 +4,7 @@ On-chain holder analytics for multiple tokens — holder distribution and tiers,
 breakdown, exchange flows, staking and historical growth — published at
 [holderdistribution.com](https://holderdistribution.com) under the **Holder Distribution** brand.
 Registered projects (see `config/projects.json`): **TEL** (Telcoin; Ethereum, Polygon, Base),
-**ZBCN** (Zebec Network; Solana), **ONDO** (Ondo; Ethereum), **HBAR** (Hedera; native coin; listed since 2026-11-15) and **KAVA** (Kava; native Cosmos coin; onboarding since 2026-12-14, forward-only). The site is the product; each
+**ZBCN** (Zebec Network; Solana), **ONDO** (Ondo; Ethereum), **HBAR** (Hedera; native coin; listed since 2026-11-15), **KAVA** (Kava; native Cosmos coin; forward-only; listed since 2026-12-14) and **VVS** (VVS Finance; Cronos; onboarding since 2026-12-14, forward-only). The site is the product; each
 project is a page at `/<slug>`, and none is special in the app.
 ZBCN history starts at 2026-10-25; there is no backfill yet.
 
@@ -71,7 +71,7 @@ public/tokens/                     token images (per-token marks)
 **Config and data**
 ```
 config/projects.json               token registry (source of truth)
-config/projects/<slug>.json        per-token config (tel.json, zebec-network.json, ondo.json, hedera.json, kava.json)
+config/projects/<slug>.json        per-token config (tel.json, zebec-network.json, ondo.json, hedera.json, kava.json, vvs-finance.json)
 config/*.json                      shared classification: cex-wallets, dex-contracts, exclusions, chains, holder-tiers; explorer-profiles (site explorer link rules per chain family)
 public/data/                       generated feeds served to the browser: TEL at the root, others in public/data/<slug>/
 data/                              pipeline caches and checkpoints (not served); data/forensics/ = gated wallet flows
@@ -382,6 +382,7 @@ that already cost a run or a PR.
   through `live-data.mjs` without a deploy.
 
 ## Recent work
+- **2026-12-14: VVS Finance (VVS, Cronos) registered again (#260, scaffold).** Same judgement as #244, which was reverted in #246 because its first full Cronos holder scan (about 18 hours on free archive RPCs) kept `verify` red. Answers moved to `onboarding-answers/2`: chain coverage finds VVS's secondary Ethereum contract (`0x839e…0dde3`, named in the VVS docs) and leaves it out as `notCovered` until its bridge type is confirmed. Forward-only; xVVS, Craftsman and VVSBoost as custody-only staking; 9 project wallets (treasury, team, reward vault); 8 DEX pools; no known exchange wallets on Cronos; 2 holders above 1% marked `unknown`. Exclusions are now written from the answers. The job limit is 270 minutes with a 180-minute holders scan: the scan resumes from its cached partial checkpoint, so the first snapshot takes several dispatches.
 - **2026-12-14: an empty feed's tail is read from its settled `asOf` (#259).** KAVA's onboarding stopped at go-live because `exchange-flow-history.json` was `stale-tail` with no rows. The feed is legitimately empty: KAVA is forward-only from its first snapshot (2026-12-14), and the scan is current through the settled day 2026-12-13. `evaluateFeed` in `scripts/lib/feedHealth.js` now falls back to the settled `asOf.date` only when a feed has no dated rows; a feed with rows is judged exactly as before, so a stale last row is still caught. No feed was padded. Live coins' verdicts are unchanged (checked with `check-go-live --all` before and after).
 - **2026-12-14: answers labels name the supply rows; every holdings category has a chart slice (#258).** Found by KAVA's visual check. Treasury and DEX wallets showed placeholder names (`treasury-84xjqy60`), 5.35M KAVA in module escrow appeared on no slice (the chart summed to 99.5%), and the Kava Swap module showed as escrow even though the answers call it `dex`. `applyAnswers` now writes each answers wallet and pool label into exclusions (replacing only auto placeholders, never a hand-written name). It adds a developer-holdings subcategory for every category the coin's exclusions hold (escrow on a Cosmos chain: "Escrow (funds held by chain modules)"). An address the answers classify explicitly keeps that class over a chain-module default. Only coins with an answers file go through this path, so TEL, ONDO, ZBCN and HBAR are unchanged (pinned by a test).
 - **2026-12-14: every funded Cosmos module account is classified; KAVA large holders (#257).** KAVA's onboarding stopped at large-holders. The biggest flagged wallet was Kava's `community` module (46.6M KAVA, the community pool, which Kava moved out of `distribution`). The Kava preset now classifies `community` as treasury and `savings` as escrow. A new scaffold guard (`scripts/lib/cosmos/moduleGuard.js`, adapter hook `nativeGuard`) reads the chain's module accounts and refuses `--write` while any module holding the coin is unclassified, so the next Cosmos coin cannot repeat this. KAVA's answers gain 9 `unknown` large holders, each traced on the public LCD: plain accounts with no Mintscan tag, several funded from the Kava EVM side, one a delegator to Kraken02.
