@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "zebec-network",
-  "generatedAt": "2026-12-13T15:20:25.046Z",
+  "generatedAt": "2026-12-14T16:36:27.972Z",
   "healthy": true,
   "problems": [],
   "jobs": [
@@ -22,38 +22,38 @@
         {
           "path": "public/data/zebec-network/holders-summary.json",
           "maxAgeHours": 30,
-          "ageHours": 0.6,
-          "generatedAt": "2026-12-13T14:42:23.982Z",
+          "ageHours": 0.7,
+          "generatedAt": "2026-12-14T15:55:48.541Z",
           "timestampSource": "field",
           "status": "fresh"
         },
         {
           "path": "public/data/zebec-network/holders-history.json",
           "maxAgeHours": 30,
-          "ageHours": 0.6,
-          "generatedAt": "2026-12-13T14:42:39.983Z",
+          "ageHours": 0.7,
+          "generatedAt": "2026-12-14T15:56:00.379Z",
           "timestampSource": "field",
           "status": "fresh"
         },
         {
           "path": "public/data/zebec-network/supply-reconciliation.json",
           "maxAgeHours": 30,
-          "ageHours": 0.6,
-          "generatedAt": "2026-12-13T14:42:48.389Z",
+          "ageHours": 0.7,
+          "generatedAt": "2026-12-14T15:56:07.418Z",
           "timestampSource": "field",
           "status": "fresh"
         },
         {
           "path": "public/data/zebec-network/cex-wallets.json",
           "maxAgeHours": 30,
-          "ageHours": 0.6,
-          "generatedAt": "2026-12-13T14:42:25.851Z",
+          "ageHours": 0.7,
+          "generatedAt": "2026-12-14T15:55:49.971Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -75,13 +75,13 @@
           "path": "public/data/zebec-network/exchange-flow-history.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-13T15:20:23.569Z",
+          "generatedAt": "2026-12-14T16:36:26.869Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -103,13 +103,13 @@
           "path": "public/data/zebec-network/tier-outflows.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-13T15:20:24.288Z",
+          "generatedAt": "2026-12-14T16:36:27.419Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -128,7 +128,7 @@
       "health": "ok",
       "outputs": [],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -136,7 +136,21 @@
       "id": "hedera-flows",
       "workflow": "refresh-holders.yml",
       "status": "n/a",
-      "reason": "lacks hedera",
+      "reason": "lacks mirrorFlowScan",
+      "providers": [
+        "public"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 0,
+      "budgetMode": "enforce",
+      "health": "n/a",
+      "outputs": []
+    },
+    {
+      "id": "cosmos-flows",
+      "workflow": "refresh-holders.yml",
+      "status": "n/a",
+      "reason": "lacks eventFlowScan",
       "providers": [
         "public"
       ],
@@ -177,14 +191,14 @@
         {
           "path": "public/data/zebec-network/solana-staking.json",
           "maxAgeHours": 30,
-          "ageHours": 0.6,
-          "generatedAt": "2026-12-13T14:42:18.068Z",
+          "ageHours": 0.7,
+          "generatedAt": "2026-12-14T15:55:43.194Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -218,14 +232,14 @@
         {
           "path": "data/zebec-network/forensics/wallet-flows.json",
           "maxAgeHours": 30,
-          "ageHours": 9.7,
-          "generatedAt": "2026-12-13T05:36:39.424Z",
+          "ageHours": 11.7,
+          "generatedAt": "2026-12-14T04:54:09.734Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -247,14 +261,14 @@
         {
           "path": "data/zebec-network/ledger/ledger.json",
           "maxAgeHours": 30,
-          "ageHours": 21.3,
-          "generatedAt": "2026-12-12T18:03:05.000Z",
+          "ageHours": 23.8,
+          "generatedAt": "2026-12-13T16:47:58.000Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     },
@@ -287,7 +301,7 @@
       "health": "ok",
       "outputs": [],
       "alchemyCuLatest": {
-        "day": "2026-12-13",
+        "day": "2026-12-14",
         "cu": 0
       }
     }
