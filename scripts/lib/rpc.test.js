@@ -90,6 +90,24 @@ describe("getLogs range-limit handling", () => {
     expect(calls.every((c) => c <= 500)).toBe(true);
   });
 
+  it("still remembers the span when a result-size message also names a block range (Alchemy wording)", async () => {
+    const calls = [];
+    globalThis.fetch = vi.fn(async (_url, init) => {
+      const { params } = JSON.parse(init.body);
+      const from = Number.parseInt(params[0].fromBlock, 16);
+      const to = Number.parseInt(params[0].toBlock, 16);
+      calls.push(to - from + 1);
+      if (to - from + 1 > 500) {
+        return jsonResponse({ jsonrpc: "2.0", id: 1, error: { code: -32602, message: "Log response size exceeded. You can make eth_getLogs requests with up to a 2K block range and no limit on the response size" } });
+      }
+      return jsonResponse({ jsonrpc: "2.0", id: 1, result: [{}] });
+    });
+    await getLogs("https://rpc.example/alchemy-like", { fromBlock: hex(0), toBlock: hex(1999), address: "0xabc", topics: [] });
+    calls.length = 0;
+    await getLogs("https://rpc.example/alchemy-like", { fromBlock: hex(5000), toBlock: hex(6999), address: "0xabc", topics: [] });
+    expect(calls.every((c) => c <= 500)).toBe(true);
+  });
+
   it("still honours an explicit 'up to N block range' limit", async () => {
     globalThis.fetch = vi.fn(async (_url, init) => {
       const { params } = JSON.parse(init.body);

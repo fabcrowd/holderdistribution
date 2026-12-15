@@ -699,7 +699,9 @@ export async function getLogs(rpcUrl, filter) {
     }
     if (RANGE_LIMIT_PATTERN.test(err.message) && Number.isFinite(from) && Number.isFinite(to) && to > from) {
       const span = Math.floor((to - from + 1) / 2);
-      if (!RESULT_COUNT_PATTERN.test(err.message)) learnedSpanByUrl.set(rpcUrl, Math.min(span, learnedSpanByUrl.get(rpcUrl) ?? span));
+      // A message that also names a block-span cap (Alchemy: "Log response size exceeded ... up to a 2K block range") is still learned.
+      const densityOnly = RESULT_COUNT_PATTERN.test(err.message) && !SPAN_LIMIT_PATTERN.test(err.message);
+      if (!densityOnly) learnedSpanByUrl.set(rpcUrl, Math.min(span, learnedSpanByUrl.get(rpcUrl) ?? span));
       console.warn(`  eth_getLogs rejected ${to - from + 1}-block range (${String(err.message).slice(0, 80)}) — bisecting to ${span}.`);
       return getLogsInSpans(rpcUrl, filter, from, to, span);
     }
