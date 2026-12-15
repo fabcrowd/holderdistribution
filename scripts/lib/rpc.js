@@ -647,8 +647,12 @@ const FREE_TIER_RANGE_PATTERN = /up to an?\s+(\d+)\s+block range/i;
 // readable limit (unlike FREE_TIER_RANGE_PATTERN): Tenderly "Block range too
 // large for public access", nodies "maximum allowed is 50 blocks", drpc
 // "ranges over 10000 blocks", "query returned more than 10000 results", etc.
-const RANGE_LIMIT_PATTERN =
-  /block range|blocks distance|range (is )?too (large|wide|big)|ranges? over|limited to|maximum allowed|too many (blocks|results)|more than \d+ results|query (returned|exceeded)|response size/i;
+const SPAN_LIMIT_PATTERN =
+  /block range|blocks distance|range (is )?too (large|wide|big)|ranges? over|limited to|maximum allowed|too many blocks|query exceeded/i;
+// Result-count wording describes how dense one range is, not a cap of the endpoint: bisect that
+// range, but never remember the halved span (a sparse range may fit the full chunk).
+const RESULT_COUNT_PATTERN = /more than \d+ results|too many results|response size/i;
+const RANGE_LIMIT_PATTERN = new RegExp(`${SPAN_LIMIT_PATTERN.source}|${RESULT_COUNT_PATTERN.source}|query returned`, "i");
 
 // Widest span each URL has been seen to accept, learned from bisection, so one
 // rejection per URL per process is paid once instead of on every chunk.
@@ -695,7 +699,7 @@ export async function getLogs(rpcUrl, filter) {
     }
     if (RANGE_LIMIT_PATTERN.test(err.message) && Number.isFinite(from) && Number.isFinite(to) && to > from) {
       const span = Math.floor((to - from + 1) / 2);
-      learnedSpanByUrl.set(rpcUrl, Math.min(span, learnedSpanByUrl.get(rpcUrl) ?? span));
+      if (!RESULT_COUNT_PATTERN.test(err.message)) learnedSpanByUrl.set(rpcUrl, Math.min(span, learnedSpanByUrl.get(rpcUrl) ?? span));
       console.warn(`  eth_getLogs rejected ${to - from + 1}-block range (${String(err.message).slice(0, 80)}) — bisecting to ${span}.`);
       return getLogsInSpans(rpcUrl, filter, from, to, span);
     }
@@ -730,9 +734,6 @@ export class RangeFloorError extends Error {
 
 // "Try with this block range [0x16C2C44, 0x16C2C6A]" (Tenderly, mevblocker).
 const SUGGESTED_RANGE = /\[\s*(0x[0-9a-f]+)\s*,\s*(0x[0-9a-f]+)\s*\]/i;
-// Result-count rejections depend on log DENSITY in that range, not on a fixed
-// per-endpoint span limit, so they must not shrink the span for the rest of the run.
-const RESULT_COUNT_PATTERN = /more than \d+ results|too many results|response size/i;
 // A hard block-range cap that states its number (measured 2026-11-04 with
 // scripts/probe-log-ranges.js): Tenderly base "maximum 1000 blocks without an
 // access key", publicnode "exceed maximum block range: 10000", Pocket "(max 10001
