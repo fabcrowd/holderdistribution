@@ -262,7 +262,38 @@ function runsOf(workflow) {
   return JSON.parse(gh(["run", "list", "--workflow", workflow, "--limit", "10", "--json", "databaseId,status,conclusion,createdAt,event"]));
 }
 
-async function dispatchAndWait(workflow, inputs, logger) {
+/**
+ * Watch a run until it finishes or the deadline passes. The timeout kills only the `gh run watch` process; the run itself is left alone.
+ * Any other failure (the --exit-status code of a failed run) counts as finished: the conclusion is read from the run afterwards.
+ */
+export function watchRunBounded(id, deadline, exec = execFileSync) {
+  const options = { stdio: ["ignore", "ignore", "pipe"] };
+  if (Number.isFinite(deadline)) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) return { timedOut: true };
+    options.timeout = remaining;
+  }
+  try {
+    exec("gh", ["run", "watch", String(id), "--interval", "60", "--exit-status"], options);
+  } catch (err) {
+    if (err?.code === "ETIMEDOUT") return { timedOut: true };
+    // Exit status is read from the run below.
+  }
+  return { timedOut: false };
+}
+
+/** The time budget is used up: hand the onboarding to the next round (with --redispatch) or print what to run. Returns the exit code. */
+export function handOffOnBudget({ args, slug, step, logger, ghFn = gh, maxRounds = MAX_ROUNDS }) {
+  if (args.redispatch && args.round < maxRounds) {
+    ghFn(["workflow", "run", "onboard-project.yml", "--ref", "main", "-f", `project=${slug}`, "-f", `round=${args.round + 1}`]);
+    logger.log(`\nTime budget used; dispatched round ${args.round + 1}.`);
+    return 0;
+  }
+  logger.log(`\n${timeBudgetMessage(step, slug)}`);
+  return 0;
+}
+
+async function dispatchAndWait(workflow, inputs, logger, deadline = Infinity) {
   const { active, stale } = pickActiveRun(runsOf(workflow), Date.now());
   for (const run of stale) {
     logger.log(`  ${workflow}: run ${run.databaseId} has been ${run.status} since ${run.createdAt}; ignoring it (older than 24h). Cancel it with: gh run cancel ${run.databaseId}`);
@@ -280,10 +311,9 @@ async function dispatchAndWait(workflow, inputs, logger) {
     if (!id) throw new Error(noRunAppearedMessage(workflow, inputs.project));
     logger.log(`  ${workflow}: dispatched run ${id} (${Object.entries(inputs).map(([k, v]) => `${k}=${v}`).join(" ")})`);
   }
-  try {
-    execFileSync("gh", ["run", "watch", String(id), "--interval", "60", "--exit-status"], { stdio: ["ignore", "ignore", "pipe"] });
-  } catch {
-    // Exit status is read from the run below.
+  if (watchRunBounded(id, deadline).timedOut) {
+    logger.log(`  ${workflow}: run ${id} is still running and the time budget is used; leaving it running for the next round`);
+    return { id, timedOut: true };
   }
   const { conclusion, url } = JSON.parse(gh(["run", "view", String(id), "--json", "conclusion,url"]));
   return { id, conclusion, url };
@@ -365,6 +395,7 @@ export async function main(argv = process.argv.slice(2), { logger = console, cwd
   const args = parseArgs(argv);
   const slug = args.project;
   const started = Date.now();
+  const deadline = started + args.budgetMin * 60_000;
   const runs = {};
   logger.log(`Onboarding ${slug} (round ${args.round}${args.dryRun ? ", dry run" : ""}${args.local ? ", local working tree" : ""})`);
 
@@ -386,13 +417,7 @@ export async function main(argv = process.argv.slice(2), { logger = console, cwd
         return 0;
       }
       if ((Date.now() - started) / 60_000 > args.budgetMin) {
-        if (args.redispatch && args.round < MAX_ROUNDS) {
-          gh(["workflow", "run", "onboard-project.yml", "--ref", "main", "-f", `project=${slug}`, "-f", `round=${args.round + 1}`]);
-          logger.log(`\nTime budget used; dispatched round ${args.round + 1}.`);
-          return 0;
-        }
-        logger.log(`\n${timeBudgetMessage(step, slug)}`);
-        return 0;
+        return handOffOnBudget({ args, slug, step, logger });
       }
       runs[step.id] = (runs[step.id] ?? 0) + 1;
       if (runs[step.id] > MAX_RUNS_PER_STEP) {
@@ -415,7 +440,8 @@ export async function main(argv = process.argv.slice(2), { logger = console, cwd
       }
 
       for (const a of [step.action, ...(step.action.more ?? [])]) {
-        const result = await dispatchAndWait(a.workflow, a.inputs, logger);
+        const result = await dispatchAndWait(a.workflow, a.inputs, logger, deadline);
+        if (result.timedOut) return handOffOnBudget({ args, slug, step, logger });
         if (result.conclusion === "cancelled") {
           logger.log(`  ${a.workflow}: run ${result.id} was cancelled (another run took the shared queue slot); retrying`);
           continue;
