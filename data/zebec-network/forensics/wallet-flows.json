@@ -1,9 +1,9 @@
 {
  "version": 1,
- "generated": "2026-12-15T11:16:18.709Z",
+ "generated": "2026-12-16T07:02:21.539Z",
  "generator": "scripts/generate-wallet-flows-solana.js",
  "project": "zebec-network",
- "priceUsd": 0.00127743,
+ "priceUsd": 0.00154546,
  "priceSource": "CoinGecko simple/price (zebec-network)",
  "chains": [
   "solana"
@@ -17,14 +17,14 @@
  ],
  "distribution": {
   "totalSupply": 100000000000,
-  "counted": 99998745722,
+  "counted": 99998745720,
   "classes": [
    {
     "key": "treasury",
     "label": "Treasury",
     "group": "telcoin",
-    "tel": 12701774852,
-    "share": 0.12701934169734863
+    "tel": 12671774852,
+    "share": 0.12671933793663656
    },
    {
     "key": "association",
@@ -37,8 +37,8 @@
     "key": "holdings",
     "label": "Team & holdings",
     "group": "telcoin",
-    "tel": 405093319,
-    "share": 0.004050983999311674
+    "tel": 318299119,
+    "share": 0.0031830311092221008
    },
    {
     "key": "escrow",
@@ -51,22 +51,22 @@
     "key": "staking",
     "label": "Staking",
     "group": "locked",
-    "tel": 14190255,
-    "share": 0.0001419043308703701
+    "tel": 30347895,
+    "share": 0.0003034827521750024
    },
    {
     "key": "cex",
     "label": "Centralised exchanges",
     "group": "market",
-    "tel": 44083369937,
-    "share": 0.44083922872021447
+    "tel": 44123411725,
+    "share": 0.4412396516307488
    },
    {
     "key": "dex",
     "label": "DEX pools",
     "group": "market",
-    "tel": 110731859,
-    "share": 0.0011073324770307837
+    "tel": 90681733,
+    "share": 0.0009068287061429063
    },
    {
     "key": "bots",
@@ -86,8 +86,8 @@
     "key": "retail",
     "label": "Retail & unlabelled holders",
     "group": "retail",
-    "tel": 42683585500,
-    "share": 0.4268412087752241
+    "tel": 42764230397,
+    "share": 0.42764766786507463
    }
   ],
   "movedFromRetail": [],
@@ -111,7 +111,7 @@
   },
   "90d": {
    "total": 1438999,
-   "usd": 1838,
+   "usd": 2224,
    "byVenue": {
     "DEX": 1438999
    }
@@ -146,7 +146,7 @@
     "30d": 0,
     "90d": 1438999
    },
-   "sellVenueUsd90d": 1838,
+   "sellVenueUsd90d": 2224,
    "sampleTxs": [
     "https://solscan.io/tx/f2Fhii1xNZjzpaMWQZWRF9WVLgzGb8CNwk1ePyxbMVXYiiPZLcxv8ZLoiogr2ESvm9oR1Px2nMux9UCc1gitDkm",
     "https://solscan.io/tx/f2Fhii1xNZjzpaMWQZWRF9WVLgzGb8CNwk1ePyxbMVXYiiPZLcxv8ZLoiogr2ESvm9oR1Px2nMux9UCc1gitDkm",
@@ -169,7 +169,7 @@
    "balanceDetail": {
     "solana": 7000217587
    },
-   "balanceUsd": 8942288,
+   "balanceUsd": 10818556,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -202,7 +202,7 @@
    "balanceDetail": {
     "solana": 5500000100
    },
-   "balanceUsd": 7025865,
+   "balanceUsd": 8500030,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -229,16 +229,24 @@
    "chains": [
     "solana"
    ],
-   "balance": 399920762,
+   "balance": 299919762,
    "balanceDetail": {
-    "solana": 399920762
+    "solana": 299919762
    },
-   "balanceUsd": 510871,
+   "balanceUsd": 463514,
    "outflows": {
-    "24h": {},
-    "72h": {},
-    "30d": {},
-    "90d": {}
+    "24h": {
+     "unlabelled": 100001000
+    },
+    "72h": {
+     "unlabelled": 100001000
+    },
+    "30d": {
+     "unlabelled": 100001000
+    },
+    "90d": {
+     "unlabelled": 100001000
+    }
    },
    "sellVenue": {
     "24h": 0,
@@ -248,7 +256,7 @@
    },
    "sellVenueUsd90d": 0,
    "sampleTxs": [],
-   "verdict": "inactive (no outflows in window)"
+   "verdict": "internal / treasury moves"
   },
   {
    "label": "Buyback treasury (candidate)",
@@ -264,7 +272,7 @@
    "balanceDetail": {
     "solana": 108256701
    },
-   "balanceUsd": 138290,
+   "balanceUsd": 167306,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -291,19 +299,23 @@
    "chains": [
     "solana"
    ],
-   "balance": 93300464,
+   "balance": 63300464,
    "balanceDetail": {
-    "solana": 93300464
+    "solana": 63300464
    },
-   "balanceUsd": 119185,
+   "balanceUsd": 97828,
    "outflows": {
-    "24h": {},
-    "72h": {},
+    "24h": {
+     "internal": 30000000
+    },
+    "72h": {
+     "internal": 30000000
+    },
     "30d": {
-     "internal": 245000000
+     "internal": 275000000
     },
     "90d": {
-     "internal": 896300000
+     "internal": 926300000
     }
    },
    "sellVenue": {
@@ -326,22 +338,23 @@
    "chains": [
     "solana"
    ],
-   "balance": 5169888,
+   "balance": 18376688,
    "balanceDetail": {
-    "solana": 5169888
+    "solana": 18376688
    },
-   "balanceUsd": 6604,
+   "balanceUsd": 28400,
    "outflows": {
-    "24h": {},
+    "24h": {
+     "unlabelled": 16793209
+    },
     "72h": {
-     "unlabelled": 27777778
+     "unlabelled": 44570986
     },
     "30d": {
-     "unlabelled": 161573996
+     "unlabelled": 174563905
     },
     "90d": {
-     "unlabelled": 615530780,
-     "internal": 1438999
+     "unlabelled": 628931989
     }
    },
    "sellVenue": {
@@ -368,7 +381,7 @@
    "balanceDetail": {
     "solana": 2431
    },
-   "balanceUsd": 3,
+   "balanceUsd": 4,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -596,14 +609,14 @@
  "unlabelledTrace": {
   "window": "90d",
   "totals": {
-   "received": 1224880780.556033,
-   "receivedUsd": 1564699.455505693,
+   "received": 1338282989.106033,
+   "receivedUsd": 2068262.8283438098,
    "byKind": {
     "internal": 355883941.474,
-    "unlabelled": 668725608.345599,
-    "DEX": 28603415.242679,
-    "CEX": 6138854.694269,
-    "unaccounted": 165528960.799486
+    "unlabelled": 734277316.895599,
+    "CEX": 54693854.694269,
+    "DEX": 29687040.141218,
+    "unaccounted": 163740835.900947
    }
   },
   "destinations": [
@@ -612,7 +625,7 @@
     "label": "Team ops and admin wallet",
     "dest": "GXD2FnXi718y9tPUd6CW1CW6khZ14DGtQc5cBpYkjm5J",
     "received": 353000000,
-    "receivedUsd": 450932.79,
+    "receivedUsd": 545547.38,
     "t": "2026-10-04T02:57:18.000Z",
     "status": "done",
     "onward": [
@@ -649,7 +662,7 @@
     "label": "Team signer EsDV",
     "dest": "DoBTtiH3q4WC1R4h1bywhELzxWEYXqep6FzmJgvH65tR",
     "received": 166650100,
-    "receivedUsd": 212883.837243,
+    "receivedUsd": 257551.063546,
     "t": "2026-09-30T05:15:14.000Z",
     "status": "done",
     "onward": [
@@ -862,7 +875,7 @@
     "label": "Team signer EsDV",
     "dest": "23c1Ryrg4yxJytMGEebDTqNTeyrd5yZ1kNXkMbxpGTWT",
     "received": 166649900.065168,
-    "receivedUsd": 212883.58184024756,
+    "receivedUsd": 257550.75455471454,
     "t": "2026-09-30T05:15:36.000Z",
     "status": "done",
     "onward": [
@@ -1196,7 +1209,7 @@
     "label": "Team ops and admin wallet",
     "dest": "8RjSzt4NU5oe3Q5pwqAmGDgNvuKbp1vKZGGT3kPajqfo",
     "received": 100000000,
-    "receivedUsd": 127743,
+    "receivedUsd": 154546,
     "t": "2026-12-10T17:54:43.000Z",
     "status": "open",
     "onward": [],
@@ -1208,7 +1221,7 @@
     "label": "Team signer EsDV",
     "dest": "AHrdAPnnPbUW2MeYiddAwmd8J4zmzNbcKiYzYfK3kqaY",
     "received": 85100000,
-    "receivedUsd": 108709.29299999999,
+    "receivedUsd": 131518.646,
     "t": "2026-11-02T07:45:04.000Z",
     "status": "done",
     "onward": [
@@ -1285,11 +1298,63 @@
     "unaccounted": 100
    },
    {
+    "wallet": "56veXoivcbZNwkN4MCvhdyromDrp6cp9EuJZ9arknGSF",
+    "label": "Team allocation recipient (40M/month)",
+    "dest": "8ZetXz42Ru7yRi6FVc1hdv29uogRyPeMsBLgWHdp4gFk",
+    "received": 50001000,
+    "receivedUsd": 77274.54546,
+    "t": "2026-12-15T14:00:45.000Z",
+    "status": "done",
+    "onward": [
+     {
+      "hop": 1,
+      "from": "8ZetXz42Ru7yRi6FVc1hdv29uogRyPeMsBLgWHdp4gFk",
+      "to": "BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6",
+      "kind": "CEX",
+      "venue": "KuCoin",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 50000000,
+      "sig": "1x9oetRrhAy7kR8BYXKyoxvywfy9ubFnZS7kQfWhMr8dBu8xEE8S1VTm8YKhRtdrQWpK8UmWoaeot5Wkghs6nGk",
+      "t": "2026-12-15T14:01:29.000Z"
+     }
+    ],
+    "byKind": {
+     "CEX": 50000000
+    },
+    "unaccounted": 1000
+   },
+   {
+    "wallet": "56veXoivcbZNwkN4MCvhdyromDrp6cp9EuJZ9arknGSF",
+    "label": "Team allocation recipient (40M/month)",
+    "dest": "FfCU18PV7boH4Pt1viQSV1mtHjvFJbBQUgU1i6MRHL2E",
+    "received": 50000000,
+    "receivedUsd": 77273,
+    "t": "2026-12-15T14:01:46.000Z",
+    "status": "done",
+    "onward": [
+     {
+      "hop": 1,
+      "from": "FfCU18PV7boH4Pt1viQSV1mtHjvFJbBQUgU1i6MRHL2E",
+      "to": "BmDYcavQw3hKZAvXQt5QMkj5dBtpmhCCGJkH26SRkPxA",
+      "kind": "unlabelled",
+      "venue": null,
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 50000000,
+      "sig": "5yLkJHkBiFWZQWhGNsr9UYLANgLN5psBgPQy22TQwDXwEKmrQYeBkx3a5NmPyPM6ssLbQKNfkssWTitu9JjoHN1m",
+      "t": "2026-12-15T15:16:19.000Z"
+     }
+    ],
+    "byKind": {
+     "unlabelled": 50000000
+    },
+    "unaccounted": 0
+   },
+   {
     "wallet": "EsDV3m3xUZ7g8QKa1kFdbZT18nNz8ddGJRcTK84WDQ7k",
     "label": "Team signer EsDV",
     "dest": "96V8SYZaMbxXZjn1EEFvHt7yCY47RX75BgnHrwwA4Fs9",
     "received": 43400000.103105,
-    "receivedUsd": 55440.46213170942,
+    "receivedUsd": 67072.96415934466,
     "t": "2026-11-05T11:57:23.000Z",
     "status": "done",
     "onward": [
@@ -1337,7 +1402,7 @@
     "label": "Team ops and admin wallet",
     "dest": "AC9Ja4o8pW5K8r6TieYWGDTrYqCULju71Ae6XBZA2Xx8",
     "received": 36113941.923,
-    "receivedUsd": 46133.03283069789,
+    "receivedUsd": 55812.65268431958,
     "t": "2026-10-31T16:35:57.000Z",
     "status": "done",
     "onward": [
@@ -1440,7 +1505,7 @@
     "label": "Team signer EsDV",
     "dest": "A52sCEWY161FJAXg9LVu8LhfRomgiXa7SxMcJWyf4vyh",
     "received": 34000100,
-    "receivedUsd": 43432.747743,
+    "receivedUsd": 52545.794546,
     "t": "2026-11-23T01:35:09.000Z",
     "status": "done",
     "onward": [
@@ -1477,7 +1542,7 @@
     "label": "Team signer EsDV",
     "dest": "DJ6EfAJp4ZrwRV54PF3cxE8zSmM15KQUEyQ2hzFTeeN2",
     "received": 33999900,
-    "receivedUsd": 43432.492257,
+    "receivedUsd": 52545.485454,
     "t": "2026-11-23T01:35:21.000Z",
     "status": "done",
     "onward": [
@@ -1510,213 +1575,11 @@
     "unaccounted": 100
    },
    {
-    "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-    "label": "Team ops and admin wallet",
-    "dest": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-    "received": 31632043.408563,
-    "receivedUsd": 40407.72121140063,
-    "t": "2026-12-13T14:01:44.000Z",
-    "status": "done",
-    "onward": [
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 253814.410433,
-      "sig": "3ygAuDYQ755mpG3nYTeCghBNrhmn9WjPiSN6QvHh1cHwYxsBLtZ2cyGydTb71gc3tmDASd3CvpdJpNkFSU4rp9iV",
-      "t": "2026-09-21T19:32:56.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 236269.409692,
-      "sig": "3ygAuDYQ755mpG3nYTeCghBNrhmn9WjPiSN6QvHh1cHwYxsBLtZ2cyGydTb71gc3tmDASd3CvpdJpNkFSU4rp9iV",
-      "t": "2026-09-21T19:32:56.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 239916.179875,
-      "sig": "5q2z5KcJQQKmgyxNjtyPF157NUVFFWvqnQtSGLBomvTwVS7BPnMUYZg6T43TKVau64d3qp55Tcn66qp1hLy34uBc",
-      "t": "2026-09-24T10:58:08.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 366984.998333,
-      "sig": "2sqPPQD1wU9qhutJcZvdURfpcXvFCs3LRicfp6UkgyYdPSfURdXK372HSbcxShz63kiUZo4kCqELgwZBT9gomBst",
-      "t": "2026-10-03T03:45:08.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 115560.964355,
-      "sig": "2sqPPQD1wU9qhutJcZvdURfpcXvFCs3LRicfp6UkgyYdPSfURdXK372HSbcxShz63kiUZo4kCqELgwZBT9gomBst",
-      "t": "2026-10-03T03:45:08.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 256646.378778,
-      "sig": "48R6DcmzDawUqpcY6guvSKcLVv3vSn9Yp9M1YTC2wa82NpkvHtemgZ23cAr7Sh2bYHA4KYFjcfBarBHB9yNgKLqW",
-      "t": "2026-10-17T13:43:14.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 104271.230733,
-      "sig": "48R6DcmzDawUqpcY6guvSKcLVv3vSn9Yp9M1YTC2wa82NpkvHtemgZ23cAr7Sh2bYHA4KYFjcfBarBHB9yNgKLqW",
-      "t": "2026-10-17T13:43:14.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 99847.882013,
-      "sig": "48R6DcmzDawUqpcY6guvSKcLVv3vSn9Yp9M1YTC2wa82NpkvHtemgZ23cAr7Sh2bYHA4KYFjcfBarBHB9yNgKLqW",
-      "t": "2026-10-17T13:43:14.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 93316.665496,
-      "sig": "3WshibvoPhxpYG3hUHpE5qSmqXMXr6YaDdgpxJ2VGY7FD1dPxWX1dPnZXC7J5UnhhjPihgQykWbX2LumscubKSFc",
-      "t": "2026-10-19T20:22:16.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 417359.434385,
-      "sig": "5FFxNUQBdv8QgqgrBMuwHdg9uPGvU9AGPxmgmbq2qM1D7wCBZXbw8f4WTfhsE6chH8fCEcp8YNxyNNqnPYkcxkCN",
-      "t": "2026-11-02T20:00:22.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 156062.227889,
-      "sig": "5FFxNUQBdv8QgqgrBMuwHdg9uPGvU9AGPxmgmbq2qM1D7wCBZXbw8f4WTfhsE6chH8fCEcp8YNxyNNqnPYkcxkCN",
-      "t": "2026-11-02T20:00:22.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 26512.82567,
-      "sig": "5FFxNUQBdv8QgqgrBMuwHdg9uPGvU9AGPxmgmbq2qM1D7wCBZXbw8f4WTfhsE6chH8fCEcp8YNxyNNqnPYkcxkCN",
-      "t": "2026-11-02T20:00:22.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 340264.613422,
-      "sig": "2rcksFvNo1xj4ctPrhn9QY16vaVYBWPXZ6N2wEZt2cRV6AYQZrB3DEhc5tzABRp3UyPCXf9xSpCYfpmjazNVHnGi",
-      "t": "2026-11-17T23:55:00.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 239574.913681,
-      "sig": "2rcksFvNo1xj4ctPrhn9QY16vaVYBWPXZ6N2wEZt2cRV6AYQZrB3DEhc5tzABRp3UyPCXf9xSpCYfpmjazNVHnGi",
-      "t": "2026-11-17T23:55:00.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 129219.677573,
-      "sig": "2rcksFvNo1xj4ctPrhn9QY16vaVYBWPXZ6N2wEZt2cRV6AYQZrB3DEhc5tzABRp3UyPCXf9xSpCYfpmjazNVHnGi",
-      "t": "2026-11-17T23:55:00.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 539958.557011,
-      "sig": "21KHMPHbb9f2zb5e7SvRZueZCzUt3eJ6Jb83waGknvQ6TAZHnroFW3Mh4hnmeFFAYtVYUiRyoS5DiuEN6scXiLYm",
-      "t": "2026-12-01T23:24:46.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 90392.315055,
-      "sig": "21KHMPHbb9f2zb5e7SvRZueZCzUt3eJ6Jb83waGknvQ6TAZHnroFW3Mh4hnmeFFAYtVYUiRyoS5DiuEN6scXiLYm",
-      "t": "2026-12-01T23:24:46.000Z"
-     }
-    ],
-    "byKind": {
-     "DEX": 3705972.684394
-    },
-    "unaccounted": 27926070.724169
-   },
-   {
     "wallet": "EsDV3m3xUZ7g8QKa1kFdbZT18nNz8ddGJRcTK84WDQ7k",
     "label": "Team signer EsDV",
     "dest": "5xbbnZfxcTgBHifKoNW7jvBRFvpvQ4HMDcnjuYssTHKp",
     "received": 31250100,
-    "receivedUsd": 39919.815243,
+    "receivedUsd": 48295.779546,
     "t": "2026-10-04T02:06:47.000Z",
     "status": "done",
     "onward": [
@@ -1897,7 +1760,7 @@
     "label": "Team signer EsDV",
     "dest": "7usY1E3SZwscrGpjqinDjJLiHor6nVCi3TLfnZZXUMB8",
     "received": 31249900,
-    "receivedUsd": 39919.559757,
+    "receivedUsd": 48295.470454,
     "t": "2026-10-04T02:07:03.000Z",
     "status": "done",
     "onward": [
@@ -1998,9 +1861,222 @@
    {
     "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
     "label": "Team ops and admin wallet",
+    "dest": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+    "received": 30902043.408563,
+    "receivedUsd": 47757.87200619777,
+    "t": "2026-12-13T14:01:44.000Z",
+    "status": "done",
+    "onward": [
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 366984.998333,
+      "sig": "2sqPPQD1wU9qhutJcZvdURfpcXvFCs3LRicfp6UkgyYdPSfURdXK372HSbcxShz63kiUZo4kCqELgwZBT9gomBst",
+      "t": "2026-10-03T03:45:08.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 115560.964355,
+      "sig": "2sqPPQD1wU9qhutJcZvdURfpcXvFCs3LRicfp6UkgyYdPSfURdXK372HSbcxShz63kiUZo4kCqELgwZBT9gomBst",
+      "t": "2026-10-03T03:45:08.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 256646.378778,
+      "sig": "48R6DcmzDawUqpcY6guvSKcLVv3vSn9Yp9M1YTC2wa82NpkvHtemgZ23cAr7Sh2bYHA4KYFjcfBarBHB9yNgKLqW",
+      "t": "2026-10-17T13:43:14.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 104271.230733,
+      "sig": "48R6DcmzDawUqpcY6guvSKcLVv3vSn9Yp9M1YTC2wa82NpkvHtemgZ23cAr7Sh2bYHA4KYFjcfBarBHB9yNgKLqW",
+      "t": "2026-10-17T13:43:14.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 99847.882013,
+      "sig": "48R6DcmzDawUqpcY6guvSKcLVv3vSn9Yp9M1YTC2wa82NpkvHtemgZ23cAr7Sh2bYHA4KYFjcfBarBHB9yNgKLqW",
+      "t": "2026-10-17T13:43:14.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 93316.665496,
+      "sig": "3WshibvoPhxpYG3hUHpE5qSmqXMXr6YaDdgpxJ2VGY7FD1dPxWX1dPnZXC7J5UnhhjPihgQykWbX2LumscubKSFc",
+      "t": "2026-10-19T20:22:16.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 417359.434385,
+      "sig": "5FFxNUQBdv8QgqgrBMuwHdg9uPGvU9AGPxmgmbq2qM1D7wCBZXbw8f4WTfhsE6chH8fCEcp8YNxyNNqnPYkcxkCN",
+      "t": "2026-11-02T20:00:22.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 156062.227889,
+      "sig": "5FFxNUQBdv8QgqgrBMuwHdg9uPGvU9AGPxmgmbq2qM1D7wCBZXbw8f4WTfhsE6chH8fCEcp8YNxyNNqnPYkcxkCN",
+      "t": "2026-11-02T20:00:22.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 26512.82567,
+      "sig": "5FFxNUQBdv8QgqgrBMuwHdg9uPGvU9AGPxmgmbq2qM1D7wCBZXbw8f4WTfhsE6chH8fCEcp8YNxyNNqnPYkcxkCN",
+      "t": "2026-11-02T20:00:22.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 340264.613422,
+      "sig": "2rcksFvNo1xj4ctPrhn9QY16vaVYBWPXZ6N2wEZt2cRV6AYQZrB3DEhc5tzABRp3UyPCXf9xSpCYfpmjazNVHnGi",
+      "t": "2026-11-17T23:55:00.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 239574.913681,
+      "sig": "2rcksFvNo1xj4ctPrhn9QY16vaVYBWPXZ6N2wEZt2cRV6AYQZrB3DEhc5tzABRp3UyPCXf9xSpCYfpmjazNVHnGi",
+      "t": "2026-11-17T23:55:00.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 129219.677573,
+      "sig": "2rcksFvNo1xj4ctPrhn9QY16vaVYBWPXZ6N2wEZt2cRV6AYQZrB3DEhc5tzABRp3UyPCXf9xSpCYfpmjazNVHnGi",
+      "t": "2026-11-17T23:55:00.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 539958.557011,
+      "sig": "21KHMPHbb9f2zb5e7SvRZueZCzUt3eJ6Jb83waGknvQ6TAZHnroFW3Mh4hnmeFFAYtVYUiRyoS5DiuEN6scXiLYm",
+      "t": "2026-12-01T23:24:46.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 90392.315055,
+      "sig": "21KHMPHbb9f2zb5e7SvRZueZCzUt3eJ6Jb83waGknvQ6TAZHnroFW3Mh4hnmeFFAYtVYUiRyoS5DiuEN6scXiLYm",
+      "t": "2026-12-01T23:24:46.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 876484.436109,
+      "sig": "4iGjsjgMuPg6SZauLGSLWUphoidxAUbDXJnypyHYWkUwkbmfPFJGTxrQzn197ETtCvV128cQghbkqcqTfQaQrKEF",
+      "t": "2026-12-15T13:55:47.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 487721.178157,
+      "sig": "4iGjsjgMuPg6SZauLGSLWUphoidxAUbDXJnypyHYWkUwkbmfPFJGTxrQzn197ETtCvV128cQghbkqcqTfQaQrKEF",
+      "t": "2026-12-15T13:55:47.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 49478.960104,
+      "sig": "4iGjsjgMuPg6SZauLGSLWUphoidxAUbDXJnypyHYWkUwkbmfPFJGTxrQzn197ETtCvV128cQghbkqcqTfQaQrKEF",
+      "t": "2026-12-15T13:55:47.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
+      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 148293.224169,
+      "sig": "4iGjsjgMuPg6SZauLGSLWUphoidxAUbDXJnypyHYWkUwkbmfPFJGTxrQzn197ETtCvV128cQghbkqcqTfQaQrKEF",
+      "t": "2026-12-15T13:55:47.000Z"
+     }
+    ],
+    "byKind": {
+     "DEX": 4537950.482933
+    },
+    "unaccounted": 26364092.92563
+   },
+   {
+    "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
+    "label": "Team ops and admin wallet",
     "dest": "8HdkaVkh7QbpXrXmHUiWDQ7FfdHQ5LFehjZUS21mE9uh",
     "received": 29760696.77,
-    "receivedUsd": 38017.2068749011,
+    "receivedUsd": 45993.9664301642,
     "t": "2026-09-23T02:16:08.000Z",
     "status": "done",
     "onward": [],
@@ -2012,7 +2088,7 @@
     "label": "Team signer EsDV",
     "dest": "DeTnsKVZcCn3anZC4wJZCmpWeJefVS1nLixsqL75AC6Y",
     "received": 17000000,
-    "receivedUsd": 21716.31,
+    "receivedUsd": 26272.82,
     "t": "2026-11-24T03:12:31.000Z",
     "status": "done",
     "onward": [
@@ -2036,9 +2112,57 @@
    {
     "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
     "label": "Team ops and admin wallet",
+    "dest": "4XHsQq4L8Rmx2PpC9cThruFaMvvvcdDwfySG4UxDPxCG",
+    "received": 16793208.55,
+    "receivedUsd": 25953.232085683,
+    "t": "2026-12-15T18:52:08.000Z",
+    "status": "open",
+    "onward": [
+     {
+      "hop": 1,
+      "from": "4XHsQq4L8Rmx2PpC9cThruFaMvvvcdDwfySG4UxDPxCG",
+      "to": "FqtZSfVX986itJuFqdt1SmNqMSQc9MgCjijXZJ2aSCiG",
+      "kind": "unlabelled",
+      "venue": null,
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 16656538.509,
+      "sig": "48hncWAZEm3JSJ1q6t3JdQiMuGYykDDzDn1m5uubKTtwvZ5h6iyduSeNiaEEHywdfk7B7iXKTPD3BomkVvv5umPR",
+      "t": "2026-12-15T18:55:16.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "4XHsQq4L8Rmx2PpC9cThruFaMvvvcdDwfySG4UxDPxCG",
+      "to": "5b9UpYukMnT28MVB8ZHgdPjLVQmMjDrz5v4a7JoHSBpZ",
+      "kind": "unlabelled",
+      "venue": null,
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 62170.041,
+      "sig": "36Aa5eGiRC76vSU6wT9hDJJ56ex1xaH5cmZLjjDJfHhcSTPyKV4qJWjghFucZu7N8fVqkD9xuNEeUGyeZr8PEJRd",
+      "t": "2026-12-15T18:57:47.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "4XHsQq4L8Rmx2PpC9cThruFaMvvvcdDwfySG4UxDPxCG",
+      "to": "EM2JPiVGs52ptpKd7YdKHm4qRVUv2MLyEYrxiF26Ef1F",
+      "kind": "unlabelled",
+      "venue": null,
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 50000,
+      "sig": "DfgTFCGTKAHcUnRyu28zWR6WAPX8ePXWHjuTQxgdz687w5vQDj3zCEhSvCT1ZFhCGR59etoJJHaFobLa6yqDcVj",
+      "t": "2026-12-15T19:01:29.000Z"
+     }
+    ],
+    "byKind": {
+     "unlabelled": 16768708.55
+    },
+    "unaccounted": 24500
+   },
+   {
+    "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
+    "label": "Team ops and admin wallet",
     "dest": "D9sdqZtSGfYV1gs6jCpQ7Ax3SnP6rxDChjm7qQYkpHVz",
     "received": 10553119.34,
-    "receivedUsd": 13480.8712384962,
+    "receivedUsd": 16309.4238151964,
     "t": "2026-11-20T01:54:07.000Z",
     "status": "done",
     "onward": [
@@ -2075,7 +2199,7 @@
     "label": "Team ops and admin wallet",
     "dest": "9acGHNrdibvN4tsqWhS5uQDeU2dzvXCr23TYKWYoAj2j",
     "received": 8894469.422317,
-    "receivedUsd": 11362.062074150404,
+    "receivedUsd": 13746.04671341403,
     "t": "2026-12-04T11:43:57.000Z",
     "status": "open",
     "onward": [
@@ -2265,91 +2389,9 @@
    {
     "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
     "label": "Team ops and admin wallet",
-    "dest": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
-    "received": 7697729.471516,
-    "receivedUsd": 9833.310558798683,
-    "t": "2026-12-01T21:01:33.000Z",
-    "status": "done",
-    "onward": [
-     {
-      "hop": 1,
-      "from": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
-      "to": "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
-      "kind": "CEX",
-      "venue": "Gate.io",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 1445000,
-      "sig": "22pdbK7UmgkABr9CTPx473kcYM8gA3a6q3tWBgFV5gHZvAyWFusPVdyzgx7A5FBWM3hTqqj22amzut7HySxffiiF",
-      "t": "2026-09-17T08:25:57.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
-      "to": "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
-      "kind": "CEX",
-      "venue": "Gate.io",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 964346.332987,
-      "sig": "5HEHUEiYhU5T9ZhJpubvstwkTXKSA9d4kAbHG2bHxjBQDx71n27HM14jz7jXLvkiG89Jmq5M81yaEgNnMmLhXEmo",
-      "t": "2026-10-01T20:17:34.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
-      "to": "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
-      "kind": "CEX",
-      "venue": "Gate.io",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 1110444.817021,
-      "sig": "61C5fBobdqtRY7TKL2zBDHrAJ3NX26WN9xphkno5NKmcsJAHUfyFMtEDkm5HLtF1mFMUTydVZSGEiFyx9hoEYVaz",
-      "t": "2026-10-16T15:18:03.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
-      "to": "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
-      "kind": "CEX",
-      "venue": "Gate.io",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 1200828.528503,
-      "sig": "yJykfhHcAypyLUJaeeFkQesoSXrWTDAi2twnFfMshxooecft9e5siErWKL5vf2oqQRuruCey5DHuxngeWAaQTry",
-      "t": "2026-11-01T16:17:33.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
-      "to": "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
-      "kind": "CEX",
-      "venue": "Gate.io",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 1418235.015758,
-      "sig": "5578htAarnpdBBnQctf7wc7hYzyUF7yZyHwepNbmjoYdL4CckXf47JemZVQtGnvyNxcBgMWneFZCPPUdtSDkNRGB",
-      "t": "2026-11-15T20:17:16.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
-      "to": "BmDYcavQw3hKZAvXQt5QMkj5dBtpmhCCGJkH26SRkPxA",
-      "kind": "unlabelled",
-      "venue": null,
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 1558874.777247,
-      "sig": "3pZ12bPQDt6bhK6TS5bJL6hA2pKSvbdESBBWoLLbQdyuKrkn8AoXBvYBmnYrK1RoXh9nSHPknFQ5kCSM9seez4D8",
-      "t": "2026-12-01T22:17:42.000Z"
-     }
-    ],
-    "byKind": {
-     "CEX": 6138854.694269,
-     "unlabelled": 1558874.777247
-    },
-    "unaccounted": 0
-   },
-   {
-    "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-    "label": "Team ops and admin wallet",
     "dest": "7CSAwmJhTMqncxMxoFdxoYHLSYhN3fqw9Je2iMPbt2vB",
     "received": 7500000,
-    "receivedUsd": 9580.725,
+    "receivedUsd": 11590.95,
     "t": "2026-12-04T06:21:34.000Z",
     "status": "done",
     "onward": [
@@ -2409,7 +2451,7 @@
     "label": "Team ops and admin wallet",
     "dest": "3uWEqNcNgUY8FpjPsH43Xq4prcyKAXhamo1amgy1trUw",
     "received": 7471211.096711,
-    "receivedUsd": 9543.949191271533,
+    "receivedUsd": 11546.457901522983,
     "t": "2026-12-01T20:59:23.000Z",
     "status": "done",
     "onward": [
@@ -2510,9 +2552,80 @@
    {
     "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
     "label": "Team ops and admin wallet",
+    "dest": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
+    "received": 6252729.471516,
+    "receivedUsd": 9663.343289049119,
+    "t": "2026-12-01T21:01:33.000Z",
+    "status": "done",
+    "onward": [
+     {
+      "hop": 1,
+      "from": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
+      "to": "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
+      "kind": "CEX",
+      "venue": "Gate.io",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 964346.332987,
+      "sig": "5HEHUEiYhU5T9ZhJpubvstwkTXKSA9d4kAbHG2bHxjBQDx71n27HM14jz7jXLvkiG89Jmq5M81yaEgNnMmLhXEmo",
+      "t": "2026-10-01T20:17:34.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
+      "to": "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
+      "kind": "CEX",
+      "venue": "Gate.io",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 1110444.817021,
+      "sig": "61C5fBobdqtRY7TKL2zBDHrAJ3NX26WN9xphkno5NKmcsJAHUfyFMtEDkm5HLtF1mFMUTydVZSGEiFyx9hoEYVaz",
+      "t": "2026-10-16T15:18:03.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
+      "to": "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
+      "kind": "CEX",
+      "venue": "Gate.io",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 1200828.528503,
+      "sig": "yJykfhHcAypyLUJaeeFkQesoSXrWTDAi2twnFfMshxooecft9e5siErWKL5vf2oqQRuruCey5DHuxngeWAaQTry",
+      "t": "2026-11-01T16:17:33.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
+      "to": "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
+      "kind": "CEX",
+      "venue": "Gate.io",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 1418235.015758,
+      "sig": "5578htAarnpdBBnQctf7wc7hYzyUF7yZyHwepNbmjoYdL4CckXf47JemZVQtGnvyNxcBgMWneFZCPPUdtSDkNRGB",
+      "t": "2026-11-15T20:17:16.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
+      "to": "BmDYcavQw3hKZAvXQt5QMkj5dBtpmhCCGJkH26SRkPxA",
+      "kind": "unlabelled",
+      "venue": null,
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 1558874.777247,
+      "sig": "3pZ12bPQDt6bhK6TS5bJL6hA2pKSvbdESBBWoLLbQdyuKrkn8AoXBvYBmnYrK1RoXh9nSHPknFQ5kCSM9seez4D8",
+      "t": "2026-12-01T22:17:42.000Z"
+     }
+    ],
+    "byKind": {
+     "CEX": 4693854.694269,
+     "unlabelled": 1558874.777247
+    },
+    "unaccounted": 0
+   },
+   {
+    "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
+    "label": "Team ops and admin wallet",
     "dest": "43ovzPyqFgXyLCT9EgN3Lyw8xEHo3daLN95FniR2k7va",
     "received": 5823653.184,
-    "receivedUsd": 7439.30928683712,
+    "receivedUsd": 9000.22304974464,
     "t": "2026-11-02T05:28:05.000Z",
     "status": "done",
     "onward": [
@@ -2548,190 +2661,86 @@
       "amount": 225000,
       "sig": "2FvQADW4z5A4U4kBe5SBAD1mD1w1WzwK6vjtsgeMaHFYS4nWToj6qMsiUidbpaLEGaeGR8moUTNeumBmBBRg1GqZ",
       "t": "2026-12-08T04:01:52.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "43ovzPyqFgXyLCT9EgN3Lyw8xEHo3daLN95FniR2k7va",
+      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 73795.512075,
+      "sig": "64FGmkfsEdzrk1EGWUtn5GcHMrZKFhaGUf9SmARCALsWdithFgADRxgapjmPAjNR1E7HhtpZDaLsNzEEE2e72zRr",
+      "t": "2026-12-16T06:06:43.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "43ovzPyqFgXyLCT9EgN3Lyw8xEHo3daLN95FniR2k7va",
+      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 33154.505425,
+      "sig": "64FGmkfsEdzrk1EGWUtn5GcHMrZKFhaGUf9SmARCALsWdithFgADRxgapjmPAjNR1E7HhtpZDaLsNzEEE2e72zRr",
+      "t": "2026-12-16T06:06:43.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "43ovzPyqFgXyLCT9EgN3Lyw8xEHo3daLN95FniR2k7va",
+      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 18873.5325,
+      "sig": "64FGmkfsEdzrk1EGWUtn5GcHMrZKFhaGUf9SmARCALsWdithFgADRxgapjmPAjNR1E7HhtpZDaLsNzEEE2e72zRr",
+      "t": "2026-12-16T06:06:43.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "43ovzPyqFgXyLCT9EgN3Lyw8xEHo3daLN95FniR2k7va",
+      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 73795.512075,
+      "sig": "64FGmkfsEdzrk1EGWUtn5GcHMrZKFhaGUf9SmARCALsWdithFgADRxgapjmPAjNR1E7HhtpZDaLsNzEEE2e72zRr",
+      "t": "2026-12-16T06:06:43.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "43ovzPyqFgXyLCT9EgN3Lyw8xEHo3daLN95FniR2k7va",
+      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 33154.505425,
+      "sig": "64FGmkfsEdzrk1EGWUtn5GcHMrZKFhaGUf9SmARCALsWdithFgADRxgapjmPAjNR1E7HhtpZDaLsNzEEE2e72zRr",
+      "t": "2026-12-16T06:06:43.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "43ovzPyqFgXyLCT9EgN3Lyw8xEHo3daLN95FniR2k7va",
+      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 18873.5325,
+      "sig": "64FGmkfsEdzrk1EGWUtn5GcHMrZKFhaGUf9SmARCALsWdithFgADRxgapjmPAjNR1E7HhtpZDaLsNzEEE2e72zRr",
+      "t": "2026-12-16T06:06:43.000Z"
      }
     ],
     "byKind": {
      "internal": 2883941.474,
-     "DEX": 450000
+     "DEX": 701647.1
     },
-    "unaccounted": 2489711.71
-   },
-   {
-    "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-    "label": "Team ops and admin wallet",
-    "dest": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-    "received": 3921237.556333,
-    "receivedUsd": 5009.106491586464,
-    "t": "2026-12-01T21:03:58.000Z",
-    "status": "done",
-    "onward": [
-     {
-      "hop": 1,
-      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-      "to": "D9sdqZtSGfYV1gs6jCpQ7Ax3SnP6rxDChjm7qQYkpHVz",
-      "kind": "unlabelled",
-      "venue": null,
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 735000,
-      "sig": "65adL23Wjhowd1sckHUBtgLrVsqTDfCEQkQDz8DF1PHyTzjYNRffW9tDAx3m4jMQM31i9B1iH5mPW8jsj3pFGeb9",
-      "t": "2026-09-17T03:14:20.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 287811.071603,
-      "sig": "5pFzwRJbktCVZSoA245WqPXQg2kbvtaWy1weheX6ZCiAKfHJq18wXX8Z9itKVKtrTcPkw7CzRUGjBUJf5DWVG6Ty",
-      "t": "2026-10-06T15:36:35.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 198602.772008,
-      "sig": "5pFzwRJbktCVZSoA245WqPXQg2kbvtaWy1weheX6ZCiAKfHJq18wXX8Z9itKVKtrTcPkw7CzRUGjBUJf5DWVG6Ty",
-      "t": "2026-10-06T15:36:35.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 486969.7037,
-      "sig": "zTexHt1wQj9eKktwdspZsti4a6nY6kF2bAPNdLyRmrvUCL75jYTQnEzau1ZGB5nx9CU9YhM38ZMQ1tCj2DSZxEH",
-      "t": "2026-10-16T14:19:03.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 71609.906149,
-      "sig": "zTexHt1wQj9eKktwdspZsti4a6nY6kF2bAPNdLyRmrvUCL75jYTQnEzau1ZGB5nx9CU9YhM38ZMQ1tCj2DSZxEH",
-      "t": "2026-10-16T14:19:03.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 435955.924891,
-      "sig": "9BU1zm8oAqEejrvj27ghA9BoBjbnumiQ6a1mzFgjjxUKkxwrBZe6MkLgXJtJo8rHKpRvsVoRURcmuS4jAMzkzgX",
-      "t": "2026-11-03T17:38:08.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 169286.231003,
-      "sig": "9BU1zm8oAqEejrvj27ghA9BoBjbnumiQ6a1mzFgjjxUKkxwrBZe6MkLgXJtJo8rHKpRvsVoRURcmuS4jAMzkzgX",
-      "t": "2026-11-03T17:38:08.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 302130.135019,
-      "sig": "44zXGBEYThYp2LpAbpR2AL6vRPDRUXvUDHLZVuQ43yvahSgxXb8rzthNYeUxGWpUrgtggfoHo539qcJPhzAhsmfD",
-      "t": "2026-11-16T14:42:39.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 241208.320125,
-      "sig": "44zXGBEYThYp2LpAbpR2AL6vRPDRUXvUDHLZVuQ43yvahSgxXb8rzthNYeUxGWpUrgtggfoHo539qcJPhzAhsmfD",
-      "t": "2026-11-16T14:42:39.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 147759.814915,
-      "sig": "44zXGBEYThYp2LpAbpR2AL6vRPDRUXvUDHLZVuQ43yvahSgxXb8rzthNYeUxGWpUrgtggfoHo539qcJPhzAhsmfD",
-      "t": "2026-11-16T14:42:39.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 60095.501744,
-      "sig": "44zXGBEYThYp2LpAbpR2AL6vRPDRUXvUDHLZVuQ43yvahSgxXb8rzthNYeUxGWpUrgtggfoHo539qcJPhzAhsmfD",
-      "t": "2026-11-16T14:42:39.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 558277.249508,
-      "sig": "4kkLCi7NP6TizCfTBADjburjWR9DHggudGoCfvn6F6Fjniqx8g95B2gdN1D2wwPTXMGVrGk9qQZ2X9bA1E14GVKu",
-      "t": "2026-12-01T21:06:44.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 226530.925668,
-      "sig": "4kkLCi7NP6TizCfTBADjburjWR9DHggudGoCfvn6F6Fjniqx8g95B2gdN1D2wwPTXMGVrGk9qQZ2X9bA1E14GVKu",
-      "t": "2026-12-01T21:06:44.000Z"
-     },
-     {
-      "hop": 2,
-      "from": "D9sdqZtSGfYV1gs6jCpQ7Ax3SnP6rxDChjm7qQYkpHVz",
-      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 735000,
-      "sig": "5ARvhbsugBw9eM4Ko5oH7PcVJ1Za62siEeZe7tuxSab9jgJKs6zaum4ouoHrLJNoinaejwNEhaXPzWepAHECWuJ1",
-      "t": "2026-09-22T17:16:26.000Z"
-     }
-    ],
-    "byKind": {
-     "unlabelled": 735000,
-     "DEX": 3186237.556333
-    },
-    "unaccounted": 0
+    "unaccounted": 2238064.61
    },
    {
     "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
     "label": "Team ops and admin wallet",
     "dest": "6PN6NCxYbrHj1Aiw49S3FVXnRj3B5FXEdAteE5wPbkKQ",
     "received": 3436346.432698,
-    "receivedUsd": 4389.692023521407,
+    "receivedUsd": 5310.735957877451,
     "t": "2026-12-02T06:15:23.000Z",
     "status": "done",
     "onward": [
@@ -2866,333 +2875,147 @@
    {
     "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
     "label": "Team ops and admin wallet",
-    "dest": "4h9huCdnPHHeUyFxBcEYRoYCr8cR9wnaPfHiv46T2VX7",
-    "received": 2771676.89219,
-    "receivedUsd": 3540.623212390272,
-    "t": "2026-10-03T01:29:46.000Z",
+    "dest": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
+    "received": 3186237.556333,
+    "receivedUsd": 4924.202693810398,
+    "t": "2026-12-01T21:03:58.000Z",
     "status": "done",
     "onward": [
      {
       "hop": 1,
-      "from": "4h9huCdnPHHeUyFxBcEYRoYCr8cR9wnaPfHiv46T2VX7",
-      "to": "8N6eosfr2nzv5AwWpmwBfHBafyuvCNWr5T3ocjQbhDzc",
-      "kind": "unlabelled",
-      "venue": null,
+      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
+      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
+      "kind": "DEX",
+      "venue": "dex",
       "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 50000,
-      "sig": "2M65k28ZSQyFTvkAehTGxaaQStPsSPVdPvCKKUXBY8eyGJdW1uZ6scvihToTgtKKGcigp4ceG2K58oHQJbPbTk5V",
-      "t": "2026-10-04T14:24:07.000Z"
+      "amount": 287811.071603,
+      "sig": "5pFzwRJbktCVZSoA245WqPXQg2kbvtaWy1weheX6ZCiAKfHJq18wXX8Z9itKVKtrTcPkw7CzRUGjBUJf5DWVG6Ty",
+      "t": "2026-10-06T15:36:35.000Z"
      },
      {
       "hop": 1,
-      "from": "4h9huCdnPHHeUyFxBcEYRoYCr8cR9wnaPfHiv46T2VX7",
-      "to": "8N6eosfr2nzv5AwWpmwBfHBafyuvCNWr5T3ocjQbhDzc",
-      "kind": "unlabelled",
-      "venue": null,
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 50000,
-      "sig": "2M65k28ZSQyFTvkAehTGxaaQStPsSPVdPvCKKUXBY8eyGJdW1uZ6scvihToTgtKKGcigp4ceG2K58oHQJbPbTk5V",
-      "t": "2026-10-04T14:24:07.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "4h9huCdnPHHeUyFxBcEYRoYCr8cR9wnaPfHiv46T2VX7",
-      "to": "8N6eosfr2nzv5AwWpmwBfHBafyuvCNWr5T3ocjQbhDzc",
-      "kind": "unlabelled",
-      "venue": null,
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 1888343.59219,
-      "sig": "3jcTE1SqSvgFiW7NLFBiYUtXL1XydJuWYAeSYgu54BGik9uhPBik9JurJtrmhLf6Qyi4yMwDPdQU9rFVZQbzRQ3E",
-      "t": "2026-10-04T14:25:54.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "4h9huCdnPHHeUyFxBcEYRoYCr8cR9wnaPfHiv46T2VX7",
-      "to": "8N6eosfr2nzv5AwWpmwBfHBafyuvCNWr5T3ocjQbhDzc",
-      "kind": "unlabelled",
-      "venue": null,
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 783333.3,
-      "sig": "3jcTE1SqSvgFiW7NLFBiYUtXL1XydJuWYAeSYgu54BGik9uhPBik9JurJtrmhLf6Qyi4yMwDPdQU9rFVZQbzRQ3E",
-      "t": "2026-10-04T14:25:54.000Z"
-     },
-     {
-      "hop": 2,
-      "from": "8N6eosfr2nzv5AwWpmwBfHBafyuvCNWr5T3ocjQbhDzc",
-      "to": "BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6",
-      "kind": "CEX",
-      "venue": "KuCoin",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 50000,
-      "sig": "3KWNkvXkrUAoH4E7Nndhat4T2wnvKKq5qyUB7SsA1VrZmzwdMhFwF2gGwUH9H1oxkEP5mEPv3qCnpdMigVJHBQhK",
-      "t": "2026-10-04T14:25:17.000Z"
-     },
-     {
-      "hop": 2,
-      "from": "8N6eosfr2nzv5AwWpmwBfHBafyuvCNWr5T3ocjQbhDzc",
-      "to": "BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6",
-      "kind": "CEX",
-      "venue": "KuCoin",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 50000,
-      "sig": "3KWNkvXkrUAoH4E7Nndhat4T2wnvKKq5qyUB7SsA1VrZmzwdMhFwF2gGwUH9H1oxkEP5mEPv3qCnpdMigVJHBQhK",
-      "t": "2026-10-04T14:25:17.000Z"
-     }
-    ],
-    "byKind": {
-     "unlabelled": 2771676.89219
-    },
-    "unaccounted": 0
-   },
-   {
-    "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-    "label": "Team ops and admin wallet",
-    "dest": "AqUuUe114vG8Q7UCQumkJLXPthZT44HQaU5MScinD1wk",
-    "received": 2570982.54246,
-    "receivedUsd": 3284.250229214678,
-    "t": "2026-12-01T21:05:12.000Z",
-    "status": "done",
-    "onward": [
-     {
-      "hop": 1,
-      "from": "AqUuUe114vG8Q7UCQumkJLXPthZT44HQaU5MScinD1wk",
-      "to": "DHnarQNhuwktFnEsG3ik4wHdEarLNY4oK7NzXhzjcGHK",
-      "kind": "unlabelled",
-      "venue": null,
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 482000,
-      "sig": "4mezzohgURVgxdxJL167dvFGaB6ZiBSMmYHLYnvDte8uaTxcFDXxKWPdu6aPcpDxx3f56AgWYTRdjMgBmc5JUHYy",
-      "t": "2026-09-17T08:04:17.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "AqUuUe114vG8Q7UCQumkJLXPthZT44HQaU5MScinD1wk",
-      "to": "DHnarQNhuwktFnEsG3ik4wHdEarLNY4oK7NzXhzjcGHK",
-      "kind": "unlabelled",
-      "venue": null,
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 321702.481478,
-      "sig": "X2pmEJSeEAZ6f5cWUT3WEyGkSmr8ubqWP5Gkcxd7o1okHTuaJ71ovo5W4otDdg7wKPCG4BLhq7uNiWocYv3zMkM",
-      "t": "2026-10-01T22:58:06.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "AqUuUe114vG8Q7UCQumkJLXPthZT44HQaU5MScinD1wk",
-      "to": "DHnarQNhuwktFnEsG3ik4wHdEarLNY4oK7NzXhzjcGHK",
-      "kind": "unlabelled",
-      "venue": null,
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 369451.709617,
-      "sig": "2SghXLMCGD2su3wf6dh8VTyDUtu3wBnn59Qr4GeThMY758oRffHF4AeqjXgmWeEdGo2ZT98FRnQSceDu7y4PQkr4",
-      "t": "2026-10-17T10:43:10.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "AqUuUe114vG8Q7UCQumkJLXPthZT44HQaU5MScinD1wk",
-      "to": "DHnarQNhuwktFnEsG3ik4wHdEarLNY4oK7NzXhzjcGHK",
-      "kind": "unlabelled",
-      "venue": null,
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 400067.209216,
-      "sig": "64y3ohQGdSCKbXgDYPvwGs28zviDhdwjuekyhYqNNeuBZZH1kKL4L2s6RCyf8RNYSaKHkceDE3GndcrtkuneGnZf",
-      "t": "2026-11-02T20:50:39.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "AqUuUe114vG8Q7UCQumkJLXPthZT44HQaU5MScinD1wk",
-      "to": "DHnarQNhuwktFnEsG3ik4wHdEarLNY4oK7NzXhzjcGHK",
-      "kind": "unlabelled",
-      "venue": null,
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 477525.064391,
-      "sig": "3PRzvCsJXXv9TBee4ogfBy6BP1PhLkz4t7s4V1CgUNuwJGYoGLhPQ7QUnYE2FJ9p5U2J5c7kezMqZ4tGNqn8MzDT",
-      "t": "2026-11-15T19:29:26.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "AqUuUe114vG8Q7UCQumkJLXPthZT44HQaU5MScinD1wk",
+      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
       "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
       "kind": "DEX",
       "venue": "dex",
       "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 303817.86941,
-      "sig": "1AV5QsiNsrh6jxHVscsa9NoDEg4b4LrXrFD549EAcKGN56Eq5tSSBuK8onUfuEjDyBtN6LpgaDfRqnZw4FjQvg5",
-      "t": "2026-12-02T06:11:58.000Z"
+      "amount": 198602.772008,
+      "sig": "5pFzwRJbktCVZSoA245WqPXQg2kbvtaWy1weheX6ZCiAKfHJq18wXX8Z9itKVKtrTcPkw7CzRUGjBUJf5DWVG6Ty",
+      "t": "2026-10-06T15:36:35.000Z"
      },
      {
       "hop": 1,
-      "from": "AqUuUe114vG8Q7UCQumkJLXPthZT44HQaU5MScinD1wk",
+      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
       "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
       "kind": "DEX",
       "venue": "dex",
       "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 140463.740994,
-      "sig": "1AV5QsiNsrh6jxHVscsa9NoDEg4b4LrXrFD549EAcKGN56Eq5tSSBuK8onUfuEjDyBtN6LpgaDfRqnZw4FjQvg5",
-      "t": "2026-12-02T06:11:58.000Z"
+      "amount": 486969.7037,
+      "sig": "zTexHt1wQj9eKktwdspZsti4a6nY6kF2bAPNdLyRmrvUCL75jYTQnEzau1ZGB5nx9CU9YhM38ZMQ1tCj2DSZxEH",
+      "t": "2026-10-16T14:19:03.000Z"
      },
      {
       "hop": 1,
-      "from": "AqUuUe114vG8Q7UCQumkJLXPthZT44HQaU5MScinD1wk",
-      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 75954.467354,
-      "sig": "1AV5QsiNsrh6jxHVscsa9NoDEg4b4LrXrFD549EAcKGN56Eq5tSSBuK8onUfuEjDyBtN6LpgaDfRqnZw4FjQvg5",
-      "t": "2026-12-02T06:11:58.000Z"
-     },
-     {
-      "hop": 2,
-      "from": "DHnarQNhuwktFnEsG3ik4wHdEarLNY4oK7NzXhzjcGHK",
-      "to": "EhDyxGpEz9hryw6MwiBB7898WEzcoGTCAjVQMHbo6Q1M",
-      "kind": "CEX",
-      "venue": "OKX",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 482000,
-      "sig": "3g7t712cRwMhgEpd8YBYk4madGgXJ5Ck9EqFKqH14pxCEEZBWcGh8EDYxnaJiyYvSksyPZeWhjZiUEThJYCHgChn",
-      "t": "2026-09-17T08:04:38.000Z"
-     }
-    ],
-    "byKind": {
-     "unlabelled": 2050746.464702,
-     "DEX": 520236.077758
-    },
-    "unaccounted": 0
-   },
-   {
-    "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-    "label": "Team ops and admin wallet",
-    "dest": "F9wCYEaem2CXEBjtmp8hAp7FEQD1KT6pDF6oaFLBLZDt",
-    "received": 2318733.718598,
-    "receivedUsd": 2962.020014148643,
-    "t": "2026-12-01T21:04:20.000Z",
-    "status": "done",
-    "onward": [
-     {
-      "hop": 1,
-      "from": "F9wCYEaem2CXEBjtmp8hAp7FEQD1KT6pDF6oaFLBLZDt",
-      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 319606.760651,
-      "sig": "3EXAkPH1NtvQ8GfkdpB37aNoVaEB6FGaoFDh1R83ADzUjUpjeCSrn87jP5KhQ8JD7gyqZAS2Yaboh1ywF5pHQkEL",
-      "t": "2026-09-17T17:18:32.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "F9wCYEaem2CXEBjtmp8hAp7FEQD1KT6pDF6oaFLBLZDt",
-      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 101482.515569,
-      "sig": "3EXAkPH1NtvQ8GfkdpB37aNoVaEB6FGaoFDh1R83ADzUjUpjeCSrn87jP5KhQ8JD7gyqZAS2Yaboh1ywF5pHQkEL",
-      "t": "2026-09-17T17:18:32.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "F9wCYEaem2CXEBjtmp8hAp7FEQD1KT6pDF6oaFLBLZDt",
-      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 232931.241122,
-      "sig": "3tvBaKjVKJLjJ9K7mWGXHw6Knsg6wYXeQ2tmGgU16jDQ85y5YUTcmEigQgHi52nBt9LcCYQT5uq3Hy28hNEz6vSn",
-      "t": "2026-10-02T00:22:18.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "F9wCYEaem2CXEBjtmp8hAp7FEQD1KT6pDF6oaFLBLZDt",
+      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
       "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
       "kind": "DEX",
       "venue": "dex",
       "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 56748.203128,
-      "sig": "3tvBaKjVKJLjJ9K7mWGXHw6Knsg6wYXeQ2tmGgU16jDQ85y5YUTcmEigQgHi52nBt9LcCYQT5uq3Hy28hNEz6vSn",
-      "t": "2026-10-02T00:22:18.000Z"
+      "amount": 71609.906149,
+      "sig": "zTexHt1wQj9eKktwdspZsti4a6nY6kF2bAPNdLyRmrvUCL75jYTQnEzau1ZGB5nx9CU9YhM38ZMQ1tCj2DSZxEH",
+      "t": "2026-10-16T14:19:03.000Z"
      },
      {
       "hop": 1,
-      "from": "F9wCYEaem2CXEBjtmp8hAp7FEQD1KT6pDF6oaFLBLZDt",
-      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
+      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
+      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
       "kind": "DEX",
       "venue": "dex",
       "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 313535.341858,
-      "sig": "3exmmD6PgL5nrnczbRBu8TeSQN2C9FZdrUtD3iD2h1CeeT56cNDQm8XKyA9wDAahGjathN6RPC87RqZJpRkiTAN2",
-      "t": "2026-10-16T18:17:13.000Z"
+      "amount": 435955.924891,
+      "sig": "9BU1zm8oAqEejrvj27ghA9BoBjbnumiQ6a1mzFgjjxUKkxwrBZe6MkLgXJtJo8rHKpRvsVoRURcmuS4jAMzkzgX",
+      "t": "2026-11-03T17:38:08.000Z"
      },
      {
       "hop": 1,
-      "from": "F9wCYEaem2CXEBjtmp8hAp7FEQD1KT6pDF6oaFLBLZDt",
-      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 19552.241121,
-      "sig": "3exmmD6PgL5nrnczbRBu8TeSQN2C9FZdrUtD3iD2h1CeeT56cNDQm8XKyA9wDAahGjathN6RPC87RqZJpRkiTAN2",
-      "t": "2026-10-16T18:17:13.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "F9wCYEaem2CXEBjtmp8hAp7FEQD1KT6pDF6oaFLBLZDt",
-      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 320458.698962,
-      "sig": "5E65BYZhSea96kxdTMiaAjJNrtuotQ9Ughn6fargp7kXJaV9ZrVGvPepKkQj5VAggKaX72SYErHeCo5f2RoEwD98",
-      "t": "2026-11-01T15:25:54.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "F9wCYEaem2CXEBjtmp8hAp7FEQD1KT6pDF6oaFLBLZDt",
-      "to": "DKN5iZriBVcNUUf4uBs4VGttLajeqBTSyF2b2xuFUGbZ",
-      "kind": "unlabelled",
-      "venue": null,
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 39607.254929,
-      "sig": "5E65BYZhSea96kxdTMiaAjJNrtuotQ9Ughn6fargp7kXJaV9ZrVGvPepKkQj5VAggKaX72SYErHeCo5f2RoEwD98",
-      "t": "2026-11-01T15:25:54.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "F9wCYEaem2CXEBjtmp8hAp7FEQD1KT6pDF6oaFLBLZDt",
-      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 447286.52933,
-      "sig": "3WXB83NXeNS1J2ujvqGeLEcSbEUJ1G6GoAPkAZofBnL9mhdBUojgJAW8y34NTJbtSJXzJZAK8qx6wBMzbfPDfV1a",
-      "t": "2026-11-15T19:32:06.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "F9wCYEaem2CXEBjtmp8hAp7FEQD1KT6pDF6oaFLBLZDt",
-      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
-      "kind": "DEX",
-      "venue": "dex",
-      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 322966.222975,
-      "sig": "59YUwjFa1sQBk7GABEYsMWmcHNTRydG9XT61JpZaHn59ii3Jmym9vvDYRcrgJRUoebbsHvzjnii4YDTaHFhrHCnx",
-      "t": "2026-12-01T23:43:16.000Z"
-     },
-     {
-      "hop": 1,
-      "from": "F9wCYEaem2CXEBjtmp8hAp7FEQD1KT6pDF6oaFLBLZDt",
+      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
       "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
       "kind": "DEX",
       "venue": "dex",
       "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
-      "amount": 144558.708953,
-      "sig": "59YUwjFa1sQBk7GABEYsMWmcHNTRydG9XT61JpZaHn59ii3Jmym9vvDYRcrgJRUoebbsHvzjnii4YDTaHFhrHCnx",
-      "t": "2026-12-01T23:43:16.000Z"
+      "amount": 169286.231003,
+      "sig": "9BU1zm8oAqEejrvj27ghA9BoBjbnumiQ6a1mzFgjjxUKkxwrBZe6MkLgXJtJo8rHKpRvsVoRURcmuS4jAMzkzgX",
+      "t": "2026-11-03T17:38:08.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
+      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 302130.135019,
+      "sig": "44zXGBEYThYp2LpAbpR2AL6vRPDRUXvUDHLZVuQ43yvahSgxXb8rzthNYeUxGWpUrgtggfoHo539qcJPhzAhsmfD",
+      "t": "2026-11-16T14:42:39.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
+      "to": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 241208.320125,
+      "sig": "44zXGBEYThYp2LpAbpR2AL6vRPDRUXvUDHLZVuQ43yvahSgxXb8rzthNYeUxGWpUrgtggfoHo539qcJPhzAhsmfD",
+      "t": "2026-11-16T14:42:39.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
+      "to": "6Mo8W6b67brHWokLNeXPdfwH7B1ir3xYCGd4EcBen6eM",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 147759.814915,
+      "sig": "44zXGBEYThYp2LpAbpR2AL6vRPDRUXvUDHLZVuQ43yvahSgxXb8rzthNYeUxGWpUrgtggfoHo539qcJPhzAhsmfD",
+      "t": "2026-11-16T14:42:39.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
+      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 60095.501744,
+      "sig": "44zXGBEYThYp2LpAbpR2AL6vRPDRUXvUDHLZVuQ43yvahSgxXb8rzthNYeUxGWpUrgtggfoHo539qcJPhzAhsmfD",
+      "t": "2026-11-16T14:42:39.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
+      "to": "5VXPSSnSxa2bP9HPdHXt9pCXVyfwXwRN8HRE2pyoN88M",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 558277.249508,
+      "sig": "4kkLCi7NP6TizCfTBADjburjWR9DHggudGoCfvn6F6Fjniqx8g95B2gdN1D2wwPTXMGVrGk9qQZ2X9bA1E14GVKu",
+      "t": "2026-12-01T21:06:44.000Z"
+     },
+     {
+      "hop": 1,
+      "from": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
+      "to": "7U8DUKAds4SKeKU9zWNdM6iVXrsLc7fx8VUY5sw2zjWz",
+      "kind": "DEX",
+      "venue": "dex",
+      "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+      "amount": 226530.925668,
+      "sig": "4kkLCi7NP6TizCfTBADjburjWR9DHggudGoCfvn6F6Fjniqx8g95B2gdN1D2wwPTXMGVrGk9qQZ2X9bA1E14GVKu",
+      "t": "2026-12-01T21:06:44.000Z"
      }
     ],
     "byKind": {
-     "DEX": 2279126.463669,
-     "unlabelled": 39607.254929
+     "DEX": 3186237.556333
     },
     "unaccounted": 0
    }
