@@ -3,7 +3,7 @@
  "slug": "zebec-network",
  "name": "Zebec Network",
  "ticker": "ZBCN",
- "generated": "2026-12-14T18:32:15.000Z",
+ "generated": "2026-12-16T02:12:48.000Z",
  "windows": [
   "24h",
   "72h",
@@ -119,19 +119,19 @@
   "solana": {
    "status": "ok",
    "provider": "solana-rpc",
-   "signatures": 3,
-   "processed": 3,
+   "signatures": 18,
+   "processed": 18,
    "backlog": 0,
-   "transfers": 3,
-   "headTime": "2026-12-14T18:32:15.000Z"
+   "transfers": 12,
+   "headTime": "2026-12-16T02:12:48.000Z"
   }
  },
  "crossCheck": null,
  "botCluster": null,
  "byWindow": {
   "24h": {
-   "from": "2026-12-13T18:32:15.000Z",
-   "to": "2026-12-14T18:32:15.000Z",
+   "from": "2026-12-15T02:12:48.000Z",
+   "to": "2026-12-16T02:12:48.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -143,17 +143,17 @@
    "botSold": 0,
    "sellDays": 0,
    "internal": {
-    "count": 0,
-    "amount": 0
+    "count": 1,
+    "amount": 30000000
    },
-   "received": 0,
+   "received": 8,
    "payments": {
-    "stableOut": 44000,
+    "stableOut": 15130,
     "stableOutCount": 1,
-    "stableIn": 16396,
-    "stableInCount": 2,
+    "stableIn": 24948,
+    "stableInCount": 4,
     "bySymbol": {
-     "USDC": 44000
+     "USDC": 15130
     },
     "topStableRecipients": [
      {
@@ -163,27 +163,73 @@
       "symbol": "USDC",
       "type": "stable_out",
       "count": 1,
-      "amount": 44000,
-      "lastHash": "4uzGb7b8bkBYuoLF4SYJEtscjpsUQHgjZAcqQfu84pxbyiHzDp2YHieBZEQEJGnMojzoxSw3nH6HYwFHj7tggCjL",
-      "lastTime": 1797265089
+      "amount": 15130,
+      "lastHash": "YkBPid5fLscPAhXHcXfN6RRRobHKkLUJL3hmBcTbnTnNw4f82pFJed1VxcJ1JTUi9SjTRjeRdJrMi8WUmoMZpJQ",
+      "lastTime": 1797326544
      }
     ],
-    "topTokenDestinations": []
+    "topTokenDestinations": [
+     {
+      "address": "8ZetXz42Ru7yRi6FVc1hdv29uogRyPeMsBLgWHdp4gFk",
+      "label": null,
+      "asset": "token",
+      "symbol": "ZBCN",
+      "type": "transfer_out",
+      "count": 2,
+      "amount": 50001000,
+      "lastHash": "5odBWekWW2RQ2jmdR2TeitrhdFYn4CULWd3k8BN8xFPbVKbrPWbgWcbyDiz1BDoozzxrWKSFDyrLHADS7AwnAHxM",
+      "lastTime": 1797343245
+     },
+     {
+      "address": "FfCU18PV7boH4Pt1viQSV1mtHjvFJbBQUgU1i6MRHL2E",
+      "label": null,
+      "asset": "token",
+      "symbol": "ZBCN",
+      "type": "transfer_out",
+      "count": 1,
+      "amount": 50000000,
+      "lastHash": "478VpQ4LPg3MhoeFZPczoB6ruRyUTEPCgLHWeDgWgX9BBAoXokm4ug5KcnTq8QDrEtzS2msX1RwcfZVUeWsQSdxp",
+      "lastTime": 1797343306
+     },
+     {
+      "address": "4XHsQq4L8Rmx2PpC9cThruFaMvvvcdDwfySG4UxDPxCG",
+      "label": null,
+      "asset": "token",
+      "symbol": "ZBCN",
+      "type": "transfer_out",
+      "count": 2,
+      "amount": 16793209,
+      "lastHash": "2dhEZLbrKsbSktqCVna6TA7TtfRQNFQBLANVBRhx6gUo8mUgm7dyXroTWav1hVEALXDDkhN4cX4yBT88PUYANX9B",
+      "lastTime": 1797360728
+     }
+    ]
    },
    "byType": {
+    "stable_in": {
+     "count": 4,
+     "amount": 24948
+    },
+    "transfer_out": {
+     "count": 5,
+     "amount": 116794209
+    },
+    "receive": {
+     "count": 1,
+     "amount": 8
+    },
+    "internal_shuffle": {
+     "count": 1,
+     "amount": 30000000
+    },
     "stable_out": {
      "count": 1,
-     "amount": 44000
-    },
-    "stable_in": {
-     "count": 2,
-     "amount": 16396
+     "amount": 15130
     }
    }
   },
   "72h": {
-   "from": "2026-12-11T18:32:15.000Z",
-   "to": "2026-12-14T18:32:15.000Z",
+   "from": "2026-12-13T02:12:48.000Z",
+   "to": "2026-12-16T02:12:48.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -195,18 +241,17 @@
    "botSold": 0,
    "sellDays": 0,
    "internal": {
-    "count": 0,
-    "amount": 0
+    "count": 1,
+    "amount": 30000000
    },
-   "received": 0,
+   "received": 8,
    "payments": {
-    "stableOut": 105988,
-    "stableOutCount": 5,
-    "stableIn": 103384,
-    "stableInCount": 9,
+    "stableOut": 59130,
+    "stableOutCount": 2,
+    "stableIn": 66343,
+    "stableInCount": 8,
     "bySymbol": {
-     "USDC": 74988,
-     "USDT": 31001
+     "USDC": 59130
     },
     "topStableRecipients": [
      {
@@ -215,57 +260,35 @@
       "asset": "stable",
       "symbol": "USDC",
       "type": "stable_out",
-      "count": 1,
-      "amount": 44000,
-      "lastHash": "4uzGb7b8bkBYuoLF4SYJEtscjpsUQHgjZAcqQfu84pxbyiHzDp2YHieBZEQEJGnMojzoxSw3nH6HYwFHj7tggCjL",
-      "lastTime": 1797265089
-     },
-     {
-      "address": null,
-      "label": null,
-      "asset": "stable",
-      "symbol": "USDC",
-      "type": "stable_out",
-      "count": 1,
-      "amount": 30988,
-      "lastHash": "4WZXQJD5o9eeLsMBZJKYCJNAv9F9XreSVZhV8My9qoGGiNrMezzxejTGQ3PRBiJtufrW5Dg9BV95gVdkFVUhuuPw",
-      "lastTime": 1797102770
-     },
-     {
-      "address": "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT",
-      "label": null,
-      "asset": "stable",
-      "symbol": "USDT",
-      "type": "stable_out",
-      "count": 1,
-      "amount": 12354,
-      "lastHash": "2KJdAyYQEsqYfCo6uM3LhDrfyP9hSLNMMZYTdcufuzZJiEYA8tLWFPkfW9LpRAhPSDUbzQ3KCNjS7yHpEKL8d8zm",
-      "lastTime": 1797102736
-     },
-     {
-      "address": "UUUXQdoC85FmgUgDMfYj3UsBWMLSjU7gVj4QmYGdMRx",
-      "label": null,
-      "asset": "stable",
-      "symbol": "USDT",
-      "type": "stable_out",
-      "count": 1,
-      "amount": 10373,
-      "lastHash": "2KJdAyYQEsqYfCo6uM3LhDrfyP9hSLNMMZYTdcufuzZJiEYA8tLWFPkfW9LpRAhPSDUbzQ3KCNjS7yHpEKL8d8zm",
-      "lastTime": 1797102736
-     },
-     {
-      "address": "FkEB6uvyzuoaGpgs4yRtFtxC4WJxhejNFbUkj5R6wR32",
-      "label": null,
-      "asset": "stable",
-      "symbol": "USDT",
-      "type": "stable_out",
-      "count": 1,
-      "amount": 8274,
-      "lastHash": "2KJdAyYQEsqYfCo6uM3LhDrfyP9hSLNMMZYTdcufuzZJiEYA8tLWFPkfW9LpRAhPSDUbzQ3KCNjS7yHpEKL8d8zm",
-      "lastTime": 1797102736
+      "count": 2,
+      "amount": 59130,
+      "lastHash": "YkBPid5fLscPAhXHcXfN6RRRobHKkLUJL3hmBcTbnTnNw4f82pFJed1VxcJ1JTUi9SjTRjeRdJrMi8WUmoMZpJQ",
+      "lastTime": 1797326544
      }
     ],
     "topTokenDestinations": [
+     {
+      "address": "8ZetXz42Ru7yRi6FVc1hdv29uogRyPeMsBLgWHdp4gFk",
+      "label": null,
+      "asset": "token",
+      "symbol": "ZBCN",
+      "type": "transfer_out",
+      "count": 2,
+      "amount": 50001000,
+      "lastHash": "5odBWekWW2RQ2jmdR2TeitrhdFYn4CULWd3k8BN8xFPbVKbrPWbgWcbyDiz1BDoozzxrWKSFDyrLHADS7AwnAHxM",
+      "lastTime": 1797343245
+     },
+     {
+      "address": "FfCU18PV7boH4Pt1viQSV1mtHjvFJbBQUgU1i6MRHL2E",
+      "label": null,
+      "asset": "token",
+      "symbol": "ZBCN",
+      "type": "transfer_out",
+      "count": 1,
+      "amount": 50000000,
+      "lastHash": "478VpQ4LPg3MhoeFZPczoB6ruRyUTEPCgLHWeDgWgX9BBAoXokm4ug5KcnTq8QDrEtzS2msX1RwcfZVUeWsQSdxp",
+      "lastTime": 1797343306
+     },
      {
       "address": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
       "label": null,
@@ -276,27 +299,46 @@
       "amount": 27777778,
       "lastHash": "LTGxsGNa8yFMoQEsdrPYBWoiJmYubwM64XhHv44kjiiWJrsrd52UV67fGjB1SrCV1LHhmRw3r5My778Ru3yDWBC",
       "lastTime": 1797170504
+     },
+     {
+      "address": "4XHsQq4L8Rmx2PpC9cThruFaMvvvcdDwfySG4UxDPxCG",
+      "label": null,
+      "asset": "token",
+      "symbol": "ZBCN",
+      "type": "transfer_out",
+      "count": 2,
+      "amount": 16793209,
+      "lastHash": "2dhEZLbrKsbSktqCVna6TA7TtfRQNFQBLANVBRhx6gUo8mUgm7dyXroTWav1hVEALXDDkhN4cX4yBT88PUYANX9B",
+      "lastTime": 1797360728
      }
     ]
    },
    "byType": {
-    "stable_out": {
-     "count": 5,
-     "amount": 105988
-    },
     "stable_in": {
-     "count": 9,
-     "amount": 103384
+     "count": 8,
+     "amount": 66343
     },
     "transfer_out": {
+     "count": 6,
+     "amount": 144571986
+    },
+    "receive": {
      "count": 1,
-     "amount": 27777778
+     "amount": 8
+    },
+    "internal_shuffle": {
+     "count": 1,
+     "amount": 30000000
+    },
+    "stable_out": {
+     "count": 2,
+     "amount": 59130
     }
    }
   },
   "30d": {
-   "from": "2026-11-14T18:32:15.000Z",
-   "to": "2026-12-14T18:32:15.000Z",
+   "from": "2026-11-16T02:12:48.000Z",
+   "to": "2026-12-16T02:12:48.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -308,17 +350,17 @@
    "botSold": 0,
    "sellDays": 0,
    "internal": {
-    "count": 6,
-    "amount": 245000000
+    "count": 7,
+    "amount": 275000000
    },
-   "received": 52670,
+   "received": 52678,
    "payments": {
-    "stableOut": 365578,
+    "stableOut": 371535,
     "stableOutCount": 24,
-    "stableIn": 355851,
-    "stableInCount": 158,
+    "stableIn": 380798,
+    "stableInCount": 156,
     "bySymbol": {
-     "USDC": 334572,
+     "USDC": 340529,
      "USDT": 31006
     },
     "topStableRecipients": [
@@ -328,10 +370,10 @@
       "asset": "stable",
       "symbol": "USDC",
       "type": "stable_out",
-      "count": 3,
-      "amount": 134264,
-      "lastHash": "4uzGb7b8bkBYuoLF4SYJEtscjpsUQHgjZAcqQfu84pxbyiHzDp2YHieBZEQEJGnMojzoxSw3nH6HYwFHj7tggCjL",
-      "lastTime": 1797265089
+      "count": 4,
+      "amount": 149394,
+      "lastHash": "YkBPid5fLscPAhXHcXfN6RRRobHKkLUJL3hmBcTbnTnNw4f82pFJed1VxcJ1JTUi9SjTRjeRdJrMi8WUmoMZpJQ",
+      "lastTime": 1797326544
      },
      {
       "address": "27ems4HFoKuFnHz2oLTcGfayL2rox22xw6A7jKUwRV3u",
@@ -389,17 +431,6 @@
       "lastTime": 1797102736
      },
      {
-      "address": "E8wR5KYu7XHyLX3oR23D56WTbzzyUx94cF7qRTv7yeCJ",
-      "label": null,
-      "asset": "stable",
-      "symbol": "USDC",
-      "type": "stable_out",
-      "count": 1,
-      "amount": 9173,
-      "lastHash": "HQmRpzwspesxPn6gZwUsC5umLz2VY96q7m7jPRetpWg6dhzk6SA26Cd1Hc5ozM7PV4DYTjyRd4dXBSWsHMZxuoq",
-      "lastTime": 1794769925
-     },
-     {
       "address": "FkEB6uvyzuoaGpgs4yRtFtxC4WJxhejNFbUkj5R6wR32",
       "label": null,
       "asset": "stable",
@@ -431,6 +462,17 @@
       "amount": 365,
       "lastHash": "5wLE9xhYbP5DJzGWKgvaZ29h5X3ARu6JEtcj7mCNnaEGVAMYZYZu3Fc4n8hyptQeDArQdxj64pRfAaq6rdynSYVM",
       "lastTime": 1796830363
+     },
+     {
+      "address": "7aanjNSrvUZYpVtLZSEJiceuxNs55x3SJ4LvBWgh2UMr",
+      "label": null,
+      "asset": "stable",
+      "symbol": "USDC",
+      "type": "stable_out",
+      "count": 1,
+      "amount": 67,
+      "lastHash": "34R9cq3bzkuMNiycPD4iBqG5AAQ2uc97GUa1z3FM8sCNZM2JhcfHbi8HdW3h7VwhPizoiJzHD9rJ97nJqE6Zxjzx",
+      "lastTime": 1796459260
      }
     ],
     "topTokenDestinations": [
@@ -444,6 +486,28 @@
       "amount": 100000000,
       "lastHash": "4sPvhbPohC8MWEAXGyb85Jgqj4aqAjRKEq1Ab8qphrsGfyS4aYFN28QDv8E8waXB6jszHv9uTP1ZbcCxHqd1C7uw",
       "lastTime": 1796925283
+     },
+     {
+      "address": "8ZetXz42Ru7yRi6FVc1hdv29uogRyPeMsBLgWHdp4gFk",
+      "label": null,
+      "asset": "token",
+      "symbol": "ZBCN",
+      "type": "transfer_out",
+      "count": 2,
+      "amount": 50001000,
+      "lastHash": "5odBWekWW2RQ2jmdR2TeitrhdFYn4CULWd3k8BN8xFPbVKbrPWbgWcbyDiz1BDoozzxrWKSFDyrLHADS7AwnAHxM",
+      "lastTime": 1797343245
+     },
+     {
+      "address": "FfCU18PV7boH4Pt1viQSV1mtHjvFJbBQUgU1i6MRHL2E",
+      "label": null,
+      "asset": "token",
+      "symbol": "ZBCN",
+      "type": "transfer_out",
+      "count": 1,
+      "amount": 50000000,
+      "lastHash": "478VpQ4LPg3MhoeFZPczoB6ruRyUTEPCgLHWeDgWgX9BBAoXokm4ug5KcnTq8QDrEtzS2msX1RwcfZVUeWsQSdxp",
+      "lastTime": 1797343306
      },
      {
       "address": "A52sCEWY161FJAXg9LVu8LhfRomgiXa7SxMcJWyf4vyh",
@@ -473,8 +537,8 @@
       "asset": "token",
       "symbol": "ZBCN",
       "type": "transfer_out",
-      "count": 3,
-      "amount": 29265481,
+      "count": 2,
+      "amount": 28556422,
       "lastHash": "LTGxsGNa8yFMoQEsdrPYBWoiJmYubwM64XhHv44kjiiWJrsrd52UV67fGjB1SrCV1LHhmRw3r5My778Ru3yDWBC",
       "lastTime": 1797170504
      },
@@ -488,6 +552,17 @@
       "amount": 17000000,
       "lastHash": "4yjPmutdN1LxnKAdrXRMZs7ZJZ3WB2ctFhgd6TGC7EYP81vVt1q9QtaKucCrPc8pix71PcZQ61XMnXE6bPDbVc3h",
       "lastTime": 1795489951
+     },
+     {
+      "address": "4XHsQq4L8Rmx2PpC9cThruFaMvvvcdDwfySG4UxDPxCG",
+      "label": null,
+      "asset": "token",
+      "symbol": "ZBCN",
+      "type": "transfer_out",
+      "count": 2,
+      "amount": 16793209,
+      "lastHash": "2dhEZLbrKsbSktqCVna6TA7TtfRQNFQBLANVBRhx6gUo8mUgm7dyXroTWav1hVEALXDDkhN4cX4yBT88PUYANX9B",
+      "lastTime": 1797360728
      },
      {
       "address": "D9sdqZtSGfYV1gs6jCpQ7Ax3SnP6rxDChjm7qQYkpHVz",
@@ -510,68 +585,35 @@
       "amount": 5000000,
       "lastHash": "3UZn1WvFVW3A7zH4ZBTkwWb2yXuCAZYFX9PUk8XUqG5S1CJZWpiW5Pz4fpeuhyQYM5ooiQeog2ote3CoqxfnABq6",
       "lastTime": 1796365294
-     },
-     {
-      "address": "3uWEqNcNgUY8FpjPsH43Xq4prcyKAXhamo1amgy1trUw",
-      "label": null,
-      "asset": "token",
-      "symbol": "ZBCN",
-      "type": "transfer_out",
-      "count": 2,
-      "amount": 3949861,
-      "lastHash": "3jV52QevGbkSgXYpZdkeMofoRjn6DFQL7bviQSgoY1UXaxstjMzy4pdCKVjsLDNzWGVJGCgZMypCUHgPHqkj6rXM",
-      "lastTime": 1796158763
-     },
-     {
-      "address": "9acGHNrdibvN4tsqWhS5uQDeU2dzvXCr23TYKWYoAj2j",
-      "label": null,
-      "asset": "token",
-      "symbol": "ZBCN",
-      "type": "transfer_out",
-      "count": 1,
-      "amount": 3307822,
-      "lastHash": "mVgnJQSH1B7q9J1SioaKhFfWJAM8EaFPhEUBWX7S4deiNTVS1AeU1FAWtm8C6Rcuwcgnp1KcBh34ASf6JEQ878z",
-      "lastTime": 1796384637
-     },
-     {
-      "address": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
-      "label": null,
-      "asset": "token",
-      "symbol": "ZBCN",
-      "type": "transfer_out",
-      "count": 2,
-      "amount": 2977110,
-      "lastHash": "3P9ajWW6aPMhYpjqitTpYs8nyHaeBkn7vUJ87AL65ZDytnNdn5Wm4q23o7cV6tjFzgm5s56NhJ9uEaMM3x6sMkuK",
-      "lastTime": 1796158893
      }
     ]
    },
    "byType": {
-    "stable_out": {
-     "count": 24,
-     "amount": 365578
-    },
     "stable_in": {
-     "count": 158,
-     "amount": 355851
+     "count": 156,
+     "amount": 380798
     },
     "transfer_out": {
      "count": 30,
-     "amount": 246623996
-    },
-    "internal_shuffle": {
-     "count": 6,
-     "amount": 245000000
+     "amount": 359614905
     },
     "receive": {
-     "count": 5,
-     "amount": 52670
+     "count": 6,
+     "amount": 52678
+    },
+    "internal_shuffle": {
+     "count": 7,
+     "amount": 275000000
+    },
+    "stable_out": {
+     "count": 24,
+     "amount": 371535
     }
    }
   },
   "90d": {
-   "from": "2026-09-15T18:32:15.000Z",
-   "to": "2026-12-14T18:32:15.000Z",
+   "from": "2026-09-17T02:12:48.000Z",
+   "to": "2026-12-16T02:12:48.000Z",
    "devSold": {
     "dex": 1438999,
     "cex": 0,
@@ -584,16 +626,16 @@
    "sellDays": 1,
    "internal": {
     "count": 18,
-    "amount": 1533738999
+    "amount": 1562300000
    },
-   "received": 397971249,
+   "received": 397971257,
    "payments": {
-    "stableOut": 1138770,
-    "stableOutCount": 87,
-    "stableIn": 1128397,
-    "stableInCount": 792,
+    "stableOut": 1153900,
+    "stableOutCount": 88,
+    "stableIn": 1153231,
+    "stableInCount": 782,
     "bySymbol": {
-     "USDC": 1097764,
+     "USDC": 1112894,
      "USDT": 41006
     },
     "topStableRecipients": [
@@ -603,10 +645,10 @@
       "asset": "stable",
       "symbol": "USDC",
       "type": "stable_out",
-      "count": 11,
-      "amount": 597544,
-      "lastHash": "4uzGb7b8bkBYuoLF4SYJEtscjpsUQHgjZAcqQfu84pxbyiHzDp2YHieBZEQEJGnMojzoxSw3nH6HYwFHj7tggCjL",
-      "lastTime": 1797265089
+      "count": 12,
+      "amount": 612674,
+      "lastHash": "YkBPid5fLscPAhXHcXfN6RRRobHKkLUJL3hmBcTbnTnNw4f82pFJed1VxcJ1JTUi9SjTRjeRdJrMi8WUmoMZpJQ",
+      "lastTime": 1797326544
      },
      {
       "address": "27ems4HFoKuFnHz2oLTcGfayL2rox22xw6A7jKUwRV3u",
@@ -765,6 +807,28 @@
       "lastTime": 1793605504
      },
      {
+      "address": "8ZetXz42Ru7yRi6FVc1hdv29uogRyPeMsBLgWHdp4gFk",
+      "label": null,
+      "asset": "token",
+      "symbol": "ZBCN",
+      "type": "transfer_out",
+      "count": 2,
+      "amount": 50001000,
+      "lastHash": "5odBWekWW2RQ2jmdR2TeitrhdFYn4CULWd3k8BN8xFPbVKbrPWbgWcbyDiz1BDoozzxrWKSFDyrLHADS7AwnAHxM",
+      "lastTime": 1797343245
+     },
+     {
+      "address": "FfCU18PV7boH4Pt1viQSV1mtHjvFJbBQUgU1i6MRHL2E",
+      "label": null,
+      "asset": "token",
+      "symbol": "ZBCN",
+      "type": "transfer_out",
+      "count": 1,
+      "amount": 50000000,
+      "lastHash": "478VpQ4LPg3MhoeFZPczoB6ruRyUTEPCgLHWeDgWgX9BBAoXokm4ug5KcnTq8QDrEtzS2msX1RwcfZVUeWsQSdxp",
+      "lastTime": 1797343306
+     },
+     {
       "address": "96V8SYZaMbxXZjn1EEFvHt7yCY47RX75BgnHrwwA4Fs9",
       "label": null,
       "asset": "token",
@@ -796,51 +860,29 @@
       "amount": 34000100,
       "lastHash": "2aSgusCrqfKbUiG16qi6GvRKBwkxtepAU8vA1J7b89kCQ9rCVya9zu1K1uYNEt1f2uMyq6txhoNbYibm8LpgKSMV",
       "lastTime": 1795397709
-     },
-     {
-      "address": "DJ6EfAJp4ZrwRV54PF3cxE8zSmM15KQUEyQ2hzFTeeN2",
-      "label": null,
-      "asset": "token",
-      "symbol": "ZBCN",
-      "type": "transfer_out",
-      "count": 2,
-      "amount": 33999900,
-      "lastHash": "4pBjmGKCFDxpsvLZgntE7zHFiQ9rEkUaTiiEhXS54sT8UnZocFCTtB4q27oFfbaNoXPiSWvz6JEcwVVSK6ahLDTN",
-      "lastTime": 1795397721
-     },
-     {
-      "address": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-      "label": null,
-      "asset": "token",
-      "symbol": "ZBCN",
-      "type": "transfer_out",
-      "count": 7,
-      "amount": 31632043,
-      "lastHash": "LTGxsGNa8yFMoQEsdrPYBWoiJmYubwM64XhHv44kjiiWJrsrd52UV67fGjB1SrCV1LHhmRw3r5My778Ru3yDWBC",
-      "lastTime": 1797170504
      }
     ]
    },
    "byType": {
-    "stable_out": {
-     "count": 87,
-     "amount": 1138770
-    },
     "stable_in": {
-     "count": 792,
-     "amount": 1128397
+     "count": 782,
+     "amount": 1153231
     },
     "transfer_out": {
-     "count": 80,
-     "amount": 1224880781
+     "count": 81,
+     "amount": 1338282989
+    },
+    "receive": {
+     "count": 19,
+     "amount": 397971257
     },
     "internal_shuffle": {
      "count": 18,
-     "amount": 1533738999
+     "amount": 1562300000
     },
-    "receive": {
-     "count": 18,
-     "amount": 397971249
+    "stable_out": {
+     "count": 88,
+     "amount": 1153900
     },
     "dex_sell": {
      "count": 4,
@@ -852,29 +894,32 @@
  "headlines": {
   "24h": [
    "No developer selling found in the last 24h.",
-   "They paid out $44.0k in stablecoins (1 payment); the largest recipient was 41zCUJsKk6cMB94DDtm99qWmyMZfp4GkAhhuz4xTwePu ($44.0k).",
-   "They received $16.4k in stablecoins (2 transfers)."
+   "They paid out $15.1k in stablecoins (1 payment); the largest recipient was 41zCUJsKk6cMB94DDtm99qWmyMZfp4GkAhhuz4xTwePu ($15.1k).",
+   "They received $24.9k in stablecoins (4 transfers).",
+   "Largest ZBCN destination: 8ZetXz42Ru7yRi6FVc1hdv29uogRyPeMsBLgWHdp4gFk (50.0M ZBCN, 2 transfers).",
+   "1 internal shuffle between developer wallets (30.0M ZBCN) are noted but not counted as selling."
   ],
   "72h": [
    "No developer selling found in the last 72h.",
-   "They paid out $106.0k in stablecoins (5 payments); the largest recipient was 41zCUJsKk6cMB94DDtm99qWmyMZfp4GkAhhuz4xTwePu ($44.0k).",
-   "They received $103.4k in stablecoins (9 transfers).",
-   "Largest ZBCN destination: 2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY (27.8M ZBCN, 1 transfer)."
+   "They paid out $59.1k in stablecoins (2 payments); the largest recipient was 41zCUJsKk6cMB94DDtm99qWmyMZfp4GkAhhuz4xTwePu ($59.1k).",
+   "They received $66.3k in stablecoins (8 transfers).",
+   "Largest ZBCN destination: 8ZetXz42Ru7yRi6FVc1hdv29uogRyPeMsBLgWHdp4gFk (50.0M ZBCN, 2 transfers).",
+   "1 internal shuffle between developer wallets (30.0M ZBCN) are noted but not counted as selling."
   ],
   "30d": [
    "No developer selling found in the last 30d.",
-   "They paid out $365.6k in stablecoins (24 payments); the largest recipient was 41zCUJsKk6cMB94DDtm99qWmyMZfp4GkAhhuz4xTwePu ($134.3k).",
-   "They received $355.9k in stablecoins (158 transfers).",
+   "They paid out $371.5k in stablecoins (24 payments); the largest recipient was 41zCUJsKk6cMB94DDtm99qWmyMZfp4GkAhhuz4xTwePu ($149.4k).",
+   "They received $380.8k in stablecoins (156 transfers).",
    "Largest ZBCN destination: 8RjSzt4NU5oe3Q5pwqAmGDgNvuKbp1vKZGGT3kPajqfo (100.0M ZBCN, 2 transfers).",
-   "6 internal shuffles between developer wallets (245.0M ZBCN) are noted but not counted as selling."
+   "7 internal shuffles between developer wallets (275.0M ZBCN) are noted but not counted as selling."
   ],
   "90d": [
    "Developer wallets sold 1.4M ZBCN in the last 90d: 1.4M on DEXs.",
    "Selling happened on 1 of 90 days (4 direct sale/deposit transactions).",
-   "They paid out $1.1M in stablecoins (87 payments); the largest recipient was 41zCUJsKk6cMB94DDtm99qWmyMZfp4GkAhhuz4xTwePu ($597.5k).",
-   "They received $1.1M in stablecoins (792 transfers).",
+   "They paid out $1.2M in stablecoins (88 payments); the largest recipient was 41zCUJsKk6cMB94DDtm99qWmyMZfp4GkAhhuz4xTwePu ($612.7k).",
+   "They received $1.2M in stablecoins (782 transfers).",
    "Largest ZBCN destination: GXD2FnXi718y9tPUd6CW1CW6khZ14DGtQc5cBpYkjm5J (353.0M ZBCN, 2 transfers).",
-   "18 internal shuffles between developer wallets (1.53B ZBCN) are noted but not counted as selling."
+   "18 internal shuffles between developer wallets (1.56B ZBCN) are noted but not counted as selling."
   ]
  },
  "developerWallets": [
@@ -1002,29 +1047,29 @@
     "24h": {
      "sold": 0,
      "stableOut": 0,
-     "internal": 0,
-     "txs": 0
+     "internal": 1,
+     "txs": 1
     },
     "72h": {
      "sold": 0,
      "stableOut": 0,
-     "internal": 0,
-     "txs": 0
+     "internal": 1,
+     "txs": 1
     },
     "30d": {
      "sold": 0,
      "stableOut": 0,
-     "internal": 6,
-     "txs": 6
+     "internal": 7,
+     "txs": 7
     },
     "90d": {
      "sold": 0,
      "stableOut": 0,
-     "internal": 15,
-     "txs": 17
+     "internal": 16,
+     "txs": 18
     }
    },
-   "lastActivity": "2026-12-10T00:53:09.000Z"
+   "lastActivity": "2026-12-15T16:26:25.000Z"
   },
   {
    "address": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
@@ -1040,28 +1085,28 @@
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 0
+     "txs": 4
     },
     "72h": {
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 2
+     "txs": 6
     },
     "30d": {
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 47
+     "txs": 41
     },
     "90d": {
      "sold": 0,
      "stableOut": 0,
-     "internal": 1,
-     "txs": 130
+     "internal": 0,
+     "txs": 119
     }
    },
-   "lastActivity": "2026-12-13T14:03:45.000Z"
+   "lastActivity": "2026-12-15T18:54:14.000Z"
   },
   {
    "address": "EsDV3m3xUZ7g8QKa1kFdbZT18nNz8ddGJRcTK84WDQ7k",
@@ -1081,21 +1126,21 @@
     },
     "72h": {
      "sold": 0,
-     "stableOut": 61988,
+     "stableOut": 0,
      "internal": 0,
-     "txs": 9
+     "txs": 0
     },
     "30d": {
      "sold": 0,
-     "stableOut": 188832,
+     "stableOut": 179660,
      "internal": 0,
-     "txs": 120
+     "txs": 118
     },
     "90d": {
      "sold": 0,
      "stableOut": 389223,
      "internal": 0,
-     "txs": 177
+     "txs": 175
     }
    },
    "lastActivity": "2026-12-12T19:14:55.000Z"
@@ -1132,7 +1177,7 @@
      "sold": 1438999,
      "stableOut": 3398,
      "internal": 1,
-     "txs": 15
+     "txs": 13
     }
    },
    "lastActivity": "2026-10-04T03:01:30.000Z"
@@ -1149,30 +1194,30 @@
    "windows": {
     "24h": {
      "sold": 0,
-     "stableOut": 44000,
-     "internal": 0,
-     "txs": 3
-    },
-    "72h": {
-     "sold": 0,
-     "stableOut": 44000,
+     "stableOut": 15130,
      "internal": 0,
      "txs": 4
     },
+    "72h": {
+     "sold": 0,
+     "stableOut": 59130,
+     "internal": 0,
+     "txs": 8
+    },
     "30d": {
      "sold": 0,
-     "stableOut": 176745,
+     "stableOut": 191875,
      "internal": 0,
-     "txs": 50
+     "txs": 54
     },
     "90d": {
      "sold": 0,
-     "stableOut": 746149,
+     "stableOut": 761279,
      "internal": 0,
-     "txs": 657
+     "txs": 661
     }
    },
-   "lastActivity": "2026-12-14T16:18:09.000Z"
+   "lastActivity": "2026-12-15T11:30:42.000Z"
   },
   {
    "address": "6enQZWHkQ5ayxyFbJXgrNdUwDZpcUon98SNCuVNSRbd2",
@@ -1299,69 +1344,31 @@
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 0
+     "txs": 3
     },
     "72h": {
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 0
+     "txs": 3
     },
     "30d": {
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 0
+     "txs": 3
     },
     "90d": {
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 0
+     "txs": 3
     }
    },
-   "lastActivity": null
+   "lastActivity": "2026-12-15T14:01:46.000Z"
   }
  ],
  "daily": [
-  {
-   "date": "2026-09-16",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 0,
-   "receive": 0,
-   "stableIn": 114,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
-  {
-   "date": "2026-09-17",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 1438999,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 3813089,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
   {
    "date": "2026-09-18",
    "devSold": 0,
@@ -3033,81 +3040,47 @@
    "stableIn": 16396,
    "stableOut": 44000,
    "stableInternal": 0
+  },
+  {
+   "date": "2026-12-15",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 30000000,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 116794209,
+   "receive": 8,
+   "stableIn": 24948,
+   "stableOut": 15130,
+   "stableInternal": 0
+  },
+  {
+   "date": "2026-12-16",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
   }
  ],
  "patterns": [
-  {
-   "kind": "recurring_payment",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
-   "counterpartyLabel": null,
-   "type": "transfer_out",
-   "count": 3,
-   "typicalAmount": 1445000,
-   "total": 4422110,
-   "intervalDays": 37.92,
-   "description": "Team ops and admin wallet sent about 1.4M ZBCN to the same wallet 3 times, roughly every 38 days.",
-   "sampleHashes": [
-    "BmeJXLCVRLJy7JRsyaoQzMGnSh7h6B14iQdppsneLYHvxtSp3zivcawAKrEsmSpScXHhPnYZscb2wERsBBqWim7",
-    "4EoD28trKkwrnYi5BsR8WfRxEfyvBQiC3gD3vxTcpSzhbU8jFdMoz3LqeochbcJoNycPVTp6TVXauNJUuRiygsfp",
-    "3P9ajWW6aPMhYpjqitTpYs8nyHaeBkn7vUJ87AL65ZDytnNdn5Wm4q23o7cV6tjFzgm5s56NhJ9uEaMM3x6sMkuK"
-   ]
-  },
-  {
-   "kind": "recurring_payment",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-   "counterpartyLabel": null,
-   "type": "transfer_out",
-   "count": 3,
-   "typicalAmount": 751194,
-   "total": 2271002,
-   "intervalDays": 37.92,
-   "description": "Team ops and admin wallet sent about 751.2k ZBCN to the same wallet 3 times, roughly every 38 days.",
-   "sampleHashes": [
-    "wbQBfm2KCCkTjqYvGJLPsBmt6LiNF5RhFDPj2dtGAjxwiswWsdGEX1gQSVFMCDnUqBmm3kBYf1SayUUuRj1TKmv",
-    "5oyto4rFMatTpvYmvoVsv4rwwdicwj3YSgT77UqCeNtgL5VjN4HtxeNUyT5tWtfWDatBzYK2vDsw6CkSzBmY4PXw",
-    "t1ivQwRqBP7CdvfeuXmKFUpLhoL2NUJcuFXAwnchbMYC6R9tdnCz4opTgb6xrd9TRQnj6ucDo35VFfZ4TGrmsWb"
-   ]
-  },
-  {
-   "kind": "recurring_payment",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-   "counterpartyLabel": null,
-   "type": "transfer_out",
-   "count": 3,
-   "typicalAmount": 730000,
-   "total": 2217703,
-   "intervalDays": 37.92,
-   "description": "Team ops and admin wallet sent about 730.0k ZBCN to the same wallet 3 times, roughly every 38 days.",
-   "sampleHashes": [
-    "tDXbTsEPXex9XdKBcmEy7Z2BFNg8dwcWzJvbrycfdVjJKu1nLkcsvc1MZQCWrbSvX2B1YAVCiX5d4S5jEb8zxsT",
-    "4fP4CMUBRJBkyxkCQM27nmXkvNRh66PGDXGN5Y6sZbGpqcDUi5N4iv49zn5F7Uhro7fsmefSVVTJN1CqkXPB4ZSD",
-    "3XCSpBNvP4YQRpvSaFNQ9KrUGAZ7sBPXoDNsFdQTWBHBG2jfiQ4b4mTdQEMb8xcQ7L2pESY5qJEfKMqF7rsdLmU4"
-   ]
-  },
-  {
-   "kind": "recurring_payment",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "AqUuUe114vG8Q7UCQumkJLXPthZT44HQaU5MScinD1wk",
-   "counterpartyLabel": null,
-   "type": "transfer_out",
-   "count": 3,
-   "typicalAmount": 482000,
-   "total": 1479761,
-   "intervalDays": 37.92,
-   "description": "Team ops and admin wallet sent about 482.0k ZBCN to the same wallet 3 times, roughly every 38 days.",
-   "sampleHashes": [
-    "2kSSoUjTbexXG1qp5K36jpRqADC3NhVEdSpzWBRJGTaCXuhSjEn2hLgXV4G3CcoA7rr9b4xEqLNpfEKzE73FmBxe",
-    "LB63DmEvhmzVFtG5ub7m9DraVEYqJ3b4fhSDaHBtvmuYjUeCqWKEYk3h72uKrhj4M9nPvBZ1bfWoXh5C2RNc5qP",
-    "42HeSS3CZDavz7U3fyfAcMHyJPrYH83ZCQ6LkVjZGXdHkrRGUagDp7TCRU5Q4KCA4Ut9tMWU6CY88Wd5VmChPvpU"
-   ]
-  },
   {
    "kind": "recurring_payment",
    "wallet": "G82tVZ6eu2YRPfGFFnPYs3qLz8HtAQXnsnmNKpqfMnx7",
@@ -3144,6 +3117,234 @@
   }
  ],
  "events": [
+  {
+   "chain": "solana",
+   "hash": "65GSFmCNhpD2hWdZKWNV6186TA1L7fT6xVyvYZtXeZ5AWvB12bdqKJSxhmriojRYvCjpximcMzXRoDxKvNqj3Z4m",
+   "time": 1797360854,
+   "date": "2026-12-15",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
+   "walletLabel": "Team ops and admin wallet",
+   "counterparty": "4XHoLS28gH98CYgsHEFz4JBzpGqsiXxRCCvuoLPVPxCG",
+   "counterpartyLabel": null,
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 0.001111,
+   "reason": "USDC arrived at Team ops and admin wallet from unlabelled wallet 4XHoLS…PxCG.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "65GSFmCNhpD2hWdZKWNV6186TA1L7fT6xVyvYZtXeZ5AWvB12bdqKJSxhmriojRYvCjpximcMzXRoDxKvNqj3Z4m:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:4XHoLS28gH98CYgsHEFz4JBzpGqsiXxRCCvuoLPVPxCG:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:1111"
+  },
+  {
+   "chain": "solana",
+   "hash": "2dhEZLbrKsbSktqCVna6TA7TtfRQNFQBLANVBRhx6gUo8mUgm7dyXroTWav1hVEALXDDkhN4cX4yBT88PUYANX9B",
+   "time": 1797360728,
+   "date": "2026-12-15",
+   "type": "transfer_out",
+   "direction": "out",
+   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
+   "walletLabel": "Team ops and admin wallet",
+   "counterparty": "4XHsQq4L8Rmx2PpC9cThruFaMvvvcdDwfySG4UxDPxCG",
+   "counterpartyLabel": null,
+   "asset": "token",
+   "symbol": "ZBCN",
+   "amount": 16792208.55,
+   "reason": "Recipient 4XHsQq…PxCG has no label, is not a developer wallet and the receipt has no Swap event.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "2dhEZLbrKsbSktqCVna6TA7TtfRQNFQBLANVBRhx6gUo8mUgm7dyXroTWav1hVEALXDDkhN4cX4yBT88PUYANX9B:ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:4XHsQq4L8Rmx2PpC9cThruFaMvvvcdDwfySG4UxDPxCG:16792208550000"
+  },
+  {
+   "chain": "solana",
+   "hash": "5LsSbgJArPsvgXQS68uWfdk5FS9mZEaPc1GMUpeJi2GFs2cg5EXHsabTPGLHWcGQHpwozdG7zZZzRrtbuKz3AyeT",
+   "time": 1797360687,
+   "date": "2026-12-15",
+   "type": "transfer_out",
+   "direction": "out",
+   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
+   "walletLabel": "Team ops and admin wallet",
+   "counterparty": "4XHsQq4L8Rmx2PpC9cThruFaMvvvcdDwfySG4UxDPxCG",
+   "counterpartyLabel": null,
+   "asset": "token",
+   "symbol": "ZBCN",
+   "amount": 1000,
+   "reason": "Recipient 4XHsQq…PxCG has no label, is not a developer wallet and the receipt has no Swap event.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "5LsSbgJArPsvgXQS68uWfdk5FS9mZEaPc1GMUpeJi2GFs2cg5EXHsabTPGLHWcGQHpwozdG7zZZzRrtbuKz3AyeT:ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:4XHsQq4L8Rmx2PpC9cThruFaMvvvcdDwfySG4UxDPxCG:1000000000"
+  },
+  {
+   "chain": "solana",
+   "hash": "5w2sFLhmRZvk4YnAP8Qw3nvEU3Yi7bE4PoFXVTfgb3TjJ71EPv88NkywBLpHBcNyj8KqiGJPwWwtyUSt11xUtqZ8",
+   "time": 1797351997,
+   "date": "2026-12-15",
+   "type": "receive",
+   "direction": "in",
+   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
+   "walletLabel": "Team ops and admin wallet",
+   "counterparty": "2RBTxgwV6ZicyzdxuKdAfqyCtNanQtEU1KaBNBKfxEtY",
+   "counterpartyLabel": null,
+   "asset": "token",
+   "symbol": "ZBCN",
+   "amount": 8.18968,
+   "reason": "Received from unlabelled wallet 2RBTxg…xEtY, which is not a developer wallet.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "5w2sFLhmRZvk4YnAP8Qw3nvEU3Yi7bE4PoFXVTfgb3TjJ71EPv88NkywBLpHBcNyj8KqiGJPwWwtyUSt11xUtqZ8:ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU:2RBTxgwV6ZicyzdxuKdAfqyCtNanQtEU1KaBNBKfxEtY:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:8189680"
+  },
+  {
+   "chain": "solana",
+   "hash": "5f3nxgfZ9zDw4biRSb3FNHFTnvt3xvv488c4NxbF7TTZbvC8Qj7KLQYnJ2o4wgxHQna5eehwCi1xpSpyWuW3SxRm",
+   "time": 1797351985,
+   "date": "2026-12-15",
+   "type": "internal_shuffle",
+   "direction": "internal",
+   "wallet": "71LxiE4PvxdZxLmtGcoKAJEWKofPqYw5Wdn6PSpXHodV",
+   "walletLabel": "Treasury multisig vault 71Lx",
+   "counterparty": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
+   "counterpartyLabel": "Team ops and admin wallet",
+   "asset": "token",
+   "symbol": "ZBCN",
+   "amount": 30000000,
+   "reason": "Sender Treasury multisig vault 71Lx and recipient Team ops and admin wallet are both developer wallets (ledger developerWallets).",
+   "internal": true,
+   "headline": false,
+   "uniqueId": "5f3nxgfZ9zDw4biRSb3FNHFTnvt3xvv488c4NxbF7TTZbvC8Qj7KLQYnJ2o4wgxHQna5eehwCi1xpSpyWuW3SxRm:ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU:71LxiE4PvxdZxLmtGcoKAJEWKofPqYw5Wdn6PSpXHodV:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:30000000000000"
+  },
+  {
+   "chain": "solana",
+   "hash": "478VpQ4LPg3MhoeFZPczoB6ruRyUTEPCgLHWeDgWgX9BBAoXokm4ug5KcnTq8QDrEtzS2msX1RwcfZVUeWsQSdxp",
+   "time": 1797343306,
+   "date": "2026-12-15",
+   "type": "transfer_out",
+   "direction": "out",
+   "wallet": "56veXoivcbZNwkN4MCvhdyromDrp6cp9EuJZ9arknGSF",
+   "walletLabel": "Team allocation recipient (40M/month)",
+   "counterparty": "FfCU18PV7boH4Pt1viQSV1mtHjvFJbBQUgU1i6MRHL2E",
+   "counterpartyLabel": null,
+   "asset": "token",
+   "symbol": "ZBCN",
+   "amount": 50000000,
+   "reason": "Recipient FfCU18…HL2E has no label, is not a developer wallet and the receipt has no Swap event.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "478VpQ4LPg3MhoeFZPczoB6ruRyUTEPCgLHWeDgWgX9BBAoXokm4ug5KcnTq8QDrEtzS2msX1RwcfZVUeWsQSdxp:ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU:56veXoivcbZNwkN4MCvhdyromDrp6cp9EuJZ9arknGSF:FfCU18PV7boH4Pt1viQSV1mtHjvFJbBQUgU1i6MRHL2E:50000000000000"
+  },
+  {
+   "chain": "solana",
+   "hash": "5odBWekWW2RQ2jmdR2TeitrhdFYn4CULWd3k8BN8xFPbVKbrPWbgWcbyDiz1BDoozzxrWKSFDyrLHADS7AwnAHxM",
+   "time": 1797343245,
+   "date": "2026-12-15",
+   "type": "transfer_out",
+   "direction": "out",
+   "wallet": "56veXoivcbZNwkN4MCvhdyromDrp6cp9EuJZ9arknGSF",
+   "walletLabel": "Team allocation recipient (40M/month)",
+   "counterparty": "8ZetXz42Ru7yRi6FVc1hdv29uogRyPeMsBLgWHdp4gFk",
+   "counterpartyLabel": null,
+   "asset": "token",
+   "symbol": "ZBCN",
+   "amount": 50000000,
+   "reason": "Recipient 8ZetXz…4gFk has no label, is not a developer wallet and the receipt has no Swap event.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "5odBWekWW2RQ2jmdR2TeitrhdFYn4CULWd3k8BN8xFPbVKbrPWbgWcbyDiz1BDoozzxrWKSFDyrLHADS7AwnAHxM:ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU:56veXoivcbZNwkN4MCvhdyromDrp6cp9EuJZ9arknGSF:8ZetXz42Ru7yRi6FVc1hdv29uogRyPeMsBLgWHdp4gFk:50000000000000"
+  },
+  {
+   "chain": "solana",
+   "hash": "45heR3j9QQWv7sAfpHesZzwSt5oVzm6y9BhRgiNykUUqRmzcrn6pkgWXUF773EqbrLEPHZS9X2Y3kkNhwCHTvV7S",
+   "time": 1797341112,
+   "date": "2026-12-15",
+   "type": "transfer_out",
+   "direction": "out",
+   "wallet": "56veXoivcbZNwkN4MCvhdyromDrp6cp9EuJZ9arknGSF",
+   "walletLabel": "Team allocation recipient (40M/month)",
+   "counterparty": "8ZetXz42Ru7yRi6FVc1hdv29uogRyPeMsBLgWHdp4gFk",
+   "counterpartyLabel": null,
+   "asset": "token",
+   "symbol": "ZBCN",
+   "amount": 1000,
+   "reason": "Recipient 8ZetXz…4gFk has no label, is not a developer wallet and the receipt has no Swap event.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "45heR3j9QQWv7sAfpHesZzwSt5oVzm6y9BhRgiNykUUqRmzcrn6pkgWXUF773EqbrLEPHZS9X2Y3kkNhwCHTvV7S:ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU:56veXoivcbZNwkN4MCvhdyromDrp6cp9EuJZ9arknGSF:8ZetXz42Ru7yRi6FVc1hdv29uogRyPeMsBLgWHdp4gFk:1000000000"
+  },
+  {
+   "chain": "solana",
+   "hash": "3m7wpFC2e7nqApUaWDutHF99EJnQs2c3psP7ZDuirNK6eFn6S5VTyi66aSJWkSpABMRacHjW7koaGSgWez93iyXP",
+   "time": 1797334242,
+   "date": "2026-12-15",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "G82tVZ6eu2YRPfGFFnPYs3qLz8HtAQXnsnmNKpqfMnx7",
+   "walletLabel": "Team signer G82t",
+   "counterparty": "41zCztwNZj6ErUS7T6NRhtHt6QiCWZXBXVdVQp2z6ePu",
+   "counterpartyLabel": null,
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 0.0001,
+   "reason": "USDC arrived at Team signer G82t from unlabelled wallet 41zCzt…6ePu.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "3m7wpFC2e7nqApUaWDutHF99EJnQs2c3psP7ZDuirNK6eFn6S5VTyi66aSJWkSpABMRacHjW7koaGSgWez93iyXP:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:41zCztwNZj6ErUS7T6NRhtHt6QiCWZXBXVdVQp2z6ePu:G82tVZ6eu2YRPfGFFnPYs3qLz8HtAQXnsnmNKpqfMnx7:100"
+  },
+  {
+   "chain": "solana",
+   "hash": "dbP3b3rNhaKmjJJKzXukf8EcfPe1N6CC5LVL7CuZcMTsNE5SxtPeLsqiT9XcJ61XfBkp32NoNopp8nCxx39SqiK",
+   "time": 1797326567,
+   "date": "2026-12-15",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "G82tVZ6eu2YRPfGFFnPYs3qLz8HtAQXnsnmNKpqfMnx7",
+   "walletLabel": "Team signer G82t",
+   "counterparty": "GAkPtp8Fm74ukKVGBfeVFaBnajoZQ76Dh72SpsKWyGG1",
+   "counterpartyLabel": null,
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 0.000151,
+   "reason": "USDC arrived at Team signer G82t from unlabelled wallet GAkPtp…yGG1.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "dbP3b3rNhaKmjJJKzXukf8EcfPe1N6CC5LVL7CuZcMTsNE5SxtPeLsqiT9XcJ61XfBkp32NoNopp8nCxx39SqiK:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:GAkPtp8Fm74ukKVGBfeVFaBnajoZQ76Dh72SpsKWyGG1:G82tVZ6eu2YRPfGFFnPYs3qLz8HtAQXnsnmNKpqfMnx7:151"
+  },
+  {
+   "chain": "solana",
+   "hash": "YkBPid5fLscPAhXHcXfN6RRRobHKkLUJL3hmBcTbnTnNw4f82pFJed1VxcJ1JTUi9SjTRjeRdJrMi8WUmoMZpJQ",
+   "time": 1797326544,
+   "date": "2026-12-15",
+   "type": "stable_out",
+   "direction": "out",
+   "wallet": "G82tVZ6eu2YRPfGFFnPYs3qLz8HtAQXnsnmNKpqfMnx7",
+   "walletLabel": "Team signer G82t",
+   "counterparty": "41zCUJsKk6cMB94DDtm99qWmyMZfp4GkAhhuz4xTwePu",
+   "counterpartyLabel": null,
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 15130,
+   "reason": "USDC left Team signer G82t for unlabelled wallet 41zCUJ…wePu.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "YkBPid5fLscPAhXHcXfN6RRRobHKkLUJL3hmBcTbnTnNw4f82pFJed1VxcJ1JTUi9SjTRjeRdJrMi8WUmoMZpJQ:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:G82tVZ6eu2YRPfGFFnPYs3qLz8HtAQXnsnmNKpqfMnx7:41zCUJsKk6cMB94DDtm99qWmyMZfp4GkAhhuz4xTwePu:15130000000"
+  },
+  {
+   "chain": "solana",
+   "hash": "kkGV8vDu1bzuiaAGyAi78XKRz5hPGHRRa1PY1yRqfFWs9wbZw2wmD44oYNNZW6wsKt3Pi195tfsnDTRjnheJb1D",
+   "time": 1797326437,
+   "date": "2026-12-15",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "G82tVZ6eu2YRPfGFFnPYs3qLz8HtAQXnsnmNKpqfMnx7",
+   "walletLabel": "Team signer G82t",
+   "counterparty": "E1bQJ8eMMn3zmeSewW3HQ8zmJr7KR75JonbwAtWx2bux",
+   "counterpartyLabel": null,
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 24947.604791,
+   "reason": "USDC arrived at Team signer G82t from unlabelled wallet E1bQJ8…2bux.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "kkGV8vDu1bzuiaAGyAi78XKRz5hPGHRRa1PY1yRqfFWs9wbZw2wmD44oYNNZW6wsKt3Pi195tfsnDTRjnheJb1D:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:E1bQJ8eMMn3zmeSewW3HQ8zmJr7KR75JonbwAtWx2bux:G82tVZ6eu2YRPfGFFnPYs3qLz8HtAQXnsnmNKpqfMnx7:24947604791"
+  },
   {
    "chain": "solana",
    "hash": "4uzGb7b8bkBYuoLF4SYJEtscjpsUQHgjZAcqQfu84pxbyiHzDp2YHieBZEQEJGnMojzoxSw3nH6HYwFHj7tggCjL",
@@ -21763,367 +21964,6 @@
    "internal": false,
    "headline": false,
    "uniqueId": "3enqQQifyC5KBpHUbUjZyjQqm1osao4r1ksKnUCttC23Zt5VU7iTeJ1dk2xZN9vhH5bCwUuCpBQEk7572T1fg9VV:ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:F9wCYEaem2CXEBjtmp8hAp7FEQD1KT6pDF6oaFLBLZDt:421089276220"
-  },
-  {
-   "chain": "solana",
-   "hash": "2ALbkz84FzNE5joGDghBkCP93cvx66bURs2QrY3NF5RYGmLcLSRuuyve4zLcwicnLj3cL65VsfaZMH6pT4kEae2A",
-   "time": 1789606979,
-   "date": "2026-09-17",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "FNuqsz2cH5zJAD9w7Z4CXrxeRLbWAPw8Kc3bdMaDcgtM",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 0.001,
-   "reason": "USDC arrived at Team ops and admin wallet from unlabelled wallet FNuqsz…cgtM.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "2ALbkz84FzNE5joGDghBkCP93cvx66bURs2QrY3NF5RYGmLcLSRuuyve4zLcwicnLj3cL65VsfaZMH6pT4kEae2A:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:FNuqsz2cH5zJAD9w7Z4CXrxeRLbWAPw8Kc3bdMaDcgtM:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:1000"
-  },
-  {
-   "chain": "solana",
-   "hash": "3XQZG2EHAs1nc6PibUqZAobnEHwiVV1o2SNHRsLXknAi5vJB8oHwZNPABwxzKuw9WuA4ed1DHn6QjPYF7PfG6JtW",
-   "time": 1789606973,
-   "date": "2026-09-17",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "FNuqKqgJLzJExhZQo1r8ZjQDQRp7hJX2j4bvE2hjcgtM",
-   "walletLabel": "Team signer FNuq",
-   "counterparty": "9Sq2MWYxapUJVWEPQFFyfrr1ATDFgBTpthEt3FptEine",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 0.001,
-   "reason": "USDC arrived at Team signer FNuq from unlabelled wallet 9Sq2MW…Eine.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "3XQZG2EHAs1nc6PibUqZAobnEHwiVV1o2SNHRsLXknAi5vJB8oHwZNPABwxzKuw9WuA4ed1DHn6QjPYF7PfG6JtW:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:9Sq2MWYxapUJVWEPQFFyfrr1ATDFgBTpthEt3FptEine:FNuqKqgJLzJExhZQo1r8ZjQDQRp7hJX2j4bvE2hjcgtM:1000"
-  },
-  {
-   "chain": "solana",
-   "hash": "x3qLZdPM565wC84w2BB1NML3QAVPc42B3Ehv6Q9oqEqWRhamq5Bbodnesjkm8D3jRYznPiLnGnFE6ZcHyhFmJSs",
-   "time": 1789606940,
-   "date": "2026-09-17",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "AqUuy926JDGjrAY135bYKyGfJAyqae35qi7okEpxD1wk",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 0.001,
-   "reason": "USDC arrived at Team ops and admin wallet from unlabelled wallet AqUuy9…D1wk.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "x3qLZdPM565wC84w2BB1NML3QAVPc42B3Ehv6Q9oqEqWRhamq5Bbodnesjkm8D3jRYznPiLnGnFE6ZcHyhFmJSs:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:AqUuy926JDGjrAY135bYKyGfJAyqae35qi7okEpxD1wk:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:1000"
-  },
-  {
-   "chain": "solana",
-   "hash": "3ZtmPX5zpvr2WU94PX7UhZVvWZC69ChGJYBVG6cSAQ6pUjZZtCf1crDCxQ9gai2Tmnj2T7sQL3Mc2kKjhUuCovR6",
-   "time": 1789606900,
-   "date": "2026-09-17",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "2RBTc41bRHLFUJHQMDLaqt1hvnoC3ytdpPLvxZNVoitY",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 0.001,
-   "reason": "USDC arrived at Team ops and admin wallet from unlabelled wallet 2RBTc4…oitY.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "3ZtmPX5zpvr2WU94PX7UhZVvWZC69ChGJYBVG6cSAQ6pUjZZtCf1crDCxQ9gai2Tmnj2T7sQL3Mc2kKjhUuCovR6:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:2RBTc41bRHLFUJHQMDLaqt1hvnoC3ytdpPLvxZNVoitY:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:1000"
-  },
-  {
-   "chain": "solana",
-   "hash": "2xLiarrnqF9unap3i7C1ojxR7NKwpwzuCGSiRZLsuYmQ9iNhkAjA4yZsdrybXhhaioU4d1ptRuumbvrejgTLzntN",
-   "time": 1789606874,
-   "date": "2026-09-17",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "8mUKszCDfAJuNVxTmZjE9vvesyvY5umX5rb81fmDguTc",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 0.001,
-   "reason": "USDC arrived at Team ops and admin wallet from unlabelled wallet 8mUKsz…guTc.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "2xLiarrnqF9unap3i7C1ojxR7NKwpwzuCGSiRZLsuYmQ9iNhkAjA4yZsdrybXhhaioU4d1ptRuumbvrejgTLzntN:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:8mUKszCDfAJuNVxTmZjE9vvesyvY5umX5rb81fmDguTc:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:1000"
-  },
-  {
-   "chain": "solana",
-   "hash": "2FUxXmsGsv3Tjjwoem4ngqjQC5xriLSTwfrwYR2YoCiUjSePSr1BpKodZfSih3qS4c2Qi6SbEp1MNiUxDok5Vt4j",
-   "time": 1789606834,
-   "date": "2026-09-17",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "ACjqt3JgK6NgS5dUX6w7E5ocZno3ggeNqVBvmd51n54e",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 0.001,
-   "reason": "USDC arrived at Team ops and admin wallet from unlabelled wallet ACjqt3…n54e.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "2FUxXmsGsv3Tjjwoem4ngqjQC5xriLSTwfrwYR2YoCiUjSePSr1BpKodZfSih3qS4c2Qi6SbEp1MNiUxDok5Vt4j:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:ACjqt3JgK6NgS5dUX6w7E5ocZno3ggeNqVBvmd51n54e:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:1000"
-  },
-  {
-   "chain": "solana",
-   "hash": "36WxjVatDeqdYbjzMvNntNkijfAJ62FB7L3M3Z77Zg6c39oNskYmYNMirZ59qYknbSUZL4BFYyrtigirL3jiRVC5",
-   "time": 1789606677,
-   "date": "2026-09-17",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "FNuqsz2cH5zJAD9w7Z4CXrxeRLbWAPw8Kc3bdMaDcgtM",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 0.0001,
-   "reason": "USDC arrived at Team ops and admin wallet from unlabelled wallet FNuqsz…cgtM.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "36WxjVatDeqdYbjzMvNntNkijfAJ62FB7L3M3Z77Zg6c39oNskYmYNMirZ59qYknbSUZL4BFYyrtigirL3jiRVC5:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:FNuqsz2cH5zJAD9w7Z4CXrxeRLbWAPw8Kc3bdMaDcgtM:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:100"
-  },
-  {
-   "chain": "solana",
-   "hash": "fM7gnLg1kpg1aB2ZhuVcPwgeRTsyafJne6aAj4mUeJBVZii5ZUFkik4A7RDDBMNAoxtapevjvY2XDZ9MjHmRKxC",
-   "time": 1789606670,
-   "date": "2026-09-17",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "FNuqKqgJLzJExhZQo1r8ZjQDQRp7hJX2j4bvE2hjcgtM",
-   "walletLabel": "Team signer FNuq",
-   "counterparty": "9Sq2MWYxapUJVWEPQFFyfrr1ATDFgBTpthEt3FptEine",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 0.0001,
-   "reason": "USDC arrived at Team signer FNuq from unlabelled wallet 9Sq2MW…Eine.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "fM7gnLg1kpg1aB2ZhuVcPwgeRTsyafJne6aAj4mUeJBVZii5ZUFkik4A7RDDBMNAoxtapevjvY2XDZ9MjHmRKxC:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:9Sq2MWYxapUJVWEPQFFyfrr1ATDFgBTpthEt3FptEine:FNuqKqgJLzJExhZQo1r8ZjQDQRp7hJX2j4bvE2hjcgtM:100"
-  },
-  {
-   "chain": "solana",
-   "hash": "3hSbpEpwHdmpuUKcbUMsuxSbVuXGJjeVJDdt7Syw6qwHDZ6o3TfU7Poft833RFrPR3T61QVX3nBWxsotMgXwo4MA",
-   "time": 1789606665,
-   "date": "2026-09-17",
-   "type": "internal_shuffle",
-   "direction": "internal",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "FNuqKqgJLzJExhZQo1r8ZjQDQRp7hJX2j4bvE2hjcgtM",
-   "counterpartyLabel": "Team signer FNuq",
-   "asset": "token",
-   "symbol": "ZBCN",
-   "amount": 1438999,
-   "reason": "Sender Team ops and admin wallet and recipient Team signer FNuq are both developer wallets (ledger developerWallets).",
-   "internal": true,
-   "headline": false,
-   "uniqueId": "3hSbpEpwHdmpuUKcbUMsuxSbVuXGJjeVJDdt7Syw6qwHDZ6o3TfU7Poft833RFrPR3T61QVX3nBWxsotMgXwo4MA:ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:FNuqKqgJLzJExhZQo1r8ZjQDQRp7hJX2j4bvE2hjcgtM:1438999000000"
-  },
-  {
-   "chain": "solana",
-   "hash": "DhSibVNa5BVHY3oGCodeQtudmSb41zBBqkk62Df3qMpKcu1cNPp8LCrB6bApsbshBM9gqvKujhCwftgWCxtcAeV",
-   "time": 1789606637,
-   "date": "2026-09-17",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "AqUuy926JDGjrAY135bYKyGfJAyqae35qi7okEpxD1wk",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 0.0001,
-   "reason": "USDC arrived at Team ops and admin wallet from unlabelled wallet AqUuy9…D1wk.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "DhSibVNa5BVHY3oGCodeQtudmSb41zBBqkk62Df3qMpKcu1cNPp8LCrB6bApsbshBM9gqvKujhCwftgWCxtcAeV:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:AqUuy926JDGjrAY135bYKyGfJAyqae35qi7okEpxD1wk:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:100"
-  },
-  {
-   "chain": "solana",
-   "hash": "2kSSoUjTbexXG1qp5K36jpRqADC3NhVEdSpzWBRJGTaCXuhSjEn2hLgXV4G3CcoA7rr9b4xEqLNpfEKzE73FmBxe",
-   "time": 1789606631,
-   "date": "2026-09-17",
-   "type": "transfer_out",
-   "direction": "out",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "AqUuUe114vG8Q7UCQumkJLXPthZT44HQaU5MScinD1wk",
-   "counterpartyLabel": null,
-   "asset": "token",
-   "symbol": "ZBCN",
-   "amount": 482000,
-   "reason": "Recipient AqUuUe…D1wk has no label, is not a developer wallet and the receipt has no Swap event.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "2kSSoUjTbexXG1qp5K36jpRqADC3NhVEdSpzWBRJGTaCXuhSjEn2hLgXV4G3CcoA7rr9b4xEqLNpfEKzE73FmBxe:ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:AqUuUe114vG8Q7UCQumkJLXPthZT44HQaU5MScinD1wk:482000000000"
-  },
-  {
-   "chain": "solana",
-   "hash": "2jiKyfAVp9gFtUVns81PBgbSgWhnCkv5xAstHHC7FzJVSEzbyatbZbVB7Nb87MrW52AvSnRwtzxrt3ovy6poWW4w",
-   "time": 1789606597,
-   "date": "2026-09-17",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "2RBTc41bRHLFUJHQMDLaqt1hvnoC3ytdpPLvxZNVoitY",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 0.0001,
-   "reason": "USDC arrived at Team ops and admin wallet from unlabelled wallet 2RBTc4…oitY.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "2jiKyfAVp9gFtUVns81PBgbSgWhnCkv5xAstHHC7FzJVSEzbyatbZbVB7Nb87MrW52AvSnRwtzxrt3ovy6poWW4w:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:2RBTc41bRHLFUJHQMDLaqt1hvnoC3ytdpPLvxZNVoitY:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:100"
-  },
-  {
-   "chain": "solana",
-   "hash": "tDXbTsEPXex9XdKBcmEy7Z2BFNg8dwcWzJvbrycfdVjJKu1nLkcsvc1MZQCWrbSvX2B1YAVCiX5d4S5jEb8zxsT",
-   "time": 1789606591,
-   "date": "2026-09-17",
-   "type": "transfer_out",
-   "direction": "out",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY",
-   "counterpartyLabel": null,
-   "asset": "token",
-   "symbol": "ZBCN",
-   "amount": 730000,
-   "reason": "Recipient 2RBTh5…oitY has no label, is not a developer wallet and the receipt has no Swap event.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "tDXbTsEPXex9XdKBcmEy7Z2BFNg8dwcWzJvbrycfdVjJKu1nLkcsvc1MZQCWrbSvX2B1YAVCiX5d4S5jEb8zxsT:ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:2RBTh513YHgaDg1WbqQNUbF3R8CQrMtuD72BREM1oitY:730000000000"
-  },
-  {
-   "chain": "solana",
-   "hash": "3gx8bqQoceWgHzKJjWqjaD65doetSALevTYbk61CptsAvebuvvhbKSf7qGLYQrDmkum9Y2e7vRabSM4jaQ1j2Y3x",
-   "time": 1789606571,
-   "date": "2026-09-17",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "8mUKszCDfAJuNVxTmZjE9vvesyvY5umX5rb81fmDguTc",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 0.0001,
-   "reason": "USDC arrived at Team ops and admin wallet from unlabelled wallet 8mUKsz…guTc.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "3gx8bqQoceWgHzKJjWqjaD65doetSALevTYbk61CptsAvebuvvhbKSf7qGLYQrDmkum9Y2e7vRabSM4jaQ1j2Y3x:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:8mUKszCDfAJuNVxTmZjE9vvesyvY5umX5rb81fmDguTc:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:100"
-  },
-  {
-   "chain": "solana",
-   "hash": "wbQBfm2KCCkTjqYvGJLPsBmt6LiNF5RhFDPj2dtGAjxwiswWsdGEX1gQSVFMCDnUqBmm3kBYf1SayUUuRj1TKmv",
-   "time": 1789606566,
-   "date": "2026-09-17",
-   "type": "transfer_out",
-   "direction": "out",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc",
-   "counterpartyLabel": null,
-   "asset": "token",
-   "symbol": "ZBCN",
-   "amount": 735000,
-   "reason": "Recipient 8mUKxV…guTc has no label, is not a developer wallet and the receipt has no Swap event.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "wbQBfm2KCCkTjqYvGJLPsBmt6LiNF5RhFDPj2dtGAjxwiswWsdGEX1gQSVFMCDnUqBmm3kBYf1SayUUuRj1TKmv:ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:8mUKxVLfHWBppvetbCDdQzmuSZRaaPyceN5AsNe8guTc:735000000000"
-  },
-  {
-   "chain": "solana",
-   "hash": "5BwDFdiQPFRnTuKzm9UCpaesbciJNHc54nEKhSDxy3v3FKSigkXQ5vpr9rNpz9H1ZdR8VidiFqJuxYeTjHyRR3RK",
-   "time": 1789606530,
-   "date": "2026-09-17",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "ACjqt3JgK6NgS5dUX6w7E5ocZno3ggeNqVBvmd51n54e",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 0.0001,
-   "reason": "USDC arrived at Team ops and admin wallet from unlabelled wallet ACjqt3…n54e.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "5BwDFdiQPFRnTuKzm9UCpaesbciJNHc54nEKhSDxy3v3FKSigkXQ5vpr9rNpz9H1ZdR8VidiFqJuxYeTjHyRR3RK:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:ACjqt3JgK6NgS5dUX6w7E5ocZno3ggeNqVBvmd51n54e:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:100"
-  },
-  {
-   "chain": "solana",
-   "hash": "BmeJXLCVRLJy7JRsyaoQzMGnSh7h6B14iQdppsneLYHvxtSp3zivcawAKrEsmSpScXHhPnYZscb2wERsBBqWim7",
-   "time": 1789606524,
-   "date": "2026-09-17",
-   "type": "transfer_out",
-   "direction": "out",
-   "wallet": "9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine",
-   "walletLabel": "Team ops and admin wallet",
-   "counterparty": "ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e",
-   "counterpartyLabel": null,
-   "asset": "token",
-   "symbol": "ZBCN",
-   "amount": 1445000,
-   "reason": "Recipient ACjqBW…n54e has no label, is not a developer wallet and the receipt has no Swap event.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "BmeJXLCVRLJy7JRsyaoQzMGnSh7h6B14iQdppsneLYHvxtSp3zivcawAKrEsmSpScXHhPnYZscb2wERsBBqWim7:ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU:9Sq2nZ481aiEkoDB9gavcfD6v7pr4LEcPnUdky4TEine:ACjqBWqMhcbDTbnWitdFohrJebHmSA7tmX23Awt7n54e:1445000000000"
-  },
-  {
-   "chain": "solana",
-   "hash": "3RQxpB4vF4P5D1r2ZkUWi4258AsskpQ3e9eUiiUdAgEjg1B2XvpJb9FvyRGtyqM3LwQK5SwqyXejxj3L9vzx6oLb",
-   "time": 1789567494,
-   "date": "2026-09-16",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "EsDV3m3xUZ7g8QKa1kFdbZT18nNz8ddGJRcTK84WDQ7k",
-   "walletLabel": "Team signer EsDV",
-   "counterparty": "EPUHjseXG3izk3MVUJ1PcyWT9xeBhtAnq8gUpq3j8Uni",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 90.053939,
-   "reason": "USDC arrived at Team signer EsDV from unlabelled wallet EPUHjs…8Uni.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "3RQxpB4vF4P5D1r2ZkUWi4258AsskpQ3e9eUiiUdAgEjg1B2XvpJb9FvyRGtyqM3LwQK5SwqyXejxj3L9vzx6oLb:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:EPUHjseXG3izk3MVUJ1PcyWT9xeBhtAnq8gUpq3j8Uni:EsDV3m3xUZ7g8QKa1kFdbZT18nNz8ddGJRcTK84WDQ7k:90053939"
-  },
-  {
-   "chain": "solana",
-   "hash": "3RQxpB4vF4P5D1r2ZkUWi4258AsskpQ3e9eUiiUdAgEjg1B2XvpJb9FvyRGtyqM3LwQK5SwqyXejxj3L9vzx6oLb",
-   "time": 1789567494,
-   "date": "2026-09-16",
-   "type": "stable_in",
-   "direction": "in",
-   "wallet": "EsDV3m3xUZ7g8QKa1kFdbZT18nNz8ddGJRcTK84WDQ7k",
-   "walletLabel": "Team signer EsDV",
-   "counterparty": "DQbUWSZoLpuHmdyqnJzpctPBkoKdJhMZdE1cJoWk2pnt",
-   "counterpartyLabel": null,
-   "asset": "stable",
-   "symbol": "USDC",
-   "amount": 23.661484,
-   "reason": "USDC arrived at Team signer EsDV from unlabelled wallet DQbUWS…2pnt.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "3RQxpB4vF4P5D1r2ZkUWi4258AsskpQ3e9eUiiUdAgEjg1B2XvpJb9FvyRGtyqM3LwQK5SwqyXejxj3L9vzx6oLb:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:DQbUWSZoLpuHmdyqnJzpctPBkoKdJhMZdE1cJoWk2pnt:EsDV3m3xUZ7g8QKa1kFdbZT18nNz8ddGJRcTK84WDQ7k:23661484"
   }
  ],
  "eventsTruncated": false
