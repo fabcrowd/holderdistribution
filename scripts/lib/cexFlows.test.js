@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { buildCexFlows, buildCexFlowsFromSnapshots, canRotatePrevious, isComparableStamp, snapshotComparison, summaryCexTotals } from "./cexFlows.js";
+import { buildCexFlows, emptyCexWalletsPayload, buildCexFlowsFromSnapshots, canRotatePrevious, isComparableStamp, snapshotComparison, summaryCexTotals } from "./cexFlows.js";
 
 const A = `0x${"a".repeat(40)}`;
 const B = `0x${"b".repeat(40)}`;
@@ -182,5 +182,16 @@ describe("buildCexFlowsFromSnapshots", () => {
   });
   it("returns null without a wallet list", () => {
     expect(buildCexFlowsFromSnapshots({ wallets: [] }, CURRENT, PREVIOUS)).toBeNull();
+  });
+});
+
+describe("emptyCexWalletsPayload", () => {
+  it("is a valid empty list in the shared format, naming the config it came from", () => {
+    expect(emptyCexWalletsPayload("config/projects/x/cex-wallets.json", "2026-12-17T00:00:00.000Z")).toEqual({
+      generatedAt: "2026-12-17T00:00:00.000Z",
+      source: { type: "static", configPath: "config/projects/x/cex-wallets.json" },
+      wallets: [],
+      totals: { walletCount: 0 },
+    });
   });
 });

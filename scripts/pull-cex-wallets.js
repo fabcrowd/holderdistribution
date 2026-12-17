@@ -16,7 +16,7 @@ import process from "node:process";
 import { selectPipelineProject, projectPaths, projectClassificationPath } from "./lib/projects.js";
 import { normalizeValidAddress } from "./lib/address.js";
 import { inheritAsOf, rowDateOf, shouldEmitRow } from "./lib/asOf.js";
-import { buildCexFlowsFromSnapshots, summaryCexTotals } from "./lib/cexFlows.js";
+import { buildCexFlowsFromSnapshots, emptyCexWalletsPayload, summaryCexTotals } from "./lib/cexFlows.js";
 import { readSnapshot } from "./lib/snapshotIo.js";
 
 // `--project <slug>` (or HD_PROJECT); defaults to TEL. Ported: reads the
@@ -65,7 +65,7 @@ const main = async () => {
     // A non-legacy project that declares no CEX list: publish an empty list in
     // the shared format (never TEL's wallets) and skip flows.
     await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
-    const empty = { generatedAt: new Date().toISOString(), source: { type: "static", configPath: null }, wallets: [], totals: { walletCount: 0 } };
+    const empty = emptyCexWalletsPayload(null);
     await fs.writeFile(OUTPUT_PATH, `${JSON.stringify(empty, null, 2)}\n`, "utf8");
     console.warn(`project "${project.slug}" declares no classification.cexWallets — wrote an empty ${OUTPUT_PATH}, no CEX flows.`);
     return;
@@ -74,7 +74,12 @@ const main = async () => {
   const config = await readJson(CONFIG_PATH);
   const wallets = Array.isArray(config?.wallets) ? config.wallets : [];
   if (!wallets.length) {
-    throw new Error(`No wallets found in ${CONFIG_PATH}`);
+    // A declared but empty list means "no known exchange wallets" (a freshly onboarded coin):
+    // publish the empty list in the shared format and skip flows, exactly like an undeclared list.
+    await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
+    await fs.writeFile(OUTPUT_PATH, `${JSON.stringify(emptyCexWalletsPayload(CONFIG_REL), null, 2)}\n`, "utf8");
+    console.warn(`${CONFIG_REL} lists no wallets — wrote an empty ${OUTPUT_PATH}, no CEX flows.`);
+    return;
   }
 
   const generatedAt = new Date().toISOString();

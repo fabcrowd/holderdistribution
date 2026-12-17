@@ -221,3 +221,11 @@ export function buildCexFlowsFromSnapshots(cexWallets, snapshot, previousSnapsho
   if (!flows) return null;
   return { ...flows, comparison };
 }
+
+/** The cex-wallets.json payload of a coin with no known exchange wallets (undeclared or empty list). */
+export const emptyCexWalletsPayload = (configPath = null, generatedAt = new Date().toISOString()) => ({
+  generatedAt,
+  source: { type: "static", configPath },
+  wallets: [],
+  totals: { walletCount: 0 },
+});
