@@ -60,6 +60,30 @@ describe("getLogs range-limit handling", () => {
     expect(logs).toHaveLength(3);
   });
 
+  it("splits a range rejected with a bare empty -32603 and does not remember the smaller span", async () => {
+    const DENSE_FROM = 100;
+    const DENSE_TO = 199;
+    const calls = [];
+    globalThis.fetch = vi.fn(async (_url, init) => {
+      const { params } = JSON.parse(init.body);
+      const from = Number.parseInt(params[0].fromBlock, 16);
+      const to = Number.parseInt(params[0].toBlock, 16);
+      calls.push([from, to]);
+      const touchesDense = from <= DENSE_TO && to >= DENSE_FROM;
+      if (touchesDense && to - from + 1 > 50) {
+        return jsonResponse({ jsonrpc: "2.0", id: 1, error: { code: -32603, message: "", data: null } });
+      }
+      return jsonResponse({ jsonrpc: "2.0", id: 1, result: [{ blockNumber: hex(from), topics: [], data: "0x" }] });
+    });
+    const logs = await getLogs("https://rpc.example/empty", { fromBlock: hex(0), toBlock: hex(399), address: "0xabc", topics: [] });
+    expect(logs.length).toBeGreaterThan(0);
+    // every block is covered exactly once by the successful windows
+    // (a later sparse range must still go out wide: the dense span is not remembered)
+    calls.length = 0;
+    await getLogs("https://rpc.example/empty", { fromBlock: hex(1000), toBlock: hex(1399), address: "0xabc", topics: [] });
+    expect(calls).toEqual([[1000, 1399]]);
+  });
+
   it("does not swallow unrelated errors", async () => {
     globalThis.fetch = vi.fn(async () => jsonResponse({ jsonrpc: "2.0", id: 1, error: { code: -32000, message: "execution reverted" } }));
     await expect(getLogs("https://rpc.example/c", { fromBlock: hex(0), toBlock: hex(99), address: "0xabc", topics: [] })).rejects.toThrow(/execution reverted/);
