@@ -3,7 +3,7 @@
  "slug": "tel",
  "name": "Telcoin",
  "ticker": "TEL",
- "generated": "2026-12-17T12:35:45.000Z",
+ "generated": "2026-12-18T12:29:06.000Z",
  "windows": [
   "24h",
   "72h",
@@ -119,38 +119,63 @@
   "ethereum": {
    "status": "ok",
    "provider": "public-rpc",
-   "fromBlock": 26644604,
-   "head": 26650095,
+   "fromBlock": 26650096,
+   "head": 26657240,
    "wallets": 12,
    "transfers": 0,
    "botTransfers": 0,
    "receipts": 0,
-   "headTime": "2026-12-17T12:35:45.000Z"
+   "headTime": "2026-12-18T12:29:06.000Z"
   },
   "polygon": {
    "status": "ok",
    "provider": "public-rpc",
-   "fromBlock": 99159525,
-   "head": 99203626,
+   "fromBlock": 99203627,
+   "head": 99260963,
    "wallets": 20,
-   "transfers": 0,
-   "botTransfers": 393,
+   "transfers": 32,
+   "botTransfers": 504,
    "receipts": 0,
-   "headTime": "2026-12-17T12:35:45.000Z"
+   "headTime": "2026-12-18T12:29:06.000Z"
   },
   "base": {
    "status": "ok",
    "provider": "public-rpc",
-   "fromBlock": 71272597,
-   "head": 71604411,
+   "fromBlock": 71604412,
+   "head": 72033821,
    "wallets": 5,
    "transfers": 0,
    "botTransfers": 0,
    "receipts": 0,
-   "headTime": "2026-12-17T12:35:45.000Z"
+   "headTime": "2026-12-18T12:29:06.000Z"
   }
  },
- "crossCheck": null,
+ "crossCheck": [
+  {
+   "chain": "polygon",
+   "status": "checked",
+   "fromBlock": 99203627,
+   "toBlock": 99260963,
+   "rows": [
+    {
+     "address": "0x17fcc1f337fd68ff831017684798d08cbd424143",
+     "alchemy": 0,
+     "etherscan": 0
+    },
+    {
+     "address": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+     "alchemy": 16,
+     "etherscan": 16
+    },
+    {
+     "address": "0x11cb903d2f797d4410fd5e65ba9aa641a0741fc3",
+     "alchemy": 0,
+     "etherscan": 0
+    }
+   ],
+   "mismatches": 0
+  }
+ ],
  "botCluster": {
   "label": "Polygon 10-wallet ParaSwap sell bot (cluster)",
   "chain": "polygon",
@@ -195,692 +220,692 @@
   ],
   "windows": {
    "24h": {
-    "sold": 28709755,
-    "sales": 508,
-    "devShare": 9918630
+    "sold": 23360306,
+    "sales": 507,
+    "devShare": 8070505
    },
    "72h": {
-    "sold": 38863934,
-    "sales": 598,
-    "devShare": 13426690
+    "sold": 62078052,
+    "sales": 1102,
+    "devShare": 21446690
    },
    "30d": {
-    "sold": 228200387,
-    "sales": 2490,
-    "devShare": 78838538
+    "sold": 251414505,
+    "sales": 2994,
+    "devShare": 86858539
    },
    "90d": {
-    "sold": 1647665663,
-    "sales": 14270,
-    "devShare": 569234585
+    "sold": 1602884141,
+    "sales": 14278,
+    "devShare": 553763490
    }
   },
   "recentSales": [
    {
     "chain": "polygon",
-    "hash": "0x13fc3e5b0d7642cfca6728a8751c097b1091fa06ae73315d42a5b2ffdba5ab56",
-    "time": 1797510945,
-    "date": "2026-12-17",
-    "wallet": "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 48573.00443251353,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x13fc3e5b0d7642cfca6728a8751c097b1091fa06ae73315d42a5b2ffdba5ab56:log:39",
-    "blockNumber": 99203616
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xb993421172a275c3c3a2308477d7b061a3c3d7feca4ce18200663f2b13893ab0",
-    "time": 1797510680,
-    "date": "2026-12-17",
-    "wallet": "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 48804.001346180565,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xb993421172a275c3c3a2308477d7b061a3c3d7feca4ce18200663f2b13893ab0:log:239",
-    "blockNumber": 99203439
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x81a233dff726d97991d0ba86cd74a10d9586721cda7d56fb419f74af2157a9d3",
-    "time": 1797510572,
-    "date": "2026-12-17",
-    "wallet": "0x005c095178c49a2c3b5eede795ff6ae6eac2cb6e",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 48810.72458648173,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x81a233dff726d97991d0ba86cd74a10d9586721cda7d56fb419f74af2157a9d3:log:445",
-    "blockNumber": 99203367
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x06c33fb26c013eed5a976f918207de075f5f8646f178349120fdd10abdde591e",
-    "time": 1797510438,
-    "date": "2026-12-17",
+    "hash": "0x6a64c9c8d09dacdf4ec19ef60521b270c347ab83d55876c72f62477df20221fb",
+    "time": 1797596853,
+    "date": "2026-12-18",
     "wallet": "0x6712d1c8b1a154189eb1d58ed28957114685f2a4",
     "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48817.44643797061,
+    "amount": 44835.15753782964,
     "venue": "DEX (swap-detected, Polygon)",
     "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x06c33fb26c013eed5a976f918207de075f5f8646f178349120fdd10abdde591e:log:346",
-    "blockNumber": 99203278
+    "uniqueId": "0x6a64c9c8d09dacdf4ec19ef60521b270c347ab83d55876c72f62477df20221fb:log:114",
+    "blockNumber": 99260887
    },
    {
     "chain": "polygon",
-    "hash": "0x19afd6bb4317b1ee8f4d2c8cd3da103ff99ac2d062617f883717d2bdf8749dc0",
-    "time": 1797510309,
-    "date": "2026-12-17",
-    "wallet": "0xc3f311dcd6732ea8816a4b5214b275863ad57d45",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 48310.90586787345,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x19afd6bb4317b1ee8f4d2c8cd3da103ff99ac2d062617f883717d2bdf8749dc0:log:226",
-    "blockNumber": 99203192
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xfc27d5b78ec698e0bd2535f00d632c790399dccddc93914021eb40f3c26a5dd9",
-    "time": 1797510246,
-    "date": "2026-12-17",
-    "wallet": "0x37ac060a943b20615918e45b7739a97e7a1b31db",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 48126.334181994775,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xfc27d5b78ec698e0bd2535f00d632c790399dccddc93914021eb40f3c26a5dd9:log:333",
-    "blockNumber": 99203150
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xc77832bd5ecf0ec626dcaa1f54ab309763885cefc956b1223d2b846df41d77d2",
-    "time": 1797510087,
-    "date": "2026-12-17",
-    "wallet": "0xe66bb781b42857f0c8d81cf89eaad3bec523fdf8",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 47860.37445677831,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xc77832bd5ecf0ec626dcaa1f54ab309763885cefc956b1223d2b846df41d77d2:log:539",
-    "blockNumber": 99203044
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x89fa52f170a1ab19604ad3045cda2be38b209db885c5b281e4fe4c4e92ad99a1",
-    "time": 1797509945,
-    "date": "2026-12-17",
-    "wallet": "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48602.197227975856,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x89fa52f170a1ab19604ad3045cda2be38b209db885c5b281e4fe4c4e92ad99a1:log:191",
-    "blockNumber": 99202949
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x4ef59af6c274030e9b2969ce57134422664ca69a6897b29affe2e699f060ee51",
-    "time": 1797509783,
-    "date": "2026-12-17",
-    "wallet": "0x37ac060a943b20615918e45b7739a97e7a1b31db",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48472.11437831742,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x4ef59af6c274030e9b2969ce57134422664ca69a6897b29affe2e699f060ee51:log:98",
-    "blockNumber": 99202841
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xf178859796e2950eef721b5ade6cc1a85e366be7aba12f947cbed7fe3ddf3a31",
-    "time": 1797509694,
-    "date": "2026-12-17",
-    "wallet": "0xc3f311dcd6732ea8816a4b5214b275863ad57d45",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 48369.58040708798,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xf178859796e2950eef721b5ade6cc1a85e366be7aba12f947cbed7fe3ddf3a31:log:390",
-    "blockNumber": 99202782
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x77906cab2b4c9a1c2178b54bac26d58e294028aef0b1cdb259e69d23d0b22a35",
-    "time": 1797509354,
-    "date": "2026-12-17",
+    "hash": "0x1e02502b8beaf99f7207d867a71e85de78e9597ac34ff36ed8014a7c9ade5375",
+    "time": 1797596583,
+    "date": "2026-12-18",
     "wallet": "0xcdbe20d8cf152b6545617ea7e211a93b3e4b3723",
     "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48862.87177423775,
+    "amount": 45093.46484377735,
     "venue": "DEX (swap-detected, Polygon)",
     "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x77906cab2b4c9a1c2178b54bac26d58e294028aef0b1cdb259e69d23d0b22a35:log:684",
-    "blockNumber": 99202555
+    "uniqueId": "0x1e02502b8beaf99f7207d867a71e85de78e9597ac34ff36ed8014a7c9ade5375:log:750",
+    "blockNumber": 99260707
    },
    {
     "chain": "polygon",
-    "hash": "0x2f4b57c6567dc202ffb38cfc8317811bd1d9fb680edc267d2ee593ce7efe8b0a",
-    "time": 1797508833,
-    "date": "2026-12-17",
-    "wallet": "0x2a96cb2abf5d72fc57acfafe22039462ce9172ad",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 47865.105024037024,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x2f4b57c6567dc202ffb38cfc8317811bd1d9fb680edc267d2ee593ce7efe8b0a:log:2",
-    "blockNumber": 99202208
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x02608a89ca72d29b644b4d1cf1e85daacfe48eba53d4cb6fec50382d3ddd18f6",
-    "time": 1797508706,
-    "date": "2026-12-17",
-    "wallet": "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 47926.221351589236,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x02608a89ca72d29b644b4d1cf1e85daacfe48eba53d4cb6fec50382d3ddd18f6:log:369",
-    "blockNumber": 99202123
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x01c9db6b763770ecd230ae3da9bfd5a71de09190f595af7d747c599089205e81",
-    "time": 1797508526,
-    "date": "2026-12-17",
-    "wallet": "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 48069.56423980861,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x01c9db6b763770ecd230ae3da9bfd5a71de09190f595af7d747c599089205e81:log:401",
-    "blockNumber": 99202003
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x04df67e83a761816c742c0e139e91a2185793b7c64dae20ecaa99dfd4bf7df29",
-    "time": 1797508368,
-    "date": "2026-12-17",
-    "wallet": "0xe66bb781b42857f0c8d81cf89eaad3bec523fdf8",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48515.78142162857,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x04df67e83a761816c742c0e139e91a2185793b7c64dae20ecaa99dfd4bf7df29:log:381",
-    "blockNumber": 99201898
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x9a8c46010741ed5e935ff28945394faa150197e114f306747e04ee36b5b6a3d2",
-    "time": 1797508259,
-    "date": "2026-12-17",
-    "wallet": "0x6712d1c8b1a154189eb1d58ed28957114685f2a4",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48742.5290497032,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x9a8c46010741ed5e935ff28945394faa150197e114f306747e04ee36b5b6a3d2:log:556",
-    "blockNumber": 99201825
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x4ede74d7070dd2c57e68e59b52428c92a710b49eb37e06bf651abea2f32f3d0c",
-    "time": 1797508037,
-    "date": "2026-12-17",
-    "wallet": "0xe66bb781b42857f0c8d81cf89eaad3bec523fdf8",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48170.82231206414,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x4ede74d7070dd2c57e68e59b52428c92a710b49eb37e06bf651abea2f32f3d0c:log:645",
-    "blockNumber": 99201677
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x55d2190d2f8778fca60671cba65bcbaec4042b2ab6c7348f57ae05620c6cfef6",
-    "time": 1797507872,
-    "date": "2026-12-17",
-    "wallet": "0x6e083589b1569f5d96f4a5073423c416844cf1a4",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 48232.1889817857,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x55d2190d2f8778fca60671cba65bcbaec4042b2ab6c7348f57ae05620c6cfef6:log:427",
-    "blockNumber": 99201567
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xe97f8117670c42ecc3a066c0de9b63dc40f3b9798b0e57745b2667493e7e48b3",
-    "time": 1797507641,
-    "date": "2026-12-17",
-    "wallet": "0x2a96cb2abf5d72fc57acfafe22039462ce9172ad",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48914.26105483197,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xe97f8117670c42ecc3a066c0de9b63dc40f3b9798b0e57745b2667493e7e48b3:log:1575",
-    "blockNumber": 99201413
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xba698c2a521013ff6b4ebad140c029a7aa467a434ebd428f50b1ea18e5c14a79",
-    "time": 1797507519,
-    "date": "2026-12-17",
-    "wallet": "0x37ac060a943b20615918e45b7739a97e7a1b31db",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48920.9602619887,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xba698c2a521013ff6b4ebad140c029a7aa467a434ebd428f50b1ea18e5c14a79:log:114",
-    "blockNumber": 99201332
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x5bf34e97ed2cb46f1ce7ff179593aa929e4337f5cd692737705398325ccbc7f7",
-    "time": 1797507213,
-    "date": "2026-12-17",
-    "wallet": "0xe66bb781b42857f0c8d81cf89eaad3bec523fdf8",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 47839.109034682326,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x5bf34e97ed2cb46f1ce7ff179593aa929e4337f5cd692737705398325ccbc7f7:log:88",
-    "blockNumber": 99201128
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x91db1f230c31eb4e55367f8b457fdf2fb376c756be54502d213a839c21fc0bf0",
-    "time": 1797507077,
-    "date": "2026-12-17",
-    "wallet": "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 47324.283175589444,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x91db1f230c31eb4e55367f8b457fdf2fb376c756be54502d213a839c21fc0bf0:log:779",
-    "blockNumber": 99201037
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xea30678cfeafa3bf71a3e9de0e7684c3d808f4f236a380d90490228364818cdf",
-    "time": 1797506784,
-    "date": "2026-12-17",
+    "hash": "0x7d1625fb555aded76053939b209616f9e3bdf64c8b6456304bec0d395d31fa91",
+    "time": 1797596457,
+    "date": "2026-12-18",
     "wallet": "0x005c095178c49a2c3b5eede795ff6ae6eac2cb6e",
     "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 47576.58429587203,
+    "amount": 45184.5373671566,
     "venue": "DEX (swap-detected, Polygon)",
     "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xea30678cfeafa3bf71a3e9de0e7684c3d808f4f236a380d90490228364818cdf:log:426",
-    "blockNumber": 99200842
+    "uniqueId": "0x7d1625fb555aded76053939b209616f9e3bdf64c8b6456304bec0d395d31fa91:log:313",
+    "blockNumber": 99260623
    },
    {
     "chain": "polygon",
-    "hash": "0xda2f06dc73ef7e8d468596c9b13263105679382ea0a29aae6313f55ef8e1fd48",
-    "time": 1797506553,
-    "date": "2026-12-17",
-    "wallet": "0xc3f311dcd6732ea8816a4b5214b275863ad57d45",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 46844.75378944632,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xda2f06dc73ef7e8d468596c9b13263105679382ea0a29aae6313f55ef8e1fd48:log:399",
-    "blockNumber": 99200688
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xde895c99c4ae165a5155892118b9f2dbacfa5ca6bf930b4aa4a274a9778e32f2",
-    "time": 1797506342,
-    "date": "2026-12-17",
-    "wallet": "0x37ac060a943b20615918e45b7739a97e7a1b31db",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48951.48499724665,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xde895c99c4ae165a5155892118b9f2dbacfa5ca6bf930b4aa4a274a9778e32f2:log:1220",
-    "blockNumber": 99200547
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x23369c53a5849fffd7995e180ffcd7d62d56f4d307269828d76649c46f7a8532",
-    "time": 1797506079,
-    "date": "2026-12-17",
-    "wallet": "0x6e083589b1569f5d96f4a5073423c416844cf1a4",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 48256.76391177922,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x23369c53a5849fffd7995e180ffcd7d62d56f4d307269828d76649c46f7a8532:log:50",
-    "blockNumber": 99200372
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xd8239d496b9fb8bff5d51369ef3864c7b69ecc24476302106ea45123f1754eab",
-    "time": 1797505932,
-    "date": "2026-12-17",
-    "wallet": "0xc3f311dcd6732ea8816a4b5214b275863ad57d45",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 48964.5293265533,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xd8239d496b9fb8bff5d51369ef3864c7b69ecc24476302106ea45123f1754eab:log:203",
-    "blockNumber": 99200274
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x2313fadb3b63d3b6fb61d66f89e794bd0af26ef6c7b27a73d943909c3b353aad",
-    "time": 1797505850,
-    "date": "2026-12-17",
+    "hash": "0x50592a141bdf7a7030bfc173c7cae0b66a1e2f7a6a959e97fdcabb6c56dbf9df",
+    "time": 1797596140,
+    "date": "2026-12-18",
     "wallet": "0x6e083589b1569f5d96f4a5073423c416844cf1a4",
     "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48971.217099458656,
+    "amount": 45521.904958234765,
     "venue": "DEX (swap-detected, Polygon)",
     "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x2313fadb3b63d3b6fb61d66f89e794bd0af26ef6c7b27a73d943909c3b353aad:log:233",
-    "blockNumber": 99200219
+    "uniqueId": "0x50592a141bdf7a7030bfc173c7cae0b66a1e2f7a6a959e97fdcabb6c56dbf9df:log:842",
+    "blockNumber": 99260412
    },
    {
     "chain": "polygon",
-    "hash": "0x753f5ed9e1340e394af807abfb401fa4291d1b5de84706cbc5aabce3ed868d0c",
-    "time": 1797505725,
-    "date": "2026-12-17",
-    "wallet": "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48977.903502667206,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x753f5ed9e1340e394af807abfb401fa4291d1b5de84706cbc5aabce3ed868d0c:log:115",
-    "blockNumber": 99200136
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xef4a037cde4f5cf976931aafb8456ae0fb33ecad87f00d8c05dbf292a0c27c92",
-    "time": 1797505512,
-    "date": "2026-12-17",
-    "wallet": "0x2a96cb2abf5d72fc57acfafe22039462ce9172ad",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48984.58853692676,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xef4a037cde4f5cf976931aafb8456ae0fb33ecad87f00d8c05dbf292a0c27c92:log:283",
-    "blockNumber": 99199994
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xff173bc9dca45b9b874a084f192be5ce768e600ab70e09b05614aec7934085cd",
-    "time": 1797505394,
-    "date": "2026-12-17",
-    "wallet": "0xc3f311dcd6732ea8816a4b5214b275863ad57d45",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48377.89230633028,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xff173bc9dca45b9b874a084f192be5ce768e600ab70e09b05614aec7934085cd:log:180",
-    "blockNumber": 99199915
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xcc7f7e927f6f5698ba44808bc7ea745c202f3f85e8f91056a254af8fb41609a8",
-    "time": 1797505220,
-    "date": "2026-12-17",
-    "wallet": "0x6e083589b1569f5d96f4a5073423c416844cf1a4",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48156.66338538194,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xcc7f7e927f6f5698ba44808bc7ea745c202f3f85e8f91056a254af8fb41609a8:log:451",
-    "blockNumber": 99199799
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x74b784e9898c164c3aeb738c0da756344d70b8abb52e0f0dfb6acd46a8be107f",
-    "time": 1797505133,
-    "date": "2026-12-17",
+    "hash": "0x0e8d41b542dc44a9bd9e946566a5dea95b2e5608208d1d142c385e097ce39c58",
+    "time": 1797596035,
+    "date": "2026-12-18",
     "wallet": "0x37ac060a943b20615918e45b7739a97e7a1b31db",
     "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 48475.70950527894,
+    "amount": 45529.48688777478,
     "venue": "DEX (swap-detected, Polygon)",
     "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x74b784e9898c164c3aeb738c0da756344d70b8abb52e0f0dfb6acd46a8be107f:log:488",
-    "blockNumber": 99199741
+    "uniqueId": "0x0e8d41b542dc44a9bd9e946566a5dea95b2e5608208d1d142c385e097ce39c58:log:502",
+    "blockNumber": 99260342
    },
    {
     "chain": "polygon",
-    "hash": "0x3993ea2bb48e70f5f22eb86b82a20a2b356640d2a90a126858cb235afe26bba7",
-    "time": 1797505001,
-    "date": "2026-12-17",
-    "wallet": "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48368.25473335825,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x3993ea2bb48e70f5f22eb86b82a20a2b356640d2a90a126858cb235afe26bba7:log:576",
-    "blockNumber": 99199653
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x60fbccbc9932e7dc3b0ff25806471f55a84079ce5ab00204e7ae4103bb12f5a6",
-    "time": 1797504891,
-    "date": "2026-12-17",
+    "hash": "0xc8e5e99b37a3a37391283b96a86354c05e3b7c0c196015a3fd1056ff140783b2",
+    "time": 1797595906,
+    "date": "2026-12-18",
     "wallet": "0x2a96cb2abf5d72fc57acfafe22039462ce9172ad",
     "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48688.03268963456,
+    "amount": 45488.40502780025,
     "venue": "DEX (swap-detected, Polygon)",
     "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x60fbccbc9932e7dc3b0ff25806471f55a84079ce5ab00204e7ae4103bb12f5a6:log:39",
-    "blockNumber": 99199580
+    "uniqueId": "0xc8e5e99b37a3a37391283b96a86354c05e3b7c0c196015a3fd1056ff140783b2:log:413",
+    "blockNumber": 99260256
    },
    {
     "chain": "polygon",
-    "hash": "0x3d084926e5f7ddc85a8807860d9280df8b0e9cc063afeef66e21e6f0cfdab3dc",
-    "time": 1797504731,
-    "date": "2026-12-17",
-    "wallet": "0x6e083589b1569f5d96f4a5073423c416844cf1a4",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 48894.898610798,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x3d084926e5f7ddc85a8807860d9280df8b0e9cc063afeef66e21e6f0cfdab3dc:log:169",
-    "blockNumber": 99199473
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xc0c23f6590200da5589a9c9ffff01ab94c085541f5404bdc9965e160719c943d",
-    "time": 1797504560,
-    "date": "2026-12-17",
-    "wallet": "0x6e083589b1569f5d96f4a5073423c416844cf1a4",
-    "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 44754.87999255793,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xc0c23f6590200da5589a9c9ffff01ab94c085541f5404bdc9965e160719c943d:log:393",
-    "blockNumber": 99199359
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x23dba4a859135f0596dbdfa9456e32229b67567397cc97ad69cd5b7b5777eb30",
-    "time": 1797504455,
-    "date": "2026-12-17",
-    "wallet": "0xc3f311dcd6732ea8816a4b5214b275863ad57d45",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 44844.24296026633,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x23dba4a859135f0596dbdfa9456e32229b67567397cc97ad69cd5b7b5777eb30:log:295",
-    "blockNumber": 99199289
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x67ab1384cea23bd24d58de1ef2eed1c4d3376132ee58d7e8df42cc24376e745a",
-    "time": 1797504332,
-    "date": "2026-12-17",
+    "hash": "0x1f31178c22adfd4eb51de8df06dac776525afdc3cb2430995e0e3584c0afaf38",
+    "time": 1797595756,
+    "date": "2026-12-18",
     "wallet": "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a",
     "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 44514.979562333945,
+    "amount": 45047.63399817581,
     "venue": "DEX (swap-detected, Polygon)",
     "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x67ab1384cea23bd24d58de1ef2eed1c4d3376132ee58d7e8df42cc24376e745a:log:331",
-    "blockNumber": 99199207
+    "uniqueId": "0x1f31178c22adfd4eb51de8df06dac776525afdc3cb2430995e0e3584c0afaf38:log:480",
+    "blockNumber": 99260156
    },
    {
     "chain": "polygon",
-    "hash": "0x1d1dc12406ddc23627df0f7b4797a30f0b569991799fb0b6e3d4070ee9ebb1bf",
-    "time": 1797504197,
-    "date": "2026-12-17",
-    "wallet": "0x6e083589b1569f5d96f4a5073423c416844cf1a4",
+    "hash": "0x583a85621f0d0a9f514132bc23a29811cb34ac4b4bb040541a662959df101423",
+    "time": 1797595636,
+    "date": "2026-12-18",
+    "wallet": "0x37ac060a943b20615918e45b7739a97e7a1b31db",
     "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 47067.15387171646,
+    "amount": 45166.49435846682,
     "venue": "DEX (swap-detected, Polygon)",
     "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x1d1dc12406ddc23627df0f7b4797a30f0b569991799fb0b6e3d4070ee9ebb1bf:log:111",
-    "blockNumber": 99199117
+    "uniqueId": "0x583a85621f0d0a9f514132bc23a29811cb34ac4b4bb040541a662959df101423:log:73",
+    "blockNumber": 99260076
    },
    {
     "chain": "polygon",
-    "hash": "0xbda2039a9f455292341ec1b22b00ad3aa8759815058eebc71fe935a0483d2806",
-    "time": 1797504086,
-    "date": "2026-12-17",
-    "wallet": "0x6e083589b1569f5d96f4a5073423c416844cf1a4",
+    "hash": "0xb85847b0e7c08806e4dee06906e459181043433eadbe4f07bd63e484e6887b08",
+    "time": 1797595518,
+    "date": "2026-12-18",
+    "wallet": "0x005c095178c49a2c3b5eede795ff6ae6eac2cb6e",
+    "to": "0x082738d007001080a00099a000004f3006152085",
+    "amount": 45257.60725494019,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xb85847b0e7c08806e4dee06906e459181043433eadbe4f07bd63e484e6887b08:log:257",
+    "blockNumber": 99259997
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xa750c9ac9bd8bff1988656b4a3258bbeafd9561d1ed1e896a446c7e47eb1e766",
+    "time": 1797595446,
+    "date": "2026-12-18",
+    "wallet": "0x005c095178c49a2c3b5eede795ff6ae6eac2cb6e",
     "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 47186.13167596169,
+    "amount": 45292.83201461765,
     "venue": "DEX (swap-detected, Polygon)",
     "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xbda2039a9f455292341ec1b22b00ad3aa8759815058eebc71fe935a0483d2806:log:481",
-    "blockNumber": 99199043
+    "uniqueId": "0xa750c9ac9bd8bff1988656b4a3258bbeafd9561d1ed1e896a446c7e47eb1e766:log:141",
+    "blockNumber": 99259949
    },
    {
     "chain": "polygon",
-    "hash": "0xca9f746a4926b5ae6cbcf29d5030f20527966a2c942772e344c6013dc8943ba2",
-    "time": 1797503954,
-    "date": "2026-12-17",
+    "hash": "0x845d27e124bbab4448e69b19e4725f30d9de2411c70187db3b7939abb1cf683b",
+    "time": 1797595326,
+    "date": "2026-12-18",
+    "wallet": "0x37ac060a943b20615918e45b7739a97e7a1b31db",
+    "to": "0x082738d007001080a00099a000004f3006152085",
+    "amount": 45356.013528806136,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x845d27e124bbab4448e69b19e4725f30d9de2411c70187db3b7939abb1cf683b:log:988",
+    "blockNumber": 99259869
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xfae88d236b2dd4ce985573b894b96fb017ed6d1693fb5df82b9a87d531082e2d",
+    "time": 1797595159,
+    "date": "2026-12-18",
+    "wallet": "0xcdbe20d8cf152b6545617ea7e211a93b3e4b3723",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45475.19801683322,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xfae88d236b2dd4ce985573b894b96fb017ed6d1693fb5df82b9a87d531082e2d:log:572",
+    "blockNumber": 99259758
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x07d5e900e0269eeb203fa6b9a758b3d9ea7a100f1005e3aec9604b9d6e096cac",
+    "time": 1797595072,
+    "date": "2026-12-18",
     "wallet": "0xe66bb781b42857f0c8d81cf89eaad3bec523fdf8",
     "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 47390.10414237464,
+    "amount": 45538.25802167257,
     "venue": "DEX (swap-detected, Polygon)",
     "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xca9f746a4926b5ae6cbcf29d5030f20527966a2c942772e344c6013dc8943ba2:log:118",
-    "blockNumber": 99198955
+    "uniqueId": "0x07d5e900e0269eeb203fa6b9a758b3d9ea7a100f1005e3aec9604b9d6e096cac:log:18",
+    "blockNumber": 99259700
    },
    {
     "chain": "polygon",
-    "hash": "0x3f69ef2ced9142bdf184239254d9c2589c6555500470f73553577b4e5296fe36",
-    "time": 1797503771,
-    "date": "2026-12-17",
-    "wallet": "0x2a96cb2abf5d72fc57acfafe22039462ce9172ad",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48389.30944523095,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x3f69ef2ced9142bdf184239254d9c2589c6555500470f73553577b4e5296fe36:log:52",
-    "blockNumber": 99198833
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x3f85df7c9f465257b8ac4940aa3bd603018a3b85aad725a0bffe3ae8673814e8",
-    "time": 1797503699,
-    "date": "2026-12-17",
-    "wallet": "0xe66bb781b42857f0c8d81cf89eaad3bec523fdf8",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48395.56782531046,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x3f85df7c9f465257b8ac4940aa3bd603018a3b85aad725a0bffe3ae8673814e8:log:119",
-    "blockNumber": 99198785
-   },
-   {
-    "chain": "polygon",
-    "hash": "0xb2aa52a8af1ac6b466e2d23e83ec037194322fcadce444b60ebb1e68f1f070bc",
-    "time": 1797503558,
-    "date": "2026-12-17",
-    "wallet": "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48601.38135526501,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0xb2aa52a8af1ac6b466e2d23e83ec037194322fcadce444b60ebb1e68f1f070bc:log:196",
-    "blockNumber": 99198691
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x30d64457d48188416f3e21eeb951e9fa628864ee00ae57f433f91b1a01e59e4d",
-    "time": 1797503444,
-    "date": "2026-12-17",
-    "wallet": "0x6e083589b1569f5d96f4a5073423c416844cf1a4",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48609.243888480596,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x30d64457d48188416f3e21eeb951e9fa628864ee00ae57f433f91b1a01e59e4d:log:496",
-    "blockNumber": 99198615
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x24745d10b671a0b78e6bf7ce9f749adb4d0bbc626499bbd179ec2442036f77b0",
-    "time": 1797503310,
-    "date": "2026-12-17",
-    "wallet": "0x2a96cb2abf5d72fc57acfafe22039462ce9172ad",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 47872.38672786548,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x24745d10b671a0b78e6bf7ce9f749adb4d0bbc626499bbd179ec2442036f77b0:log:394",
-    "blockNumber": 99198526
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x09932011ac303294355f3e0351872267460873d20a41c9e76a7a44db095736a8",
-    "time": 1797503159,
-    "date": "2026-12-17",
-    "wallet": "0x6e083589b1569f5d96f4a5073423c416844cf1a4",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 47849.551613948046,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x09932011ac303294355f3e0351872267460873d20a41c9e76a7a44db095736a8:log:440",
-    "blockNumber": 99198425
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x260861a15db30161847f4419949754998fe7e3b710bf5a684db4322a416f3b67",
-    "time": 1797503016,
-    "date": "2026-12-17",
-    "wallet": "0x37ac060a943b20615918e45b7739a97e7a1b31db",
-    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
-    "amount": 48055.430297413084,
-    "venue": "DEX (swap-detected, Polygon)",
-    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x260861a15db30161847f4419949754998fe7e3b710bf5a684db4322a416f3b67:log:32",
-    "blockNumber": 99198330
-   },
-   {
-    "chain": "polygon",
-    "hash": "0x8220299628e3d3cd1b70a00c7e41d0ba69575fb73ea11751309493473b3c304e",
-    "time": 1797502877,
-    "date": "2026-12-17",
+    "hash": "0x2ca82e71bd1592aeffea38d4ec4ea89953a3ad0db5ff55a518cc1b6b5a9914d7",
+    "time": 1797594918,
+    "date": "2026-12-18",
     "wallet": "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a",
     "to": "0x082738d007001080a00099a000004f3006152085",
-    "amount": 47947.28893583453,
+    "amount": 45237.818081094694,
     "venue": "DEX (swap-detected, Polygon)",
     "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
-    "uniqueId": "0x8220299628e3d3cd1b70a00c7e41d0ba69575fb73ea11751309493473b3c304e:log:396",
-    "blockNumber": 99198237
+    "uniqueId": "0x2ca82e71bd1592aeffea38d4ec4ea89953a3ad0db5ff55a518cc1b6b5a9914d7:log:156",
+    "blockNumber": 99259597
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x34c2a0e44ec872e3d7f2b895fc8638fa27987bac7c038bdae81c0cd02ee31b18",
+    "time": 1797594729,
+    "date": "2026-12-18",
+    "wallet": "0x005c095178c49a2c3b5eede795ff6ae6eac2cb6e",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45077.223119391834,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x34c2a0e44ec872e3d7f2b895fc8638fa27987bac7c038bdae81c0cd02ee31b18:log:121",
+    "blockNumber": 99259471
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x97bdd965ca3aa2e801d18caad9199ad6cdea0bd51c319ef3d78fd58ef11534b7",
+    "time": 1797594573,
+    "date": "2026-12-18",
+    "wallet": "0x37ac060a943b20615918e45b7739a97e7a1b31db",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45391.963356920445,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x97bdd965ca3aa2e801d18caad9199ad6cdea0bd51c319ef3d78fd58ef11534b7:log:354",
+    "blockNumber": 99259367
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x03099921f079991c894c3d559009b05f61b32aeca3d9c3be92b4e895a17adac2",
+    "time": 1797594381,
+    "date": "2026-12-18",
+    "wallet": "0x6712d1c8b1a154189eb1d58ed28957114685f2a4",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45483.24175442437,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x03099921f079991c894c3d559009b05f61b32aeca3d9c3be92b4e895a17adac2:log:227",
+    "blockNumber": 99259239
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xa5a5f285ab022ff155336879d917a2c4ded97aa81880529930d530e5e2fdb79c",
+    "time": 1797594246,
+    "date": "2026-12-18",
+    "wallet": "0x2a96cb2abf5d72fc57acfafe22039462ce9172ad",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45518.63750580869,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xa5a5f285ab022ff155336879d917a2c4ded97aa81880529930d530e5e2fdb79c:log:501",
+    "blockNumber": 99259149
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x103307751519b92dd8e59b109cb2050fbe4ca5636358faccb2301efb33f07168",
+    "time": 1797594054,
+    "date": "2026-12-18",
+    "wallet": "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45497.85593042671,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x103307751519b92dd8e59b109cb2050fbe4ca5636358faccb2301efb33f07168:log:307",
+    "blockNumber": 99259021
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x1ed67a8c8a60fb5a2c5e5ca4dc59399d6ecab6c280e5224539a210714cd7f97f",
+    "time": 1797593856,
+    "date": "2026-12-18",
+    "wallet": "0x37ac060a943b20615918e45b7739a97e7a1b31db",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45641.03196477693,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x1ed67a8c8a60fb5a2c5e5ca4dc59399d6ecab6c280e5224539a210714cd7f97f:log:423",
+    "blockNumber": 99258889
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x993d22f2c29b30abb2c8bb23d7cd32761363afcb52cf2f5356aa9c79b2f78241",
+    "time": 1797593767,
+    "date": "2026-12-18",
+    "wallet": "0xe66bb781b42857f0c8d81cf89eaad3bec523fdf8",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45625.09342383807,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x993d22f2c29b30abb2c8bb23d7cd32761363afcb52cf2f5356aa9c79b2f78241:log:127",
+    "blockNumber": 99258830
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x49a53eafca1536085a4b132e7e0414182d8191f52d10332651ec5334bead5db8",
+    "time": 1797593644,
+    "date": "2026-12-18",
+    "wallet": "0xe66bb781b42857f0c8d81cf89eaad3bec523fdf8",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45656.119416862646,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x49a53eafca1536085a4b132e7e0414182d8191f52d10332651ec5334bead5db8:log:1111",
+    "blockNumber": 99258748
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x30e9076e56d74d9d097bb509d7afaee48b26c1984ce76255b4d3683e881a2384",
+    "time": 1797593461,
+    "date": "2026-12-18",
+    "wallet": "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45136.53757115894,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x30e9076e56d74d9d097bb509d7afaee48b26c1984ce76255b4d3683e881a2384:log:49",
+    "blockNumber": 99258626
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xa8cb501c176f29a54aaca862c04a273abf3b9d842004b26195e1f4c7ba89be84",
+    "time": 1797593149,
+    "date": "2026-12-18",
+    "wallet": "0xe66bb781b42857f0c8d81cf89eaad3bec523fdf8",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45395.26280865855,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xa8cb501c176f29a54aaca862c04a273abf3b9d842004b26195e1f4c7ba89be84:log:66",
+    "blockNumber": 99258418
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x979b05b5b5555412a5d0cb60fef22b6faa6729f423f8ab832ea8b713e61cd5cb",
+    "time": 1797592902,
+    "date": "2026-12-18",
+    "wallet": "0x6e083589b1569f5d96f4a5073423c416844cf1a4",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45678.29266160363,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x979b05b5b5555412a5d0cb60fef22b6faa6729f423f8ab832ea8b713e61cd5cb:log:342",
+    "blockNumber": 99258253
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xe6f4d341cb962969a576e01f1f65b2ad466c399e16e77f2720e80e519000a299",
+    "time": 1797592767,
+    "date": "2026-12-18",
+    "wallet": "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45685.83468961677,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xe6f4d341cb962969a576e01f1f65b2ad466c399e16e77f2720e80e519000a299:log:55",
+    "blockNumber": 99258163
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x0a9bf56acf05dbc93ebd5daecfaddd3028fefa79a3a6e6146a6ff17db2754f36",
+    "time": 1797592633,
+    "date": "2026-12-18",
+    "wallet": "0xcdbe20d8cf152b6545617ea7e211a93b3e4b3723",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45693.37485048319,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x0a9bf56acf05dbc93ebd5daecfaddd3028fefa79a3a6e6146a6ff17db2754f36:log:353",
+    "blockNumber": 99258074
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x6da33d77c8b03a2fa3213ba6c82ccb964a451011bd071db533a4ccce1a0b4139",
+    "time": 1797592476,
+    "date": "2026-12-18",
+    "wallet": "0x6712d1c8b1a154189eb1d58ed28957114685f2a4",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45700.913145435006,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x6da33d77c8b03a2fa3213ba6c82ccb964a451011bd071db533a4ccce1a0b4139:log:375",
+    "blockNumber": 99257969
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xe83c6d0309e024eaa30922ee42016bcfbaedf7911943cbc26063f6e8095ea799",
+    "time": 1797592191,
+    "date": "2026-12-18",
+    "wallet": "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45689.16254862819,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xe83c6d0309e024eaa30922ee42016bcfbaedf7911943cbc26063f6e8095ea799:log:41",
+    "blockNumber": 99257779
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xca196d96be90611680b9b978f10e1c5938417c33dcda6d97f4eecf28e38a1f83",
+    "time": 1797592063,
+    "date": "2026-12-18",
+    "wallet": "0x2a96cb2abf5d72fc57acfafe22039462ce9172ad",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45715.97301508012,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xca196d96be90611680b9b978f10e1c5938417c33dcda6d97f4eecf28e38a1f83:log:67",
+    "blockNumber": 99257694
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x8077fc0eff260caec3fff1470d1166a25af8027ba73dea57e5c308949863da6f",
+    "time": 1797591816,
+    "date": "2026-12-18",
+    "wallet": "0x6712d1c8b1a154189eb1d58ed28957114685f2a4",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45723.50571783429,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x8077fc0eff260caec3fff1470d1166a25af8027ba73dea57e5c308949863da6f:log:421",
+    "blockNumber": 99257529
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xe97d8fd8c71ffe89438d196cb646b51f318d4cea8e75b66579f70b5ad5658091",
+    "time": 1797591517,
+    "date": "2026-12-18",
+    "wallet": "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45731.03655958968,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xe97d8fd8c71ffe89438d196cb646b51f318d4cea8e75b66579f70b5ad5658091:log:406",
+    "blockNumber": 99257330
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xac49dcec0b93abe6e06ad165c25788bc37a045bd89383f2aefcc995946ba17f7",
+    "time": 1797591322,
+    "date": "2026-12-18",
+    "wallet": "0xcdbe20d8cf152b6545617ea7e211a93b3e4b3723",
+    "to": "0x082738d007001080a00099a000004f3006152085",
+    "amount": 45693.71594400791,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xac49dcec0b93abe6e06ad165c25788bc37a045bd89383f2aefcc995946ba17f7:log:212",
+    "blockNumber": 99257200
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xbdd56764521bf2268adba976463fb65c62242fa28d28ecc5bce7c817cde58919",
+    "time": 1797591037,
+    "date": "2026-12-18",
+    "wallet": "0xcdbe20d8cf152b6545617ea7e211a93b3e4b3723",
+    "to": "0x082738d007001080a00099a000004f3006152085",
+    "amount": 45193.95070742581,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xbdd56764521bf2268adba976463fb65c62242fa28d28ecc5bce7c817cde58919:log:734",
+    "blockNumber": 99257010
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x4e3729f38fb71462a209fecd14e84c70c5823bd54d97bfe3e95c722ca392c39f",
+    "time": 1797590916,
+    "date": "2026-12-18",
+    "wallet": "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
+    "to": "0x082738d007001080a00099a000004f3006152085",
+    "amount": 45753.27421167747,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x4e3729f38fb71462a209fecd14e84c70c5823bd54d97bfe3e95c722ca392c39f:log:258",
+    "blockNumber": 99256929
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xe1953bd709d81fca18117ec6b19f298812204ccafd5ca4e9ddc3578c4f1b3d57",
+    "time": 1797590719,
+    "date": "2026-12-18",
+    "wallet": "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45717.99315926412,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xe1953bd709d81fca18117ec6b19f298812204ccafd5ca4e9ddc3578c4f1b3d57:log:659",
+    "blockNumber": 99256798
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xd9cd20cb4aaa29042e99e6171b8b8b8c5e17e5b4a5dfb85ad94c66c9c1734fb0",
+    "time": 1797590493,
+    "date": "2026-12-18",
+    "wallet": "0xe66bb781b42857f0c8d81cf89eaad3bec523fdf8",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45768.294439281,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xd9cd20cb4aaa29042e99e6171b8b8b8c5e17e5b4a5dfb85ad94c66c9c1734fb0:log:28",
+    "blockNumber": 99256647
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xcc78661218aa8661bfd62ee1ecc5ddbd52c99846c05fe103f728e6db76ee390b",
+    "time": 1797590377,
+    "date": "2026-12-18",
+    "wallet": "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45338.60236525371,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xcc78661218aa8661bfd62ee1ecc5ddbd52c99846c05fe103f728e6db76ee390b:log:139",
+    "blockNumber": 99256570
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x3bde99b58c69eea469b07f3adaf90c73ce4fd626db2ebec7a9bff6759bae4c5a",
+    "time": 1797590256,
+    "date": "2026-12-18",
+    "wallet": "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45714.549757344044,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x3bde99b58c69eea469b07f3adaf90c73ce4fd626db2ebec7a9bff6759bae4c5a:log:131",
+    "blockNumber": 99256489
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x8780f0624bc2b1c28e353b03a5981ef232e0ca18c5def2eb091063e924cbf5f6",
+    "time": 1797590026,
+    "date": "2026-12-18",
+    "wallet": "0x005c095178c49a2c3b5eede795ff6ae6eac2cb6e",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45268.222033070546,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x8780f0624bc2b1c28e353b03a5981ef232e0ca18c5def2eb091063e924cbf5f6:log:462",
+    "blockNumber": 99256336
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x20a76418fff2919f5b63c98f3402c9679f3941bf4269075c40f70be385a5f28f",
+    "time": 1797589866,
+    "date": "2026-12-18",
+    "wallet": "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45303.45025370482,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x20a76418fff2919f5b63c98f3402c9679f3941bf4269075c40f70be385a5f28f:log:89",
+    "blockNumber": 99256229
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xa687e0afd7fadeda3856bf0af936d22605704a405d3415f472bbabd7a4c184e9",
+    "time": 1797589668,
+    "date": "2026-12-18",
+    "wallet": "0xc3f311dcd6732ea8816a4b5214b275863ad57d45",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45451.99529616198,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xa687e0afd7fadeda3856bf0af936d22605704a405d3415f472bbabd7a4c184e9:log:234",
+    "blockNumber": 99256097
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x5d8b853728faad4ef25ffdeb2eb735bcb60b04cc6a81834ae1d57dd8ae7551df",
+    "time": 1797589522,
+    "date": "2026-12-18",
+    "wallet": "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45345.09670008745,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x5d8b853728faad4ef25ffdeb2eb735bcb60b04cc6a81834ae1d57dd8ae7551df:log:491",
+    "blockNumber": 99256000
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xfd7814cbcc16b3af985d8a9f110e7cc308f868fd04a24b7ed6be19236ef214af",
+    "time": 1797589332,
+    "date": "2026-12-18",
+    "wallet": "0x6712d1c8b1a154189eb1d58ed28957114685f2a4",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45819.54750578428,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xfd7814cbcc16b3af985d8a9f110e7cc308f868fd04a24b7ed6be19236ef214af:log:119",
+    "blockNumber": 99255873
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x04afe3ae9afca856d884f69dcb9afbf42d725a738097e210834ca8c7a8554039",
+    "time": 1797589224,
+    "date": "2026-12-18",
+    "wallet": "0xd1ea76c5c2dfb3e6c5722456015b7d497595517e",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45827.05398473345,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x04afe3ae9afca856d884f69dcb9afbf42d725a738097e210834ca8c7a8554039:log:272",
+    "blockNumber": 99255801
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x1db047adecc2ef3d60f2eb34780d0d5449b7c064a590918620ba7b25f019ad79",
+    "time": 1797589128,
+    "date": "2026-12-18",
+    "wallet": "0x005c095178c49a2c3b5eede795ff6ae6eac2cb6e",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45834.558619791955,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x1db047adecc2ef3d60f2eb34780d0d5449b7c064a590918620ba7b25f019ad79:log:359",
+    "blockNumber": 99255737
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xfef86eabd95001f84ae2905df8a1a381bc0d5a12402763284c41b00cb44b87e0",
+    "time": 1797588963,
+    "date": "2026-12-18",
+    "wallet": "0x96a991e1f5e4baef0b16bcda4d453991f961cd1a",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45489.92527365401,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xfef86eabd95001f84ae2905df8a1a381bc0d5a12402763284c41b00cb44b87e0:log:654",
+    "blockNumber": 99255627
+   },
+   {
+    "chain": "polygon",
+    "hash": "0xd5b71d8ab9e6e33fd398c04de7e3a75587f0f3c30fe5773db5971dbc91705c27",
+    "time": 1797588801,
+    "date": "2026-12-18",
+    "wallet": "0x6e083589b1569f5d96f4a5073423c416844cf1a4",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45525.1917842085,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0xd5b71d8ab9e6e33fd398c04de7e3a75587f0f3c30fe5773db5971dbc91705c27:log:339",
+    "blockNumber": 99255519
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x21b929792ee463c0db9890e4f4d09442c96ab1c3e8491430669fdc27f03df227",
+    "time": 1797588645,
+    "date": "2026-12-18",
+    "wallet": "0xc3f311dcd6732ea8816a4b5214b275863ad57d45",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45856.67420291648,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x21b929792ee463c0db9890e4f4d09442c96ab1c3e8491430669fdc27f03df227:log:622",
+    "blockNumber": 99255415
+   },
+   {
+    "chain": "polygon",
+    "hash": "0x6c8049a2848dca4ced54b9d46590090258ab2e3e95f97c35834dfa33b0643da5",
+    "time": 1797588490,
+    "date": "2026-12-18",
+    "wallet": "0x005c095178c49a2c3b5eede795ff6ae6eac2cb6e",
+    "to": "0x006d0e0d006109f0020f3050000a713780b7b000",
+    "amount": 45864.17141115697,
+    "venue": "DEX (swap-detected, Polygon)",
+    "reason": "Bot wallet sent to DEX venue \"DEX (swap-detected, Polygon)\".",
+    "uniqueId": "0x6c8049a2848dca4ced54b9d46590090258ab2e3e95f97c35834dfa33b0643da5:log:1008",
+    "blockNumber": 99255312
    }
   ]
  },
  "byWindow": {
   "24h": {
-   "from": "2026-12-16T12:35:45.000Z",
-   "to": "2026-12-17T12:35:45.000Z",
+   "from": "2026-12-17T12:29:06.000Z",
+   "to": "2026-12-18T12:29:06.000Z",
    "devSold": {
-    "dex": 0,
+    "dex": 4094663,
     "cex": 0,
-    "botDevShare": 9918630,
-    "total": 9918630
+    "botDevShare": 8070505,
+    "total": 12165168
    },
-   "sellCount": 0,
-   "botSaleCount": 508,
-   "botSold": 28709755,
+   "sellCount": 16,
+   "botSaleCount": 507,
+   "botSold": 23360306,
    "sellDays": 2,
    "internal": {
     "count": 0,
@@ -890,39 +915,60 @@
    "payments": {
     "stableOut": 0,
     "stableOutCount": 0,
-    "stableIn": 0,
-    "stableInCount": 0,
+    "stableIn": 6688,
+    "stableInCount": 16,
     "bySymbol": {},
     "topStableRecipients": [],
-    "topTokenDestinations": []
+    "topTokenDestinations": [
+     {
+      "address": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+      "label": "CoW Protocol settlement",
+      "asset": "token",
+      "symbol": "TEL (legacy)",
+      "type": "dex_sell",
+      "count": 16,
+      "amount": 4094663,
+      "lastHash": "0xdbbf13e23ad9ddc201c207d6237ff6b720aa30ec914255bcf18d027b7eac1f82",
+      "lastTime": 1797554497
+     }
+    ]
    },
-   "byType": {}
+   "byType": {
+    "dex_sell": {
+     "count": 16,
+     "amount": 4094663
+    },
+    "stable_in": {
+     "count": 16,
+     "amount": 6688
+    }
+   }
   },
   "72h": {
-   "from": "2026-12-14T12:35:45.000Z",
-   "to": "2026-12-17T12:35:45.000Z",
+   "from": "2026-12-15T12:29:06.000Z",
+   "to": "2026-12-18T12:29:06.000Z",
    "devSold": {
-    "dex": 0,
+    "dex": 4094663,
     "cex": 0,
-    "botDevShare": 13426690,
-    "total": 13426690
+    "botDevShare": 21446690,
+    "total": 25541353
    },
-   "sellCount": 0,
-   "botSaleCount": 598,
-   "botSold": 38863934,
-   "sellDays": 2,
+   "sellCount": 16,
+   "botSaleCount": 1102,
+   "botSold": 62078052,
+   "sellDays": 3,
    "internal": {
     "count": 0,
     "amount": 0
    },
-   "received": 199999993,
+   "received": 100000000,
    "payments": {
-    "stableOut": 362274,
-    "stableOutCount": 6,
-    "stableIn": 0,
-    "stableInCount": 11,
+    "stableOut": 319785,
+    "stableOutCount": 1,
+    "stableIn": 6688,
+    "stableInCount": 17,
     "bySymbol": {
-     "USDC": 362274
+     "USDC": 319785
     },
     "topStableRecipients": [
      {
@@ -931,120 +977,61 @@
       "asset": "stable",
       "symbol": "USDC",
       "type": "stable_out",
-      "count": 2,
-      "amount": 319795,
+      "count": 1,
+      "amount": 319785,
       "lastHash": "0xbcc467d17134b7cf55b448c72d4c69cd9fa164b5a13a7056d59c81163aa45f18",
       "lastTime": 1797338697
-     },
-     {
-      "address": "0xb3fa262d0fb521cc93be83d87b322b8a23daf3f0",
-      "label": null,
-      "asset": "stable",
-      "symbol": "USDC",
-      "type": "stable_out",
-      "count": 2,
-      "amount": 26500,
-      "lastHash": "0x665cc9389674999fee700b78300e47fbc8b2a96e5e40301b432b7834822218a6",
-      "lastTime": 1797258039
-     },
-     {
-      "address": "0x6341d512d97776d26cd19b1f118ebc397bf593ef",
-      "label": null,
-      "asset": "stable",
-      "symbol": "USDC",
-      "type": "stable_out",
-      "count": 1,
-      "amount": 9167,
-      "lastHash": "0xf3cd2bef3baddb85ff896f3b20ed92d9a4475c9aec353bb2a40bb575c6340e7a",
-      "lastTime": 1797257806
-     },
-     {
-      "address": "0xf370b302c2a555c086c676d00cdf8cc2377d4d86",
-      "label": null,
-      "asset": "stable",
-      "symbol": "USDC",
-      "type": "stable_out",
-      "count": 1,
-      "amount": 6812,
-      "lastHash": "0x8f5dfe943f2b22c29651fa8aef96b333c6f64a8c1979c18a068f28f30f798092",
-      "lastTime": 1797257922
      }
     ],
     "topTokenDestinations": [
      {
-      "address": "0x7e1c409d7ec793258f01ba4203b316a512731544",
-      "label": null,
-      "asset": "token",
-      "symbol": "TEL",
-      "type": "transfer_out",
-      "count": 1,
-      "amount": 15463918,
-      "lastHash": "0xceb15893ebba8a3300545ad7f935b0b1cef1f412443269f4a76cf4d2f9b0a03d",
-      "lastTime": 1797259141
-     },
-     {
-      "address": "0x2dff7ecc7ebd063766b0f0bf033f41fd12966b05",
-      "label": null,
-      "asset": "token",
-      "symbol": "TEL",
-      "type": "transfer_out",
-      "count": 11,
-      "amount": 1275432,
-      "lastHash": "0x8baf79fc607adfbc541a966481b7ade376cdf64eff8bb447e5c6661fb4c74438",
-      "lastTime": 1797287670
-     },
-     {
-      "address": "0x1f21adb9fe6a088b4f5411eed543bea954a15f56",
-      "label": null,
+      "address": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+      "label": "CoW Protocol settlement",
       "asset": "token",
       "symbol": "TEL (legacy)",
-      "type": "transfer_out",
-      "count": 1,
-      "amount": 377039,
-      "lastHash": "0xa273a31b84642bb93b5fb28a89a9061a2ee2dfcf4e5c50b4378a770d124b02f0",
-      "lastTime": 1797255685
+      "type": "dex_sell",
+      "count": 16,
+      "amount": 4094663,
+      "lastHash": "0xdbbf13e23ad9ddc201c207d6237ff6b720aa30ec914255bcf18d027b7eac1f82",
+      "lastTime": 1797554497
      }
     ]
    },
    "byType": {
+    "dex_sell": {
+     "count": 16,
+     "amount": 4094663
+    },
+    "stable_in": {
+     "count": 17,
+     "amount": 6688
+    },
     "bot_funding": {
      "count": 10,
      "amount": 200000000
     },
     "receive": {
-     "count": 2,
-     "amount": 199999993
-    },
-    "stable_in": {
-     "count": 11,
-     "amount": 0
+     "count": 1,
+     "amount": 100000000
     },
     "stable_out": {
-     "count": 6,
-     "amount": 362274
-    },
-    "transfer_out": {
-     "count": 13,
-     "amount": 17116388
-    },
-    "stable_internal": {
      "count": 1,
-     "amount": 21000
+     "amount": 319785
     }
    }
   },
   "30d": {
-   "from": "2026-11-17T12:35:45.000Z",
-   "to": "2026-12-17T12:35:45.000Z",
+   "from": "2026-11-18T12:29:06.000Z",
+   "to": "2026-12-18T12:29:06.000Z",
    "devSold": {
-    "dex": 98266976,
+    "dex": 79476608,
     "cex": 0,
-    "botDevShare": 78838538,
-    "total": 177105514
+    "botDevShare": 86858539,
+    "total": 166335146
    },
-   "sellCount": 617,
-   "botSaleCount": 2490,
-   "botSold": 228200387,
+   "sellCount": 541,
+   "botSaleCount": 2994,
+   "botSold": 251414505,
    "sellDays": 17,
    "internal": {
     "count": 3,
@@ -1054,8 +1041,8 @@
    "payments": {
     "stableOut": 470869,
     "stableOutCount": 14,
-    "stableIn": 483668,
-    "stableInCount": 647,
+    "stableIn": 454812,
+    "stableInCount": 571,
     "bySymbol": {
      "USDC": 470870
     },
@@ -1167,10 +1154,10 @@
       "asset": "token",
       "symbol": "TEL (legacy)",
       "type": "dex_sell",
-      "count": 607,
-      "amount": 84266976,
-      "lastHash": "0xedc79487f3bd790713d3dad935ac9ba003810371412d394895742466e95a770e",
-      "lastTime": 1796912829
+      "count": 534,
+      "amount": 69476608,
+      "lastHash": "0xdbbf13e23ad9ddc201c207d6237ff6b720aa30ec914255bcf18d027b7eac1f82",
+      "lastTime": 1797554497
      },
      {
       "address": "0x2358cf87e62618663e781ce52ee7a7f777ac4e65",
@@ -1200,8 +1187,8 @@
       "asset": "token",
       "symbol": "TEL (legacy)",
       "type": "dex_sell",
-      "count": 7,
-      "amount": 9000000,
+      "count": 5,
+      "amount": 7000000,
       "lastHash": "0x0cc5ae82e8d1d4ae3ac4f7b08657a79b6aa761888530ed9cc9e6063f6b5e6974",
       "lastTime": 1795530172
      },
@@ -1215,17 +1202,6 @@
       "amount": 3000000,
       "lastHash": "0x0d011c2a715ee9ef1874eb28f7eaa91cea91b9def4a28ba6e7ccd45d480f1c0c",
       "lastTime": 1795541116
-     },
-     {
-      "address": "0x111116056ad60f0f4fb52d60852f9acd2fafca11",
-      "label": "DEX (swap in receipt)",
-      "asset": "token",
-      "symbol": "TEL (legacy)",
-      "type": "dex_sell",
-      "count": 1,
-      "amount": 2000000,
-      "lastHash": "0x109cc7bb04ed38324639a4f579d75d2a6bb5effd32b70dcc7716fe6ca627b2e8",
-      "lastTime": 1795003225
      },
      {
       "address": "0x2dff7ecc7ebd063766b0f0bf033f41fd12966b05",
@@ -1248,10 +1224,29 @@
       "amount": 377039,
       "lastHash": "0xa273a31b84642bb93b5fb28a89a9061a2ee2dfcf4e5c50b4378a770d124b02f0",
       "lastTime": 1797255685
+     },
+     {
+      "address": "0xd9a2078c93792cd2f968737092ae7da44eaf64d0",
+      "label": null,
+      "asset": "token",
+      "symbol": "TEL",
+      "type": "transfer_out",
+      "count": 1,
+      "amount": 609,
+      "lastHash": "0xfb1a29ba088bb6b6f3cfec2b9726c52c4fe7274b51c4bd4de666509480259d1c",
+      "lastTime": 1796044222
      }
     ]
    },
    "byType": {
+    "dex_sell": {
+     "count": 541,
+     "amount": 79476608
+    },
+    "stable_in": {
+     "count": 571,
+     "amount": 454812
+    },
     "bot_funding": {
      "count": 30,
      "amount": 389492999
@@ -1259,10 +1254,6 @@
     "receive": {
      "count": 7,
      "amount": 1218917457
-    },
-    "stable_in": {
-     "count": 647,
-     "amount": 483668
     },
     "stable_out": {
      "count": 14,
@@ -1276,10 +1267,6 @@
      "count": 2,
      "amount": 128014
     },
-    "dex_sell": {
-     "count": 617,
-     "amount": 98266976
-    },
     "internal_shuffle": {
      "count": 3,
      "amount": 235698343
@@ -1287,17 +1274,17 @@
    }
   },
   "90d": {
-   "from": "2026-09-18T12:35:45.000Z",
-   "to": "2026-12-17T12:35:45.000Z",
+   "from": "2026-09-19T12:29:06.000Z",
+   "to": "2026-12-18T12:29:06.000Z",
    "devSold": {
-    "dex": 243600386,
+    "dex": 247695050,
     "cex": 357611064,
-    "botDevShare": 569234585,
-    "total": 1170446035
+    "botDevShare": 553763490,
+    "total": 1159069604
    },
-   "sellCount": 1069,
-   "botSaleCount": 14270,
-   "botSold": 1647665663,
+   "sellCount": 1085,
+   "botSaleCount": 14278,
+   "botSold": 1602884141,
    "sellDays": 58,
    "internal": {
     "count": 16,
@@ -1307,8 +1294,8 @@
    "payments": {
     "stableOut": 667399,
     "stableOutCount": 34,
-    "stableIn": 736122,
-    "stableInCount": 1142,
+    "stableIn": 742810,
+    "stableInCount": 1158,
     "bySymbol": {
      "USDC": 666570,
      "USDT": 831
@@ -1465,10 +1452,10 @@
       "asset": "token",
       "symbol": "TEL (legacy)",
       "type": "dex_sell",
-      "count": 1046,
-      "amount": 215303226,
-      "lastHash": "0xedc79487f3bd790713d3dad935ac9ba003810371412d394895742466e95a770e",
-      "lastTime": 1796912829
+      "count": 1062,
+      "amount": 219397889,
+      "lastHash": "0xdbbf13e23ad9ddc201c207d6237ff6b720aa30ec914255bcf18d027b7eac1f82",
+      "lastTime": 1797554497
      },
      {
       "address": "0x97d925ca7377fadd9a119f57e2e0bbff9791cabf",
@@ -1539,6 +1526,14 @@
     ]
    },
    "byType": {
+    "dex_sell": {
+     "count": 1083,
+     "amount": 247695050
+    },
+    "stable_in": {
+     "count": 1158,
+     "amount": 742810
+    },
     "bot_funding": {
      "count": 70,
      "amount": 1312274756
@@ -1546,10 +1541,6 @@
     "receive": {
      "count": 21,
      "amount": 3311085127
-    },
-    "stable_in": {
-     "count": 1142,
-     "amount": 736122
     },
     "stable_out": {
      "count": 34,
@@ -1562,10 +1553,6 @@
     "stable_internal": {
      "count": 7,
      "amount": 278974
-    },
-    "dex_sell": {
-     "count": 1067,
-     "amount": 243600386
     },
     "internal_shuffle": {
      "count": 16,
@@ -1584,28 +1571,31 @@
  },
  "headlines": {
   "24h": [
-   "Developer wallets sold 9.9M TEL in the last 24h: 9.9M via the bot cluster (developer-funded 35% of its 28.7M sold).",
-   "Selling happened on 2 of 1 day (0 direct sale/deposit transactions, 508 bot sales)."
+   "Developer wallets sold 12.2M TEL in the last 24h: 4.1M on DEXs, 8.1M via the bot cluster (developer-funded 35% of its 23.4M sold).",
+   "Selling happened on 2 of 1 day (16 direct sale/deposit transactions, 507 bot sales).",
+   "They received $6.7k in stablecoins (16 transfers).",
+   "Largest TEL destination: CoW Protocol settlement (4.1M TEL, 16 transfers)."
   ],
   "72h": [
-   "Developer wallets sold 13.4M TEL in the last 72h: 13.4M via the bot cluster (developer-funded 35% of its 38.9M sold).",
-   "Selling happened on 2 of 3 days (0 direct sale/deposit transactions, 598 bot sales).",
-   "They paid out $362.3k in stablecoins (6 payments); the largest recipient was 0xce99790a72037edcfedcd667ba837fff29dff969 ($319.8k).",
-   "Largest TEL destination: 0x7e1c409d7ec793258f01ba4203b316a512731544 (15.5M TEL, 1 transfer)."
+   "Developer wallets sold 25.5M TEL in the last 72h: 4.1M on DEXs, 21.4M via the bot cluster (developer-funded 35% of its 62.1M sold).",
+   "Selling happened on 3 of 3 days (16 direct sale/deposit transactions, 1102 bot sales).",
+   "They paid out $319.8k in stablecoins (1 payment); the largest recipient was 0xce99790a72037edcfedcd667ba837fff29dff969 ($319.8k).",
+   "They received $6.7k in stablecoins (17 transfers).",
+   "Largest TEL destination: CoW Protocol settlement (4.1M TEL, 16 transfers)."
   ],
   "30d": [
-   "Developer wallets sold 177.1M TEL in the last 30d: 98.3M on DEXs, 78.8M via the bot cluster (developer-funded 35% of its 228.2M sold).",
-   "Selling happened on 17 of 30 days (617 direct sale/deposit transactions, 2490 bot sales).",
+   "Developer wallets sold 166.3M TEL in the last 30d: 79.5M on DEXs, 86.9M via the bot cluster (developer-funded 35% of its 251.4M sold).",
+   "Selling happened on 17 of 30 days (541 direct sale/deposit transactions, 2994 bot sales).",
    "They paid out $470.9k in stablecoins (14 payments); the largest recipient was 0xce99790a72037edcfedcd667ba837fff29dff969 ($319.8k).",
-   "They received $483.7k in stablecoins (647 transfers).",
+   "They received $454.8k in stablecoins (571 transfers).",
    "Largest TEL destination: 0x75f06ecea02afbb44ce66c3d9c63374b9224849c (757.9M TEL, 2 transfers).",
    "3 internal shuffles between developer wallets (235.7M TEL) are noted but not counted as selling."
   ],
   "90d": [
-   "Developer wallets sold 1.17B TEL in the last 90d: 243.6M on DEXs, 357.6M sent to exchanges, 569.2M via the bot cluster (developer-funded 35% of its 1.65B sold).",
-   "Selling happened on 58 of 90 days (1069 direct sale/deposit transactions, 14270 bot sales).",
+   "Developer wallets sold 1.16B TEL in the last 90d: 247.7M on DEXs, 357.6M sent to exchanges, 553.8M via the bot cluster (developer-funded 35% of its 1.60B sold).",
+   "Selling happened on 58 of 90 days (1085 direct sale/deposit transactions, 14278 bot sales).",
    "They paid out $667.4k in stablecoins (34 payments); the largest recipient was 0xce99790a72037edcfedcd667ba837fff29dff969 ($319.8k).",
-   "They received $736.1k in stablecoins (1142 transfers).",
+   "They received $742.8k in stablecoins (1158 transfers).",
    "Largest TEL destination: 0x75f06ecea02afbb44ce66c3d9c63374b9224849c (757.9M TEL, 2 transfers).",
    "16 internal shuffles between developer wallets (1.51B TEL) are noted but not counted as selling."
   ]
@@ -1629,9 +1619,9 @@
     },
     "72h": {
      "sold": 0,
-     "stableOut": 319795,
+     "stableOut": 319785,
      "internal": 0,
-     "txs": 16
+     "txs": 13
     },
     "30d": {
      "sold": 0,
@@ -1659,31 +1649,31 @@
    "confidence": "medium",
    "windows": {
     "24h": {
-     "sold": 0,
+     "sold": 4094663,
      "stableOut": 0,
      "internal": 0,
-     "txs": 0
+     "txs": 32
     },
     "72h": {
-     "sold": 0,
+     "sold": 4094663,
      "stableOut": 0,
-     "internal": 1,
-     "txs": 3
+     "internal": 0,
+     "txs": 32
     },
     "30d": {
-     "sold": 84266976,
+     "sold": 69476608,
      "stableOut": 0,
      "internal": 2,
-     "txs": 1218
+     "txs": 1072
     },
     "90d": {
-     "sold": 211891802,
+     "sold": 215986465,
      "stableOut": 100,
      "internal": 8,
-     "txs": 2105
+     "txs": 2137
     }
    },
-   "lastActivity": "2026-12-14T14:26:21.000Z"
+   "lastActivity": "2026-12-18T00:41:37.000Z"
   },
   {
    "address": "0x067173cf1a20e1f7a952d3abd15537d86a239924",
@@ -1779,9 +1769,9 @@
     },
     "72h": {
      "sold": 0,
-     "stableOut": 42479,
+     "stableOut": 0,
      "internal": 0,
-     "txs": 12
+     "txs": 0
     },
     "30d": {
      "sold": 0,
@@ -1821,10 +1811,10 @@
      "txs": 0
     },
     "30d": {
-     "sold": 14000000,
+     "sold": 10000000,
      "stableOut": 16733,
      "internal": 0,
-     "txs": 22
+     "txs": 16
     },
     "90d": {
      "sold": 28000000,
@@ -2043,7 +2033,7 @@
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 1
+     "txs": 0
     },
     "30d": {
      "sold": 0,
@@ -2080,7 +2070,7 @@
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 11
+     "txs": 0
     },
     "30d": {
      "sold": 0,
@@ -2586,25 +2576,6 @@
   }
  ],
  "daily": [
-  {
-   "date": "2026-09-19",
-   "devSold": 27601657,
-   "botSold": 79893778,
-   "botDevShare": 27601657,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 0,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
   {
    "date": "2026-09-20",
    "devSold": 6672124,
@@ -4279,10 +4250,10 @@
   },
   {
    "date": "2026-12-17",
-   "devSold": 4508895,
-   "botSold": 13051123,
-   "botDevShare": 4508895,
-   "dexSell": 0,
+   "devSold": 11914704,
+   "botSold": 24116845,
+   "botDevShare": 8331874,
+   "dexSell": 3582830,
    "cexDeposit": 0,
    "internal": 0,
    "botFunding": 0,
@@ -4292,7 +4263,26 @@
    "burn": 0,
    "transferOut": 0,
    "receive": 0,
-   "stableIn": 0,
+   "stableIn": 5889,
+   "stableOut": 0,
+   "stableInternal": 0
+  },
+  {
+   "date": "2026-12-18",
+   "devSold": 4708854,
+   "botSold": 12148396,
+   "botDevShare": 4197021,
+   "dexSell": 511833,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 798,
    "stableOut": 0,
    "stableInternal": 0
   }
@@ -4302,39 +4292,19 @@
    "kind": "fixed_size",
    "wallet": "bot-cluster",
    "walletLabel": "Bot cluster",
-   "count": 14270,
-   "typicalAmount": 105047,
+   "count": 14278,
+   "typicalAmount": 104090,
    "range": [
-    67808,
-    183241
+    63460,
+    183218
    ],
-   "description": "The bot cluster made 14270 sales, 80% of them between 67.8k and 183.2k TEL: the narrow, repeated size of an automated seller.",
+   "description": "The bot cluster made 14278 sales, 80% of them between 63.5k and 183.2k TEL: the narrow, repeated size of an automated seller.",
    "sampleHashes": [
-    "0xa1545452ca3e5a6cefb5bcc4f72d9ab04f330fcdfcf6393b0a50783d95e3b699",
-    "0x3e197574d32fafd0d919fcf030fbd8a53c78cfcef5b485b2d74163d462bc2d25",
-    "0xfc8e9de48548dd787b203f66f02292445e472032f284a41cf6104cc76c0b63ac",
-    "0x0fef80747a975d621e5bb317d9eb39c5e343f46854bb3d17a656ed7ccaecb7f4",
-    "0x2f8d3957cf2eb531e24996c6d9dd136640f9186216ac50b09a20cc232a87fc56"
-   ]
-  },
-  {
-   "kind": "recurring_payment",
-   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
-   "walletLabel": "Recipient Safe (CoW seller)",
-   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
-   "counterpartyLabel": "CoW Protocol settlement",
-   "type": "dex_sell",
-   "count": 217,
-   "typicalAmount": 300343,
-   "total": 63256344,
-   "intervalDays": 0.01,
-   "description": "Recipient Safe (CoW seller) sent about 300.3k TEL to CoW Protocol settlement 217 times, roughly every day.",
-   "sampleHashes": [
-    "0x2fb8f8eb987902d925cec258c83b5f97343a9f624c35a9ff71c27b7d65003025",
-    "0xcfe7bc12468bfa0c6e55dbee1bca9b9714392204cc2f3fb3a4fcaf092b87c8a7",
-    "0x311c7c87680d53e9daa627e4e923198fee0c8dc02cc85def55317253e02d6cd2",
-    "0xcf8f61f2e856b6d6eff5c4f3d4c7a2ddbd0e221596e5cd7fe59acd10079e95fb",
-    "0x6b24745da9e8657646f5b967f3bf6212b8f76bf591e6ff1ed11365ec6c8bcb60"
+    "0x23309e7cef88d436d7f92c9f39500cc416e608fa2d0b54ee9fa821fc5ba5e8a1",
+    "0x91345da9b1923d6eb0cc6aac997378c6d02d8fd3d916c3b6090c64bf546148f9",
+    "0x68fec4894c3834be97e9150b0fc329c6f14b9bbcf54545d0af339a225f8aed43",
+    "0xe40e9e791ae8da01733b34f0c2a7a53c6d60f2667ffbca497f2bb7e83c68312a",
+    "0xeafd01e99c1cc43aa67ab8015ab4eaf0ef1be051569370264be6a3b21c053d72"
    ]
   },
   {
@@ -4353,6 +4323,26 @@
     "0x5e9b08d4e85aa9fe7631b45c6129fa9af16352e24cb47da61341b40a77a9b41f",
     "0xdfa24d9d687f2793be626e269a920fef94a301c2cb28acbf47d07c69065590d3",
     "0xceb15893ebba8a3300545ad7f935b0b1cef1f412443269f4a76cf4d2f9b0a03d"
+   ]
+  },
+  {
+   "kind": "recurring_payment",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "type": "dex_sell",
+   "count": 132,
+   "typicalAmount": 300343,
+   "total": 39645234,
+   "intervalDays": 0.01,
+   "description": "Recipient Safe (CoW seller) sent about 300.3k TEL to CoW Protocol settlement 132 times, roughly every day.",
+   "sampleHashes": [
+    "0x40d1102cda66bbb104813ad0b2cc60550a5009408f4a3c00838d1647dd1c170d",
+    "0xccfae8782073b67b01329d1c29309ebce5039488120ba891815a9097727f17b5",
+    "0x77de982ee1f83d1852406945baf8c0e37a54636a74ec5bae4b15ed4c2171f857",
+    "0x700d301df6007cf5f4fec964dc4fdc63c329a2e5ea44f4c68c855a194734db99",
+    "0x84d18af03cdf6b36c99cd123570412d10f4ed6d86c64572a48e5dc8b359f4f92"
    ]
   },
   {
@@ -4413,6 +4403,26 @@
     "0x2ea51c84f786b7112a10c14fcbe327af38c5a559829ee9b74440e6043ac5a143",
     "0x98e04e3e78d8768ca5f1218534eb8c22b067e6e2a1f3cfd8168fed1253a56ff1",
     "0x420dc8fa2739bf5b328d8b6136b3d858a2f84e12edea469de5cb294ba4ba5dcc"
+   ]
+  },
+  {
+   "kind": "recurring_payment",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "type": "dex_sell",
+   "count": 101,
+   "typicalAmount": 277778,
+   "total": 27705774,
+   "intervalDays": 0.01,
+   "description": "Recipient Safe (CoW seller) sent about 277.8k TEL to CoW Protocol settlement 101 times, roughly every day.",
+   "sampleHashes": [
+    "0x34aedaedff9051170c885c7e7f5468110c23da51db87d6d1a6081d287bc11967",
+    "0x6637a22d077ad6fba521281d52fdf335f23b9ca3914f8bcb06450168efd2bcc2",
+    "0xb950c4a1df572004c4d0c3dcc322eef60793f31f40b453420c90e4b912ba13b2",
+    "0x2bba06919c6b872d120202318bca2dd2d4fd4ed8a4826d6697cd0a91a12ef4f9",
+    "0xdbbf13e23ad9ddc201c207d6237ff6b720aa30ec914255bcf18d027b7eac1f82"
    ]
   },
   {
@@ -4685,6 +4695,646 @@
   }
  ],
  "events": [
+  {
+   "chain": "polygon",
+   "hash": "0xdbbf13e23ad9ddc201c207d6237ff6b720aa30ec914255bcf18d027b7eac1f82",
+   "time": 1797554497,
+   "date": "2026-12-18",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0xdbbf13e23ad9ddc201c207d6237ff6b720aa30ec914255bcf18d027b7eac1f82:log:2",
+   "blockNumber": 99232650
+  },
+  {
+   "chain": "polygon",
+   "hash": "0xdbbf13e23ad9ddc201c207d6237ff6b720aa30ec914255bcf18d027b7eac1f82",
+   "time": 1797554497,
+   "date": "2026-12-18",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 398.580794,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0xdbbf13e23ad9ddc201c207d6237ff6b720aa30ec914255bcf18d027b7eac1f82:log:105",
+   "blockNumber": 99232650
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x2bba06919c6b872d120202318bca2dd2d4fd4ed8a4826d6697cd0a91a12ef4f9",
+   "time": 1797552643,
+   "date": "2026-12-18",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0x2bba06919c6b872d120202318bca2dd2d4fd4ed8a4826d6697cd0a91a12ef4f9:log:2",
+   "blockNumber": 99231414
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x2bba06919c6b872d120202318bca2dd2d4fd4ed8a4826d6697cd0a91a12ef4f9",
+   "time": 1797552643,
+   "date": "2026-12-18",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 399.884852,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0x2bba06919c6b872d120202318bca2dd2d4fd4ed8a4826d6697cd0a91a12ef4f9:log:50",
+   "blockNumber": 99231414
+  },
+  {
+   "chain": "polygon",
+   "hash": "0xb950c4a1df572004c4d0c3dcc322eef60793f31f40b453420c90e4b912ba13b2",
+   "time": 1797550788,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0xb950c4a1df572004c4d0c3dcc322eef60793f31f40b453420c90e4b912ba13b2:log:649",
+   "blockNumber": 99230177
+  },
+  {
+   "chain": "polygon",
+   "hash": "0xb950c4a1df572004c4d0c3dcc322eef60793f31f40b453420c90e4b912ba13b2",
+   "time": 1797550788,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 403.332681,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0xb950c4a1df572004c4d0c3dcc322eef60793f31f40b453420c90e4b912ba13b2:log:675",
+   "blockNumber": 99230177
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x6637a22d077ad6fba521281d52fdf335f23b9ca3914f8bcb06450168efd2bcc2",
+   "time": 1797548937,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0x6637a22d077ad6fba521281d52fdf335f23b9ca3914f8bcb06450168efd2bcc2:log:88",
+   "blockNumber": 99228943
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x6637a22d077ad6fba521281d52fdf335f23b9ca3914f8bcb06450168efd2bcc2",
+   "time": 1797548937,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 405.137194,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0x6637a22d077ad6fba521281d52fdf335f23b9ca3914f8bcb06450168efd2bcc2:log:125",
+   "blockNumber": 99228943
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x34aedaedff9051170c885c7e7f5468110c23da51db87d6d1a6081d287bc11967",
+   "time": 1797547084,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0x34aedaedff9051170c885c7e7f5468110c23da51db87d6d1a6081d287bc11967:log:59",
+   "blockNumber": 99227708
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x34aedaedff9051170c885c7e7f5468110c23da51db87d6d1a6081d287bc11967",
+   "time": 1797547084,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 405.323164,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0x34aedaedff9051170c885c7e7f5468110c23da51db87d6d1a6081d287bc11967:log:139",
+   "blockNumber": 99227708
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x4c8857eafbd39f40e37aad6c5d2e3bf48427ecb824c37ac3f7b874b2b38a4258",
+   "time": 1797545238,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0x4c8857eafbd39f40e37aad6c5d2e3bf48427ecb824c37ac3f7b874b2b38a4258:log:89",
+   "blockNumber": 99226477
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x4c8857eafbd39f40e37aad6c5d2e3bf48427ecb824c37ac3f7b874b2b38a4258",
+   "time": 1797545238,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 412.650066,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0x4c8857eafbd39f40e37aad6c5d2e3bf48427ecb824c37ac3f7b874b2b38a4258:log:131",
+   "blockNumber": 99226477
+  },
+  {
+   "chain": "polygon",
+   "hash": "0xbd2b06272673fb06b919f650eb63e111f481b3e7a8f59f757d3d557b478d320a",
+   "time": 1797543382,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0xbd2b06272673fb06b919f650eb63e111f481b3e7a8f59f757d3d557b478d320a:log:2",
+   "blockNumber": 99225240
+  },
+  {
+   "chain": "polygon",
+   "hash": "0xbd2b06272673fb06b919f650eb63e111f481b3e7a8f59f757d3d557b478d320a",
+   "time": 1797543382,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 423.555003,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0xbd2b06272673fb06b919f650eb63e111f481b3e7a8f59f757d3d557b478d320a:log:29",
+   "blockNumber": 99225240
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x5533656f131cf0492f9975c1181e9099305e5897b11e12a532d9cd7847837f92",
+   "time": 1797541531,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0x5533656f131cf0492f9975c1181e9099305e5897b11e12a532d9cd7847837f92:log:9",
+   "blockNumber": 99224006
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x5533656f131cf0492f9975c1181e9099305e5897b11e12a532d9cd7847837f92",
+   "time": 1797541531,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 428.27794,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0x5533656f131cf0492f9975c1181e9099305e5897b11e12a532d9cd7847837f92:log:82",
+   "blockNumber": 99224006
+  },
+  {
+   "chain": "polygon",
+   "hash": "0xd8b7f5184b63645c7dc17c644f7f45b11f843dbce0b6289746ef1430f1922ccb",
+   "time": 1797539679,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0xd8b7f5184b63645c7dc17c644f7f45b11f843dbce0b6289746ef1430f1922ccb:log:10",
+   "blockNumber": 99222771
+  },
+  {
+   "chain": "polygon",
+   "hash": "0xd8b7f5184b63645c7dc17c644f7f45b11f843dbce0b6289746ef1430f1922ccb",
+   "time": 1797539679,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 430.641561,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0xd8b7f5184b63645c7dc17c644f7f45b11f843dbce0b6289746ef1430f1922ccb:log:83",
+   "blockNumber": 99222771
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x8693d35115ddfb4e91530b9b2dd8a60c8ec84aa836b4e5ba2e5f6f07c92c265d",
+   "time": 1797537825,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0x8693d35115ddfb4e91530b9b2dd8a60c8ec84aa836b4e5ba2e5f6f07c92c265d:log:4",
+   "blockNumber": 99221535
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x8693d35115ddfb4e91530b9b2dd8a60c8ec84aa836b4e5ba2e5f6f07c92c265d",
+   "time": 1797537825,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 430.373406,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0x8693d35115ddfb4e91530b9b2dd8a60c8ec84aa836b4e5ba2e5f6f07c92c265d:log:78",
+   "blockNumber": 99221535
+  },
+  {
+   "chain": "polygon",
+   "hash": "0xbf120c1cdde1c14da7fe6d1e773d89808290ded8ea08ccd52c83bda7c8e5d5b0",
+   "time": 1797535980,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0xbf120c1cdde1c14da7fe6d1e773d89808290ded8ea08ccd52c83bda7c8e5d5b0:log:2",
+   "blockNumber": 99220305
+  },
+  {
+   "chain": "polygon",
+   "hash": "0xbf120c1cdde1c14da7fe6d1e773d89808290ded8ea08ccd52c83bda7c8e5d5b0",
+   "time": 1797535980,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 430.393555,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0xbf120c1cdde1c14da7fe6d1e773d89808290ded8ea08ccd52c83bda7c8e5d5b0:log:84",
+   "blockNumber": 99220305
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x4505af86465e9a23e8cd8b2a1dcfbe1c948e8a9eb6bab5703be0ac10dbb8d265",
+   "time": 1797534124,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0x4505af86465e9a23e8cd8b2a1dcfbe1c948e8a9eb6bab5703be0ac10dbb8d265:log:1000",
+   "blockNumber": 99219068
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x4505af86465e9a23e8cd8b2a1dcfbe1c948e8a9eb6bab5703be0ac10dbb8d265",
+   "time": 1797534124,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 423.994848,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0x4505af86465e9a23e8cd8b2a1dcfbe1c948e8a9eb6bab5703be0ac10dbb8d265:log:1063",
+   "blockNumber": 99219068
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x010e2afbba5f3b2d15a5c289594e3a4244be6e58a674c6f3030d999a2fa96260",
+   "time": 1797532273,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0x010e2afbba5f3b2d15a5c289594e3a4244be6e58a674c6f3030d999a2fa96260:log:6",
+   "blockNumber": 99217834
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x010e2afbba5f3b2d15a5c289594e3a4244be6e58a674c6f3030d999a2fa96260",
+   "time": 1797532273,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 425.40396,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0x010e2afbba5f3b2d15a5c289594e3a4244be6e58a674c6f3030d999a2fa96260:log:87",
+   "blockNumber": 99217834
+  },
+  {
+   "chain": "polygon",
+   "hash": "0xcddd545291f977cb13d43e4f9a53dd7ee31ec169dd3eecc1eaa1e5723792164f",
+   "time": 1797530424,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0xcddd545291f977cb13d43e4f9a53dd7ee31ec169dd3eecc1eaa1e5723792164f:log:165",
+   "blockNumber": 99216601
+  },
+  {
+   "chain": "polygon",
+   "hash": "0xcddd545291f977cb13d43e4f9a53dd7ee31ec169dd3eecc1eaa1e5723792164f",
+   "time": 1797530424,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 426.522383,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0xcddd545291f977cb13d43e4f9a53dd7ee31ec169dd3eecc1eaa1e5723792164f:log:211",
+   "blockNumber": 99216601
+  },
+  {
+   "chain": "polygon",
+   "hash": "0xbc1ae794d577fa014130286773d351c9bfb02b6a9965851a4e1026e0fe41217d",
+   "time": 1797528568,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0xbc1ae794d577fa014130286773d351c9bfb02b6a9965851a4e1026e0fe41217d:log:371",
+   "blockNumber": 99215364
+  },
+  {
+   "chain": "polygon",
+   "hash": "0xbc1ae794d577fa014130286773d351c9bfb02b6a9965851a4e1026e0fe41217d",
+   "time": 1797528568,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 426.07443,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0xbc1ae794d577fa014130286773d351c9bfb02b6a9965851a4e1026e0fe41217d:log:441",
+   "blockNumber": 99215364
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x8a046a860aff798b66e3f4dd0e117f78b14c175ed32e2b2f318b0aea771380cd",
+   "time": 1797526719,
+   "date": "2026-12-17",
+   "type": "dex_sell",
+   "direction": "out",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "token",
+   "symbol": "TEL (legacy)",
+   "amount": 255916.46,
+   "reason": "Recipient is DEX venue \"CoW Protocol settlement\" (DEX list / ledger venues.dex).",
+   "internal": false,
+   "headline": true,
+   "uniqueId": "0x8a046a860aff798b66e3f4dd0e117f78b14c175ed32e2b2f318b0aea771380cd:log:66",
+   "blockNumber": 99214131
+  },
+  {
+   "chain": "polygon",
+   "hash": "0x8a046a860aff798b66e3f4dd0e117f78b14c175ed32e2b2f318b0aea771380cd",
+   "time": 1797526719,
+   "date": "2026-12-17",
+   "type": "stable_in",
+   "direction": "in",
+   "wallet": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
+   "walletLabel": "Recipient Safe (CoW seller)",
+   "counterparty": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "counterpartyLabel": "CoW Protocol settlement",
+   "asset": "stable",
+   "symbol": "USDC",
+   "amount": 417.698647,
+   "reason": "USDC arrived at Recipient Safe (CoW seller) from CoW Protocol settlement.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0x8a046a860aff798b66e3f4dd0e117f78b14c175ed32e2b2f318b0aea771380cd:log:146",
+   "blockNumber": 99214131
+  },
   {
    "chain": "polygon",
    "hash": "0x2a9d36173e8ab1ec0f82009c4483668053eb68361a62b159dc4b71fa2f02e3c6",
