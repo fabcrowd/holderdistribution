@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "project": "vvs-finance",
+  "generatedAt": "2026-12-19T15:03:29.417Z",
+  "healthy": false,
+  "problems": [
+    "exchange-flows: missing",
+    "wallet-flows: missing",
+    "ledger: missing"
+  ],
+  "jobs": [
+    {
+      "id": "holders",
+      "workflow": "refresh-holders.yml",
+      "status": "run",
+      "reason": null,
+      "providers": [
+        "public",
+        "alchemy"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 5000,
+      "budgetMode": "warn",
+      "health": "ok",
+      "outputs": [
+        {
+          "path": "public/data/vvs-finance/holders-summary.json",
+          "maxAgeHours": 30,
+          "ageHours": 0.7,
+          "generatedAt": "2026-12-19T14:20:05.125Z",
+          "timestampSource": "field",
+          "status": "fresh"
+        },
+        {
+          "path": "public/data/vvs-finance/holders-history.json",
+          "maxAgeHours": 30,
+          "ageHours": 0.7,
+          "generatedAt": "2026-12-19T14:20:07.229Z",
+          "timestampSource": "field",
+          "status": "fresh"
+        },
+        {
+          "path": "public/data/vvs-finance/supply-reconciliation.json",
+          "maxAgeHours": 30,
+          "ageHours": 0.7,
+          "generatedAt": "2026-12-19T14:20:08.116Z",
+          "timestampSource": "field",
+          "status": "fresh"
+        },
+        {
+          "path": "public/data/vvs-finance/cex-wallets.json",
+          "maxAgeHours": 30,
+          "ageHours": 0.7,
+          "generatedAt": "2026-12-19T14:20:06.158Z",
+          "timestampSource": "field",
+          "status": "fresh"
+        }
+      ],
+      "alchemyCuLatest": {
+        "day": "2026-12-19",
+        "cu": 0
+      }
+    },
+    {
+      "id": "exchange-flows",
+      "workflow": "refresh-holders.yml",
+      "status": "run",
+      "reason": null,
+      "providers": [
+        "public",
+        "alchemy"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 2000,
+      "budgetMode": "warn",
+      "health": "missing",
+      "outputs": [
+        {
+          "path": "public/data/vvs-finance/exchange-flow-history.json",
+          "maxAgeHours": 30,
+          "ageHours": null,
+          "generatedAt": null,
+          "timestampSource": null,
+          "status": "missing"
+        }
+      ],
+      "alchemyCuLatest": {
+        "day": "2026-12-19",
+        "cu": 0
+      }
+    },
+    {
+      "id": "tier-outflows",
+      "workflow": "refresh-holders.yml",
+      "status": "run",
+      "reason": null,
+      "providers": [
+        "public",
+        "alchemy"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 2000,
+      "budgetMode": "warn",
+      "health": "ok",
+      "outputs": [
+        {
+          "path": "public/data/vvs-finance/tier-outflows.json",
+          "maxAgeHours": 30,
+          "ageHours": 0,
+          "generatedAt": "2026-12-19T15:03:28.583Z",
+          "timestampSource": "field",
+          "status": "fresh"
+        }
+      ],
+      "alchemyCuLatest": {
+        "day": "2026-12-19",
+        "cu": 0
+      }
+    },
+    {
+      "id": "solana-flows",
+      "workflow": "refresh-holders.yml",
+      "status": "n/a",
+      "reason": "lacks liveFlowScan",
+      "providers": [
+        "public"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 0,
+      "budgetMode": "enforce",
+      "health": "n/a",
+      "outputs": []
+    },
+    {
+      "id": "hedera-flows",
+      "workflow": "refresh-holders.yml",
+      "status": "n/a",
+      "reason": "lacks mirrorFlowScan",
+      "providers": [
+        "public"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 0,
+      "budgetMode": "enforce",
+      "health": "n/a",
+      "outputs": []
+    },
+    {
+      "id": "cosmos-flows",
+      "workflow": "refresh-holders.yml",
+      "status": "n/a",
+      "reason": "lacks eventFlowScan",
+      "providers": [
+        "public"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 0,
+      "budgetMode": "enforce",
+      "health": "n/a",
+      "outputs": []
+    },
+    {
+      "id": "staker-balances",
+      "workflow": "refresh-holders.yml",
+      "status": "waived",
+      "reason": "[answers] Staking contracts are custody-only (no staker-balance adapter): VVS docs list xVVS staking (https://docs.vvs.finance/earn/xvvs-staking.md) and the Craftsman main staking/mine contract (https://docs.vvs.finance/docs/smart-contracts-and-security/main-staking-mine-craftsman-contract.md); Craftsman poolInfo(0).lpToken is VVS; neither emits StakeChanged, so custody-only. Balances verified on evm.cronos.org 2026-12-13.",
+      "providers": [
+        "public",
+        "alchemy"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 1000,
+      "budgetMode": "enforce",
+      "health": "waived",
+      "outputs": []
+    },
+    {
+      "id": "solana-staking",
+      "workflow": "refresh-holders.yml",
+      "status": "n/a",
+      "reason": "lacks zebecStakeV1",
+      "providers": [
+        "public"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 0,
+      "budgetMode": "enforce",
+      "health": "n/a",
+      "outputs": []
+    },
+    {
+      "id": "history-gaps",
+      "workflow": "refresh-holders.yml",
+      "status": "run",
+      "reason": null,
+      "providers": [
+        "alchemy"
+      ],
+      "alchemyOnly": true,
+      "alchemyCuBudget": 5000,
+      "budgetMode": "warn",
+      "health": "ok",
+      "outputs": [],
+      "alchemyCuLatest": {
+        "day": "2026-12-19",
+        "cu": 0
+      }
+    },
+    {
+      "id": "wallet-flows",
+      "workflow": "refresh-wallet-flows.yml",
+      "status": "run",
+      "reason": null,
+      "providers": [
+        "public",
+        "coingecko",
+        "alchemy"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 0,
+      "budgetMode": "enforce",
+      "health": "missing",
+      "outputs": [
+        {
+          "path": "data/vvs-finance/forensics/wallet-flows.json",
+          "maxAgeHours": 30,
+          "ageHours": null,
+          "generatedAt": null,
+          "timestampSource": null,
+          "status": "missing"
+        }
+      ],
+      "alchemyCuLatest": {
+        "day": "2026-12-19",
+        "cu": 0
+      }
+    },
+    {
+      "id": "ledger",
+      "workflow": "refresh-ledger.yml",
+      "status": "run",
+      "reason": null,
+      "providers": [
+        "public",
+        "etherscan",
+        "alchemy"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 0,
+      "budgetMode": "enforce",
+      "health": "missing",
+      "outputs": [
+        {
+          "path": "data/vvs-finance/ledger/ledger.json",
+          "maxAgeHours": 30,
+          "ageHours": null,
+          "generatedAt": null,
+          "timestampSource": null,
+          "status": "missing"
+        }
+      ],
+      "alchemyCuLatest": {
+        "day": "2026-12-19",
+        "cu": 0
+      }
+    },
+    {
+      "id": "cex-candidates",
+      "workflow": "detect-cex-candidates.yml",
+      "status": "run",
+      "reason": null,
+      "providers": [
+        "public"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 0,
+      "budgetMode": "enforce",
+      "health": "ok",
+      "outputs": [],
+      "alchemyCuLatest": {
+        "day": "2026-12-19",
+        "cu": 0
+      }
+    },
+    {
+      "id": "cex-sync",
+      "workflow": "sync-cex-wallets.yml",
+      "status": "run",
+      "reason": null,
+      "providers": [
+        "public"
+      ],
+      "alchemyOnly": false,
+      "alchemyCuBudget": 0,
+      "budgetMode": "enforce",
+      "health": "ok",
+      "outputs": [],
+      "alchemyCuLatest": {
+        "day": "2026-12-19",
+        "cu": 0
+      }
+    }
+  ]
+}
