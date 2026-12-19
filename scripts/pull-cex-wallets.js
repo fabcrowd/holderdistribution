@@ -60,6 +60,13 @@ const readOptionalSnapshot = async (absolutePath) => {
 // EVM hex lowercased (TEL unchanged); Solana base58 kept exactly as written.
 const normalizeAddress = (value) => normalizeValidAddress(value);
 
+// The page fetches cex-balance-history.json for every coin: a coin with no exchange wallets
+// publishes it empty (once; an existing history is left alone).
+const writeEmptyBalanceHistory = async () => {
+  if ((await readOptionalJson(CEX_HISTORY_PATH)) !== null) return;
+  await fs.writeFile(CEX_HISTORY_PATH, `${JSON.stringify({ generatedAt: new Date().toISOString(), entries: [] }, null, 2)}\n`, "utf8");
+};
+
 const main = async () => {
   if (!CONFIG_PATH) {
     // A non-legacy project that declares no CEX list: publish an empty list in
@@ -67,6 +74,7 @@ const main = async () => {
     await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
     const empty = emptyCexWalletsPayload(null);
     await fs.writeFile(OUTPUT_PATH, `${JSON.stringify(empty, null, 2)}\n`, "utf8");
+    await writeEmptyBalanceHistory();
     console.warn(`project "${project.slug}" declares no classification.cexWallets — wrote an empty ${OUTPUT_PATH}, no CEX flows.`);
     return;
   }
@@ -78,6 +86,7 @@ const main = async () => {
     // publish the empty list in the shared format and skip flows, exactly like an undeclared list.
     await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
     await fs.writeFile(OUTPUT_PATH, `${JSON.stringify(emptyCexWalletsPayload(CONFIG_REL), null, 2)}\n`, "utf8");
+    await writeEmptyBalanceHistory();
     console.warn(`${CONFIG_REL} lists no wallets — wrote an empty ${OUTPUT_PATH}, no CEX flows.`);
     return;
   }

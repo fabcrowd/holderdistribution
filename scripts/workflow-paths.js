@@ -56,6 +56,7 @@ import {
   pipelineProject,
   projectWorkDir,
   projectClassificationRelPath,
+  projectClassificationPath,
   projectChainKeysByVm,
   projectStakingContracts,
   loadRegistry,
@@ -160,12 +161,27 @@ export function workflowMatrix(selection, root = process.cwd(), { job } = {}) {
  *                     are the old spellings of HD_CAP_LIVE_FLOW_SCAN / HD_CAP_MIRROR_FLOW_SCAN / HD_CAP_BLOCK_GAP_FILL
  *   HD_REQUIRED_FILES feeds the verify step requires in HD_DATA_DIR
  */
+function hasCexWallets(project, root) {
+  const file = projectClassificationPath(project, "cexWallets", root);
+  if (!file) return false;
+  try {
+    const doc = JSON.parse(fs.readFileSync(file, "utf8"));
+    return Array.isArray(doc?.wallets) && doc.wallets.length > 0;
+  } catch {
+    return true; // unreadable list: keep the full requirement so the failure stays visible
+  }
+}
+
 export function workflowPlan(project, root = process.cwd()) {
   const required = [
     "tel-holders.json", "holders-summary.json", "holders-history.json", "holders-lite.json", "holders-checkpoint.json",
     "holder-transitions.json", "holders-ever-checkpoint.json", "supply-reconciliation.json", "treasury-history.json",
     "classification-changelog.json", "cex-wallets.json", "cex-flows.json", "cex-balance-history.json",
   ];
+  // A coin with no known exchange wallet (undeclared or empty list) publishes an empty
+  // cex-wallets.json and cex-balance-history.json but no flows (pull-cex-wallets.js), so
+  // the verify step must not demand cex-flows.json.
+  if (!hasCexWallets(project, root)) required.splice(required.indexOf("cex-flows.json"), 1);
   if (projectStakingContracts(project, { kind: "stakeChanged" }).length > 0) required.push("funding-wallets.json");
   if (projectStakingContracts(project, { kind: "zebecStakeV1" }).length > 0) required.push("solana-staking.json");
   const registry = loadRegistry(root);
