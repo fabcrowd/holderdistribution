@@ -669,6 +669,10 @@ const SOFT_REPROBE_AFTER = 8;
  * @param {{ fromBlock: string; toBlock: string; address: string; topics: string[] }} filter
  * @returns {Promise<{ address: string; topics: string[]; data: string }[]>}
  */
+// cronos.org answers an over-dense eth_getLogs range with a bare JSON-RPC internal error: code -32603, empty
+// message, no data. The error text is the raw JSON, so match it exactly. getLogs splits a range of more than one
+// block on it and does not remember the smaller span: density, not a span limit.
+const EMPTY_INTERNAL_ERROR = /^\s*\{"code":-32603,"message":"","data":null\}\s*$/;
 export async function getLogs(rpcUrl, filter) {
   if (isLimitedPublicUrl(rpcUrl)) return getLogsPublic(rpcUrl, filter);
   const from = Number.parseInt(filter.fromBlock, 16);
@@ -697,6 +701,11 @@ export async function getLogs(rpcUrl, filter) {
       const span = Math.floor((to - from + 1) / 2);
       learnedSpanByUrl.set(rpcUrl, Math.min(span, learnedSpanByUrl.get(rpcUrl) ?? span));
       console.warn(`  eth_getLogs rejected ${to - from + 1}-block range (${String(err.message).slice(0, 80)}) — bisecting to ${span}.`);
+      return getLogsInSpans(rpcUrl, filter, from, to, span);
+    }
+    if (EMPTY_INTERNAL_ERROR.test(String(err.message)) && Number.isFinite(from) && Number.isFinite(to) && to > from) {
+      const span = Math.floor((to - from + 1) / 2);
+      console.warn(`  eth_getLogs rejected ${to - from + 1}-block range (bare -32603) — splitting to ${span}.`);
       return getLogsInSpans(rpcUrl, filter, from, to, span);
     }
     throw err;
