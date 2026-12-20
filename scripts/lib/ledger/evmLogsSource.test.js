@@ -85,3 +85,57 @@ describe("ledger EVM source: public eth_getLogs == alchemy_getAssetTransfers", (
     expect(ledgerEvmProviderOrder({ HD_JOB_PROVIDERS: "public,etherscan,helius,alchemy" })).toEqual(["public", "alchemy"]);
   });
 });
+
+describe("ledger EVM source: batched chunk scan (public eth_getLogs)", () => {
+  const wallets2 = [{ address: DEV }, { address: "0x" + "a".repeat(40) }];
+  const run = (over = {}) => {
+    const n = publicNode();
+    const calls = [];
+    // The fake node matches single-address topics only; emulate OR lists by filtering afterwards.
+    const orGetLogs = async (u, f) => {
+      calls.push(f);
+      const all = await n.getLogs(u, { ...f, topics: [f.topics[0], null, null] });
+      const has = (t, a) => !t || (Array.isArray(t) ? t : [t]).includes(a);
+      return all.filter((l) => has(f.topics[1], l.topics[1]) && has(f.topics[2], l.topics[2]));
+    };
+    return { n, calls, scan: (extra = {}) => scanEvmChain({ ...base, wallets: wallets2, rpc: n.rpc, assetTransfers: logsAssetTransfers({ rpc: n.rpc, getLogs: orGetLogs }), chunkSpan: 10, concurrency: 2, ...over, ...extra }) };
+  };
+
+  it("gives the same transfers as the per-wallet scan, with one call per direction per chunk", async () => {
+    const n1 = publicNode();
+    const perWallet = await scanEvmChain({ ...base, wallets: wallets2, rpc: n1.rpc, assetTransfers: logsAssetTransfers({ rpc: n1.rpc, getLogs: n1.getLogs }) });
+    const { scan, calls } = run();
+    const chunked = await scan();
+    expect(chunked.transfers).toEqual(perWallet.transfers);
+    expect(chunked.botTransfers).toEqual(perWallet.botTransfers);
+    expect(chunked.cursor.lastBlock).toBe(100);
+    expect(chunked.stats.chunksLeft).toBeUndefined();
+    // 50 blocks / 10 = 5 chunks x (from + to + bot) calls
+    expect(calls.length).toBe(15);
+    expect(calls.some((f) => Array.isArray(f.topics[1]) && f.topics[1].length === 2)).toBe(true);
+  });
+
+  it("stops at the deadline with the cursor on the last finished chunk and resumes without gaps", async () => {
+    const { scan } = run();
+    let t = 0;
+    const first = await scan({ now: () => (t++ === 0 ? 0 : 10), deadlineMs: 5 }); // one batch of 2 chunks
+    expect(first.cursor.lastBlock).toBe(70);
+    expect(first.stats.chunksLeft).toBe(3);
+    const rest = await scan({ checkpoint: { lastBlock: first.cursor.lastBlock } });
+    const full = await scan();
+    expect([...first.transfers, ...rest.transfers].map((x) => x.uniqueId).sort()).toEqual(full.transfers.map((x) => x.uniqueId).sort());
+  });
+
+  it("a failing chunk stops the scan at the previous chunk; failing first chunk throws", async () => {
+    const n = publicNode();
+    const failFrom = 71;
+    const orGetLogs = async (u, f) => {
+      if (parseInt(f.fromBlock, 16) >= failFrom) throw new Error("boom");
+      return n.getLogs(u, { ...f, topics: [f.topics[0], null, null] });
+    };
+    const mk = (extra) => scanEvmChain({ ...base, wallets: wallets2, rpc: n.rpc, assetTransfers: logsAssetTransfers({ rpc: n.rpc, getLogs: orGetLogs }), chunkSpan: 10, concurrency: 2, ...extra });
+    const r = await mk({});
+    expect(r.cursor.lastBlock).toBe(70);
+    await expect(mk({ checkpoint: { lastBlock: 70 } })).rejects.toThrow(/no ledger chunk finished/);
+  });
+});

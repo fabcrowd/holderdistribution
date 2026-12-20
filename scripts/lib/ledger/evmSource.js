@@ -108,7 +108,9 @@ export function logsAssetTransfers({ rpc, getLogs, blockTimes = new Map() }) {
   return async function assetTransfers(url, params) {
     let toBlock = params.toBlock;
     if (typeof toBlock !== "string" || !toBlock.startsWith("0x")) toBlock = await rpc(url, "eth_blockNumber", []);
-    const topics = [TRANSFER_TOPIC, params.fromAddress ? topicAddr(params.fromAddress) : null, params.toAddress ? topicAddr(params.toAddress) : null];
+    // A list of addresses becomes an OR filter on that topic (one eth_getLogs call for every wallet).
+    const topicOf = (a) => (!a ? null : Array.isArray(a) ? a.map(topicAddr) : topicAddr(a));
+    const topics = [TRANSFER_TOPIC, topicOf(params.fromAddress), topicOf(params.toAddress)];
     while (topics.length && topics.at(-1) === null) topics.pop();
     const logs = await getLogs(url, { fromBlock: params.fromBlock, toBlock, address: params.contractAddresses, topics });
     const rows = [];
@@ -157,6 +159,11 @@ export async function receiptHasSwap(rpc, url, hash) {
   return (rec?.logs ?? []).some((l) => SWAP_TOPICS.has(String(l?.topics?.[0] ?? "").toLowerCase()));
 }
 
+async function blockIso(rpc, url, n) {
+  const b = await rpc(url, "eth_getBlockByNumber", ["0x" + n.toString(16), false]);
+  return new Date(parseInt(b?.timestamp ?? "0x0", 16) * 1000).toISOString();
+}
+
 /** First block with timestamp >= target (binary search, ~log2(head) calls). */
 export async function blockAtOrAfter(rpc, url, targetSec, head) {
   const ts = async (n) => parseInt((await rpc(url, "eth_getBlockByNumber", [hex(n), false]))?.timestamp ?? "0x0", 16);
@@ -188,6 +195,10 @@ export async function scanEvmChain({
   assetTransfers = callGetAssetTransfers,
   logger = console,
   maxReceipts = 2000,
+  chunkSpan = 0,
+  concurrency = 4,
+  deadlineMs = Infinity,
+  now = Date.now,
 }) {
   const head = parseInt(await rpc(url, "eth_blockNumber", []), 16);
   const fromBlock = Number.isInteger(checkpoint?.lastBlock)
@@ -203,17 +214,56 @@ export async function scanEvmChain({
   };
   if (fromBlock > head) return { transfers, botTransfers: [], cursor: { lastBlock: head }, stats: { fromBlock, head, wallets: wallets.length, receipts: 0 } };
 
-  for (const w of wallets) {
-    for (const direction of ["from", "to"]) {
-      const raw = await fetchWalletTransfers({ url, address: w.address.toLowerCase(), direction, contracts, fromBlock, toBlock: head, assetTransfers });
-      for (const r of raw) push(transfers, normalizeAlchemyTransfer(r, chain, assets));
-    }
-  }
   const botTransfers = [];
   const tokenContracts = contracts.filter((c) => assets.get(c).asset === "token");
-  for (const b of botAddresses) {
-    const raw = await fetchWalletTransfers({ url, address: b.toLowerCase(), direction: "from", contracts: tokenContracts, fromBlock, toBlock: head, assetTransfers });
-    for (const r of raw) push(botTransfers, normalizeAlchemyTransfer(r, chain, assets));
+  const walletAddrs = wallets.map((w) => w.address.toLowerCase());
+  const botAddrs = botAddresses.map((b) => b.toLowerCase());
+  let lastBlock = head;
+  let chunksLeft = 0;
+  if (chunkSpan) {
+    // Public eth_getLogs: ascending block chunks, every wallet in one call per direction. A deadline or a
+    // failed chunk stops the scan at the last contiguous finished chunk; the cursor resumes from there.
+    const chunks = [];
+    for (let start = fromBlock; start <= head; start += chunkSpan) chunks.push([start, Math.min(start + chunkSpan - 1, head)]);
+    lastBlock = fromBlock - 1;
+    for (let i = 0; i < chunks.length && now() < deadlineMs; i += concurrency) {
+      const batch = chunks.slice(i, i + concurrency);
+      const results = await Promise.allSettled(batch.map(async ([a, b]) => {
+        const span = { fromBlock: a, toBlock: b };
+        const [outs, ins] = await Promise.all([
+          fetchWalletTransfers({ url, address: walletAddrs, direction: "from", contracts, ...span, assetTransfers }),
+          fetchWalletTransfers({ url, address: walletAddrs, direction: "to", contracts, ...span, assetTransfers }),
+        ]);
+        const bots = botAddrs.length ? await fetchWalletTransfers({ url, address: botAddrs, direction: "from", contracts: tokenContracts, ...span, assetTransfers }) : [];
+        return { outs, ins, bots };
+      }));
+      let stop = false;
+      for (let j = 0; j < batch.length; j++) {
+        const r = results[j];
+        if (r.status !== "fulfilled") {
+          logger.warn?.(`${chain} ${batch[j][0]}-${batch[j][1]}: ${String(r.reason?.message ?? r.reason).slice(0, 100)}; stopping at ${lastBlock}`);
+          stop = true;
+          break;
+        }
+        for (const x of [...r.value.outs, ...r.value.ins]) push(transfers, normalizeAlchemyTransfer(x, chain, assets));
+        for (const x of r.value.bots) push(botTransfers, normalizeAlchemyTransfer(x, chain, assets));
+        lastBlock = batch[j][1];
+      }
+      if (stop) break;
+    }
+    chunksLeft = chunks.filter(([, b]) => b > lastBlock).length;
+    if (chunksLeft && lastBlock < fromBlock) throw new Error(`${chain}: no ledger chunk finished (first chunk failed or the budget was spent); keeping the previous cursor`);
+  } else {
+    for (const w of wallets) {
+      for (const direction of ["from", "to"]) {
+        const raw = await fetchWalletTransfers({ url, address: w.address.toLowerCase(), direction, contracts, fromBlock, toBlock: head, assetTransfers });
+        for (const r of raw) push(transfers, normalizeAlchemyTransfer(r, chain, assets));
+      }
+    }
+    for (const b of botAddresses) {
+      const raw = await fetchWalletTransfers({ url, address: b.toLowerCase(), direction: "from", contracts: tokenContracts, fromBlock, toBlock: head, assetTransfers });
+      for (const r of raw) push(botTransfers, normalizeAlchemyTransfer(r, chain, assets));
+    }
   }
 
   // Receipts only where the destination is unlabelled (labelled venues need none).
@@ -231,8 +281,8 @@ export async function scanEvmChain({
   return {
     transfers,
     botTransfers,
-    cursor: { lastBlock: head, headTime: new Date(nowSec * 1000).toISOString() },
-    stats: { fromBlock, head, wallets: wallets.length, transfers: transfers.length, botTransfers: botTransfers.length, receipts },
+    cursor: { lastBlock, headTime: chunksLeft ? await blockIso(rpc, url, lastBlock) : new Date(nowSec * 1000).toISOString() },
+    stats: { ...(chunksLeft ? { chunksLeft } : {}), fromBlock, head, wallets: wallets.length, transfers: transfers.length, botTransfers: botTransfers.length, receipts },
   };
 }
 
