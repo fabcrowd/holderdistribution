@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-19T07:13:54.957Z",
+  "generatedAt": "2026-12-20T07:20:06.172Z",
   "asOf": {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "blocks": {
-      "ethereum": 26660682
+      "ethereum": 26667860
     },
     "settled": true
   },
@@ -29,7 +29,7 @@
     "mirrorResidual": 0,
     "backingResidual": 0,
     "v3Residual": 0,
-    "crossCheckTotal": 9999999999.988209,
+    "crossCheckTotal": 9999999999.98818,
     "tokens": {
       "legacy": {
         "ethereum": 10000000000
@@ -47,8 +47,8 @@
   },
   "source": {
     "type": "rpc",
-    "snapshotDate": "2026-12-18",
-    "refreshedAt": "2026-12-19T07:13:54.957Z",
+    "snapshotDate": "2026-12-19",
+    "refreshedAt": "2026-12-20T07:20:06.172Z",
     "upstream": "rpc"
   },
   "chainOrder": [
@@ -59,6 +59,26 @@
       "key": "combined",
       "label": "Combined",
       "metrics": {
+        "holderCount": 219720,
+        "totalBalance": 3455633990.659474,
+        "retail": {
+          "count": 219720,
+          "balance": 3455633990.659474
+        },
+        "underThreshold": {
+          "count": 0,
+          "balance": 0
+        },
+        "mega": {
+          "count": 0,
+          "balance": 0
+        },
+        "excluded": {
+          "count": 0,
+          "balance": 0
+        }
+      },
+      "previousMetrics": {
         "holderCount": 219577,
         "totalBalance": 3433551627.9427104,
         "retail": {
@@ -78,28 +98,17 @@
           "balance": 0
         }
       },
-      "previousMetrics": {
-        "holderCount": 219463,
-        "totalBalance": 3431735000.8871536,
-        "retail": {
-          "count": 219463,
-          "balance": 3431735000.8871536
-        },
-        "underThreshold": {
-          "count": 0,
-          "balance": 0
-        },
-        "mega": {
-          "count": 0,
-          "balance": 0
-        },
-        "excluded": {
-          "count": 0,
-          "balance": 0
-        }
-      },
       "concentration": {
         "top": {
+          "10": 1327078943.0135338,
+          "25": 1916285506.1656735,
+          "50": 2363064720.410257,
+          "100": 2658385550.418101,
+          "250": 2904779448.1645203,
+          "500": 2990187883.619307,
+          "1000": 3053808196.4535146
+        },
+        "previousTop": {
           "10": 1327468768.1892738,
           "25": 1916682941.3420842,
           "50": 2352488072.0846567,
@@ -107,51 +116,42 @@
           "250": 2883020445.4547477,
           "500": 2968636720.899954,
           "1000": 3032167979.424941
-        },
-        "previousTop": {
-          "10": 1327099872.36848,
-          "25": 1915720839.9498408,
-          "50": 2350900891.6221104,
-          "100": 2639179461.8558145,
-          "250": 2882265026.43999,
-          "500": 2967198450.729987,
-          "1000": 3030829300.920417
         }
       },
       "balanceStats": {
-        "count": 219577,
-        "total": 3433551627.9427104,
-        "average": 15637.118769009097,
-        "median": 169.926,
-        "p50": 169.926,
-        "p75": 1137.719486,
-        "p90": 4405.489861199998,
-        "p99": 40709.72100619987,
-        "gini": 0.9800819735193035,
+        "count": 219720,
+        "total": 3455633990.659474,
+        "average": 15727.443977150346,
+        "median": 170.0375105,
+        "p50": 170.0375105,
+        "p75": 1137.8242865,
+        "p90": 4411.205900000003,
+        "p99": 40701.949070829956,
+        "gini": 0.9801819773005951,
         "distributionBuckets": [
           {
             "rangeLabel": "1–10",
-            "count": 14215
+            "count": 14224
           },
           {
             "rangeLabel": "10–100",
-            "count": 39724
+            "count": 39751
           },
           {
             "rangeLabel": "100–1K",
-            "count": 63459
+            "count": 63515
           },
           {
             "rangeLabel": "1K–10K",
-            "count": 50277
+            "count": 50306
           },
           {
             "rangeLabel": "10K–100K",
-            "count": 9629
+            "count": 9643
           },
           {
             "rangeLabel": "100K–1M",
-            "count": 715
+            "count": 714
           },
           {
             "rangeLabel": "1M+",
@@ -162,7 +162,7 @@
       },
       "stakingStats": {
         "stakerCount": 0,
-        "holderCount": 219577,
+        "holderCount": 219720,
         "stakedTotal": 0,
         "stakedShareOfRetail": 0,
         "stakerShareOfHolders": 0,
@@ -177,110 +177,130 @@
         {
           "label": "50M+",
           "count": 12,
-          "totalBalance": 1439012379.122779,
-          "percent": 41.910317218238404,
+          "totalBalance": 1438622553.947039,
+          "percent": 41.63121898429098,
           "previousCount": 12,
-          "previousTotalBalance": 1438643483.301985,
-          "previousPercent": 41.921753367613604
+          "previousTotalBalance": 1439012379.122779,
+          "previousPercent": 41.910317218238404
         },
         {
           "label": "10M-50M",
-          "count": 35,
-          "totalBalance": 884840190.7684091,
-          "percent": 25.770405884316965,
-          "previousCount": 36,
-          "previousTotalBalance": 893121921.227656,
-          "previousPercent": 26.02537553152475
+          "count": 36,
+          "totalBalance": 905306679.3707491,
+          "percent": 26.197990927794418,
+          "previousCount": 35,
+          "previousTotalBalance": 884840190.7684091,
+          "previousPercent": 25.770405884316965
         },
         {
           "label": "1M-10M",
-          "count": 166,
-          "totalBalance": 529671818.4951491,
-          "percent": 15.426353696988498,
-          "previousCount": 163,
-          "previousTotalBalance": 518650268.20796293,
-          "previousPercent": 15.113354267560993
+          "count": 165,
+          "totalBalance": 530515345.43102294,
+          "percent": 15.352185644226148,
+          "previousCount": 166,
+          "previousTotalBalance": 529671818.4951491,
+          "previousPercent": 15.426353696988498
         },
         {
           "label": "100K-1M",
-          "count": 715,
-          "totalBalance": 171716997.88678896,
-          "percent": 5.0011479801070315,
-          "previousCount": 718,
-          "previousTotalBalance": 173584001.78910092,
-          "previousPercent": 5.058199474732953
+          "count": 714,
+          "totalBalance": 172352135.21808496,
+          "percent": 4.987569160505718,
+          "previousCount": 715,
+          "previousTotalBalance": 171716997.88678896,
+          "previousPercent": 5.0011479801070315
         },
         {
           "label": "50K-100K",
-          "count": 862,
-          "totalBalance": 57577564.810785994,
-          "percent": 1.6769098312724333,
-          "previousCount": 858,
-          "previousTotalBalance": 57249702.785785004,
-          "previousPercent": 1.668243695127541
+          "count": 863,
+          "totalBalance": 57565872.26578698,
+          "percent": 1.6658555975947298,
+          "previousCount": 862,
+          "previousTotalBalance": 57577564.810785994,
+          "previousPercent": 1.6769098312724333
         },
         {
           "label": "10K-50K",
-          "count": 8767,
-          "totalBalance": 168266828.99479124,
-          "percent": 4.900664012895944,
-          "previousCount": 8760,
-          "previousTotalBalance": 168173363.10300216,
-          "previousPercent": 4.900534658402438
+          "count": 8780,
+          "totalBalance": 168630405.92474523,
+          "percent": 4.879868828138358,
+          "previousCount": 8767,
+          "previousTotalBalance": 168266828.99479124,
+          "previousPercent": 4.900664012895944
         },
         {
           "label": "5K-10K",
-          "count": 9408,
-          "totalBalance": 64852077.67291235,
-          "percent": 1.8887753760606747,
-          "previousCount": 9398,
-          "previousTotalBalance": 64783225.787199356,
-          "previousPercent": 1.8877688915505408
+          "count": 9428,
+          "totalBalance": 64975107.979332335,
+          "percent": 1.880265912274247,
+          "previousCount": 9408,
+          "previousTotalBalance": 64852077.67291235,
+          "previousPercent": 1.8887753760606747
         },
         {
           "label": "1K-5K",
-          "count": 40869,
-          "totalBalance": 90539298.98252273,
-          "percent": 2.636899304082152,
-          "previousCount": 40843,
-          "previousTotalBalance": 90469449.76709875,
-          "previousPercent": 2.6362597853188277
+          "count": 40878,
+          "totalBalance": 90566989.10298079,
+          "percent": 2.6208501637552466,
+          "previousCount": 40869,
+          "previousTotalBalance": 90539298.98252273,
+          "previousPercent": 2.636899304082152
         },
         {
           "label": "100-1K",
-          "count": 63459,
-          "totalBalance": 25172747.907833267,
-          "percent": 0.7331402185123421,
-          "previousCount": 63420,
-          "previousTotalBalance": 25158130.030202266,
-          "previousPercent": 0.7331023527078437
+          "count": 63515,
+          "totalBalance": 25196056.21963526,
+          "percent": 0.7291297714902625,
+          "previousCount": 63459,
+          "previousTotalBalance": 25172747.907833267,
+          "previousPercent": 0.7331402185123421
         },
         {
           "label": "1-100",
-          "count": 95284,
-          "totalBalance": 1898083.4856667994,
-          "percent": 0.055280470234375906,
-          "previousCount": 95255,
-          "previousTotalBalance": 1897819.5762447994,
-          "previousPercent": 0.05530204330329077
+          "count": 95329,
+          "totalBalance": 1899202.1727457996,
+          "percent": 0.05495958709398374,
+          "previousCount": 95284,
+          "previousTotalBalance": 1898083.4856667994,
+          "previousPercent": 0.055280470234375906
         }
       ],
       "velocity": {
-        "currentCount": 219577,
-        "previousCount": 219463,
-        "added": 292,
-        "removed": 178,
-        "net": 114,
-        "days": 0.9786366435185185,
-        "addedPerDay": 298.37427602359605,
-        "removedPerDay": 181.88568880890443,
-        "netPerDay": 116.4885872146916
+        "currentCount": 219720,
+        "previousCount": 219577,
+        "added": 283,
+        "removed": 140,
+        "net": 143,
+        "days": 1.0042964699074075,
+        "addedPerDay": 281.7893007491021,
+        "removedPerDay": 139.40106750838973,
+        "netPerDay": 142.38823324071237
       }
     },
     "ethereum": {
       "key": "ethereum",
       "label": "ethereum",
       "metrics": {
+        "holderCount": 219720,
+        "totalBalance": 3455633990.659474,
+        "retail": {
+          "count": 219720,
+          "balance": 3455633990.659474
+        },
+        "underThreshold": {
+          "count": 0,
+          "balance": 0
+        },
+        "mega": {
+          "count": 0,
+          "balance": 0
+        },
+        "excluded": {
+          "count": 0,
+          "balance": 0
+        }
+      },
+      "previousMetrics": {
         "holderCount": 219577,
         "totalBalance": 3433551627.9427104,
         "retail": {
@@ -300,28 +320,17 @@
           "balance": 0
         }
       },
-      "previousMetrics": {
-        "holderCount": 219463,
-        "totalBalance": 3431735000.8871536,
-        "retail": {
-          "count": 219463,
-          "balance": 3431735000.8871536
-        },
-        "underThreshold": {
-          "count": 0,
-          "balance": 0
-        },
-        "mega": {
-          "count": 0,
-          "balance": 0
-        },
-        "excluded": {
-          "count": 0,
-          "balance": 0
-        }
-      },
       "concentration": {
         "top": {
+          "10": 1327078943.0135338,
+          "25": 1916285506.1656735,
+          "50": 2363064720.410257,
+          "100": 2658385550.418101,
+          "250": 2904779448.1645203,
+          "500": 2990187883.619307,
+          "1000": 3053808196.4535146
+        },
+        "previousTop": {
           "10": 1327468768.1892738,
           "25": 1916682941.3420842,
           "50": 2352488072.0846567,
@@ -329,51 +338,42 @@
           "250": 2883020445.4547477,
           "500": 2968636720.899954,
           "1000": 3032167979.424941
-        },
-        "previousTop": {
-          "10": 1327099872.36848,
-          "25": 1915720839.9498408,
-          "50": 2350900891.6221104,
-          "100": 2639179461.8558145,
-          "250": 2882265026.43999,
-          "500": 2967198450.729987,
-          "1000": 3030829300.920417
         }
       },
       "balanceStats": {
-        "count": 219577,
-        "total": 3433551627.9427104,
-        "average": 15637.118769009097,
-        "median": 169.926,
-        "p50": 169.926,
-        "p75": 1137.719486,
-        "p90": 4405.489861199998,
-        "p99": 40709.72100619987,
-        "gini": 0.9800819735193035,
+        "count": 219720,
+        "total": 3455633990.659474,
+        "average": 15727.443977150346,
+        "median": 170.0375105,
+        "p50": 170.0375105,
+        "p75": 1137.8242865,
+        "p90": 4411.205900000003,
+        "p99": 40701.949070829956,
+        "gini": 0.9801819773005951,
         "distributionBuckets": [
           {
             "rangeLabel": "1–10",
-            "count": 14215
+            "count": 14224
           },
           {
             "rangeLabel": "10–100",
-            "count": 39724
+            "count": 39751
           },
           {
             "rangeLabel": "100–1K",
-            "count": 63459
+            "count": 63515
           },
           {
             "rangeLabel": "1K–10K",
-            "count": 50277
+            "count": 50306
           },
           {
             "rangeLabel": "10K–100K",
-            "count": 9629
+            "count": 9643
           },
           {
             "rangeLabel": "100K–1M",
-            "count": 715
+            "count": 714
           },
           {
             "rangeLabel": "1M+",
@@ -384,7 +384,7 @@
       },
       "stakingStats": {
         "stakerCount": 0,
-        "holderCount": 219577,
+        "holderCount": 219720,
         "stakedTotal": 0,
         "stakedShareOfRetail": 0,
         "stakerShareOfHolders": 0,
@@ -399,104 +399,104 @@
         {
           "label": "50M+",
           "count": 12,
-          "totalBalance": 1439012379.122779,
-          "percent": 41.910317218238404,
+          "totalBalance": 1438622553.947039,
+          "percent": 41.63121898429098,
           "previousCount": 12,
-          "previousTotalBalance": 1438643483.301985,
-          "previousPercent": 41.921753367613604
+          "previousTotalBalance": 1439012379.122779,
+          "previousPercent": 41.910317218238404
         },
         {
           "label": "10M-50M",
-          "count": 35,
-          "totalBalance": 884840190.7684091,
-          "percent": 25.770405884316965,
-          "previousCount": 36,
-          "previousTotalBalance": 893121921.227656,
-          "previousPercent": 26.02537553152475
+          "count": 36,
+          "totalBalance": 905306679.3707491,
+          "percent": 26.197990927794418,
+          "previousCount": 35,
+          "previousTotalBalance": 884840190.7684091,
+          "previousPercent": 25.770405884316965
         },
         {
           "label": "1M-10M",
-          "count": 166,
-          "totalBalance": 529671818.4951491,
-          "percent": 15.426353696988498,
-          "previousCount": 163,
-          "previousTotalBalance": 518650268.20796293,
-          "previousPercent": 15.113354267560993
+          "count": 165,
+          "totalBalance": 530515345.43102294,
+          "percent": 15.352185644226148,
+          "previousCount": 166,
+          "previousTotalBalance": 529671818.4951491,
+          "previousPercent": 15.426353696988498
         },
         {
           "label": "100K-1M",
-          "count": 715,
-          "totalBalance": 171716997.88678896,
-          "percent": 5.0011479801070315,
-          "previousCount": 718,
-          "previousTotalBalance": 173584001.78910092,
-          "previousPercent": 5.058199474732953
+          "count": 714,
+          "totalBalance": 172352135.21808496,
+          "percent": 4.987569160505718,
+          "previousCount": 715,
+          "previousTotalBalance": 171716997.88678896,
+          "previousPercent": 5.0011479801070315
         },
         {
           "label": "50K-100K",
-          "count": 862,
-          "totalBalance": 57577564.810785994,
-          "percent": 1.6769098312724333,
-          "previousCount": 858,
-          "previousTotalBalance": 57249702.785785004,
-          "previousPercent": 1.668243695127541
+          "count": 863,
+          "totalBalance": 57565872.26578698,
+          "percent": 1.6658555975947298,
+          "previousCount": 862,
+          "previousTotalBalance": 57577564.810785994,
+          "previousPercent": 1.6769098312724333
         },
         {
           "label": "10K-50K",
-          "count": 8767,
-          "totalBalance": 168266828.99479124,
-          "percent": 4.900664012895944,
-          "previousCount": 8760,
-          "previousTotalBalance": 168173363.10300216,
-          "previousPercent": 4.900534658402438
+          "count": 8780,
+          "totalBalance": 168630405.92474523,
+          "percent": 4.879868828138358,
+          "previousCount": 8767,
+          "previousTotalBalance": 168266828.99479124,
+          "previousPercent": 4.900664012895944
         },
         {
           "label": "5K-10K",
-          "count": 9408,
-          "totalBalance": 64852077.67291235,
-          "percent": 1.8887753760606747,
-          "previousCount": 9398,
-          "previousTotalBalance": 64783225.787199356,
-          "previousPercent": 1.8877688915505408
+          "count": 9428,
+          "totalBalance": 64975107.979332335,
+          "percent": 1.880265912274247,
+          "previousCount": 9408,
+          "previousTotalBalance": 64852077.67291235,
+          "previousPercent": 1.8887753760606747
         },
         {
           "label": "1K-5K",
-          "count": 40869,
-          "totalBalance": 90539298.98252273,
-          "percent": 2.636899304082152,
-          "previousCount": 40843,
-          "previousTotalBalance": 90469449.76709875,
-          "previousPercent": 2.6362597853188277
+          "count": 40878,
+          "totalBalance": 90566989.10298079,
+          "percent": 2.6208501637552466,
+          "previousCount": 40869,
+          "previousTotalBalance": 90539298.98252273,
+          "previousPercent": 2.636899304082152
         },
         {
           "label": "100-1K",
-          "count": 63459,
-          "totalBalance": 25172747.907833267,
-          "percent": 0.7331402185123421,
-          "previousCount": 63420,
-          "previousTotalBalance": 25158130.030202266,
-          "previousPercent": 0.7331023527078437
+          "count": 63515,
+          "totalBalance": 25196056.21963526,
+          "percent": 0.7291297714902625,
+          "previousCount": 63459,
+          "previousTotalBalance": 25172747.907833267,
+          "previousPercent": 0.7331402185123421
         },
         {
           "label": "1-100",
-          "count": 95284,
-          "totalBalance": 1898083.4856667994,
-          "percent": 0.055280470234375906,
-          "previousCount": 95255,
-          "previousTotalBalance": 1897819.5762447994,
-          "previousPercent": 0.05530204330329077
+          "count": 95329,
+          "totalBalance": 1899202.1727457996,
+          "percent": 0.05495958709398374,
+          "previousCount": 95284,
+          "previousTotalBalance": 1898083.4856667994,
+          "previousPercent": 0.055280470234375906
         }
       ],
       "velocity": {
-        "currentCount": 219577,
-        "previousCount": 219463,
-        "added": 292,
-        "removed": 178,
-        "net": 114,
-        "days": 0.9786366435185185,
-        "addedPerDay": 298.37427602359605,
-        "removedPerDay": 181.88568880890443,
-        "netPerDay": 116.4885872146916
+        "currentCount": 219720,
+        "previousCount": 219577,
+        "added": 283,
+        "removed": 140,
+        "net": 143,
+        "days": 1.0042964699074075,
+        "addedPerDay": 281.7893007491021,
+        "removedPerDay": 139.40106750838973,
+        "netPerDay": 142.38823324071237
       }
     }
   },
@@ -505,28 +505,28 @@
       "ethereum"
     ],
     "chainCounts": {
-      "ethereum": 219577
+      "ethereum": 219720
     },
-    "uniqueCount": 219577,
+    "uniqueCount": 219720,
     "multiChainCount": 0,
     "multiChainShare": 0
   },
   "cex": {
-    "generatedAt": "2026-12-19T07:13:58.148Z",
-    "listUpdatedAt": "2026-12-19T07:13:57.286Z",
+    "generatedAt": "2026-12-20T07:20:09.564Z",
+    "listUpdatedAt": "2026-12-20T07:20:08.590Z",
     "overall": {
       "walletCount": 168,
-      "walletCountWithBalance": 168,
+      "walletCountWithBalance": 167,
       "previousWalletCountWithBalance": 168,
-      "currentBalance": 1062521088.2383235,
-      "previousBalance": 1064337715.2938806,
-      "inflow": 3903730.0278570047,
-      "outflow": 5720357.083414007,
-      "net": -1816627.0555570023,
+      "currentBalance": 1060438725.5215507,
+      "previousBalance": 1062521088.2383235,
+      "inflow": 2939579.966157998,
+      "outflow": 5021942.682931006,
+      "net": -2082362.7167730082,
       "byChain": {
         "ethereum": {
-          "previousBalance": 1064337715.2938806,
-          "currentBalance": 1062521088.2383235
+          "previousBalance": 1062521088.2383235,
+          "currentBalance": 1060438725.5215507
         }
       }
     },
@@ -537,10 +537,10 @@
         "walletCountWithBalance": 8,
         "previousWalletCountWithBalance": 8,
         "currentBalance": 220320170.45475695,
-        "previousBalance": 220459016.49351093,
+        "previousBalance": 220320170.45475695,
         "inflow": 0,
-        "outflow": 138846.03875399986,
-        "net": -138846.03875399986,
+        "outflow": 0,
+        "net": 0,
         "wallets": [
           {
             "address": "0xf977814e90da44bfa03b6295a0616a897441acec",
@@ -564,7 +564,7 @@
             "address": "0x18e226459ccf0eec276514a4fd3b226d8961e4d1",
             "walletName": "Binance 103",
             "currentBalance": 3024429.736496,
-            "previousBalance": 3163275.77525
+            "previousBalance": 3024429.736496
           },
           {
             "address": "0x19184ab45c40c2920b0e0e31413b9434abd243ed",
@@ -597,17 +597,17 @@
         "walletCount": 2,
         "walletCountWithBalance": 2,
         "previousWalletCountWithBalance": 2,
-        "currentBalance": 217143118.357696,
-        "previousBalance": 218356222.807426,
+        "currentBalance": 215428564.076012,
+        "previousBalance": 217143118.357696,
         "inflow": 0,
-        "outflow": 1213104.4497300088,
-        "net": -1213104.4497300088,
+        "outflow": 1714554.2816840112,
+        "net": -1714554.2816840112,
         "wallets": [
           {
             "address": "0xa63eace47618b9677261b09b32e3ca2b5c0a0182",
             "walletName": "Bithumb 79",
-            "currentBalance": 217143118.355317,
-            "previousBalance": 218356222.805047
+            "currentBalance": 215428564.073633,
+            "previousBalance": 217143118.355317
           },
           {
             "address": "0x014dcec5d0a124ed7de2ca305cd7157502806c93",
@@ -623,22 +623,22 @@
         "walletCountWithBalance": 5,
         "previousWalletCountWithBalance": 5,
         "currentBalance": 115758727.410042,
-        "previousBalance": 115785021.881882,
-        "inflow": 182833.1323600039,
-        "outflow": 209127.60419999808,
-        "net": -26294.471839994192,
+        "previousBalance": 115758727.410042,
+        "inflow": 0,
+        "outflow": 0,
+        "net": 0,
         "wallets": [
           {
             "address": "0xd2dd7b597fd2435b6db61ddf48544fd931e6869f",
             "walletName": "Kraken 246",
             "currentBalance": 60140824.0261,
-            "previousBalance": 60349951.6303
+            "previousBalance": 60140824.0261
           },
           {
             "address": "0x7dafba1d69f6c01ae7567ffd7b046ca03b706f83",
             "walletName": "Kraken 245",
             "currentBalance": 55617622.867063,
-            "previousBalance": 55434789.734703
+            "previousBalance": 55617622.867063
           },
           {
             "address": "0x8af3827a41c26c7f32c81e93bb66e837e0210d5c",
@@ -666,16 +666,16 @@
         "walletCountWithBalance": 6,
         "previousWalletCountWithBalance": 6,
         "currentBalance": 99005916.09332399,
-        "previousBalance": 98845808.982005,
-        "inflow": 160107.11131899958,
+        "previousBalance": 99005916.09332399,
+        "inflow": 0,
         "outflow": 0,
-        "net": 160107.11131899958,
+        "net": 0,
         "wallets": [
           {
             "address": "0xb829e684df8e31b402a4d4aedf3bbc18a52e7589",
             "walletName": "deposit address",
             "currentBalance": 98007221.763159,
-            "previousBalance": 97847948.31064
+            "previousBalance": 98007221.763159
           },
           {
             "address": "0xf89d7b9c864f589bbf53a82105107622b35eaa40",
@@ -687,7 +687,7 @@
             "address": "0x3ddb5d1247adc837cec3ba81edc923a4a230aa8f",
             "walletName": "Bybit 16",
             "currentBalance": 851.6598,
-            "previousBalance": 18.001
+            "previousBalance": 851.6598
           },
           {
             "address": "0x88a1493366d48225fc3cefbdae9ebb23e323ade3",
@@ -714,53 +714,53 @@
         "walletCount": 9,
         "walletCountWithBalance": 9,
         "previousWalletCountWithBalance": 9,
-        "currentBalance": 64253876.468259,
-        "previousBalance": 65503350.916576006,
-        "inflow": 976128.2371749998,
-        "outflow": 2225602.6854920005,
-        "net": -1249474.4483170009,
+        "currentBalance": 65367478.208121,
+        "previousBalance": 64253876.468259,
+        "inflow": 1868299.5910609993,
+        "outflow": 754697.8511989948,
+        "net": 1113601.7398620045,
         "wallets": [
           {
             "address": "0x611f7bf868a6212f871e89f7e44684045ddfb09d",
             "walletName": "cold wallet",
-            "currentBalance": 46252140.87547,
-            "previousBalance": 46041376.990926
+            "currentBalance": 45849171.422434,
+            "previousBalance": 46252140.87547
           },
           {
             "address": "0xb0a27099582833c0cb8c7a0565759ff145113d64",
             "walletName": "OKX 231",
-            "currentBalance": 6510454.948823,
-            "previousBalance": 6917817.551796
-          },
-          {
-            "address": "0x91d40e4818f4d4c57b4578d9eca6afc92ac8debe",
-            "walletName": "OKX 181",
-            "currentBalance": 4170262.510661,
-            "previousBalance": 3745688.892175
-          },
-          {
-            "address": "0x85dcd76d4fbd3aa0c85c27b9441222c19a14134b",
-            "walletName": "OKX 234",
-            "currentBalance": 3319248.174818,
-            "previousBalance": 3670740.958963
+            "currentBalance": 6991318.475311,
+            "previousBalance": 6510454.948823
           },
           {
             "address": "0x4a4aaa0155237881fbd5c34bfae16e985a7b068d",
             "walletName": "OKX 229",
-            "currentBalance": 3074953.429426,
-            "previousBalance": 4537147.0378
+            "currentBalance": 4462389.493999,
+            "previousBalance": 3074953.429426
           },
           {
-            "address": "0x3c9df24f248ff949161a5a43bbf6dd69378d7799",
-            "walletName": "OKX 179",
-            "currentBalance": 463392.03502,
-            "previousBalance": 122601.300875
+            "address": "0x91d40e4818f4d4c57b4578d9eca6afc92ac8debe",
+            "walletName": "OKX 181",
+            "currentBalance": 3865877.392498,
+            "previousBalance": 4170262.510661
+          },
+          {
+            "address": "0x85dcd76d4fbd3aa0c85c27b9441222c19a14134b",
+            "walletName": "OKX 234",
+            "currentBalance": 3310259.074818,
+            "previousBalance": 3319248.174818
           },
           {
             "address": "0xff8a035ea6c80673f741c2265985ed976a40d390",
             "walletName": "OKX 151",
-            "currentBalance": 463392.033128,
-            "previousBalance": 467945.723128
+            "currentBalance": 445756.133128,
+            "previousBalance": 463392.033128
+          },
+          {
+            "address": "0x3c9df24f248ff949161a5a43bbf6dd69378d7799",
+            "walletName": "OKX 179",
+            "currentBalance": 442673.75502,
+            "previousBalance": 463392.03502
           },
           {
             "address": "0x0799ddbf6f14db566ca4df4ff0575c4cc1e7749c",
@@ -781,28 +781,28 @@
         "walletCount": 6,
         "walletCountWithBalance": 6,
         "previousWalletCountWithBalance": 6,
-        "currentBalance": 59049132.992582,
-        "previousBalance": 59058811.201193996,
-        "inflow": 6016.285000001779,
-        "outflow": 15694.493611998856,
-        "net": -9678.208611997077,
+        "currentBalance": 59050951.56170099,
+        "previousBalance": 59049132.992582,
+        "inflow": 16957.696272997186,
+        "outflow": 15139.127154000002,
+        "net": 1818.569118997184,
         "wallets": [
           {
             "address": "0xcffad3200574698b78f32232aa9d63eabd290703",
             "walletName": "Crypto.com 5",
-            "currentBalance": 29697603.07326,
-            "previousBalance": 29713297.566872
+            "currentBalance": 29714407.89526,
+            "previousBalance": 29697603.07326
           },
           {
             "address": "0xa023f08c70a23abc7edfc5b6b5e171d78dfc947e",
             "walletName": "Crypto.com 26",
             "currentBalance": 21942950.844675,
-            "previousBalance": 21942652.049675
+            "previousBalance": 21942950.844675
           },
           {
             "address": "0x5b71d5fd6bb118665582dd87922bf3b9de6c75f9",
             "walletName": "Crypto.com 34",
-            "currentBalance": 6233511.993875,
+            "currentBalance": 6233664.868148,
             "previousBalance": 6233511.993875
           },
           {
@@ -814,8 +814,8 @@
           {
             "address": "0x46340b20830761efd32832a74d7169b29feb9758",
             "walletName": "Crypto.com 2",
-            "currentBalance": 110752.233224,
-            "previousBalance": 105034.743224
+            "currentBalance": 95613.10607,
+            "previousBalance": 110752.233224
           },
           {
             "address": "0xf3b0073e3a7f747c7a38b36b805247b222c302a3",
@@ -830,11 +830,11 @@
         "walletCount": 3,
         "walletCountWithBalance": 3,
         "previousWalletCountWithBalance": 3,
-        "currentBalance": 38415956.195589006,
-        "previousBalance": 38415342.631164,
-        "inflow": 613.5644249999896,
+        "currentBalance": 38416220.803254,
+        "previousBalance": 38415956.195589006,
+        "inflow": 264.6076650000032,
         "outflow": 0,
-        "net": 613.5644249999896,
+        "net": 264.6076650000032,
         "wallets": [
           {
             "address": "0x0529ea5885702715e83923c59746ae8734c553b7",
@@ -851,8 +851,8 @@
           {
             "address": "0x74dec05e5b894b0efec69cdf6316971802a2f9a1",
             "walletName": "Bitpanda 1",
-            "currentBalance": 74365.610343,
-            "previousBalance": 73752.045918
+            "currentBalance": 74630.218008,
+            "previousBalance": 74365.610343
           }
         ]
       },
@@ -880,17 +880,17 @@
         "walletCount": 1,
         "walletCountWithBalance": 1,
         "previousWalletCountWithBalance": 1,
-        "currentBalance": 33727827.440693,
-        "previousBalance": 33724397.440693,
-        "inflow": 3430,
+        "currentBalance": 33732360.440693,
+        "previousBalance": 33727827.440693,
+        "inflow": 4533,
         "outflow": 0,
-        "net": 3430,
+        "net": 4533,
         "wallets": [
           {
             "address": "0x377b8ce04761754e8ac153b47805a9cf6b190873",
             "walletName": "Upbit 23",
-            "currentBalance": 33727827.440693,
-            "previousBalance": 33724397.440693
+            "currentBalance": 33732360.440693,
+            "previousBalance": 33727827.440693
           }
         ]
       },
@@ -899,23 +899,23 @@
         "walletCount": 2,
         "walletCountWithBalance": 2,
         "previousWalletCountWithBalance": 2,
-        "currentBalance": 31771296.647175,
-        "previousBalance": 32016829.855084002,
-        "inflow": 88647.28773099999,
-        "outflow": 334180.4956400022,
-        "net": -245533.2079090022,
+        "currentBalance": 32162883.705133997,
+        "previousBalance": 31771296.647175,
+        "inflow": 391587.057959,
+        "outflow": 0,
+        "net": 391587.057959,
         "wallets": [
           {
             "address": "0xc882b111a75c0c657fc507c04fbfcd2cc984f071",
             "walletName": "Gate.io 5",
             "currentBalance": 31398019.147499,
-            "previousBalance": 31732199.643139
+            "previousBalance": 31398019.147499
           },
           {
             "address": "0x0d0707963952f2fba59dd06f2b425ace40b492fe",
             "walletName": "Gate Deposit",
-            "currentBalance": 373277.499676,
-            "previousBalance": 284630.211945
+            "currentBalance": 764864.557635,
+            "previousBalance": 373277.499676
           }
         ]
       },
@@ -924,11 +924,11 @@
         "walletCount": 2,
         "walletCountWithBalance": 2,
         "previousWalletCountWithBalance": 2,
-        "currentBalance": 24925565.232336,
-        "previousBalance": 24925839.27139,
+        "currentBalance": 24904753.809069,
+        "previousBalance": 24925565.232336,
         "inflow": 0,
-        "outflow": 274.0390539999935,
-        "net": -274.0390539999935,
+        "outflow": 20811.423267000006,
+        "net": -20811.423267000006,
         "wallets": [
           {
             "address": "0xf35a6bd6e0459a4b53a27862c51a2a7292b383d1",
@@ -939,8 +939,8 @@
           {
             "address": "0x33a64dcdfa041befebc9161a3e0c6180cd94fa89",
             "walletName": "CoinSpot 4",
-            "currentBalance": 315230.231336,
-            "previousBalance": 315504.27039
+            "currentBalance": 294418.808069,
+            "previousBalance": 315230.231336
           }
         ]
       },
@@ -949,23 +949,23 @@
         "walletCount": 3,
         "walletCountWithBalance": 3,
         "previousWalletCountWithBalance": 3,
-        "currentBalance": 21116063.814709,
-        "previousBalance": 21187930.45327,
-        "inflow": 66923.2167699989,
-        "outflow": 138789.85533099994,
-        "net": -71866.63856100105,
+        "currentBalance": 21282611.052645005,
+        "previousBalance": 21116063.814709,
+        "inflow": 335283.560990002,
+        "outflow": 168736.3230539998,
+        "net": 166547.2379360022,
         "wallets": [
           {
             "address": "0x3cc936b795a188f0e246cbb2d74c5bd190aecf18",
             "walletName": "MEXC 3",
-            "currentBalance": 16496667.194176,
-            "previousBalance": 16429743.977406
+            "currentBalance": 16831950.755166,
+            "previousBalance": 16496667.194176
           },
           {
             "address": "0x9642b23ed1e01df1092b92641051881a322f5d4e",
             "walletName": "MEXC 21",
-            "currentBalance": 4619396.547337,
-            "previousBalance": 4758186.402668
+            "currentBalance": 4450660.224283,
+            "previousBalance": 4619396.547337
           },
           {
             "address": "0x75e89d5979e4f6fba9f97c104c2f0afb3f1dcb88",
@@ -980,11 +980,11 @@
         "walletCount": 10,
         "walletCountWithBalance": 10,
         "previousWalletCountWithBalance": 10,
-        "currentBalance": 14523054.826814,
-        "previousBalance": 14665866.834314,
-        "inflow": 9996.840393999999,
-        "outflow": 152808.847894,
-        "net": -142812.0075,
+        "currentBalance": 14579651.693858,
+        "previousBalance": 14523054.826814,
+        "inflow": 56596.867043999955,
+        "outflow": 0,
+        "net": 56596.867043999955,
         "wallets": [
           {
             "address": "0xb66410ae75317faf13dba869b6df7b30892d1e46",
@@ -1007,8 +1007,8 @@
           {
             "address": "0x7f604d597c15b2e2f60dc645844f68b1d781b752",
             "walletName": "Bitstamp 60",
-            "currentBalance": 773131.647401,
-            "previousBalance": 925940.495295
+            "currentBalance": 829728.514445,
+            "previousBalance": 773131.647401
           },
           {
             "address": "0xee9fb7a615cb76b46d26be6ebc9114a627a81c5b",
@@ -1026,7 +1026,7 @@
             "address": "0x0b0f7ebf967146566799229394171fc47f1a765a",
             "walletName": "Bitstamp 7",
             "currentBalance": 231737.504608,
-            "previousBalance": 221740.664214
+            "previousBalance": 231737.504608
           },
           {
             "address": "0x1522900b6dafac587d499a862861c0869be6e428",
@@ -1045,55 +1045,6 @@
             "walletName": "Bitstamp 51",
             "currentBalance": 0.188763,
             "previousBalance": 0.188763
-          }
-        ]
-      },
-      {
-        "name": "KuCoin",
-        "walletCount": 6,
-        "walletCountWithBalance": 6,
-        "previousWalletCountWithBalance": 6,
-        "currentBalance": 11894714.730362002,
-        "previousBalance": 11409569.786051001,
-        "inflow": 897425.237436,
-        "outflow": 412280.293125,
-        "net": 485144.944311,
-        "wallets": [
-          {
-            "address": "0x446b86a33e2a438f569b15855189e3da28d027ba",
-            "walletName": "KuCoin 49",
-            "currentBalance": 4368786.741,
-            "previousBalance": 4368786.741
-          },
-          {
-            "address": "0xdd276dc5223d0120f9bf1776f38957cc8da23cb0",
-            "walletName": "KuCoin 61",
-            "currentBalance": 2515579.323175,
-            "previousBalance": 2515579.323175
-          },
-          {
-            "address": "0xe8c15aad9d4cd3f59c9dfa18828b91a8b2c49596",
-            "walletName": "KuCoin 62",
-            "currentBalance": 2197375.891,
-            "previousBalance": 2197375.891
-          },
-          {
-            "address": "0xd91efec7e42f80156d1d9f660a69847188950747",
-            "walletName": "KuCoin 26",
-            "currentBalance": 1487161.826783,
-            "previousBalance": 589736.589347
-          },
-          {
-            "address": "0xb8e6d31e7b212b2b7250ee9c26c56cebbfbe6b23",
-            "walletName": "KuCoin 15",
-            "currentBalance": 1125041.203151,
-            "previousBalance": 1125041.203151
-          },
-          {
-            "address": "0x58edf78281334335effa23101bbe3371b6a36a51",
-            "walletName": "KuCoin 32",
-            "currentBalance": 200769.745253,
-            "previousBalance": 613050.038378
           }
         ]
       },
@@ -1123,21 +1074,70 @@
         ]
       },
       {
+        "name": "KuCoin",
+        "walletCount": 6,
+        "walletCountWithBalance": 6,
+        "previousWalletCountWithBalance": 6,
+        "currentBalance": 10533251.712678,
+        "previousBalance": 11894714.730362002,
+        "inflow": 107992.63369599998,
+        "outflow": 1469455.6513800002,
+        "net": -1361463.017684,
+        "wallets": [
+          {
+            "address": "0x446b86a33e2a438f569b15855189e3da28d027ba",
+            "walletName": "KuCoin 49",
+            "currentBalance": 4368786.741,
+            "previousBalance": 4368786.741
+          },
+          {
+            "address": "0xdd276dc5223d0120f9bf1776f38957cc8da23cb0",
+            "walletName": "KuCoin 61",
+            "currentBalance": 2515579.323175,
+            "previousBalance": 2515579.323175
+          },
+          {
+            "address": "0xe8c15aad9d4cd3f59c9dfa18828b91a8b2c49596",
+            "walletName": "KuCoin 62",
+            "currentBalance": 2197375.891,
+            "previousBalance": 2197375.891
+          },
+          {
+            "address": "0xd91efec7e42f80156d1d9f660a69847188950747",
+            "walletName": "KuCoin 26",
+            "currentBalance": 1142747.377554,
+            "previousBalance": 1487161.826783
+          },
+          {
+            "address": "0x58edf78281334335effa23101bbe3371b6a36a51",
+            "walletName": "KuCoin 32",
+            "currentBalance": 308762.378949,
+            "previousBalance": 200769.745253
+          },
+          {
+            "address": "0xb8e6d31e7b212b2b7250ee9c26c56cebbfbe6b23",
+            "walletName": "KuCoin 15",
+            "currentBalance": 0.001,
+            "previousBalance": 1125041.203151
+          }
+        ]
+      },
+      {
         "name": "BitGo",
         "walletCount": 1,
         "walletCountWithBalance": 1,
         "previousWalletCountWithBalance": 1,
         "currentBalance": 9324951.815671,
-        "previousBalance": 9328528.589478,
+        "previousBalance": 9324951.815671,
         "inflow": 0,
-        "outflow": 3576.773806998506,
-        "net": -3576.773806998506,
+        "outflow": 0,
+        "net": 0,
         "wallets": [
           {
             "address": "0xbd02c51150a4ab6ce97b9de2025644594f3e75b8",
             "walletName": "BitGo 1",
             "currentBalance": 9324951.815671,
-            "previousBalance": 9328528.589478
+            "previousBalance": 9324951.815671
           }
         ]
       },
@@ -1146,11 +1146,11 @@
         "walletCount": 2,
         "walletCountWithBalance": 2,
         "previousWalletCountWithBalance": 2,
-        "currentBalance": 7029697.828509,
-        "previousBalance": 7039326.90412,
-        "inflow": 0,
-        "outflow": 9629.075611000007,
-        "net": -9629.075611000007,
+        "currentBalance": 7032206.0600540005,
+        "previousBalance": 7029697.828509,
+        "inflow": 2508.231545000017,
+        "outflow": 0,
+        "net": 2508.231545000017,
         "wallets": [
           {
             "address": "0xf8d3188e8349de474a2b086976cda158b4e109db",
@@ -1161,8 +1161,8 @@
           {
             "address": "0x1579b5f6582c7a04f5ffeec683c13008c4b0a520",
             "walletName": "Bitkub 4",
-            "currentBalance": 179565.827509,
-            "previousBalance": 189194.90312
+            "currentBalance": 182074.059054,
+            "previousBalance": 179565.827509
           }
         ]
       },
@@ -1171,17 +1171,17 @@
         "walletCount": 4,
         "walletCountWithBalance": 4,
         "previousWalletCountWithBalance": 4,
-        "currentBalance": 6121313.1216750005,
-        "previousBalance": 5266834.8105460005,
-        "inflow": 854478.311129,
+        "currentBalance": 6128180.394734,
+        "previousBalance": 6121313.1216750005,
+        "inflow": 6867.27305899933,
         "outflow": 0,
-        "net": 854478.311129,
+        "net": 6867.27305899933,
         "wallets": [
           {
             "address": "0x841ed663f2636863d40be4ee76243377dff13a34",
             "walletName": "Robinhood 5",
-            "currentBalance": 6121313.02696,
-            "previousBalance": 5266834.715831
+            "currentBalance": 6128180.300019,
+            "previousBalance": 6121313.02696
           },
           {
             "address": "0xe0f3e36dbdfa9696b7bcb0d3313522a0bb28d5f4",
@@ -1208,17 +1208,17 @@
         "walletCount": 3,
         "walletCountWithBalance": 3,
         "previousWalletCountWithBalance": 3,
-        "currentBalance": 5369052.877039,
-        "previousBalance": 5420427.525811001,
+        "currentBalance": 5060723.260188,
+        "previousBalance": 5369052.877039,
         "inflow": 0,
-        "outflow": 51374.648772000335,
-        "net": -51374.648772000335,
+        "outflow": 308329.6168510001,
+        "net": -308329.6168510001,
         "wallets": [
           {
             "address": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
             "walletName": "Coinbase 10",
-            "currentBalance": 5361899.642078,
-            "previousBalance": 5413274.29085
+            "currentBalance": 5053570.025227,
+            "previousBalance": 5361899.642078
           },
           {
             "address": "0x7830c87c02e56aff27fa8ab1241711331fa86f43",
@@ -1239,11 +1239,11 @@
         "walletCount": 3,
         "walletCountWithBalance": 3,
         "previousWalletCountWithBalance": 3,
-        "currentBalance": 4214134.44042,
-        "previousBalance": 4208031.280135999,
-        "inflow": 6103.160283999998,
-        "outflow": 0,
-        "net": 6103.160283999998,
+        "currentBalance": 4220178.288734,
+        "previousBalance": 4214134.44042,
+        "inflow": 6070,
+        "outflow": 26.151685999997426,
+        "net": 6043.848314000003,
         "wallets": [
           {
             "address": "0xe3ecd65cf2ad2eba2aa2be1d0894753b2172abd1",
@@ -1254,14 +1254,14 @@
           {
             "address": "0xa01aa2196724a39290f465b3925e5dcafe7f2256",
             "walletName": "Bitso 4",
-            "currentBalance": 141660.006332,
-            "previousBalance": 135600.006332
+            "currentBalance": 147730.006332,
+            "previousBalance": 141660.006332
           },
           {
             "address": "0x58b704065b7aff3ed351052f8560019e05925023",
             "walletName": "Bitso 1",
-            "currentBalance": 35121.762206,
-            "previousBalance": 35078.601922
+            "currentBalance": 35095.61052,
+            "previousBalance": 35121.762206
           }
         ]
       },
@@ -1271,16 +1271,16 @@
         "walletCountWithBalance": 2,
         "previousWalletCountWithBalance": 2,
         "currentBalance": 4079855.260048,
-        "previousBalance": 4121157.920048,
+        "previousBalance": 4079855.260048,
         "inflow": 0,
-        "outflow": 41302.65999999968,
-        "net": -41302.65999999968,
+        "outflow": 0,
+        "net": 0,
         "wallets": [
           {
             "address": "0x3a5cc8689d1b0cef2c317bc5c0ad6ce88b27d597",
             "walletName": "Luno 4",
             "currentBalance": 4028646.264125,
-            "previousBalance": 4069948.924125
+            "previousBalance": 4028646.264125
           },
           {
             "address": "0x05cdb1526f6e224e02919a4c018d9784ea25eb3d",
@@ -1295,11 +1295,11 @@
         "walletCount": 3,
         "walletCountWithBalance": 3,
         "previousWalletCountWithBalance": 3,
-        "currentBalance": 4057889.523713,
-        "previousBalance": 3957895.523713,
-        "inflow": 99994,
+        "currentBalance": 4070961.0357770002,
+        "previousBalance": 4057889.523713,
+        "inflow": 13071.51206400001,
         "outflow": 0,
-        "net": 99994,
+        "net": 13071.51206400001,
         "wallets": [
           {
             "address": "0xe83a48cae4d7120e8ba1c2e0409568ffba532e87",
@@ -1310,8 +1310,8 @@
           {
             "address": "0xf0bc8fddb1f358cef470d63f96ae65b1d7914953",
             "walletName": "Korbit 8",
-            "currentBalance": 964851.109624,
-            "previousBalance": 864857.109624
+            "currentBalance": 977922.621688,
+            "previousBalance": 964851.109624
           },
           {
             "address": "0xd6e0f7da4480b3ad7a2c8b31bc5a19325355ca15",
@@ -1326,11 +1326,11 @@
         "walletCount": 3,
         "walletCountWithBalance": 3,
         "previousWalletCountWithBalance": 3,
-        "currentBalance": 3923664.181816,
-        "previousBalance": 4528429.283487,
+        "currentBalance": 3860297.391996,
+        "previousBalance": 3923664.181816,
         "inflow": 0,
-        "outflow": 604765.101671,
-        "net": -604765.101671,
+        "outflow": 63366.78982000006,
+        "net": -63366.78982000006,
         "wallets": [
           {
             "address": "0xab782bc7d4a2b306825de5a7730034f8f63ee1bc",
@@ -1341,8 +1341,8 @@
           {
             "address": "0x4fca851027b52ddcc7bbfad327a31287a00026e7",
             "walletName": "Bitvavo 23",
-            "currentBalance": 1423664.170816,
-            "previousBalance": 2028429.272487
+            "currentBalance": 1360297.380996,
+            "previousBalance": 1423664.170816
           },
           {
             "address": "0x87eab4f119113e0e5920288936ad94c307b4849a",
@@ -1357,17 +1357,17 @@
         "walletCount": 2,
         "walletCountWithBalance": 2,
         "previousWalletCountWithBalance": 2,
-        "currentBalance": 3487518.7800390003,
-        "previousBalance": 3478011.166305,
-        "inflow": 9507.613734000362,
+        "currentBalance": 3608506.435723,
+        "previousBalance": 3487518.7800390003,
+        "inflow": 120987.65568399988,
         "outflow": 0,
-        "net": 9507.613734000362,
+        "net": 120987.65568399988,
         "wallets": [
           {
             "address": "0x91dca37856240e5e1906222ec79278b16420dc92",
             "walletName": "Indodax 8",
-            "currentBalance": 3487517.976149,
-            "previousBalance": 3478010.362415
+            "currentBalance": 3608505.631833,
+            "previousBalance": 3487517.976149
           },
           {
             "address": "0xf077b0289016cdc8a9ae8196705a37f1aefa5091",
@@ -1383,10 +1383,10 @@
         "walletCountWithBalance": 4,
         "previousWalletCountWithBalance": 4,
         "currentBalance": 3187928.2590650003,
-        "previousBalance": 3198534.100769,
-        "inflow": 60.918296000000055,
-        "outflow": 10666.76000000001,
-        "net": -10605.84170400001,
+        "previousBalance": 3187928.2590650003,
+        "inflow": 0,
+        "outflow": 0,
+        "net": 0,
         "wallets": [
           {
             "address": "0xf4e6deea1b4da85c2d68db8d771d37ec1148b853",
@@ -1398,7 +1398,7 @@
             "address": "0xe66baa0b612003af308d78f066bbdb9a5e00ff6c",
             "walletName": "Coinhako 5",
             "currentBalance": 264384.221801,
-            "previousBalance": 275050.981801
+            "previousBalance": 264384.221801
           },
           {
             "address": "0xbb44e3349c23cc430cae6ebbaf0256c9f2a1872f",
@@ -1410,7 +1410,7 @@
             "address": "0xd4bddf5e3d0435d7a6214a0b949c7bb58621f37c",
             "walletName": "Coinhako 1",
             "currentBalance": 946.914895,
-            "previousBalance": 885.996599
+            "previousBalance": 946.914895
           }
         ]
       },
@@ -1438,17 +1438,17 @@
         "walletCount": 3,
         "walletCountWithBalance": 3,
         "previousWalletCountWithBalance": 3,
-        "currentBalance": 2432084.878155,
-        "previousBalance": 1964695.7081690002,
-        "inflow": 467543.69999999995,
-        "outflow": 154.53001400001813,
-        "net": 467389.16998599994,
+        "currentBalance": 2005712.0037699998,
+        "previousBalance": 2432084.878155,
+        "inflow": 0,
+        "outflow": 426372.874385,
+        "net": -426372.874385,
         "wallets": [
           {
             "address": "0x9b0c45d46d386cedd98873168c36efd0dcba8d46",
             "walletName": "Revolut 3",
-            "currentBalance": 1584101.330454,
-            "previousBalance": 1116557.630454
+            "currentBalance": 1162687.330454,
+            "previousBalance": 1584101.330454
           },
           {
             "address": "0xf7c8da79da4cb294c4f55dfebb1b404e3e38d921",
@@ -1459,8 +1459,8 @@
           {
             "address": "0xb23360ccdd9ed1b15d45e5d3824bb409c8d7c460",
             "walletName": "Revolut 1",
-            "currentBalance": 174617.979963,
-            "previousBalance": 174772.509977
+            "currentBalance": 169659.105578,
+            "previousBalance": 174617.979963
           }
         ]
       },
@@ -1469,11 +1469,11 @@
         "walletCount": 2,
         "walletCountWithBalance": 2,
         "previousWalletCountWithBalance": 2,
-        "currentBalance": 1558270.385775,
-        "previousBalance": 1565860.681378,
-        "inflow": 0,
-        "outflow": 7590.295603000006,
-        "net": -7590.295603000006,
+        "currentBalance": 1565426.782678,
+        "previousBalance": 1558270.385775,
+        "inflow": 7156.396903000001,
+        "outflow": 0,
+        "net": 7156.396903000001,
         "wallets": [
           {
             "address": "0xa74e8ae2f83d2564af25420ad4d6a7fe224b053f",
@@ -1484,8 +1484,8 @@
           {
             "address": "0xf60c2ea62edbfe808163751dd0d8693dcb30019c",
             "walletName": "Binance US 3",
-            "currentBalance": 77988.517775,
-            "previousBalance": 85578.813378
+            "currentBalance": 85144.914678,
+            "previousBalance": 77988.517775
           }
         ]
       },
@@ -1519,17 +1519,17 @@
         "walletCount": 1,
         "walletCountWithBalance": 1,
         "previousWalletCountWithBalance": 1,
-        "currentBalance": 941856.67774,
-        "previousBalance": 1079000.887448,
+        "currentBalance": 941802.67774,
+        "previousBalance": 941856.67774,
         "inflow": 0,
-        "outflow": 137144.20970800007,
-        "net": -137144.20970800007,
+        "outflow": 54,
+        "net": -54,
         "wallets": [
           {
             "address": "0x1157a2076b9bb22a85cc2c162f20fab3898f4101",
             "walletName": "FalconX 1",
-            "currentBalance": 941856.67774,
-            "previousBalance": 1079000.887448
+            "currentBalance": 941802.67774,
+            "previousBalance": 941856.67774
           }
         ]
       },
@@ -1563,16 +1563,16 @@
         "walletCount": 1,
         "walletCountWithBalance": 1,
         "previousWalletCountWithBalance": 1,
-        "currentBalance": 701582.945858,
+        "currentBalance": 677815.516633,
         "previousBalance": 701582.945858,
         "inflow": 0,
-        "outflow": 0,
-        "net": 0,
+        "outflow": 23767.42922499997,
+        "net": -23767.42922499997,
         "wallets": [
           {
             "address": "0x6cc8dcbca746a6e4fdefb98e1d0df903b107fd21",
             "walletName": "Bitrue 1",
-            "currentBalance": 701582.945858,
+            "currentBalance": 677815.516633,
             "previousBalance": 701582.945858
           }
         ]
@@ -1601,23 +1601,23 @@
         "walletCount": 3,
         "walletCountWithBalance": 3,
         "previousWalletCountWithBalance": 3,
-        "currentBalance": 416537.427274,
-        "previousBalance": 416547.351324,
-        "inflow": 0,
-        "outflow": 9.924049999999994,
-        "net": -9.924049999999994,
+        "currentBalance": 416801.23462400003,
+        "previousBalance": 416537.427274,
+        "inflow": 263.8073500000173,
+        "outflow": 0,
+        "net": 263.8073500000173,
         "wallets": [
           {
             "address": "0xceb69f6342ece283b2f5c9088ff249b5d0ae66ea",
             "walletName": "Coinbase Prime 2",
-            "currentBalance": 416484.561314,
+            "currentBalance": 416748.368664,
             "previousBalance": 416484.561314
           },
           {
             "address": "0xcd531ae9efcce479654c4926dec5f6209531ca7b",
             "walletName": "Coinbase Prime 1",
             "currentBalance": 50.90496,
-            "previousBalance": 60.82901
+            "previousBalance": 50.90496
           },
           {
             "address": "0xd9d7212fcfeb8a070173fda5f1555bbcc55e1b9f",
@@ -1676,17 +1676,17 @@
         "walletCount": 1,
         "walletCountWithBalance": 1,
         "previousWalletCountWithBalance": 1,
-        "currentBalance": 303364.803474,
-        "previousBalance": 303733.391617,
+        "currentBalance": 300285.815021,
+        "previousBalance": 303364.803474,
         "inflow": 0,
-        "outflow": 368.58814299997175,
-        "net": -368.58814299997175,
+        "outflow": 3078.988453000027,
+        "net": -3078.988453000027,
         "wallets": [
           {
             "address": "0xb8001c3ec9aa1985f6c747e25c28324e4a361ec1",
             "walletName": "Cobo 6",
-            "currentBalance": 303364.803474,
-            "previousBalance": 303733.391617
+            "currentBalance": 300285.815021,
+            "previousBalance": 303364.803474
           }
         ]
       },
@@ -1695,17 +1695,17 @@
         "walletCount": 1,
         "walletCountWithBalance": 1,
         "previousWalletCountWithBalance": 1,
-        "currentBalance": 292195.300221,
-        "previousBalance": 294875.340121,
-        "inflow": 0,
-        "outflow": 2680.0399000000325,
-        "net": -2680.0399000000325,
+        "currentBalance": 293335.375086,
+        "previousBalance": 292195.300221,
+        "inflow": 1140.0748650000314,
+        "outflow": 0,
+        "net": 1140.0748650000314,
         "wallets": [
           {
             "address": "0x120051a72966950b8ce12eb5496b5d1eeec1541b",
             "walletName": "LBank 3",
-            "currentBalance": 292195.300221,
-            "previousBalance": 294875.340121
+            "currentBalance": 293335.375086,
+            "previousBalance": 292195.300221
           }
         ]
       },
@@ -1714,17 +1714,17 @@
         "walletCount": 1,
         "walletCountWithBalance": 1,
         "previousWalletCountWithBalance": 1,
-        "currentBalance": 289394.825659,
-        "previousBalance": 293780.966744,
+        "currentBalance": 285384.383562,
+        "previousBalance": 289394.825659,
         "inflow": 0,
-        "outflow": 4386.141084999952,
-        "net": -4386.141084999952,
+        "outflow": 4010.442097000021,
+        "net": -4010.442097000021,
         "wallets": [
           {
             "address": "0x1c727a55ea3c11b0ab7d3a361fe0f3c47ce6de5d",
             "walletName": "Uphold 4",
-            "currentBalance": 289394.825659,
-            "previousBalance": 293780.966744
+            "currentBalance": 285384.383562,
+            "previousBalance": 289394.825659
           }
         ]
       },
@@ -1734,10 +1734,10 @@
         "walletCountWithBalance": 2,
         "previousWalletCountWithBalance": 2,
         "currentBalance": 283737.03605500003,
-        "previousBalance": 288237.03605500003,
+        "previousBalance": 283737.03605500003,
         "inflow": 0,
-        "outflow": 4499.999999999998,
-        "net": -4499.999999999998,
+        "outflow": 0,
+        "net": 0,
         "wallets": [
           {
             "address": "0xba20996529d2722c4d9d800a7b20e96a0a235336",
@@ -1749,7 +1749,7 @@
             "address": "0x404460039499c774c48248552f802ce5dd482e32",
             "walletName": "Netcoins 1",
             "currentBalance": 14124.764955,
-            "previousBalance": 18624.764955
+            "previousBalance": 14124.764955
           }
         ]
       },
@@ -1759,16 +1759,16 @@
         "walletCountWithBalance": 1,
         "previousWalletCountWithBalance": 1,
         "currentBalance": 237185.223337,
-        "previousBalance": 236817.915645,
-        "inflow": 367.30769200000213,
+        "previousBalance": 237185.223337,
+        "inflow": 0,
         "outflow": 0,
-        "net": 367.30769200000213,
+        "net": 0,
         "wallets": [
           {
             "address": "0x264bd8291fae1d75db2c5f573b07faa6715997b5",
             "walletName": "Paxos 4",
             "currentBalance": 237185.223337,
-            "previousBalance": 236817.915645
+            "previousBalance": 237185.223337
           }
         ]
       },
@@ -1778,16 +1778,16 @@
         "walletCountWithBalance": 1,
         "previousWalletCountWithBalance": 1,
         "currentBalance": 126213.52805,
-        "previousBalance": 127138.210368,
+        "previousBalance": 126213.52805,
         "inflow": 0,
-        "outflow": 924.6823180000065,
-        "net": -924.6823180000065,
+        "outflow": 0,
+        "net": 0,
         "wallets": [
           {
             "address": "0x63dfe4e34a3bfc00eb0220786238a7c6cef8ffc4",
             "walletName": "Woo Network 2",
             "currentBalance": 126213.52805,
-            "previousBalance": 127138.210368
+            "previousBalance": 126213.52805
           }
         ]
       },
@@ -1835,16 +1835,16 @@
         "walletCountWithBalance": 2,
         "previousWalletCountWithBalance": 2,
         "currentBalance": 104171.810365,
-        "previousBalance": 30712.088448,
-        "inflow": 73459.721917,
+        "previousBalance": 104171.810365,
+        "inflow": 0,
         "outflow": 0,
-        "net": 73459.721917,
+        "net": 0,
         "wallets": [
           {
             "address": "0x7ab6c736baf1dac266aab43884d82974a9adcccf",
             "walletName": "Nexo 5",
             "currentBalance": 104170.608905,
-            "previousBalance": 30710.886988
+            "previousBalance": 104170.608905
           },
           {
             "address": "0xb60c61dbb7456f024f9338c739b02be68e3f545c",
@@ -1874,31 +1874,6 @@
         ]
       },
       {
-        "name": "BTC Markets",
-        "walletCount": 2,
-        "walletCountWithBalance": 2,
-        "previousWalletCountWithBalance": 2,
-        "currentBalance": 64257.783787,
-        "previousBalance": 64257.783787,
-        "inflow": 0,
-        "outflow": 0,
-        "net": 0,
-        "wallets": [
-          {
-            "address": "0x122f90062549ff778806a15fa3b2a66973b9ea1c",
-            "walletName": "BTC Markets 5",
-            "currentBalance": 64257.310591,
-            "previousBalance": 64257.310591
-          },
-          {
-            "address": "0xc55eddadeeb47fcde0b3b6f25bd47d745ba7e7fa",
-            "walletName": "BTC Markets 2",
-            "currentBalance": 0.473196,
-            "previousBalance": 0.473196
-          }
-        ]
-      },
-      {
         "name": "WhiteBIT",
         "walletCount": 1,
         "walletCountWithBalance": 1,
@@ -1922,16 +1897,16 @@
         "walletCount": 1,
         "walletCountWithBalance": 1,
         "previousWalletCountWithBalance": 1,
-        "currentBalance": 48646.51158,
+        "currentBalance": 46982.31158,
         "previousBalance": 48646.51158,
         "inflow": 0,
-        "outflow": 0,
-        "net": 0,
+        "outflow": 1664.199999999997,
+        "net": -1664.199999999997,
         "wallets": [
           {
             "address": "0xa9bff538a906154c80a8dbccd229f3deddfa52d6",
             "walletName": "MAX Exchange 1",
-            "currentBalance": 48646.51158,
+            "currentBalance": 46982.31158,
             "previousBalance": 48646.51158
           }
         ]
@@ -1942,16 +1917,16 @@
         "walletCountWithBalance": 1,
         "previousWalletCountWithBalance": 1,
         "currentBalance": 43776.751121,
-        "previousBalance": 43682.368926,
-        "inflow": 94.38219499999832,
+        "previousBalance": 43776.751121,
+        "inflow": 0,
         "outflow": 0,
-        "net": 94.38219499999832,
+        "net": 0,
         "wallets": [
           {
             "address": "0xcfc0f98f30742b6d880f90155d4ebb885e55ab33",
             "walletName": "Zero Hash 1",
             "currentBalance": 43776.751121,
-            "previousBalance": 43682.368926
+            "previousBalance": 43776.751121
           }
         ]
       },
@@ -2057,6 +2032,31 @@
         ]
       },
       {
+        "name": "BTC Markets",
+        "walletCount": 2,
+        "walletCountWithBalance": 2,
+        "previousWalletCountWithBalance": 2,
+        "currentBalance": 16627.497886999998,
+        "previousBalance": 64257.783787,
+        "inflow": 0,
+        "outflow": 47630.2859,
+        "net": -47630.2859,
+        "wallets": [
+          {
+            "address": "0x122f90062549ff778806a15fa3b2a66973b9ea1c",
+            "walletName": "BTC Markets 5",
+            "currentBalance": 16627.024691,
+            "previousBalance": 64257.310591
+          },
+          {
+            "address": "0xc55eddadeeb47fcde0b3b6f25bd47d745ba7e7fa",
+            "walletName": "BTC Markets 2",
+            "currentBalance": 0.473196,
+            "previousBalance": 0.473196
+          }
+        ]
+      },
+      {
         "name": "HashKey Exchange",
         "walletCount": 3,
         "walletCountWithBalance": 3,
@@ -2093,16 +2093,16 @@
         "walletCountWithBalance": 2,
         "previousWalletCountWithBalance": 2,
         "currentBalance": 7292.963182,
-        "previousBalance": 7867.813082000001,
+        "previousBalance": 7292.963182,
         "inflow": 0,
-        "outflow": 574.8499000000002,
-        "net": -574.8499000000002,
+        "outflow": 0,
+        "net": 0,
         "wallets": [
           {
             "address": "0xdb3ded7731c781224ec292e2163d9554c094fd7c",
             "walletName": "XT.com 11",
             "currentBalance": 7271.962147,
-            "previousBalance": 7846.812047
+            "previousBalance": 7271.962147
           },
           {
             "address": "0xe0a616c3659be29567e08819772e6905307adf21",
@@ -2235,25 +2235,6 @@
             "walletName": "Tokenize Xchange MultiSig 7",
             "currentBalance": 363.8,
             "previousBalance": 363.8
-          }
-        ]
-      },
-      {
-        "name": "YouHodler",
-        "walletCount": 1,
-        "walletCountWithBalance": 1,
-        "previousWalletCountWithBalance": 1,
-        "currentBalance": 247.246776,
-        "previousBalance": 247.246776,
-        "inflow": 0,
-        "outflow": 0,
-        "net": 0,
-        "wallets": [
-          {
-            "address": "0x2f1f7fc76e6cf5ab3e186a2a2fd4fc31952a77cc",
-            "walletName": "YouHodler 2",
-            "currentBalance": 247.246776,
-            "previousBalance": 247.246776
           }
         ]
       },
@@ -2513,30 +2494,49 @@
             "previousBalance": 0.000001
           }
         ]
+      },
+      {
+        "name": "YouHodler",
+        "walletCount": 1,
+        "walletCountWithBalance": 0,
+        "previousWalletCountWithBalance": 1,
+        "currentBalance": 0,
+        "previousBalance": 247.246776,
+        "inflow": 0,
+        "outflow": 247.246776,
+        "net": -247.246776,
+        "wallets": [
+          {
+            "address": "0x2f1f7fc76e6cf5ab3e186a2a2fd4fc31952a77cc",
+            "walletName": "YouHodler 2",
+            "currentBalance": 0,
+            "previousBalance": 247.246776
+          }
+        ]
       }
     ],
     "comparison": {
       "available": true,
       "windowDays": 1,
       "previous": {
-        "date": "2026-12-17",
-        "blocks": {
-          "ethereum": 26653508
-        },
-        "settled": true
-      },
-      "current": {
         "date": "2026-12-18",
         "blocks": {
           "ethereum": 26660682
         },
         "settled": true
+      },
+      "current": {
+        "date": "2026-12-19",
+        "blocks": {
+          "ethereum": 26667860
+        },
+        "settled": true
       }
     },
     "asOf": {
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "blocks": {
-        "ethereum": 26660682
+        "ethereum": 26667860
       },
       "settled": true
     }
