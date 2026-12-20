@@ -1,7 +1,7 @@
 {
  "version": 1,
  "slug": "vvs-finance",
- "generated": "2026-12-18T13:19:13.129Z",
+ "generated": "2026-12-20T20:41:40.380Z",
  "status": "no bot cluster mapped",
  "botCluster": null,
  "note": "No bot cluster is mapped for this project.",
@@ -15,7 +15,29 @@
   "destinations": []
  },
  "detection": {
-  "candidates": [],
+  "candidates": [
+   {
+    "chain": "cronos",
+    "address": "0xb2630f84c424c50c94537de174c4069e54333abb",
+    "label": null,
+    "fundings": 7,
+    "amount": 76939657.88264757,
+    "funders": [
+     "0x6a2d178585806de5a2e5e7f9acfce44680637284"
+    ],
+    "firstTime": 1795949148,
+    "lastTime": 1795949317,
+    "sampleHashes": [
+     "0x2efcec9a65f006529f90d16d1fc5950ff1eba2237c162dce12c1a9265bb5ddbb",
+     "0x90331b24c023d7c72353432889ef49fdbc33118c5b1126908b5de94119f634e8",
+     "0xa2ef5c32a65c665db6eb2d80ffdd299fd76b008ebc9037014fee61293b11cab8",
+     "0xaab5350b74d6865ff364620724107e4a1357aead3557ab50d41177584475d170",
+     "0xe86bfdfd425e9a27f90f2657e243f3f136dd49944006c255099ced00b40b7975"
+    ],
+    "shareOfOutflow": 0.0109,
+    "reason": "Funded 7 times by 1 developer wallet(s); review for a botCluster entry."
+   }
+  ],
   "rule": "Candidates are never counted; confirm one by adding a botCluster to the ledger config (docs/LEDGER.md)."
  }
 }
