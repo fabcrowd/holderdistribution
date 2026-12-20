@@ -25,7 +25,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "./loadEnv.js";
-import { getAllRpcUrls, getPublicFallbackUrls, getLogs, rpcCall } from "./lib/rpc.js";
+import { capLogSpan, getAllRpcUrls, getPublicFallbackUrls, getLogs, rpcCall } from "./lib/rpc.js";
 import { resolveJobEnv } from "./lib/rpcMetrics.js";
 import { assertChainVm } from "./lib/chainVms.js";
 import { projectChainsAllVms, selectPipelineProject } from "./lib/projects.js";
@@ -53,6 +53,9 @@ const opt = (argv, name) => {
   return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[i + 1] : undefined;
 };
 
+// Public eth_getLogs ledger scan (batched, ascending chunks): stops at this budget, saves its cursor, resumes next run.
+const DEFAULT_EVM_LEDGER_MS = 20 * 60 * 1000;
+const EVM_CHUNK_BLOCKS = 2000;
 const DEFAULT_HEDERA_LEDGER_MS = 40 * 60 * 1000;
 const DEFAULT_COSMOS_LEDGER_MS = 40 * 60 * 1000;
 
@@ -222,7 +225,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
         // (evmSource.js logsAssetTransfers). No job env -> Alchemy, as before.
         const attempts = [];
         for (const p of ledgerEvmProviderOrder(resolveJobEnv(process.env))) {
-          if (p === "public") for (const u of getPublicFallbackUrls(chain)) attempts.push({ provider: "public-rpc", url: u, assetTransfers: logsAssetTransfers({ rpc: rpcCall, getLogs }) });
+          if (p === "public") for (const u of getPublicFallbackUrls(chain)) attempts.push({ provider: "public-rpc", url: u, assetTransfers: logsAssetTransfers({ rpc: rpcCall, getLogs }), chunked: true });
           if (p === "alchemy") for (const u of alchemyOnly(getAllRpcUrls(chain)).slice(0, 1)) attempts.push({ provider: "alchemy", url: u });
         }
         if (!attempts.length) throw new Error(`no ledger provider for ${chain}: no public RPC listed and no Alchemy key in ${chain} RPC env (alchemy_getAssetTransfers needs an alchemy.com <PREFIX>_RPC_n URL)`);
@@ -231,7 +234,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
         let lastErr;
         for (const a of attempts) {
           try {
-            res = await scanEvmChain({ chain, url: a.url, rpc: rpcCall, assets, wallets, botAddresses: botAddrs, checkpoint: ck.chains[chain], nowSec, historyDays, isLabelled, logger, ...(a.assetTransfers ? { assetTransfers: a.assetTransfers } : {}) });
+            res = await scanEvmChain({ chain, url: a.url, rpc: rpcCall, assets, wallets, botAddresses: botAddrs, checkpoint: ck.chains[chain], nowSec, historyDays, isLabelled, logger, ...(a.assetTransfers ? { assetTransfers: a.assetTransfers } : {}), ...(a.chunked ? { chunkSpan: capLogSpan(chain, EVM_CHUNK_BLOCKS), deadlineMs: Date.now() + (Number(process.env.LEDGER_EVM_MAX_MS) || DEFAULT_EVM_LEDGER_MS) } : {}) });
             provider = a.provider;
             break;
           } catch (err) {
@@ -249,9 +252,9 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
           if (b) newBot.push({ ...b, uniqueId: t.uniqueId, blockNumber: t.blockNumber });
         }
         ck.chains[chain] = res.cursor;
-        coverage[chain] = { status: "ok", provider, ...res.stats, headTime: res.cursor.headTime };
+        coverage[chain] = { status: res.stats.chunksLeft ? `partial (${res.stats.chunksLeft} block chunks left; resumes next run)` : "ok", provider, ...res.stats, headTime: res.cursor.headTime };
         if (!flag(argv, "--skip-cross-check") && res.transfers.length) {
-          crossCheck.push(await crossCheckEtherscan({ chain, chainCfg, wallets, transfers: res.transfers, fromBlock: res.stats.fromBlock, toBlock: res.stats.head, assets, logger }));
+          crossCheck.push(await crossCheckEtherscan({ chain, chainCfg, wallets, transfers: res.transfers, fromBlock: res.stats.fromBlock, toBlock: res.cursor.lastBlock, assets, logger }));
         }
       }
     } catch (err) {

@@ -115,6 +115,8 @@ jobs:
           LEDGER_HEDERA_MAX_MS: '1200000'
           # A Cosmos project reads the public LCD tx search (no key) under the same budget and partial rule.
           LEDGER_COSMOS_MAX_MS: '1200000'
+          # A public-RPC EVM project (eth_getLogs) scans ascending block chunks under the same budget and partial rule.
+          LEDGER_EVM_MAX_MS: '1200000'
         # Exits non-zero when a chain failed; the chains that worked are written and committed below.
         id: build
         continue-on-error: true
