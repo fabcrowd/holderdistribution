@@ -1,22 +1,22 @@
 {
  "version": 1,
- "generated": "2026-12-19T19:25:11.745Z",
+ "generated": "2026-12-20T18:33:07.686Z",
  "generator": "scripts/generate-wallet-flows.js",
  "project": "vvs-finance",
- "priceUsd": 5.47542e-7,
+ "priceUsd": 5.25485e-7,
  "priceSource": "CoinGecko simple/price (vvs-finance)",
  "chains": [
   "cronos"
  ],
  "windows": {
   "cronos": {
-   "head": 112916678,
-   "headTime": "2026-12-19T18:48:00.000Z",
+   "head": 113110255,
+   "headTime": "2026-12-20T18:19:20.000Z",
    "startBlocks": {
-    "24h": 112717291,
-    "72h": 112318842,
-    "30d": 106841086,
-    "90d": 95119460
+    "24h": 112912733,
+    "72h": 112514374,
+    "30d": 107030584,
+    "90d": 95317503
    }
   }
  },
@@ -24,7 +24,8 @@
   "Outflows are first-hop VVS transfers from each wallet, classified by destination; sends to known deposit relays count as CEX.",
   "Reaching a sell venue is not proof of a market sale: it can be market making, OTC settlement or treasury operations.",
   "Labels marked medium/low confidence come from this repo's own forensics, not from VVS Finance.",
-  "USD values use the price above and are rough."
+  "USD values use the price above and are rough.",
+  "Receipt budget exhausted: some large transfers were not checked for DEX swaps and stay unlabelled until the next run."
  ],
  "distribution": {
   "totalSupply": 101636273184342,
@@ -76,8 +77,8 @@
     "key": "dex",
     "label": "DEX pools & market makers",
     "group": "market",
-    "tel": 17612254663760,
-    "share": 0.17328709634812792
+    "tel": 17614982947454,
+    "share": 0.17331393995040031
    },
    {
     "key": "bots",
@@ -90,15 +91,15 @@
     "key": "other",
     "label": "Other labelled (dormant whales, burn, unlabelled exclusions)",
     "group": "other",
-    "tel": 23647925181674,
-    "share": 0.2326721006267377
+    "tel": 23643353970088,
+    "share": 0.23262712444409853
    },
    {
     "key": "retail",
     "label": "Retail & unlabelled holders",
     "group": "retail",
-    "tel": 15573046209404,
-    "share": 0.15322331015776725
+    "tel": 15574889137296,
+    "share": 0.153241442738134
    }
   ],
   "movedFromRetail": [],
@@ -141,7 +142,7 @@
    "balanceDetail": {
     "cronos_legacy": 20397544490075
    },
-   "balanceUsd": 11168512,
+   "balanceUsd": 10718604,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -172,7 +173,7 @@
    "balanceDetail": {
     "cronos_legacy": 12702500000000
    },
-   "balanceUsd": 6955152,
+   "balanceUsd": 6674973,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -203,7 +204,7 @@
    "balanceDetail": {
     "cronos_legacy": 5985466302868
    },
-   "balanceUsd": 3277294,
+   "balanceUsd": 3145273,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -230,23 +231,23 @@
    "chains": [
     "cronos"
    ],
-   "balance": 4079020565374,
+   "balance": 4079010730200,
    "balanceDetail": {
-    "cronos_legacy": 4079020565374
+    "cronos_legacy": 4079010730200
    },
-   "balanceUsd": 2233435,
+   "balanceUsd": 2143459,
    "outflows": {
     "24h": {
-     "unlabelled": 40066820
+     "unlabelled": 9835173
     },
     "72h": {
-     "unlabelled": 48424585
+     "unlabelled": 56046482
     },
     "30d": {
-     "unlabelled": 7294787720
+     "unlabelled": 7304565428
     },
     "90d": {
-     "unlabelled": 106081843850
+     "unlabelled": 106075289458
     }
    },
    "sellVenue": {
@@ -273,7 +274,7 @@
    "balanceDetail": {
     "cronos_legacy": 2818748614258
    },
-   "balanceUsd": 1543383,
+   "balanceUsd": 1481210,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -304,7 +305,7 @@
    "balanceDetail": {
     "cronos_legacy": 2284137455240
    },
-   "balanceUsd": 1250661,
+   "balanceUsd": 1200280,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -331,11 +332,11 @@
    "chains": [
     "cronos"
    ],
-   "balance": 591702644197,
+   "balance": 592449035707,
    "balanceDetail": {
-    "cronos_legacy": 591702644197
+    "cronos_legacy": 592449035707
    },
-   "balanceUsd": 323982,
+   "balanceUsd": 311323,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -366,7 +367,7 @@
    "balanceDetail": {
     "cronos_legacy": 22887999851
    },
-   "balanceUsd": 12532,
+   "balanceUsd": 12027,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -397,7 +398,7 @@
    "balanceDetail": {
     "cronos_legacy": 59623015
    },
-   "balanceUsd": 33,
+   "balanceUsd": 31,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -442,11 +443,11 @@
    "chains": [
     "cronos"
    ],
-   "destination": "DEX, DEX via 0x6e8c…e476, DEX via 0xae97…9964",
-   "tel": 5460738275,
-   "netTel": 5460738275,
-   "usd": 2990,
-   "sampleTx": "https://etherscan.io/tx/0x1edf3051140f572b4f8910dfa157439210eff5ccf473189efc9077ed2aae931c"
+   "destination": "DEX via 0x3107…27b1, DEX via 0xc56c…7a97, DEX",
+   "tel": 9840226614,
+   "netTel": 9840226614,
+   "usd": 5171,
+   "sampleTx": "https://etherscan.io/tx/0xda7d5793dfb8908af0bad85284be3d31ed17f65db70ce7d2be3b12feba8c0fbd"
   }
  ]
 }
