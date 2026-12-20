@@ -3,7 +3,7 @@
  "slug": "ondo",
  "name": "Ondo",
  "ticker": "ONDO",
- "generated": "2026-12-19T11:44:01.000Z",
+ "generated": "2026-12-20T10:03:23.000Z",
  "windows": [
   "24h",
   "72h",
@@ -119,46 +119,21 @@
   "ethereum": {
    "status": "ok",
    "provider": "public-rpc",
-   "fromBlock": 26657328,
-   "head": 26664188,
+   "fromBlock": 26664189,
+   "head": 26670868,
    "wallets": 13,
-   "transfers": 1,
+   "transfers": 0,
    "botTransfers": 0,
-   "receipts": 1,
-   "headTime": "2026-12-19T11:44:01.000Z"
+   "receipts": 0,
+   "headTime": "2026-12-20T10:03:23.000Z"
   }
  },
- "crossCheck": [
-  {
-   "chain": "ethereum",
-   "status": "checked",
-   "fromBlock": 26657328,
-   "toBlock": 26664188,
-   "rows": [
-    {
-     "address": "0x677fd4ed8ae623f2f625deb2d64f2070e46ca1a1",
-     "alchemy": 0,
-     "etherscan": 0
-    },
-    {
-     "address": "0x524083970c7a1e62fbaa61d38781f87a4f191fd0",
-     "alchemy": 0,
-     "etherscan": 0
-    },
-    {
-     "address": "0xea5785e1727de2ba2cefd102cb2dd91e018675e1",
-     "alchemy": 1,
-     "etherscan": 1
-    }
-   ],
-   "mismatches": 0
-  }
- ],
+ "crossCheck": null,
  "botCluster": null,
  "byWindow": {
   "24h": {
-   "from": "2026-12-18T11:44:01.000Z",
-   "to": "2026-12-19T11:44:01.000Z",
+   "from": "2026-12-19T10:03:23.000Z",
+   "to": "2026-12-20T10:03:23.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -181,30 +156,13 @@
     "stableInCount": 0,
     "bySymbol": {},
     "topStableRecipients": [],
-    "topTokenDestinations": [
-     {
-      "address": "0xd927a6f129608d9848dd02ee57edd0b7445d8624",
-      "label": null,
-      "asset": "token",
-      "symbol": "ONDO",
-      "type": "transfer_out",
-      "count": 1,
-      "amount": 20000000,
-      "lastHash": "0x7cc100d9ad7cbefa2eba35a4272f9f8c411c207a59eb9b8c4f9198517ba8d0d2",
-      "lastTime": 1797642803
-     }
-    ]
+    "topTokenDestinations": []
    },
-   "byType": {
-    "transfer_out": {
-     "count": 1,
-     "amount": 20000000
-    }
-   }
+   "byType": {}
   },
   "72h": {
-   "from": "2026-12-16T11:44:01.000Z",
-   "to": "2026-12-19T11:44:01.000Z",
+   "from": "2026-12-17T10:03:23.000Z",
+   "to": "2026-12-20T10:03:23.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -249,8 +207,8 @@
    }
   },
   "30d": {
-   "from": "2026-11-19T11:44:01.000Z",
-   "to": "2026-12-19T11:44:01.000Z",
+   "from": "2026-11-20T10:03:23.000Z",
+   "to": "2026-12-20T10:03:23.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -295,8 +253,8 @@
    }
   },
   "90d": {
-   "from": "2026-09-20T11:44:01.000Z",
-   "to": "2026-12-19T11:44:01.000Z",
+   "from": "2026-09-21T10:03:23.000Z",
+   "to": "2026-12-20T10:03:23.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -424,8 +382,7 @@
  },
  "headlines": {
   "24h": [
-   "No developer selling found in the last 24h.",
-   "Largest ONDO destination: 0xd927a6f129608d9848dd02ee57edd0b7445d8624 (20.0M ONDO, 1 transfer)."
+   "No developer selling found in the last 24h."
   ],
   "72h": [
    "No developer selling found in the last 72h.",
@@ -530,7 +487,7 @@
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 1
+     "txs": 0
     },
     "72h": {
      "sold": 0,
@@ -925,25 +882,6 @@
   }
  ],
  "daily": [
-  {
-   "date": "2026-09-21",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 18196018,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
   {
    "date": "2026-09-22",
    "devSold": 0,
@@ -2630,6 +2568,25 @@
    "staking": 0,
    "burn": 0,
    "transferOut": 20000000,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
+  },
+  {
+   "date": "2026-12-20",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
    "receive": 0,
    "stableIn": 0,
    "stableOut": 0,
