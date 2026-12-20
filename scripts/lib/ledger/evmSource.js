@@ -220,6 +220,7 @@ export async function scanEvmChain({
   const botAddrs = botAddresses.map((b) => b.toLowerCase());
   let lastBlock = head;
   let chunksLeft = 0;
+  let chunkFailed = false;
   if (chunkSpan) {
     // Public eth_getLogs: ascending block chunks, every wallet in one call per direction. A deadline or a
     // failed chunk stops the scan at the last contiguous finished chunk; the cursor resumes from there.
@@ -243,6 +244,7 @@ export async function scanEvmChain({
         if (r.status !== "fulfilled") {
           logger.warn?.(`${chain} ${batch[j][0]}-${batch[j][1]}: ${String(r.reason?.message ?? r.reason).slice(0, 100)}; stopping at ${lastBlock}`);
           stop = true;
+          chunkFailed = true;
           break;
         }
         for (const x of [...r.value.outs, ...r.value.ins]) push(transfers, normalizeAlchemyTransfer(x, chain, assets));
@@ -282,7 +284,7 @@ export async function scanEvmChain({
     transfers,
     botTransfers,
     cursor: { lastBlock, headTime: chunksLeft ? await blockIso(rpc, url, lastBlock) : new Date(nowSec * 1000).toISOString() },
-    stats: { ...(chunksLeft ? { chunksLeft } : {}), fromBlock, head, wallets: wallets.length, transfers: transfers.length, botTransfers: botTransfers.length, receipts },
+    stats: { ...(chunksLeft ? { chunksLeft } : {}), ...(chunkFailed ? { chunkFailed } : {}), fromBlock, head, wallets: wallets.length, transfers: transfers.length, botTransfers: botTransfers.length, receipts },
   };
 }
 
