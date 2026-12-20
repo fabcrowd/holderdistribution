@@ -121,6 +121,7 @@ describe("ledger EVM source: batched chunk scan (public eth_getLogs)", () => {
     const first = await scan({ now: () => (t++ === 0 ? 0 : 10), deadlineMs: 5 }); // one batch of 2 chunks
     expect(first.cursor.lastBlock).toBe(70);
     expect(first.stats.chunksLeft).toBe(3);
+    expect(first.stats.chunkFailed).toBeUndefined(); // a spent budget is not a failing endpoint
     const rest = await scan({ checkpoint: { lastBlock: first.cursor.lastBlock } });
     const full = await scan();
     expect([...first.transfers, ...rest.transfers].map((x) => x.uniqueId).sort()).toEqual(full.transfers.map((x) => x.uniqueId).sort());
@@ -136,6 +137,7 @@ describe("ledger EVM source: batched chunk scan (public eth_getLogs)", () => {
     const mk = (extra) => scanEvmChain({ ...base, wallets: wallets2, rpc: n.rpc, assetTransfers: logsAssetTransfers({ rpc: n.rpc, getLogs: orGetLogs }), chunkSpan: 10, concurrency: 2, ...extra });
     const r = await mk({});
     expect(r.cursor.lastBlock).toBe(70);
+    expect(r.stats.chunkFailed).toBe(true);
     await expect(mk({ checkpoint: { lastBlock: 70 } })).rejects.toThrow(/no ledger chunk finished/);
   });
 });

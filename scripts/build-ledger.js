@@ -232,10 +232,22 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
         let res;
         let provider;
         let lastErr;
-        for (const a of attempts) {
+        // A chunked scan that stopped on a failing chunk (not on its budget) hands its progress to the next endpoint.
+        const evmDeadline = Date.now() + (Number(process.env.LEDGER_EVM_MAX_MS) || DEFAULT_EVM_LEDGER_MS);
+        let carry = null;
+        let cursorIn = ck.chains[chain];
+        for (let ai = 0; ai < attempts.length; ai++) {
+          const a = attempts[ai];
           try {
-            res = await scanEvmChain({ chain, url: a.url, rpc: rpcCall, assets, wallets, botAddresses: botAddrs, checkpoint: ck.chains[chain], nowSec, historyDays, isLabelled, logger, ...(a.assetTransfers ? { assetTransfers: a.assetTransfers } : {}), ...(a.chunked ? { chunkSpan: capLogSpan(chain, EVM_CHUNK_BLOCKS), deadlineMs: Date.now() + (Number(process.env.LEDGER_EVM_MAX_MS) || DEFAULT_EVM_LEDGER_MS) } : {}) });
+            const r = await scanEvmChain({ chain, url: a.url, rpc: rpcCall, assets, wallets, botAddresses: botAddrs, checkpoint: cursorIn, nowSec, historyDays, isLabelled, logger, ...(a.assetTransfers ? { assetTransfers: a.assetTransfers } : {}), ...(a.chunked ? { chunkSpan: capLogSpan(chain, EVM_CHUNK_BLOCKS), deadlineMs: evmDeadline } : {}) });
+            res = carry ? { ...r, transfers: [...carry.transfers, ...r.transfers], botTransfers: [...carry.botTransfers, ...r.botTransfers], stats: { ...r.stats, fromBlock: carry.fromBlock } } : r;
             provider = a.provider;
+            if (r.stats.chunkFailed && ai < attempts.length - 1) {
+              logger.warn?.(`${chain}: ${a.provider} stopped on a failing chunk at block ${r.cursor.lastBlock} — continuing on the next endpoint`);
+              carry = { transfers: res.transfers, botTransfers: res.botTransfers, fromBlock: res.stats.fromBlock };
+              cursorIn = { lastBlock: r.cursor.lastBlock };
+              continue;
+            }
             break;
           } catch (err) {
             lastErr = err;
