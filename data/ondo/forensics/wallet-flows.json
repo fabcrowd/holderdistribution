@@ -1,22 +1,22 @@
 {
  "version": 1,
- "generated": "2026-12-20T18:15:50.605Z",
+ "generated": "2026-12-21T22:13:21.194Z",
  "generator": "scripts/generate-wallet-flows.js",
  "project": "ondo",
- "priceUsd": 0.198608,
+ "priceUsd": 0.154582,
  "priceSource": "CoinGecko simple/price (ondo-finance)",
  "chains": [
   "ethereum"
  ],
  "windows": {
   "ethereum": {
-   "head": 26673314,
-   "headTime": "2026-12-20T18:14:23.000Z",
+   "head": 26681647,
+   "headTime": "2026-12-21T22:07:47.000Z",
    "startBlocks": {
-    "24h": 26666137,
-    "72h": 26651787,
-    "30d": 26458030,
-    "90d": 26027603
+    "24h": 26674478,
+    "72h": 26660122,
+    "30d": 26466366,
+    "90d": 26035907
    }
   }
  },
@@ -24,7 +24,8 @@
   "Outflows are first-hop ONDO transfers from each wallet, classified by destination; sends to known deposit relays count as CEX.",
   "Reaching a sell venue is not proof of a market sale: it can be market making, OTC settlement or treasury operations.",
   "Labels marked medium/low confidence come from this repo's own forensics, not from Ondo.",
-  "USD values use the price above and are rough."
+  "USD values use the price above and are rough.",
+  "Receipt budget exhausted: some large transfers were not checked for DEX swaps and stay unlabelled until the next run."
  ],
  "distribution": {
   "totalSupply": 10000000000,
@@ -35,7 +36,7 @@
     "label": "Telcoin-linked: TEL Treasury",
     "group": "telcoin",
     "tel": 5179207574,
-    "share": 0.5179207574162527
+    "share": 0.517920757416252
    },
    {
     "key": "association",
@@ -49,7 +50,7 @@
     "label": "Telcoin-linked: Telcoin Holdings (company)",
     "group": "telcoin",
     "tel": 304719710,
-    "share": 0.03047197096556799
+    "share": 0.030471970965567956
    },
    {
     "key": "escrow",
@@ -69,8 +70,8 @@
     "key": "cex",
     "label": "Centralised exchanges (incl. deposit relays)",
     "group": "market",
-    "tel": 1060438726,
-    "share": 0.10604387255217312
+    "tel": 1037088407,
+    "share": 0.10370884070868133
    },
    {
     "key": "dex",
@@ -97,8 +98,8 @@
     "key": "retail",
     "label": "Retail & unlabelled holders",
     "group": "retail",
-    "tel": 3455633991,
-    "share": 0.34556339906600625
+    "tel": 3478984309,
+    "share": 0.3478984309094987
    }
   ],
   "movedFromRetail": [],
@@ -141,7 +142,7 @@
    "balanceDetail": {
     "ethereum_legacy": 5179207574
    },
-   "balanceUsd": 1028632058,
+   "balanceUsd": 800612265,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -174,7 +175,7 @@
    "balanceDetail": {
     "ethereum_legacy": 100182196
    },
-   "balanceUsd": 19896986,
+   "balanceUsd": 15486364,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -204,7 +205,7 @@
    "balanceDetail": {
     "ethereum_legacy": 95738091
    },
-   "balanceUsd": 19014351,
+   "balanceUsd": 14799386,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -234,7 +235,7 @@
    "balanceDetail": {
     "ethereum_legacy": 48443680
    },
-   "balanceUsd": 9621302,
+   "balanceUsd": 7488521,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -264,7 +265,7 @@
    "balanceDetail": {
     "ethereum_legacy": 44109630
    },
-   "balanceUsd": 8760525,
+   "balanceUsd": 6818555,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -295,7 +296,7 @@
    "balanceDetail": {
     "ethereum_legacy": 16007902
    },
-   "balanceUsd": 3179297,
+   "balanceUsd": 2474534,
    "outflows": {
     "24h": {},
     "72h": {
@@ -332,7 +333,7 @@
    "balanceDetail": {
     "ethereum_legacy": 238210
    },
-   "balanceUsd": 47310,
+   "balanceUsd": 36823,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -541,5 +542,21 @@
    "90d": 0
   }
  },
- "largeSellers": []
+ "largeSellers": [
+  {
+   "rank": 1,
+   "entity": "Unlabelled wallet",
+   "addresses": [
+    "0xf70229094746106517c123f4b3cdf87ce92b9901"
+   ],
+   "chains": [
+    "ethereum"
+   ],
+   "destination": "OKX via 0x6e11…7b16",
+   "tel": 9346659,
+   "netTel": 8143350,
+   "usd": 1444825,
+   "sampleTx": "https://etherscan.io/tx/0x6739e362c4d521f1afbc9178178384358ab14c0fb0234636b5a9a6fe80066536"
+  }
+ ]
 }
