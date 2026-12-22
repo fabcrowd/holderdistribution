@@ -1,55 +1,57 @@
 {
   "schema": 9,
   "tierFingerprint": "30fe7feae1bb406b",
-  "generatedAt": "2026-12-21T12:30:03.886Z",
+  "generatedAt": "2026-12-22T07:49:56.787Z",
   "asOf": {
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "blocks": {
-      "ethereum": 26675036,
-      "polygon": 98968211,
-      "base": 73104121
+      "ethereum": 26682208,
+      "polygon": 99004211,
+      "base": 73536121
     },
     "settled": true
   },
-  "latestDate": "2026-12-20",
+  "latestDate": "2026-12-21",
   "partialDate": null,
   "complete": false,
-  "sourceTierSince": "2025-12-14",
+  "sourceTierSince": "2025-12-15",
   "ranges": {
     "1": {
-      "from": "2026-12-20",
-      "to": "2026-12-20",
+      "from": "2026-12-21",
+      "to": "2026-12-21",
       "tiers": {
-        "5M-10M": {
-          "dex": 13253,
-          "dexSwap": 13253,
+        "1-250K": {
+          "dex": 1197333,
+          "dexSwap": 1197333,
           "dexLp": 0,
-          "cex": 0,
-          "moved": 25329984,
-          "splitWallets": 19,
-          "splitEvents": 1,
-          "splitTel": 735751,
-          "byExchange": {},
+          "cex": 81870,
+          "moved": 1860414,
+          "splitWallets": 8,
+          "splitEvents": 4,
+          "splitTel": 215597,
+          "byExchange": {
+            "Indodax": 81870
+          },
           "inflows": {
-            "dex": 50334,
-            "dexSwap": 50334,
+            "dex": 35232,
+            "dexSwap": 35232,
             "dexLp": 0,
-            "cex": 1999400,
-            "wallet": 870807
+            "cex": 0,
+            "wallet": 1973547
           },
           "byChain": {
             "ethereum": {
-              "dex": 13253,
-              "dexSwap": 13253,
+              "dex": 1197333,
+              "dexSwap": 1197333,
               "dexLp": 0,
-              "cex": 0,
-              "moved": 19522811,
+              "cex": 81870,
+              "moved": 1411853,
               "inflows": {
-                "dex": 50334,
-                "dexSwap": 50334,
+                "dex": 35232,
+                "dexSwap": 35232,
                 "dexLp": 0,
-                "cex": 1999400,
-                "wallet": 870807
+                "cex": 0,
+                "wallet": 1736707
               }
             },
             "base": {
@@ -57,7 +59,219 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 5807173,
+              "moved": 448561,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 236840
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "1-250K": 583768,
+            "untracked": 1305393,
+            "50M-100M": 419,
+            "250K-1M": 30482,
+            "5M-10M": 53485
+          },
+          "movedByDestTier": {
+            "50M-100M": 202838,
+            "1-250K": 583768,
+            "untracked": 883111,
+            "5M-10M": 190424,
+            "250K-1M": 273
+          },
+          "splitDestinationSlots": 8
+        },
+        "5M-10M": {
+          "dex": 35243,
+          "dexSwap": 35243,
+          "dexLp": 0,
+          "cex": 0,
+          "moved": 10418150,
+          "splitWallets": 24,
+          "splitEvents": 1,
+          "splitTel": 1419350,
+          "byExchange": {},
+          "inflows": {
+            "dex": 63870,
+            "dexSwap": 63870,
+            "dexLp": 0,
+            "cex": 0,
+            "wallet": 1300548
+          },
+          "byChain": {
+            "ethereum": {
+              "dex": 35243,
+              "dexSwap": 35243,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 10418150,
+              "inflows": {
+                "dex": 63870,
+                "dexSwap": 63870,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 1300548
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "untracked": 1077566,
+            "1-250K": 190424,
+            "10M-25M": 32558
+          },
+          "movedByDestTier": {
+            "untracked": 10364665,
+            "1-250K": 53485
+          },
+          "splitDestinationSlots": 24
+        },
+        "1M-5M": {
+          "dex": 88514,
+          "dexSwap": 88514,
+          "dexLp": 0,
+          "cex": 0,
+          "moved": 9357199,
+          "splitWallets": 2,
+          "splitEvents": 1,
+          "splitTel": 42855,
+          "byExchange": {},
+          "inflows": {
+            "dex": 0,
+            "dexSwap": 0,
+            "dexLp": 0,
+            "cex": 88514,
+            "wallet": 1674544
+          },
+          "byChain": {
+            "ethereum": {
+              "dex": 88514,
+              "dexSwap": 88514,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 8201853,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 88514,
+                "wallet": 1633183
+              }
+            },
+            "base": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 1155346,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 41361
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "untracked": 1674544
+          },
+          "movedByDestTier": {
+            "50M-100M": 7227,
+            "untracked": 9349972
+          },
+          "splitDestinationSlots": 2
+        },
+        "250K-1M": {
+          "dex": 308885,
+          "dexSwap": 308885,
+          "dexLp": 0,
+          "cex": 446422,
+          "moved": 3143495,
+          "splitWallets": 0,
+          "splitEvents": 0,
+          "splitTel": 0,
+          "byExchange": {
+            "Indodax": 446422
+          },
+          "inflows": {
+            "dex": 0,
+            "dexSwap": 0,
+            "dexLp": 0,
+            "cex": 128272,
+            "wallet": 1524575
+          },
+          "byChain": {
+            "ethereum": {
+              "dex": 308885,
+              "dexSwap": 308885,
+              "dexLp": 0,
+              "cex": 446422,
+              "moved": 1469069,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 128272,
+                "wallet": 452616
+              }
+            },
+            "base": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 1674427,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 1071959
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "250K-1M": 837214,
+            "untracked": 687088,
+            "1-250K": 273
+          },
+          "movedByDestTier": {
+            "untracked": 2275800,
+            "250K-1M": 837213,
+            "1-250K": 30482
+          },
+          "splitDestinationSlots": 0
+        },
+        "100M-250M": {
+          "dex": 0,
+          "dexSwap": 0,
+          "dexLp": 0,
+          "cex": 106561807,
+          "moved": 0,
+          "splitWallets": 0,
+          "splitEvents": 0,
+          "splitTel": 0,
+          "byExchange": {
+            "Indodax": 106561807
+          },
+          "inflows": {
+            "dex": 0,
+            "dexSwap": 0,
+            "dexLp": 0,
+            "cex": 0,
+            "wallet": 0
+          },
+          "byChain": {
+            "ethereum": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 106561807,
+              "moved": 0,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
@@ -67,254 +281,19 @@
               }
             }
           },
-          "inflowsBySourceTier": {
-            "250K-1M": 48321,
-            "1-250K": 250675,
-            "untracked": 571811
-          },
-          "movedByDestTier": {
-            "250K-1M": 10611,
-            "untracked": 25173896,
-            "1-250K": 145477
-          },
-          "splitDestinationSlots": 19
-        },
-        "1-250K": {
-          "dex": 1205356,
-          "dexSwap": 1205356,
-          "dexLp": 0,
-          "cex": 600,
-          "moved": 3486880,
-          "splitWallets": 25,
-          "splitEvents": 11,
-          "splitTel": 2913402,
-          "byExchange": {
-            "KuCoin": 600
-          },
-          "inflows": {
-            "dex": 128387,
-            "dexSwap": 128387,
-            "dexLp": 0,
-            "cex": 72361,
-            "wallet": 4457766
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 1205356,
-              "dexSwap": 1205356,
-              "dexLp": 0,
-              "cex": 600,
-              "moved": 3408164,
-              "inflows": {
-                "dex": 128387,
-                "dexSwap": 128387,
-                "dexLp": 0,
-                "cex": 72361,
-                "wallet": 4300163
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 78716,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 157603
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "250K-1M": 66465,
-            "untracked": 2678832,
-            "50M-100M": 1300,
-            "1-250K": 1355692,
-            "5M-10M": 145477,
-            "1M-5M": 210000
-          },
-          "movedByDestTier": {
-            "250K-1M": 19311,
-            "5M-10M": 250675,
-            "untracked": 1832562,
-            "1M-5M": 35,
-            "50M-100M": 28605,
-            "1-250K": 1355692
-          },
-          "splitDestinationSlots": 25
+          "inflowsBySourceTier": {},
+          "movedByDestTier": {},
+          "splitDestinationSlots": 0
         },
         "10M-25M": {
           "dex": 0,
           "dexSwap": 0,
           "dexLp": 0,
           "cex": 0,
-          "moved": 24652401,
-          "splitWallets": 0,
-          "splitEvents": 0,
-          "splitTel": 0,
-          "byExchange": {},
-          "inflows": {
-            "dex": 0,
-            "dexSwap": 0,
-            "dexLp": 0,
-            "cex": 3049400,
-            "wallet": 634855
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 24652401,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 3049400,
-                "wallet": 634855
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "untracked": 634855
-          },
-          "movedByDestTier": {
-            "untracked": 24652401
-          },
-          "splitDestinationSlots": 0
-        },
-        "1M-5M": {
-          "dex": 0,
-          "dexSwap": 0,
-          "dexLp": 0,
-          "cex": 0,
-          "moved": 24776451,
+          "moved": 13892476,
           "splitWallets": 3,
           "splitEvents": 1,
-          "splitTel": 85841,
-          "byExchange": {},
-          "inflows": {
-            "dex": 0,
-            "dexSwap": 0,
-            "dexLp": 0,
-            "cex": 0,
-            "wallet": 547043
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 24690609,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 431758
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 85841,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 115285
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "untracked": 537676,
-            "50M-100M": 9333,
-            "1-250K": 34
-          },
-          "movedByDestTier": {
-            "50M-100M": 15060,
-            "untracked": 24551391,
-            "1-250K": 210000
-          },
-          "splitDestinationSlots": 3
-        },
-        "250K-1M": {
-          "dex": 665511,
-          "dexSwap": 665511,
-          "dexLp": 0,
-          "cex": 0,
-          "moved": 3200253,
-          "splitWallets": 0,
-          "splitEvents": 0,
-          "splitTel": 0,
-          "byExchange": {},
-          "inflows": {
-            "dex": 23584,
-            "dexSwap": 23584,
-            "dexLp": 0,
-            "cex": 0,
-            "wallet": 2733817
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 665511,
-              "dexSwap": 665511,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 2717221,
-              "inflows": {
-                "dex": 23584,
-                "dexSwap": 23584,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 2351266
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 483032,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 382551
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "untracked": 703896,
-            "1-250K": 19311,
-            "5M-10M": 10610,
-            "25M-50M": 2000000
-          },
-          "movedByDestTier": {
-            "1-250K": 66465,
-            "5M-10M": 48321,
-            "untracked": 3085467
-          },
-          "splitDestinationSlots": 0
-        },
-        "25M-50M": {
-          "dex": 0,
-          "dexSwap": 0,
-          "dexLp": 0,
-          "cex": 0,
-          "moved": 2000000,
-          "splitWallets": 0,
-          "splitEvents": 0,
-          "splitTel": 0,
+          "splitTel": 754061,
           "byExchange": {},
           "inflows": {
             "dex": 0,
@@ -329,7 +308,7 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 2000000,
+              "moved": 13892476,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
@@ -341,109 +320,95 @@
           },
           "inflowsBySourceTier": {},
           "movedByDestTier": {
-            "250K-1M": 2000000
+            "untracked": 13859918,
+            "5M-10M": 32558
           },
-          "splitDestinationSlots": 0
+          "splitDestinationSlots": 3
         },
         "50M-100M": {
           "dex": 0,
           "dexSwap": 0,
           "dexLp": 0,
           "cex": 0,
-          "moved": 523118,
-          "splitWallets": 13,
+          "moved": 515984,
+          "splitWallets": 8,
           "splitEvents": 1,
-          "splitTel": 523118,
+          "splitTel": 515984,
           "byExchange": {},
           "inflows": {
             "dex": 0,
             "dexSwap": 0,
             "dexLp": 0,
             "cex": 0,
-            "wallet": 614943
+            "wallet": 486526
           },
           "byChain": {
-            "ethereum": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 0,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 295
-              }
-            },
             "base": {
               "dex": 0,
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 523118,
+              "moved": 515984,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 614648
+                "wallet": 486526
               }
             }
           },
           "inflowsBySourceTier": {
-            "1-250K": 28606,
-            "untracked": 571278,
-            "1M-5M": 15059
+            "1-250K": 202838,
+            "untracked": 276461,
+            "1M-5M": 7227
           },
           "movedByDestTier": {
-            "untracked": 512486,
-            "1M-5M": 9333,
-            "1-250K": 1299
+            "untracked": 515565,
+            "1-250K": 419
           },
-          "splitDestinationSlots": 13
+          "splitDestinationSlots": 8
         }
       },
       "attributedDays": 1,
       "totalDays": 1
     },
     "7": {
-      "from": "2026-12-14",
-      "to": "2026-12-20",
+      "from": "2026-12-15",
+      "to": "2026-12-21",
       "tiers": {
         "250K-1M": {
-          "dex": 7696116,
-          "dexSwap": 7696116,
+          "dex": 7162977,
+          "dexSwap": 7162977,
           "dexLp": 0,
-          "cex": 627558,
-          "moved": 26313779,
-          "splitWallets": 12,
-          "splitEvents": 6,
-          "splitTel": 2113700,
+          "cex": 1073980,
+          "moved": 24230528,
+          "splitWallets": 6,
+          "splitEvents": 3,
+          "splitTel": 1017888,
           "byExchange": {
-            "Indodax": 627558
+            "Indodax": 1073980
           },
           "inflows": {
             "dex": 1864052,
             "dexSwap": 1864052,
             "dexLp": 0,
-            "cex": 346711,
-            "wallet": 18699452
+            "cex": 406230,
+            "wallet": 18897271
           },
           "byChain": {
             "ethereum": {
-              "dex": 7696116,
-              "dexSwap": 7696116,
+              "dex": 7162977,
+              "dexSwap": 7162977,
               "dexLp": 0,
-              "cex": 627558,
-              "moved": 24725496,
+              "cex": 1073980,
+              "moved": 21219128,
               "inflows": {
                 "dex": 1864052,
                 "dexSwap": 1864052,
                 "dexLp": 0,
-                "cex": 346711,
-                "wallet": 18041873
+                "cex": 406230,
+                "wallet": 17216860
               }
             },
             "base": {
@@ -451,65 +416,66 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 1588283,
+              "moved": 3011401,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 657579
+                "wallet": 1680411
               }
             }
           },
           "inflowsBySourceTier": {
-            "5M-10M": 470055,
-            "untracked": 8184504,
-            "1-250K": 637102,
-            "250K-1M": 640282,
+            "untracked": 7545959,
+            "1-250K": 637344,
+            "5M-10M": 469367,
+            "250K-1M": 1477092,
             "50M-100M": 363,
             "1M-5M": 5767146,
             "25M-50M": 3000000
           },
           "movedByDestTier": {
-            "50M-100M": 40452,
-            "5M-10M": 1870724,
-            "250K-1M": 640282,
-            "1M-5M": 2,
-            "untracked": 22126972,
-            "1-250K": 1635347
+            "untracked": 19587224,
+            "5M-10M": 1500384,
+            "250K-1M": 1477091,
+            "1-250K": 1665829
           },
-          "splitDestinationSlots": 12
+          "splitDestinationSlots": 6
         },
-        "50M-100M": {
-          "dex": 984567,
-          "dexSwap": 984567,
+        "1-250K": {
+          "dex": 10711441,
+          "dexSwap": 10711441,
           "dexLp": 0,
-          "cex": 0,
-          "moved": 183280744,
+          "cex": 589010,
+          "moved": 33912592,
           "splitWallets": 141,
-          "splitEvents": 13,
-          "splitTel": 51722556,
-          "byExchange": {},
+          "splitEvents": 54,
+          "splitTel": 12154105,
+          "byExchange": {
+            "Indodax": 588410,
+            "KuCoin": 600
+          },
           "inflows": {
-            "dex": 16456,
-            "dexSwap": 16456,
-            "dexLp": 0,
-            "cex": 0,
-            "wallet": 12123318
+            "dex": 7565007,
+            "dexSwap": 7560264,
+            "dexLp": 4743,
+            "cex": 3930228,
+            "wallet": 39096830
           },
           "byChain": {
             "ethereum": {
-              "dex": 984567,
-              "dexSwap": 984567,
+              "dex": 10711441,
+              "dexSwap": 10711441,
               "dexLp": 0,
-              "cex": 0,
-              "moved": 176617920,
+              "cex": 589010,
+              "moved": 31875532,
               "inflows": {
-                "dex": 16456,
-                "dexSwap": 16456,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 5526902
+                "dex": 7565007,
+                "dexSwap": 7560264,
+                "dexLp": 4743,
+                "cex": 3930228,
+                "wallet": 37583991
               }
             },
             "base": {
@@ -517,63 +483,131 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 6662824,
+              "moved": 2037060,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 6596416
+                "wallet": 1512839
               }
             }
           },
           "inflowsBySourceTier": {
-            "1-250K": 290173,
-            "untracked": 10994325,
-            "250K-1M": 40452,
-            "1M-5M": 358907,
-            "5M-10M": 439461
+            "untracked": 21020237,
+            "50M-100M": 137431,
+            "1M-5M": 5736290,
+            "1-250K": 4070845,
+            "5M-10M": 1026917,
+            "10M-25M": 5439281,
+            "250K-1M": 1665829
           },
           "movedByDestTier": {
-            "1-250K": 307818,
-            "untracked": 126236418,
-            "1M-5M": 194737,
-            "10M-25M": 55058188,
-            "5M-10M": 1483220,
-            "250K-1M": 363
+            "50M-100M": 425162,
+            "1M-5M": 751575,
+            "untracked": 25708181,
+            "1-250K": 4070845,
+            "250K-1M": 637344,
+            "5M-10M": 2319485
           },
           "splitDestinationSlots": 141
         },
-        "5M-10M": {
-          "dex": 857298,
-          "dexSwap": 857298,
+        "1M-5M": {
+          "dex": 20208946,
+          "dexSwap": 20208946,
           "dexLp": 0,
-          "cex": 0,
-          "moved": 114815722,
-          "splitWallets": 201,
-          "splitEvents": 8,
-          "splitTel": 21116885,
-          "byExchange": {},
+          "cex": 1658598,
+          "moved": 110127681,
+          "splitWallets": 54,
+          "splitEvents": 14,
+          "splitTel": 13606177,
+          "byExchange": {
+            "Indodax": 1658598
+          },
           "inflows": {
-            "dex": 1418360,
-            "dexSwap": 1418360,
+            "dex": 0,
+            "dexSwap": 0,
             "dexLp": 0,
-            "cex": 4827311,
-            "wallet": 20675448
+            "cex": 33211669,
+            "wallet": 20457759
           },
           "byChain": {
             "ethereum": {
-              "dex": 857298,
-              "dexSwap": 857298,
+              "dex": 20208946,
+              "dexSwap": 20208946,
+              "dexLp": 0,
+              "cex": 1658598,
+              "moved": 107176161,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 33211669,
+                "wallet": 17816684
+              }
+            },
+            "base": {
+              "dex": 0,
+              "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 108728836,
+              "moved": 2951519,
               "inflows": {
-                "dex": 1418360,
-                "dexSwap": 1418360,
+                "dex": 0,
+                "dexSwap": 0,
                 "dexLp": 0,
-                "cex": 4827311,
-                "wallet": 20520371
+                "cex": 0,
+                "wallet": 2641075
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "50M-100M": 185263,
+            "untracked": 6804740,
+            "1-250K": 751574,
+            "10M-25M": 12024188,
+            "1M-5M": 691994
+          },
+          "movedByDestTier": {
+            "untracked": 97162868,
+            "50M-100M": 253382,
+            "1-250K": 5736290,
+            "5M-10M": 516000,
+            "1M-5M": 691995,
+            "250K-1M": 5767146
+          },
+          "splitDestinationSlots": 54
+        },
+        "5M-10M": {
+          "dex": 882041,
+          "dexSwap": 882041,
+          "dexLp": 0,
+          "cex": 0,
+          "moved": 123972988,
+          "splitWallets": 202,
+          "splitEvents": 8,
+          "splitTel": 21275351,
+          "byExchange": {},
+          "inflows": {
+            "dex": 1467882,
+            "dexSwap": 1467882,
+            "dexLp": 0,
+            "cex": 3036120,
+            "wallet": 20173866
+          },
+          "byChain": {
+            "ethereum": {
+              "dex": 882041,
+              "dexSwap": 882041,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 117886102,
+              "inflows": {
+                "dex": 1467882,
+                "dexSwap": 1467882,
+                "dexLp": 0,
+                "cex": 3036120,
+                "wallet": 20018789
               }
             },
             "base": {
@@ -592,126 +626,55 @@
             }
           },
           "inflowsBySourceTier": {
-            "250K-1M": 1870724,
-            "1-250K": 2239475,
-            "untracked": 12792419,
+            "untracked": 12548607,
             "50M-100M": 1483220,
+            "1-250K": 2319487,
+            "250K-1M": 1500384,
             "1M-5M": 516000,
             "25M-50M": 788499,
-            "10M-25M": 632843,
+            "10M-25M": 665401,
             "5M-10M": 352268
           },
           "movedByDestTier": {
-            "250K-1M": 470057,
-            "untracked": 107270970,
-            "1-250K": 1025942,
             "50M-100M": 439462,
+            "250K-1M": 469369,
+            "untracked": 116427949,
+            "1-250K": 1026917,
             "5M-10M": 352267,
             "10M-25M": 5257024
           },
-          "splitDestinationSlots": 201
+          "splitDestinationSlots": 202
         },
-        "1-250K": {
-          "dex": 10177668,
-          "dexSwap": 10177668,
+        "50M-100M": {
+          "dex": 984567,
+          "dexSwap": 984567,
           "dexLp": 0,
-          "cex": 507140,
-          "moved": 34693425,
-          "splitWallets": 146,
-          "splitEvents": 56,
-          "splitTel": 13119630,
-          "byExchange": {
-            "Indodax": 506540,
-            "KuCoin": 600
-          },
+          "cex": 0,
+          "moved": 127581949,
+          "splitWallets": 133,
+          "splitEvents": 12,
+          "splitTel": 51081949,
+          "byExchange": {},
           "inflows": {
-            "dex": 7981066,
-            "dexSwap": 7976323,
-            "dexLp": 4743,
-            "cex": 3930228,
-            "wallet": 39571612
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 10177668,
-              "dexSwap": 10177668,
-              "dexLp": 0,
-              "cex": 507140,
-              "moved": 33027612,
-              "inflows": {
-                "dex": 7981066,
-                "dexSwap": 7976323,
-                "dexLp": 4743,
-                "cex": 3930228,
-                "wallet": 38064371
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 1665814,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 1507241
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "untracked": 21043723,
-            "1-250K": 4383212,
-            "50M-100M": 307817,
-            "5M-10M": 1025942,
-            "1M-5M": 5736290,
-            "10M-25M": 5439281,
-            "250K-1M": 1635347
-          },
-          "movedByDestTier": {
-            "50M-100M": 290172,
-            "1-250K": 4383212,
-            "untracked": 25889351,
-            "1M-5M": 1254115,
-            "250K-1M": 637102,
-            "5M-10M": 2239473
-          },
-          "splitDestinationSlots": 146
-        },
-        "1M-5M": {
-          "dex": 20120432,
-          "dexSwap": 20120432,
-          "dexLp": 0,
-          "cex": 1658598,
-          "moved": 120919816,
-          "splitWallets": 57,
-          "splitEvents": 14,
-          "splitTel": 13745102,
-          "byExchange": {
-            "Indodax": 1658598
-          },
-          "inflows": {
-            "dex": 0,
-            "dexSwap": 0,
+            "dex": 16456,
+            "dexSwap": 16456,
             "dexLp": 0,
-            "cex": 33123155,
-            "wallet": 19628688
+            "cex": 0,
+            "wallet": 11555825
           },
           "byChain": {
             "ethereum": {
-              "dex": 20120432,
-              "dexSwap": 20120432,
+              "dex": 984567,
+              "dexSwap": 984567,
               "dexLp": 0,
-              "cex": 1658598,
-              "moved": 118941861,
+              "cex": 0,
+              "moved": 121104763,
               "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
+                "dex": 16456,
+                "dexSwap": 16456,
                 "dexLp": 0,
-                "cex": 33123155,
-                "wallet": 16935881
+                "cex": 0,
+                "wallet": 5156979
               }
             },
             "base": {
@@ -719,51 +682,47 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 1977953,
+              "moved": 6477186,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 2692807
+                "wallet": 6398845
               }
             }
           },
           "inflowsBySourceTier": {
-            "1-250K": 1254115,
-            "untracked": 5463652,
-            "250K-1M": 2,
-            "50M-100M": 194737,
-            "10M-25M": 12024188,
-            "1M-5M": 691994
+            "5M-10M": 439461,
+            "untracked": 10437820,
+            "1-250K": 425163,
+            "1M-5M": 253381
           },
           "movedByDestTier": {
-            "50M-100M": 358909,
-            "10M-25M": 556281,
-            "untracked": 107293195,
-            "1-250K": 5736290,
-            "5M-10M": 516000,
-            "1M-5M": 691995,
-            "250K-1M": 5767146
+            "1M-5M": 185263,
+            "5M-10M": 1483220,
+            "untracked": 125775671,
+            "1-250K": 137432,
+            "250K-1M": 363
           },
-          "splitDestinationSlots": 57
+          "splitDestinationSlots": 133
         },
         "10M-25M": {
           "dex": 0,
           "dexSwap": 0,
           "dexLp": 0,
           "cex": 0,
-          "moved": 281704432,
-          "splitWallets": 3,
-          "splitEvents": 1,
-          "splitTel": 9193603,
+          "moved": 203257197,
+          "splitWallets": 6,
+          "splitEvents": 2,
+          "splitTel": 9947664,
           "byExchange": {},
           "inflows": {
             "dex": 0,
             "dexSwap": 0,
             "dexLp": 0,
             "cex": 4531339,
-            "wallet": 74200213
+            "wallet": 18585744
           },
           "byChain": {
             "ethereum": {
@@ -771,38 +730,36 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 281704432,
+              "moved": 203257197,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 4531339,
-                "wallet": 74200213
+                "wallet": 18585744
               }
             }
           },
           "inflowsBySourceTier": {
-            "1M-5M": 556281,
-            "50M-100M": 55058188,
             "5M-10M": 5257025,
             "10M-25M": 12693864,
             "untracked": 634855
           },
           "movedByDestTier": {
-            "untracked": 250914255,
             "1M-5M": 12024189,
+            "untracked": 172434462,
             "1-250K": 5439281,
-            "5M-10M": 632843,
+            "5M-10M": 665401,
             "10M-25M": 12693864
           },
-          "splitDestinationSlots": 3
+          "splitDestinationSlots": 6
         },
         "25M-50M": {
           "dex": 0,
           "dexSwap": 0,
           "dexLp": 0,
           "cex": 0,
-          "moved": 210951330,
+          "moved": 139855210,
           "splitWallets": 4,
           "splitEvents": 1,
           "splitTel": 9293658,
@@ -820,7 +777,7 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 210951330,
+              "moved": 139855210,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
@@ -832,8 +789,7 @@
           },
           "inflowsBySourceTier": {},
           "movedByDestTier": {
-            "100M-250M": 27994720,
-            "untracked": 179168110,
+            "untracked": 136066710,
             "5M-10M": 788500,
             "250K-1M": 3000000
           },
@@ -843,54 +799,14 @@
           "dex": 0,
           "dexSwap": 0,
           "dexLp": 0,
-          "cex": 0,
-          "moved": 943942831,
+          "cex": 106561807,
+          "moved": 254194436,
           "splitWallets": 0,
           "splitEvents": 0,
           "splitTel": 0,
-          "byExchange": {},
-          "inflows": {
-            "dex": 0,
-            "dexSwap": 0,
-            "dexLp": 0,
-            "cex": 0,
-            "wallet": 538670916
+          "byExchange": {
+            "Indodax": 106561807
           },
-          "byChain": {
-            "ethereum": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 943942831,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 538670916
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "500M+": 510676196,
-            "25M-50M": 27994720
-          },
-          "movedByDestTier": {
-            "untracked": 943942831
-          },
-          "splitDestinationSlots": 0
-        },
-        "500M+": {
-          "dex": 0,
-          "dexSwap": 0,
-          "dexLp": 0,
-          "cex": 0,
-          "moved": 510676196,
-          "splitWallets": 0,
-          "splitEvents": 0,
-          "splitTel": 0,
-          "byExchange": {},
           "inflows": {
             "dex": 0,
             "dexSwap": 0,
@@ -903,8 +819,8 @@
               "dex": 0,
               "dexSwap": 0,
               "dexLp": 0,
-              "cex": 0,
-              "moved": 510676196,
+              "cex": 106561807,
+              "moved": 254194436,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
@@ -916,7 +832,7 @@
           },
           "inflowsBySourceTier": {},
           "movedByDestTier": {
-            "100M-250M": 510676196
+            "untracked": 254194436
           },
           "splitDestinationSlots": 0
         },
@@ -964,155 +880,63 @@
       "totalDays": 7
     },
     "30": {
-      "from": "2026-11-21",
-      "to": "2026-12-20",
+      "from": "2026-11-22",
+      "to": "2026-12-21",
       "tiers": {
-        "1M-5M": {
-          "dex": 54872582,
-          "dexSwap": 54869461,
-          "dexLp": 3120,
-          "cex": 22597260,
-          "moved": 1421781332,
-          "splitWallets": 744,
-          "splitEvents": 151,
-          "splitTel": 500167550,
-          "byExchange": {
-            "HitBTC": 12097162,
-            "Bybit": 843670,
-            "KuCoin": 5741367,
-            "CoinSpot": 2256463,
-            "Indodax": 1658598
-          },
-          "inflows": {
-            "dex": 32308651,
-            "dexSwap": 32308651,
-            "dexLp": 0,
-            "cex": 141653121,
-            "wallet": 505583306
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 51364923,
-              "dexSwap": 51364923,
-              "dexLp": 0,
-              "cex": 16855893,
-              "moved": 709780864,
-              "inflows": {
-                "dex": 27634453,
-                "dexSwap": 27634453,
-                "dexLp": 0,
-                "cex": 67439532,
-                "wallet": 201594911
-              }
-            },
-            "polygon": {
-              "dex": 3507660,
-              "dexSwap": 3504540,
-              "dexLp": 3120,
-              "cex": 5741367,
-              "moved": 699208413,
-              "inflows": {
-                "dex": 4674197,
-                "dexSwap": 4674197,
-                "dexLp": 0,
-                "cex": 74213588,
-                "wallet": 289475863
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 12792054,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 14512533
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "untracked": 319932028,
-            "250K-1M": 17816859,
-            "1-250K": 12685643,
-            "1M-5M": 16554624,
-            "500M+": 3808839,
-            "100M-250M": 105289355,
-            "50M-100M": 8465032,
-            "5M-10M": 6737350,
-            "25M-50M": 2043010,
-            "10M-25M": 12250566
-          },
-          "movedByDestTier": {
-            "1-250K": 38153762,
-            "100M-250M": 13564862,
-            "1M-5M": 16554624,
-            "untracked": 1309774696,
-            "50M-100M": 3667198,
-            "250K-1M": 20350314,
-            "5M-10M": 9710480,
-            "25M-50M": 6110328,
-            "10M-25M": 3895068
-          },
-          "splitDestinationSlots": 744
-        },
         "1-250K": {
-          "dex": 134151763,
-          "dexSwap": 126083010,
-          "dexLp": 8068753,
-          "cex": 157318260,
-          "moved": 2551774090,
-          "splitWallets": 1975,
-          "splitEvents": 610,
-          "splitTel": 1613834669,
+          "dex": 132143306,
+          "dexSwap": 124074608,
+          "dexLp": 8068698,
+          "cex": 156901687,
+          "moved": 2538838888,
+          "splitWallets": 1982,
+          "splitEvents": 612,
+          "splitTel": 1607533170,
           "byExchange": {
-            "MEXC": 4614684,
             "HitBTC": 705016,
+            "MEXC": 4116241,
             "Bybit": 28732873,
             "KuCoin": 27276831,
             "CoinSpot": 101808,
             "XT.com": 244359,
             "Uphold": 136150,
             "Upbit": 95000000,
-            "Indodax": 506540
+            "Indodax": 588410
           },
           "inflows": {
-            "dex": 128857793,
-            "dexSwap": 121480889,
+            "dex": 127249598,
+            "dexSwap": 119872694,
             "dexLp": 7376906,
-            "cex": 1569598709,
-            "wallet": 1243803570
+            "cex": 1557464219,
+            "wallet": 1242696113
           },
           "byChain": {
             "ethereum": {
-              "dex": 94730316,
-              "dexSwap": 86661647,
+              "dex": 93392705,
+              "dexSwap": 85324036,
               "dexLp": 8068669,
-              "cex": 132404761,
-              "moved": 1679456455,
+              "cex": 132074836,
+              "moved": 1677250714,
               "inflows": {
-                "dex": 73926644,
-                "dexSwap": 68711924,
+                "dex": 72352773,
+                "dexSwap": 67138053,
                 "dexLp": 5214721,
-                "cex": 1022317621,
-                "wallet": 911238184
+                "cex": 1020847587,
+                "wallet": 910821933
               }
             },
             "polygon": {
-              "dex": 39421444,
-              "dexSwap": 39421361,
-              "dexLp": 84,
-              "cex": 24913499,
-              "moved": 865063504,
+              "dex": 38750599,
+              "dexSwap": 38750571,
+              "dexLp": 29,
+              "cex": 24826851,
+              "moved": 853885482,
               "inflows": {
-                "dex": 54931145,
-                "dexSwap": 52768962,
+                "dex": 54896822,
+                "dexSwap": 52734639,
                 "dexLp": 2162185,
-                "cex": 547281088,
-                "wallet": 323771395
+                "cex": 536616632,
+                "wallet": 322843425
               }
             },
             "base": {
@@ -1120,43 +944,222 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 7254132,
+              "moved": 7702693,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 8793992
+                "wallet": 9030756
               }
             }
           },
           "inflowsBySourceTier": {
-            "untracked": 276279733,
-            "5M-10M": 41450945,
-            "1M-5M": 38153761,
-            "100M-250M": 20278107,
-            "1-250K": 56519449,
-            "250K-1M": 14003137,
-            "500M+": 3541699,
+            "100M-250M": 20187643,
+            "1-250K": 56410950,
+            "250K-1M": 14935735,
+            "5M-10M": 40396671,
             "10M-25M": 49453864,
-            "50M-100M": 245531062,
+            "50M-100M": 245531481,
+            "1M-5M": 36372129,
+            "untracked": 277767468,
             "25M-50M": 9591814,
+            "500M+": 3048359,
             "250M-500M": 488999999
           },
           "movedByDestTier": {
-            "5M-10M": 11559135,
-            "1M-5M": 12685641,
-            "250K-1M": 3975137,
-            "1-250K": 56519450,
-            "untracked": 2182579494,
-            "100M-250M": 21201814,
-            "500M+": 148325755,
+            "untracked": 2178300185,
+            "5M-10M": 11630173,
+            "1-250K": 56410951,
+            "1M-5M": 12352860,
             "25M-50M": 9944426,
-            "50M-100M": 9538924,
+            "100M-250M": 20209638,
+            "250K-1M": 3984203,
+            "50M-100M": 9741762,
+            "500M+": 140820376,
             "250M-500M": 93648199,
             "10M-25M": 1796115
           },
-          "splitDestinationSlots": 1975
+          "splitDestinationSlots": 1982
+        },
+        "5M-10M": {
+          "dex": 44629584,
+          "dexSwap": 44563274,
+          "dexLp": 66310,
+          "cex": 0,
+          "moved": 798132161,
+          "splitWallets": 881,
+          "splitEvents": 47,
+          "splitTel": 148430796,
+          "byExchange": {},
+          "inflows": {
+            "dex": 44804327,
+            "dexSwap": 44781666,
+            "dexLp": 22661,
+            "cex": 18877026,
+            "wallet": 157852128
+          },
+          "byChain": {
+            "ethereum": {
+              "dex": 25055492,
+              "dexSwap": 24989182,
+              "dexLp": 66310,
+              "cex": 0,
+              "moved": 553335240,
+              "inflows": {
+                "dex": 16746011,
+                "dexSwap": 16723350,
+                "dexLp": 22661,
+                "cex": 13692444,
+                "wallet": 139280176
+              }
+            },
+            "polygon": {
+              "dex": 19574091,
+              "dexSwap": 19574091,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 238184526,
+              "inflows": {
+                "dex": 28058315,
+                "dexSwap": 28058315,
+                "dexLp": 0,
+                "cex": 5184582,
+                "wallet": 17974115
+              }
+            },
+            "base": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 6612395,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 597840
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "250K-1M": 8007810,
+            "1-250K": 11630176,
+            "untracked": 87895931,
+            "1M-5M": 9660481,
+            "10M-25M": 13532672,
+            "500M+": 1818097,
+            "50M-100M": 2230663,
+            "25M-50M": 1067806,
+            "5M-10M": 2186788,
+            "100M-250M": 19821704
+          },
+          "movedByDestTier": {
+            "1-250K": 40396670,
+            "untracked": 722615761,
+            "250K-1M": 10279461,
+            "1M-5M": 6737350,
+            "10M-25M": 7653477,
+            "50M-100M": 6508429,
+            "100M-250M": 1522938,
+            "25M-50M": 231288,
+            "5M-10M": 2186787
+          },
+          "splitDestinationSlots": 881
+        },
+        "250K-1M": {
+          "dex": 138701364,
+          "dexSwap": 137387617,
+          "dexLp": 1313747,
+          "cex": 10890924,
+          "moved": 456868587,
+          "splitWallets": 727,
+          "splitEvents": 141,
+          "splitTel": 64448781,
+          "byExchange": {
+            "HitBTC": 3319018,
+            "Uphold": 261952,
+            "Bybit": 763354,
+            "KuCoin": 4839508,
+            "CoinSpot": 633112,
+            "Indodax": 1073980
+          },
+          "inflows": {
+            "dex": 40703699,
+            "dexSwap": 39470889,
+            "dexLp": 1232810,
+            "cex": 132788798,
+            "wallet": 272062346
+          },
+          "byChain": {
+            "ethereum": {
+              "dex": 135577114,
+              "dexSwap": 134263367,
+              "dexLp": 1313747,
+              "cex": 6989436,
+              "moved": 209461657,
+              "inflows": {
+                "dex": 25063169,
+                "dexSwap": 23830360,
+                "dexLp": 1232810,
+                "cex": 128876639,
+                "wallet": 140173753
+              }
+            },
+            "polygon": {
+              "dex": 3124250,
+              "dexSwap": 3124250,
+              "dexLp": 0,
+              "cex": 3901488,
+              "moved": 238256792,
+              "inflows": {
+                "dex": 15640531,
+                "dexSwap": 15640531,
+                "dexLp": 0,
+                "cex": 3912159,
+                "wallet": 126545331
+              }
+            },
+            "base": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 9150137,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 5343264
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "10M-25M": 16614959,
+            "untracked": 100153258,
+            "500M+": 2659858,
+            "1M-5M": 20314802,
+            "5M-10M": 10279461,
+            "1-250K": 3984204,
+            "50M-100M": 64504812,
+            "100M-250M": 2506497,
+            "250K-1M": 4693287,
+            "25M-50M": 46351208
+          },
+          "movedByDestTier": {
+            "5M-10M": 8007813,
+            "1-250K": 14935733,
+            "untracked": 396569063,
+            "100M-250M": 4888732,
+            "1M-5M": 17814754,
+            "250K-1M": 4693288,
+            "10M-25M": 2284600,
+            "50M-100M": 7647740,
+            "25M-50M": 26864
+          },
+          "splitDestinationSlots": 727
         },
         "250M-500M": {
           "dex": 0,
@@ -1174,7 +1177,7 @@
             "dex": 0,
             "dexSwap": 0,
             "dexLp": 0,
-            "cex": 330254368,
+            "cex": 324215411,
             "wallet": 94189291
           },
           "byChain": {
@@ -1188,7 +1191,7 @@
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
-                "cex": 330254368,
+                "cex": 324215411,
                 "wallet": 94189291
               }
             },
@@ -1217,231 +1220,56 @@
           },
           "splitDestinationSlots": 8
         },
-        "250K-1M": {
-          "dex": 141502651,
-          "dexSwap": 140188904,
-          "dexLp": 1313747,
-          "cex": 10444502,
-          "moved": 457685148,
-          "splitWallets": 728,
-          "splitEvents": 142,
-          "splitTel": 66263242,
+        "1M-5M": {
+          "dex": 53106946,
+          "dexSwap": 53103825,
+          "dexLp": 3120,
+          "cex": 22597260,
+          "moved": 1387788850,
+          "splitWallets": 726,
+          "splitEvents": 149,
+          "splitTel": 489593903,
           "byExchange": {
-            "HitBTC": 3319018,
-            "Uphold": 261952,
-            "Bybit": 763354,
-            "KuCoin": 4839508,
-            "CoinSpot": 633112,
-            "Indodax": 627558
+            "HitBTC": 12097162,
+            "Bybit": 843670,
+            "KuCoin": 5741367,
+            "CoinSpot": 2256463,
+            "Indodax": 1658598
           },
           "inflows": {
-            "dex": 39825844,
-            "dexSwap": 38593034,
-            "dexLp": 1232810,
-            "cex": 137183560,
-            "wallet": 271876424
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 138385103,
-              "dexSwap": 137071356,
-              "dexLp": 1313747,
-              "cex": 6543014,
-              "moved": 211322348,
-              "inflows": {
-                "dex": 25063169,
-                "dexSwap": 23830360,
-                "dexLp": 1232810,
-                "cex": 132337709,
-                "wallet": 140378678
-              }
-            },
-            "polygon": {
-              "dex": 3117548,
-              "dexSwap": 3117548,
-              "dexLp": 0,
-              "cex": 3901488,
-              "moved": 238887088,
-              "inflows": {
-                "dex": 14762676,
-                "dexSwap": 14762676,
-                "dexLp": 0,
-                "cex": 4845851,
-                "wallet": 127194460
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 7475710,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 4303288
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "untracked": 100090113,
-            "1-250K": 3975137,
-            "500M+": 2690295,
-            "250K-1M": 4513614,
-            "100M-250M": 2506513,
-            "1M-5M": 20350312,
-            "10M-25M": 16614959,
-            "5M-10M": 10279461,
-            "50M-100M": 64504812,
-            "25M-50M": 46351208
-          },
-          "movedByDestTier": {
-            "1M-5M": 17816860,
-            "250K-1M": 4513617,
-            "5M-10M": 8068139,
-            "untracked": 398435462,
-            "1-250K": 14003134,
-            "100M-250M": 4888732,
-            "10M-25M": 2284600,
-            "50M-100M": 7647740,
-            "25M-50M": 26864
-          },
-          "splitDestinationSlots": 728
-        },
-        "5M-10M": {
-          "dex": 43563930,
-          "dexSwap": 43497620,
-          "dexLp": 66310,
-          "cex": 0,
-          "moved": 800658736,
-          "splitWallets": 875,
-          "splitEvents": 47,
-          "splitTel": 148100186,
-          "byExchange": {},
-          "inflows": {
-            "dex": 43107381,
-            "dexSwap": 43084720,
-            "dexLp": 22661,
-            "cex": 18877026,
-            "wallet": 162663877
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 25020249,
-              "dexSwap": 24953939,
-              "dexLp": 66310,
-              "cex": 0,
-              "moved": 545005830,
-              "inflows": {
-                "dex": 16813367,
-                "dexSwap": 16790706,
-                "dexLp": 22661,
-                "cex": 13692444,
-                "wallet": 139090925
-              }
-            },
-            "polygon": {
-              "dex": 18543680,
-              "dexSwap": 18543680,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 249040511,
-              "inflows": {
-                "dex": 26294013,
-                "dexSwap": 26294013,
-                "dexLp": 0,
-                "cex": 5184582,
-                "wallet": 22975115
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 6612395,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 597840
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "1-250K": 11559138,
-            "250K-1M": 8068137,
-            "untracked": 87699949,
-            "1M-5M": 9710481,
-            "500M+": 6819097,
-            "10M-25M": 13500114,
-            "50M-100M": 2230663,
-            "25M-50M": 1067806,
-            "5M-10M": 2186788,
-            "100M-250M": 19821704
-          },
-          "movedByDestTier": {
-            "1-250K": 41450944,
-            "10M-25M": 7694360,
-            "untracked": 724047179,
-            "250K-1M": 10279461,
-            "1M-5M": 6737350,
-            "50M-100M": 6508429,
-            "100M-250M": 1522938,
-            "25M-50M": 231288,
-            "5M-10M": 2186787
-          },
-          "splitDestinationSlots": 875
-        },
-        "25M-50M": {
-          "dex": 212618,
-          "dexSwap": 212618,
-          "dexLp": 0,
-          "cex": 19489922,
-          "moved": 865664460,
-          "splitWallets": 239,
-          "splitEvents": 25,
-          "splitTel": 73087070,
-          "byExchange": {
-            "Bybit": 19489922
-          },
-          "inflows": {
-            "dex": 198027,
-            "dexSwap": 198027,
+            "dex": 31150967,
+            "dexSwap": 31150967,
             "dexLp": 0,
-            "cex": 36185597,
-            "wallet": 165235638
+            "cex": 129486667,
+            "wallet": 501257749
           },
           "byChain": {
             "ethereum": {
-              "dex": 212618,
-              "dexSwap": 212618,
+              "dex": 49695671,
+              "dexSwap": 49695671,
               "dexLp": 0,
-              "cex": 19489922,
-              "moved": 413989678,
+              "cex": 16855893,
+              "moved": 697300615,
               "inflows": {
-                "dex": 198027,
-                "dexSwap": 198027,
+                "dex": 26505951,
+                "dexSwap": 26505951,
                 "dexLp": 0,
-                "cex": 0,
-                "wallet": 39379941
+                "cex": 63324586,
+                "wallet": 202696358
               }
             },
             "polygon": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 439057596,
+              "dex": 3411276,
+              "dexSwap": 3408156,
+              "dexLp": 3120,
+              "cex": 5741367,
+              "moved": 676542489,
               "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
+                "dex": 4645015,
+                "dexSwap": 4645015,
                 "dexLp": 0,
-                "cex": 36185597,
-                "wallet": 114071691
+                "cex": 66162081,
+                "wallet": 284018520
               }
             },
             "base": {
@@ -1449,49 +1277,52 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 12617187,
+              "moved": 13945745,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 11784008
+                "wallet": 14542871
               }
             }
           },
           "inflowsBySourceTier": {
-            "500M+": 108927167,
-            "untracked": 38610550,
-            "1-250K": 9944426,
-            "10M-25M": 1385016,
-            "1M-5M": 6110327,
-            "250K-1M": 26865,
-            "5M-10M": 231287
+            "100M-250M": 105289355,
+            "untracked": 318257918,
+            "50M-100M": 8465032,
+            "1-250K": 12352863,
+            "1M-5M": 15237671,
+            "250K-1M": 17814753,
+            "5M-10M": 6737350,
+            "25M-50M": 2043010,
+            "500M+": 2809231,
+            "10M-25M": 12250566
           },
           "movedByDestTier": {
-            "untracked": 728921869,
-            "1-250K": 9591814,
-            "1M-5M": 2043010,
-            "500M+": 48301113,
-            "250K-1M": 46351207,
-            "10M-25M": 1321730,
-            "5M-10M": 1067807,
-            "50M-100M": 71190,
-            "100M-250M": 27994720
+            "1-250K": 36372130,
+            "untracked": 1280387740,
+            "50M-100M": 3672770,
+            "1M-5M": 15237671,
+            "250K-1M": 20314804,
+            "100M-250M": 12137859,
+            "5M-10M": 9660480,
+            "25M-50M": 6110328,
+            "10M-25M": 3895068
           },
-          "splitDestinationSlots": 239
+          "splitDestinationSlots": 726
         },
         "50M-100M": {
           "dex": 9941894,
           "dexSwap": 9941894,
           "dexLp": 0,
-          "cex": 45922885,
-          "moved": 1211875965,
-          "splitWallets": 558,
+          "cex": 45379985,
+          "moved": 1212266998,
+          "splitWallets": 564,
           "splitEvents": 41,
-          "splitTel": 163426681,
+          "splitTel": 163910606,
           "byExchange": {
-            "Upbit": 18548900,
+            "Upbit": 18006000,
             "Bybit": 27373985
           },
           "inflows": {
@@ -1499,35 +1330,21 @@
             "dexSwap": 1457087,
             "dexLp": 0,
             "cex": 72277955,
-            "wallet": 224095550
+            "wallet": 224492726
           },
           "byChain": {
             "ethereum": {
               "dex": 2253672,
               "dexSwap": 2253672,
               "dexLp": 0,
-              "cex": 45922885,
-              "moved": 663737247,
+              "cex": 45379985,
+              "moved": 663644355,
               "inflows": {
                 "dex": 726046,
                 "dexSwap": 726046,
                 "dexLp": 0,
                 "cex": 63692135,
                 "wallet": 47582067
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 23390642,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 16211061
               }
             },
             "polygon": {
@@ -1543,45 +1360,59 @@
                 "cex": 8585820,
                 "wallet": 160302423
               }
+            },
+            "base": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 23874567,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 16608237
+              }
             }
           },
           "inflowsBySourceTier": {
-            "untracked": 119413752,
-            "1M-5M": 3667195,
             "10M-25M": 1217769,
-            "1-250K": 9538925,
+            "untracked": 119602518,
+            "1M-5M": 3672767,
+            "1-250K": 9741763,
             "250K-1M": 7647741,
             "5M-10M": 6508428,
             "50M-100M": 76030551,
             "25M-50M": 71189
           },
           "movedByDestTier": {
-            "untracked": 758859912,
+            "untracked": 759250526,
             "1M-5M": 8465034,
             "10M-25M": 56253930,
-            "1-250K": 245531063,
+            "1-250K": 245531482,
             "250K-1M": 64504812,
             "5M-10M": 2230663,
             "50M-100M": 76030551
           },
-          "splitDestinationSlots": 558
+          "splitDestinationSlots": 564
         },
         "10M-25M": {
           "dex": 17959386,
           "dexSwap": 17959386,
           "dexLp": 0,
           "cex": 0,
-          "moved": 1325092149,
-          "splitWallets": 75,
-          "splitEvents": 9,
-          "splitTel": 20933457,
+          "moved": 1318967233,
+          "splitWallets": 78,
+          "splitEvents": 10,
+          "splitTel": 21687518,
           "byExchange": {},
           "inflows": {
-            "dex": 3966084,
-            "dexSwap": 3966084,
+            "dex": 3150266,
+            "dexSwap": 3150266,
             "dexLp": 0,
             "cex": 67267804,
-            "wallet": 128889557
+            "wallet": 141300935
           },
           "byChain": {
             "ethereum": {
@@ -1589,13 +1420,13 @@
               "dexSwap": 14557561,
               "dexLp": 0,
               "cex": 0,
-              "moved": 750605763,
+              "moved": 749265527,
               "inflows": {
-                "dex": 815818,
-                "dexSwap": 815818,
+                "dex": 0,
+                "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 44612276,
-                "wallet": 99954092
+                "wallet": 97384997
               }
             },
             "polygon": {
@@ -1603,13 +1434,13 @@
               "dexSwap": 3401825,
               "dexLp": 0,
               "cex": 0,
-              "moved": 562863884,
+              "moved": 558079204,
               "inflows": {
                 "dex": 3150266,
                 "dexSwap": 3150266,
                 "dexLp": 0,
                 "cex": 22655528,
-                "wallet": 16805701
+                "wallet": 31786174
               }
             },
             "base": {
@@ -1628,38 +1459,192 @@
             }
           },
           "inflowsBySourceTier": {
-            "untracked": 32750226,
-            "500M+": 6113451,
-            "5M-10M": 7694361,
+            "untracked": 30222014,
             "50M-100M": 56253930,
             "250K-1M": 2284599,
+            "5M-10M": 7653478,
             "25M-50M": 1321729,
+            "500M+": 5405790,
             "1-250K": 1796114,
-            "10M-25M": 16780079,
+            "10M-25M": 32468213,
             "1M-5M": 3895068
           },
           "movedByDestTier": {
-            "untracked": 1213231978,
             "50M-100M": 1217769,
             "1-250K": 49453864,
             "250K-1M": 16614958,
-            "5M-10M": 13500114,
+            "untracked": 1191386370,
+            "5M-10M": 13532672,
             "25M-50M": 1385016,
-            "10M-25M": 16780079,
+            "10M-25M": 32468213,
             "1M-5M": 12250566,
             "100M-250M": 657805
           },
-          "splitDestinationSlots": 75
+          "splitDestinationSlots": 78
+        },
+        "25M-50M": {
+          "dex": 212618,
+          "dexSwap": 212618,
+          "dexLp": 0,
+          "cex": 17399057,
+          "moved": 865189466,
+          "splitWallets": 239,
+          "splitEvents": 25,
+          "splitTel": 73087070,
+          "byExchange": {
+            "Bybit": 17399057
+          },
+          "inflows": {
+            "dex": 198027,
+            "dexSwap": 198027,
+            "dexLp": 0,
+            "cex": 36185597,
+            "wallet": 162159819
+          },
+          "byChain": {
+            "ethereum": {
+              "dex": 212618,
+              "dexSwap": 212618,
+              "dexLp": 0,
+              "cex": 17399057,
+              "moved": 413989678,
+              "inflows": {
+                "dex": 198027,
+                "dexSwap": 198027,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 36779116
+              }
+            },
+            "polygon": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 438582602,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 36185597,
+                "wallet": 113596697
+              }
+            },
+            "base": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 12617187,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 11784008
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "untracked": 36009725,
+            "1-250K": 9944426,
+            "500M+": 108452173,
+            "10M-25M": 1385016,
+            "1M-5M": 6110327,
+            "250K-1M": 26865,
+            "5M-10M": 231287
+          },
+          "movedByDestTier": {
+            "1-250K": 9591814,
+            "1M-5M": 2043010,
+            "500M+": 48301113,
+            "untracked": 728446875,
+            "250K-1M": 46351207,
+            "10M-25M": 1321730,
+            "5M-10M": 1067807,
+            "50M-100M": 71190,
+            "100M-250M": 27994720
+          },
+          "splitDestinationSlots": 239
+        },
+        "100M-250M": {
+          "dex": 23305037,
+          "dexSwap": 23304820,
+          "dexLp": 217,
+          "cex": 106561807,
+          "moved": 2578730872,
+          "splitWallets": 689,
+          "splitEvents": 33,
+          "splitTel": 707648372,
+          "byExchange": {
+            "Indodax": 106561807
+          },
+          "inflows": {
+            "dex": 3952659,
+            "dexSwap": 3952659,
+            "dexLp": 0,
+            "cex": 109920,
+            "wallet": 890905251
+          },
+          "byChain": {
+            "polygon": {
+              "dex": 23305037,
+              "dexSwap": 23304820,
+              "dexLp": 217,
+              "cex": 0,
+              "moved": 832773340,
+              "inflows": {
+                "dex": 3952659,
+                "dexSwap": 3952659,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 349915439
+              }
+            },
+            "ethereum": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 106561807,
+              "moved": 1745957532,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 109920,
+                "wallet": 540989812
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "untracked": 293440162,
+            "1-250K": 20209636,
+            "1M-5M": 12137860,
+            "250K-1M": 4888731,
+            "500M+": 530053400,
+            "5M-10M": 1522937,
+            "10M-25M": 657805,
+            "25M-50M": 27994720
+          },
+          "movedByDestTier": {
+            "1-250K": 20187642,
+            "1M-5M": 105289356,
+            "untracked": 2177344240,
+            "250K-1M": 2506497,
+            "500M+": 253581433,
+            "5M-10M": 19821704
+          },
+          "splitDestinationSlots": 689
         },
         "500M+": {
           "dex": 0,
           "dexSwap": 0,
           "dexLp": 0,
           "cex": 697556747,
-          "moved": 5316990014,
-          "splitWallets": 111,
-          "splitEvents": 11,
-          "splitTel": 541481022,
+          "moved": 5308894292,
+          "splitWallets": 100,
+          "splitEvents": 10,
+          "splitTel": 533385300,
           "byExchange": {
             "Kraken": 697556747
           },
@@ -1668,7 +1653,7 @@
             "dexSwap": 0,
             "dexLp": 0,
             "cex": 3374031651,
-            "wallet": 1418862611
+            "wallet": 1400680104
           },
           "byChain": {
             "polygon": {
@@ -1676,13 +1661,13 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 697556747,
-              "moved": 4532900811,
+              "moved": 4524805089,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 3374029132,
-                "wallet": 1243452123
+                "wallet": 1225269616
               }
             },
             "ethereum": {
@@ -1701,154 +1686,87 @@
             }
           },
           "inflowsBySourceTier": {
-            "untracked": 968654311,
-            "1-250K": 148325755,
+            "untracked": 957977183,
+            "1-250K": 140820376,
             "25M-50M": 48301113,
             "100M-250M": 253581432
           },
           "movedByDestTier": {
-            "25M-50M": 108927168,
-            "250K-1M": 2690296,
-            "untracked": 4655036065,
-            "10M-25M": 6113451,
-            "5M-10M": 6819097,
-            "1M-5M": 3808839,
-            "1-250K": 3541699,
-            "100M-250M": 530053399
+            "250K-1M": 2659858,
+            "untracked": 4654647384,
+            "25M-50M": 108452174,
+            "100M-250M": 530053399,
+            "1-250K": 3048359,
+            "5M-10M": 1818097,
+            "1M-5M": 2809231,
+            "10M-25M": 5405790
           },
-          "splitDestinationSlots": 111
-        },
-        "100M-250M": {
-          "dex": 21943257,
-          "dexSwap": 21943040,
-          "dexLp": 217,
-          "cex": 0,
-          "moved": 2562463867,
-          "splitWallets": 658,
-          "splitEvents": 32,
-          "splitTel": 691381367,
-          "byExchange": {},
-          "inflows": {
-            "dex": 3681537,
-            "dexSwap": 3681537,
-            "dexLp": 0,
-            "cex": 109920,
-            "wallet": 896295849
-          },
-          "byChain": {
-            "polygon": {
-              "dex": 21943257,
-              "dexSwap": 21943040,
-              "dexLp": 217,
-              "cex": 0,
-              "moved": 816506335,
-              "inflows": {
-                "dex": 3681537,
-                "dexSwap": 3681537,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 355306037
-              }
-            },
-            "ethereum": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 1745957532,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 109920,
-                "wallet": 540989812
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "1M-5M": 13564863,
-            "untracked": 296411581,
-            "1-250K": 21201812,
-            "250K-1M": 4888731,
-            "500M+": 530053400,
-            "5M-10M": 1522937,
-            "10M-25M": 657805,
-            "25M-50M": 27994720
-          },
-          "movedByDestTier": {
-            "untracked": 2160986755,
-            "1-250K": 20278106,
-            "250K-1M": 2506513,
-            "1M-5M": 105289356,
-            "500M+": 253581433,
-            "5M-10M": 19821704
-          },
-          "splitDestinationSlots": 658
+          "splitDestinationSlots": 100
         }
       },
       "attributedDays": 30,
       "totalDays": 30
     },
     "90": {
-      "from": "2026-09-22",
-      "to": "2026-12-20",
+      "from": "2026-09-23",
+      "to": "2026-12-21",
       "tiers": {
         "1-250K": {
-          "dex": 992910643,
-          "dexSwap": 983102631,
+          "dex": 987976319,
+          "dexSwap": 978168307,
           "dexLp": 9808015,
-          "cex": 300030339,
-          "moved": 5028752853,
-          "splitWallets": 5602,
-          "splitEvents": 1690,
-          "splitTel": 3100098279,
+          "cex": 292818428,
+          "moved": 5010018378,
+          "splitWallets": 5548,
+          "splitEvents": 1671,
+          "splitTel": 3088523330,
           "byExchange": {
-            "Bitrue": 7182139,
-            "MEXC": 59222979,
-            "KuCoin": 95340503,
+            "KuCoin": 95258289,
+            "Bitrue": 46952,
             "Bybit": 34036126,
+            "MEXC": 59146599,
             "Uphold": 7422265,
             "Gate.io": 38566,
-            "Indodax": 736582,
+            "Indodax": 818452,
             "HitBTC": 705016,
             "CoinSpot": 101808,
             "XT.com": 244359,
             "Upbit": 95000000
           },
           "inflows": {
-            "dex": 477716131,
-            "dexSwap": 415640458,
+            "dex": 473606154,
+            "dexSwap": 411530481,
             "dexLp": 62075675,
-            "cex": 2215120294,
-            "wallet": 4473436351
+            "cex": 2207245496,
+            "wallet": 4446062905
           },
           "byChain": {
             "ethereum": {
-              "dex": 287128952,
-              "dexSwap": 277368806,
+              "dex": 282715854,
+              "dexSwap": 272955708,
               "dexLp": 9760145,
-              "cex": 176400906,
-              "moved": 2727936385,
+              "cex": 169347589,
+              "moved": 2717701018,
               "inflows": {
-                "dex": 251617898,
-                "dexSwap": 242891396,
+                "dex": 249383091,
+                "dexSwap": 240656589,
                 "dexLp": 8726503,
-                "cex": 1515344142,
-                "wallet": 1958059891
+                "cex": 1510782064,
+                "wallet": 1948938769
               }
             },
             "polygon": {
-              "dex": 705781691,
-              "dexSwap": 705733824,
+              "dex": 705260465,
+              "dexSwap": 705212598,
               "dexLp": 47870,
-              "cex": 123629435,
-              "moved": 2238723005,
+              "cex": 123470841,
+              "moved": 2230747910,
               "inflows": {
-                "dex": 226098232,
-                "dexSwap": 172749062,
+                "dex": 224223062,
+                "dexSwap": 170873892,
                 "dexLp": 53349172,
-                "cex": 699776150,
-                "wallet": 2458281758
+                "cex": 696463430,
+                "wallet": 2440732674
               }
             },
             "base": {
@@ -1856,96 +1774,96 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 62093461,
+              "moved": 61569448,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 57094707
+                "wallet": 56391466
               }
             }
           },
           "inflowsBySourceTier": {
-            "250K-1M": 50417815,
-            "25M-50M": 118087324,
-            "1M-5M": 161980891,
-            "untracked": 1752670226,
-            "1-250K": 198947741,
-            "100M-250M": 42310127,
-            "5M-10M": 143081305,
-            "500M+": 57117991,
+            "1M-5M": 161673245,
+            "25M-50M": 117648376,
+            "untracked": 1732556105,
             "10M-25M": 861427192,
-            "50M-100M": 319123305,
+            "5M-10M": 139100825,
+            "100M-250M": 42272053,
+            "1-250K": 197769038,
+            "500M+": 56180227,
+            "250K-1M": 50039686,
+            "50M-100M": 319123724,
             "250M-500M": 768272434
           },
           "movedByDestTier": {
-            "untracked": 4137714892,
-            "25M-50M": 38890684,
-            "250K-1M": 21711057,
-            "10M-25M": 104377175,
-            "100M-250M": 67019949,
-            "1-250K": 198947739,
-            "5M-10M": 50811719,
-            "1M-5M": 69989241,
+            "untracked": 4123461626,
+            "25M-50M": 37939317,
+            "1M-5M": 69749241,
+            "250K-1M": 20946175,
+            "10M-25M": 104212713,
+            "1-250K": 197769036,
+            "100M-250M": 65938731,
+            "5M-10M": 50508304,
             "500M+": 164843093,
-            "50M-100M": 64951040,
+            "50M-100M": 65153878,
             "250M-500M": 109496264
           },
-          "splitDestinationSlots": 5602
+          "splitDestinationSlots": 5548
         },
         "250K-1M": {
-          "dex": 431141426,
-          "dexSwap": 387162363,
-          "dexLp": 43979064,
-          "cex": 49309415,
-          "moved": 1798284660,
-          "splitWallets": 1755,
-          "splitEvents": 387,
-          "splitTel": 331182845,
+          "dex": 420842535,
+          "dexSwap": 379405623,
+          "dexLp": 41436913,
+          "cex": 45193655,
+          "moved": 1787419415,
+          "splitWallets": 1743,
+          "splitEvents": 381,
+          "splitTel": 327435984,
           "byExchange": {
-            "KuCoin": 38963613,
+            "KuCoin": 34401431,
             "Uphold": 3341061,
             "Kraken": 6000,
             "CoinSpot": 2288811,
             "HitBTC": 3319018,
             "Bybit": 763354,
-            "Indodax": 627558
+            "Indodax": 1073980
           },
           "inflows": {
-            "dex": 211662432,
-            "dexSwap": 169736622,
+            "dex": 199558405,
+            "dexSwap": 157632595,
             "dexLp": 41925811,
-            "cex": 415292725,
-            "wallet": 796671340
+            "cex": 409692571,
+            "wallet": 791184684
           },
           "byChain": {
             "ethereum": {
-              "dex": 420666257,
-              "dexSwap": 376687198,
-              "dexLp": 43979064,
-              "cex": 37503398,
-              "moved": 588791987,
+              "dex": 410360757,
+              "dexSwap": 368923848,
+              "dexLp": 41436913,
+              "cex": 33387638,
+              "moved": 577879310,
               "inflows": {
-                "dex": 164385994,
-                "dexSwap": 132743760,
+                "dex": 151267301,
+                "dexSwap": 119625067,
                 "dexLp": 31642235,
-                "cex": 358190451,
-                "wallet": 263848258
+                "cex": 352590297,
+                "wallet": 258828014
               }
             },
             "polygon": {
-              "dex": 10475167,
-              "dexSwap": 10475167,
+              "dex": 10481777,
+              "dexSwap": 10481777,
               "dexLp": 0,
               "cex": 11806018,
-              "moved": 1184199082,
+              "moved": 1184131658,
               "inflows": {
-                "dex": 47276440,
-                "dexSwap": 36992863,
+                "dex": 48291106,
+                "dexSwap": 38007529,
                 "dexLp": 10283576,
                 "cex": 57102276,
-                "wallet": 522081137
+                "wallet": 520542833
               }
             },
             "base": {
@@ -1953,75 +1871,75 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 25293592,
+              "moved": 25408448,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 10741948
+                "wallet": 11813840
               }
             }
           },
           "inflowsBySourceTier": {
-            "untracked": 438638112,
-            "1-250K": 21711053,
-            "1M-5M": 45338852,
-            "500M+": 16519523,
-            "25M-50M": 67405883,
-            "5M-10M": 42491238,
-            "250K-1M": 12535769,
+            "untracked": 437709667,
             "10M-25M": 34311737,
+            "500M+": 16196885,
+            "5M-10M": 40609960,
+            "1-250K": 20946172,
+            "250K-1M": 13306787,
+            "1M-5M": 45059776,
+            "25M-50M": 65324527,
             "100M-250M": 4183740,
             "250M-500M": 2289575,
             "50M-100M": 111245858
           },
           "movedByDestTier": {
-            "1-250K": 50417810,
-            "untracked": 1478549349,
-            "25M-50M": 17345752,
-            "5M-10M": 34143108,
-            "100M-250M": 20340086,
-            "10M-25M": 101526180,
-            "1M-5M": 30682816,
-            "250K-1M": 12535772,
+            "untracked": 1472880289,
+            "25M-50M": 14426674,
+            "100M-250M": 20335734,
+            "1M-5M": 30415753,
+            "5M-10M": 32302699,
+            "250K-1M": 13306789,
+            "1-250K": 50039682,
+            "10M-25M": 100968008,
             "50M-100M": 52743787
           },
-          "splitDestinationSlots": 1755
+          "splitDestinationSlots": 1743
         },
         "25M-50M": {
-          "dex": 1610507,
-          "dexSwap": 1610507,
+          "dex": 1262828,
+          "dexSwap": 1262828,
           "dexLp": 0,
           "cex": 94173034,
-          "moved": 3703338185,
-          "splitWallets": 842,
-          "splitEvents": 83,
-          "splitTel": 396049290,
+          "moved": 3618654348,
+          "splitWallets": 795,
+          "splitEvents": 80,
+          "splitTel": 376368162,
           "byExchange": {
             "Upbit": 21641500,
             "Bybit": 72531534
           },
           "inflows": {
-            "dex": 22617844,
-            "dexSwap": 1276383,
+            "dex": 22548816,
+            "dexSwap": 1207355,
             "dexLp": 21341461,
-            "cex": 110081500,
-            "wallet": 630891688
+            "cex": 109939900,
+            "wallet": 613925927
           },
           "byChain": {
             "ethereum": {
-              "dex": 1610507,
-              "dexSwap": 1610507,
+              "dex": 1262828,
+              "dexSwap": 1262828,
               "dexLp": 0,
               "cex": 94173034,
-              "moved": 1269573480,
+              "moved": 1220938131,
               "inflows": {
-                "dex": 1276383,
-                "dexSwap": 1276383,
+                "dex": 1207355,
+                "dexSwap": 1207355,
                 "dexLp": 0,
-                "cex": 40770156,
-                "wallet": 191277633
+                "cex": 40628556,
+                "wallet": 184678770
               }
             },
             "polygon": {
@@ -2029,13 +1947,13 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 2239972190,
+              "moved": 2214972190,
               "inflows": {
                 "dex": 21341461,
                 "dexSwap": 0,
                 "dexLp": 21341461,
                 "cex": 69311344,
-                "wallet": 282799189
+                "wallet": 281062972
               }
             },
             "base": {
@@ -2043,85 +1961,179 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 193792514,
+              "moved": 182744027,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 156814868
+                "wallet": 148184187
               }
             }
           },
           "inflowsBySourceTier": {
-            "1M-5M": 35854874,
-            "untracked": 258160249,
-            "250K-1M": 17345756,
-            "1-250K": 38890684,
-            "500M+": 113659055,
+            "1-250K": 37939317,
+            "250K-1M": 14426678,
+            "1M-5M": 30690443,
+            "untracked": 250868710,
             "5M-10M": 4338367,
+            "500M+": 113019709,
             "250M-500M": 124047530,
             "10M-25M": 36595173,
             "25M-50M": 2000000
           },
           "movedByDestTier": {
-            "1-250K": 118087326,
-            "untracked": 3310112715,
-            "1M-5M": 81803062,
-            "250K-1M": 67405883,
-            "50M-100M": 25073564,
-            "5M-10M": 13745437,
-            "10M-25M": 4750171,
+            "untracked": 3258789275,
+            "1-250K": 117648377,
+            "1M-5M": 76923289,
+            "10M-25M": 3838633,
+            "250K-1M": 65324526,
+            "5M-10M": 13699031,
             "100M-250M": 31014123,
             "25M-50M": 2000000,
-            "500M+": 49345904
+            "500M+": 49345904,
+            "50M-100M": 71190
           },
-          "splitDestinationSlots": 842
+          "splitDestinationSlots": 795
         },
-        "5M-10M": {
-          "dex": 92370341,
-          "dexSwap": 91950605,
-          "dexLp": 419736,
-          "cex": 0,
-          "moved": 4796147761,
-          "splitWallets": 2891,
-          "splitEvents": 220,
-          "splitTel": 865353314,
-          "byExchange": {},
+        "1M-5M": {
+          "dex": 183816835,
+          "dexSwap": 180235756,
+          "dexLp": 3581079,
+          "cex": 81176808,
+          "moved": 7094119161,
+          "splitWallets": 2629,
+          "splitEvents": 497,
+          "splitTel": 1925696494,
+          "byExchange": {
+            "KuCoin": 57546563,
+            "Bybit": 2547572,
+            "Uphold": 5070450,
+            "HitBTC": 12097162,
+            "CoinSpot": 2256463,
+            "Indodax": 1658598
+          },
           "inflows": {
-            "dex": 151665839,
-            "dexSwap": 126624098,
-            "dexLp": 25041738,
-            "cex": 113537832,
-            "wallet": 1087577548
+            "dex": 169842452,
+            "dexSwap": 149953746,
+            "dexLp": 19888706,
+            "cex": 544164931,
+            "wallet": 2078224220
           },
           "byChain": {
             "ethereum": {
-              "dex": 56429312,
-              "dexSwap": 56009576,
-              "dexLp": 419736,
-              "cex": 0,
-              "moved": 1718790978,
+              "dex": 170132579,
+              "dexSwap": 166554621,
+              "dexLp": 3577959,
+              "cex": 30988841,
+              "moved": 2457109592,
               "inflows": {
-                "dex": 51414699,
-                "dexSwap": 51360979,
-                "dexLp": 53721,
-                "cex": 53691525,
-                "wallet": 483474694
+                "dex": 133723829,
+                "dexSwap": 133723829,
+                "dexLp": 0,
+                "cex": 237777215,
+                "wallet": 608753567
               }
             },
             "polygon": {
-              "dex": 35941025,
-              "dexSwap": 35941025,
+              "dex": 13684250,
+              "dexSwap": 13681130,
+              "dexLp": 3120,
+              "cex": 50187966,
+              "moved": 4536233586,
+              "inflows": {
+                "dex": 36118625,
+                "dexSwap": 16229919,
+                "dexLp": 19888706,
+                "cex": 306387716,
+                "wallet": 1407390458
+              }
+            },
+            "base": {
+              "dex": 0,
+              "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 3032344165,
+              "moved": 100775989,
               "inflows": {
-                "dex": 100251141,
-                "dexSwap": 75263124,
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 62080198
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "untracked": 1480427217,
+            "25M-50M": 76923289,
+            "5M-10M": 63278113,
+            "1M-5M": 95376067,
+            "1-250K": 69749243,
+            "250K-1M": 30415754,
+            "500M+": 33250982,
+            "100M-250M": 117519922,
+            "10M-25M": 62236624,
+            "50M-100M": 31636803,
+            "250M-500M": 17410206
+          },
+          "movedByDestTier": {
+            "1-250K": 161673248,
+            "untracked": 6561627112,
+            "25M-50M": 30690445,
+            "1M-5M": 95376070,
+            "100M-250M": 50306546,
+            "250K-1M": 45059775,
+            "5M-10M": 47399665,
+            "10M-25M": 40844215,
+            "50M-100M": 61142085
+          },
+          "splitDestinationSlots": 2629
+        },
+        "5M-10M": {
+          "dex": 91778601,
+          "dexSwap": 91358865,
+          "dexLp": 419736,
+          "cex": 0,
+          "moved": 4765793202,
+          "splitWallets": 2868,
+          "splitEvents": 218,
+          "splitTel": 859376058,
+          "byExchange": {},
+          "inflows": {
+            "dex": 150932120,
+            "dexSwap": 125890379,
+            "dexLp": 25041738,
+            "cex": 113537832,
+            "wallet": 1059236141
+          },
+          "byChain": {
+            "ethereum": {
+              "dex": 56432781,
+              "dexSwap": 56013045,
+              "dexLp": 419736,
+              "cex": 0,
+              "moved": 1713324847,
+              "inflows": {
+                "dex": 51217487,
+                "dexSwap": 51163767,
+                "dexLp": 53721,
+                "cex": 53691525,
+                "wallet": 477586839
+              }
+            },
+            "polygon": {
+              "dex": 35345816,
+              "dexSwap": 35345816,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 3007455736,
+              "inflows": {
+                "dex": 99714634,
+                "dexSwap": 74726617,
                 "dexLp": 24988017,
                 "cex": 59846307,
-                "wallet": 572634351
+                "wallet": 550180799
               }
             },
             "base": {
@@ -2140,82 +2152,77 @@
             }
           },
           "inflowsBySourceTier": {
-            "250K-1M": 34143108,
-            "500M+": 31111050,
-            "25M-50M": 13745437,
-            "1-250K": 50811720,
-            "untracked": 627968392,
-            "1M-5M": 49143878,
             "5M-10M": 18974749,
-            "10M-25M": 48124909,
+            "250K-1M": 32302699,
+            "untracked": 607818308,
+            "1-250K": 50508305,
+            "500M+": 26821608,
+            "1M-5M": 47399670,
+            "10M-25M": 48157467,
             "100M-250M": 90569788,
+            "25M-50M": 13699030,
             "50M-100M": 116083950,
             "250M-500M": 6900567
           },
           "movedByDestTier": {
-            "untracked": 4332054621,
-            "1M-5M": 63321881,
-            "250K-1M": 42491237,
-            "1-250K": 143081307,
-            "100M-250M": 75753310,
+            "1M-5M": 63278113,
             "5M-10M": 18974746,
+            "1-250K": 139100827,
+            "250K-1M": 40609959,
+            "100M-250M": 69908781,
             "25M-50M": 4338369,
+            "untracked": 4313450117,
             "10M-25M": 54718765,
             "50M-100M": 61413525
           },
-          "splitDestinationSlots": 2891
+          "splitDestinationSlots": 2868
         },
-        "1M-5M": {
-          "dex": 185811915,
-          "dexSwap": 182230836,
-          "dexLp": 3581079,
-          "cex": 81176808,
-          "moved": 7138662020,
-          "splitWallets": 2672,
-          "splitEvents": 504,
-          "splitTel": 1949233713,
+        "10M-25M": {
+          "dex": 48539815,
+          "dexSwap": 48481492,
+          "dexLp": 58323,
+          "cex": 111971011,
+          "moved": 8060177802,
+          "splitWallets": 839,
+          "splitEvents": 112,
+          "splitTel": 767592062,
           "byExchange": {
-            "KuCoin": 57546563,
-            "Bybit": 2547572,
-            "Uphold": 5070450,
-            "HitBTC": 12097162,
-            "CoinSpot": 2256463,
-            "Indodax": 1658598
+            "Bybit": 111971011
           },
           "inflows": {
-            "dex": 169843611,
-            "dexSwap": 149954905,
-            "dexLp": 19888706,
-            "cex": 565718889,
-            "wallet": 2102508197
+            "dex": 53786360,
+            "dexSwap": 26601678,
+            "dexLp": 27184682,
+            "cex": 332951446,
+            "wallet": 1241912673
           },
           "byChain": {
             "ethereum": {
-              "dex": 172116426,
-              "dexSwap": 168538468,
-              "dexLp": 3577959,
-              "cex": 30988841,
-              "moved": 2471771096,
+              "dex": 44969827,
+              "dexSwap": 44911504,
+              "dexLp": 58323,
+              "cex": 111971011,
+              "moved": 2607830210,
               "inflows": {
-                "dex": 133723829,
-                "dexSwap": 133723829,
-                "dexLp": 0,
-                "cex": 241112042,
-                "wallet": 609555430
+                "dex": 23463818,
+                "dexSwap": 23451412,
+                "dexLp": 12406,
+                "cex": 103792510,
+                "wallet": 591633699
               }
             },
             "polygon": {
-              "dex": 13695482,
-              "dexSwap": 13692362,
-              "dexLp": 3120,
-              "cex": 50187966,
-              "moved": 4562315387,
+              "dex": 3569988,
+              "dexSwap": 3569988,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 5440190350,
               "inflows": {
-                "dex": 36119784,
-                "dexSwap": 16231078,
-                "dexLp": 19888706,
-                "cex": 324606847,
-                "wallet": 1422802706
+                "dex": 30322542,
+                "dexSwap": 3150266,
+                "dexLp": 27172276,
+                "cex": 229158935,
+                "wallet": 619749490
               }
             },
             "base": {
@@ -2223,41 +2230,41 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 104575543,
+              "moved": 12157242,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 70150064
+                "wallet": 30529482
               }
             }
           },
           "inflowsBySourceTier": {
-            "untracked": 1498863147,
-            "25M-50M": 81803062,
-            "1M-5M": 95402016,
-            "100M-250M": 117540880,
-            "5M-10M": 63321881,
-            "500M+": 33621518,
-            "250K-1M": 30682817,
-            "1-250K": 69989243,
-            "10M-25M": 62236624,
-            "50M-100M": 31636803,
-            "250M-500M": 17410206
+            "untracked": 777613028,
+            "1-250K": 104212711,
+            "25M-50M": 3838632,
+            "500M+": 32862735,
+            "5M-10M": 54718767,
+            "1M-5M": 40844215,
+            "100M-250M": 1643682,
+            "250K-1M": 100968005,
+            "50M-100M": 64518428,
+            "10M-25M": 38202217,
+            "250M-500M": 22490253
           },
           "movedByDestTier": {
-            "25M-50M": 35854876,
-            "untracked": 6589654182,
-            "1-250K": 161980894,
-            "1M-5M": 95402019,
-            "100M-250M": 59293576,
-            "250K-1M": 45338851,
-            "10M-25M": 40855566,
-            "5M-10M": 49143873,
-            "50M-100M": 61138183
+            "250K-1M": 34311737,
+            "1-250K": 861427195,
+            "untracked": 6970769350,
+            "5M-10M": 48157468,
+            "100M-250M": 2302633,
+            "10M-25M": 38202217,
+            "1M-5M": 62236626,
+            "50M-100M": 6175403,
+            "25M-50M": 36595173
           },
-          "splitDestinationSlots": 2672
+          "splitDestinationSlots": 839
         },
         "250M-500M": {
           "dex": 0,
@@ -2276,7 +2283,7 @@
             "dex": 0,
             "dexSwap": 0,
             "dexLp": 0,
-            "cex": 571429765,
+            "cex": 561480561,
             "wallet": 1277495468
           },
           "byChain": {
@@ -2290,7 +2297,7 @@
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
-                "cex": 547969888,
+                "cex": 538020684,
                 "wallet": 246848574
               }
             },
@@ -2329,227 +2336,52 @@
           },
           "splitDestinationSlots": 393
         },
-        "50M-100M": {
-          "dex": 22205941,
-          "dexSwap": 22205941,
-          "dexLp": 0,
-          "cex": 66206885,
-          "moved": 4261291335,
-          "splitWallets": 1726,
-          "splitEvents": 139,
-          "splitTel": 948759852,
-          "byExchange": {
-            "Upbit": 38832900,
-            "Bybit": 27373985
-          },
-          "inflows": {
-            "dex": 156960673,
-            "dexSwap": 8009605,
-            "dexLp": 148951068,
-            "cex": 120888772,
-            "wallet": 1237709499
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 4849538,
-              "dexSwap": 4849538,
-              "dexLp": 0,
-              "cex": 66206885,
-              "moved": 1183443329,
-              "inflows": {
-                "dex": 4409113,
-                "dexSwap": 4409113,
-                "dexLp": 0,
-                "cex": 109303252,
-                "wallet": 334668065
-              }
-            },
-            "polygon": {
-              "dex": 17356403,
-              "dexSwap": 17356403,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 2984292224,
-              "inflows": {
-                "dex": 152551560,
-                "dexSwap": 3600492,
-                "dexLp": 148951068,
-                "cex": 11585520,
-                "wallet": 876119194
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 93555779,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 26922240
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "untracked": 680343768,
-            "25M-50M": 25073563,
-            "1M-5M": 61138179,
-            "500M+": 5505825,
-            "1-250K": 64951042,
-            "5M-10M": 61413524,
-            "10M-25M": 6175404,
-            "250K-1M": 52743787,
-            "250M-500M": 28302546,
-            "100M-250M": 176031310,
-            "50M-100M": 76030551
-          },
-          "movedByDestTier": {
-            "untracked": 3542652443,
-            "1-250K": 319123305,
-            "10M-25M": 64518426,
-            "1M-5M": 31636803,
-            "250K-1M": 111245858,
-            "5M-10M": 116083949,
-            "50M-100M": 76030551
-          },
-          "splitDestinationSlots": 1726
-        },
-        "10M-25M": {
-          "dex": 48539815,
-          "dexSwap": 48481492,
-          "dexLp": 58323,
-          "cex": 112153542,
-          "moved": 8068977843,
-          "splitWallets": 836,
-          "splitEvents": 111,
-          "splitTel": 766838001,
-          "byExchange": {
-            "Bybit": 112153542
-          },
-          "inflows": {
-            "dex": 53786360,
-            "dexSwap": 26601678,
-            "dexLp": 27184682,
-            "cex": 332951446,
-            "wallet": 1235168380
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 44969827,
-              "dexSwap": 44911504,
-              "dexLp": 58323,
-              "cex": 112153542,
-              "moved": 2627961606,
-              "inflows": {
-                "dex": 23463818,
-                "dexSwap": 23451412,
-                "dexLp": 12406,
-                "cex": 103792510,
-                "wallet": 596787313
-              }
-            },
-            "polygon": {
-              "dex": 3569988,
-              "dexSwap": 3569988,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 5428858995,
-              "inflows": {
-                "dex": 30322542,
-                "dexSwap": 3150266,
-                "dexLp": 27172276,
-                "cex": 229158935,
-                "wallet": 607851583
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 12157242,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 30529482
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "1-250K": 104377173,
-            "250K-1M": 101526177,
-            "100M-250M": 1658897,
-            "1M-5M": 40855567,
-            "untracked": 784848767,
-            "25M-50M": 4750170,
-            "500M+": 32910098,
-            "5M-10M": 54718767,
-            "50M-100M": 64518428,
-            "10M-25M": 22514083,
-            "250M-500M": 22490253
-          },
-          "movedByDestTier": {
-            "100M-250M": 5583386,
-            "untracked": 6992009330,
-            "250K-1M": 34311737,
-            "1-250K": 861427195,
-            "5M-10M": 48124910,
-            "10M-25M": 22514083,
-            "1M-5M": 62236626,
-            "50M-100M": 6175403,
-            "25M-50M": 36595173
-          },
-          "splitDestinationSlots": 836
-        },
         "100M-250M": {
-          "dex": 29441423,
-          "dexSwap": 29441206,
+          "dex": 30828586,
+          "dexSwap": 30828369,
           "dexLp": 217,
-          "cex": 0,
-          "moved": 7099640077,
-          "splitWallets": 1435,
+          "cex": 106561807,
+          "moved": 7057777577,
+          "splitWallets": 1466,
           "splitEvents": 86,
-          "splitTel": 1348847579,
-          "byExchange": {},
+          "splitTel": 1307985079,
+          "byExchange": {
+            "Indodax": 106561807
+          },
           "inflows": {
-            "dex": 7666972,
-            "dexSwap": 7666972,
+            "dex": 7746686,
+            "dexSwap": 7746686,
             "dexLp": 0,
             "cex": 4328563,
-            "wallet": 1710640234
+            "wallet": 1656303545
           },
           "byChain": {
+            "polygon": {
+              "dex": 30040994,
+              "dexSwap": 30040777,
+              "dexLp": 217,
+              "cex": 0,
+              "moved": 3716928359,
+              "inflows": {
+                "dex": 7393174,
+                "dexSwap": 7393174,
+                "dexLp": 0,
+                "cex": 4218643,
+                "wallet": 1076681746
+              }
+            },
             "ethereum": {
               "dex": 787592,
               "dexSwap": 787592,
               "dexLp": 0,
-              "cex": 0,
+              "cex": 106561807,
               "moved": 3337430803,
               "inflows": {
                 "dex": 353514,
                 "dexSwap": 353514,
                 "dexLp": 0,
                 "cex": 109920,
-                "wallet": 581239770
-              }
-            },
-            "polygon": {
-              "dex": 28653831,
-              "dexSwap": 28653614,
-              "dexLp": 217,
-              "cex": 0,
-              "moved": 3758790859,
-              "inflows": {
-                "dex": 7313460,
-                "dexSwap": 7313460,
-                "dexLp": 0,
-                "cex": 4218643,
-                "wallet": 1125982047
+                "wallet": 576203382
               }
             },
             "base": {
@@ -2568,63 +2400,63 @@
             }
           },
           "inflowsBySourceTier": {
-            "1-250K": 67019950,
-            "1M-5M": 59293578,
-            "250K-1M": 20340086,
-            "10M-25M": 5583385,
-            "untracked": 679020337,
-            "5M-10M": 75753306,
-            "100M-250M": 200280000,
+            "250K-1M": 20335734,
+            "untracked": 644161530,
+            "5M-10M": 69908777,
+            "1-250K": 65938732,
+            "1M-5M": 50306548,
+            "10M-25M": 2302632,
             "25M-50M": 31014123,
             "250M-500M": 36917624,
-            "500M+": 535417845
+            "500M+": 535417845,
+            "100M-250M": 200000000
           },
           "movedByDestTier": {
-            "1M-5M": 117540881,
-            "1-250K": 42310124,
-            "10M-25M": 1658895,
-            "untracked": 6055827390,
-            "100M-250M": 200280000,
+            "untracked": 6014319136,
+            "1-250K": 42272050,
+            "1M-5M": 117519923,
+            "10M-25M": 1643681,
             "5M-10M": 90569789,
             "250K-1M": 4183739,
             "250M-500M": 157656516,
             "50M-100M": 176031310,
+            "100M-250M": 200000000,
             "500M+": 253581433
           },
-          "splitDestinationSlots": 1435
+          "splitDestinationSlots": 1466
         },
         "500M+": {
           "dex": 0,
           "dexSwap": 0,
           "dexLp": 0,
-          "cex": 1075229908,
-          "moved": 6364967346,
-          "splitWallets": 597,
-          "splitEvents": 55,
-          "splitTel": 875568660,
+          "cex": 1069862647,
+          "moved": 6353911608,
+          "splitWallets": 576,
+          "splitEvents": 54,
+          "splitTel": 864512922,
           "byExchange": {
-            "Kraken": 1075229908
+            "Kraken": 1069862647
           },
           "inflows": {
             "dex": 0,
             "dexSwap": 0,
             "dexLp": 0,
             "cex": 3389977952,
-            "wallet": 2088086364
+            "wallet": 2076290827
           },
           "byChain": {
             "polygon": {
               "dex": 0,
               "dexSwap": 0,
               "dexLp": 0,
-              "cex": 1075229908,
-              "moved": 5580878143,
+              "cex": 1069862647,
+              "moved": 5569822405,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 3389975433,
-                "wallet": 1912675876
+                "wallet": 1900880339
               }
             },
             "ethereum": {
@@ -2643,270 +2475,164 @@
             }
           },
           "inflowsBySourceTier": {
-            "untracked": 1620315932,
+            "untracked": 1608520395,
             "1-250K": 164843096,
             "25M-50M": 49345904,
             "100M-250M": 253581432
           },
           "movedByDestTier": {
-            "250K-1M": 16519522,
-            "1M-5M": 33621518,
-            "5M-10M": 31111049,
-            "untracked": 5539104441,
-            "50M-100M": 5505825,
-            "25M-50M": 113659055,
-            "10M-25M": 32910098,
-            "1-250K": 57117992,
-            "100M-250M": 535417846
+            "250K-1M": 16196884,
+            "1M-5M": 33250982,
+            "untracked": 5535155591,
+            "10M-25M": 32862735,
+            "5M-10M": 26821608,
+            "25M-50M": 113019709,
+            "1-250K": 56180228,
+            "100M-250M": 535417846,
+            "50M-100M": 5006025
           },
-          "splitDestinationSlots": 597
+          "splitDestinationSlots": 576
+        },
+        "50M-100M": {
+          "dex": 22205941,
+          "dexSwap": 22205941,
+          "dexLp": 0,
+          "cex": 66206885,
+          "moved": 4166776645,
+          "splitWallets": 1734,
+          "splitEvents": 140,
+          "splitTel": 949275836,
+          "byExchange": {
+            "Upbit": 38832900,
+            "Bybit": 27373985
+          },
+          "inflows": {
+            "dex": 156960673,
+            "dexSwap": 8009605,
+            "dexLp": 148951068,
+            "cex": 120888772,
+            "wallet": 1211474867
+          },
+          "byChain": {
+            "polygon": {
+              "dex": 17356403,
+              "dexSwap": 17356403,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 2889261550,
+              "inflows": {
+                "dex": 152551560,
+                "dexSwap": 3600492,
+                "dexLp": 148951068,
+                "cex": 11585520,
+                "wallet": 849400410
+              }
+            },
+            "ethereum": {
+              "dex": 4849538,
+              "dexSwap": 4849538,
+              "dexLp": 0,
+              "cex": 66206885,
+              "moved": 1183443329,
+              "inflows": {
+                "dex": 4409113,
+                "dexSwap": 4409113,
+                "dexLp": 0,
+                "cex": 109303252,
+                "wallet": 334665692
+              }
+            },
+            "base": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 94071763,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 27408766
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "untracked": 679404570,
+            "1M-5M": 61142081,
+            "1-250K": 65153880,
+            "5M-10M": 61413524,
+            "10M-25M": 6175404,
+            "250K-1M": 52743787,
+            "250M-500M": 28302546,
+            "100M-250M": 176031310,
+            "500M+": 5006025,
+            "50M-100M": 76030551,
+            "25M-50M": 71189
+          },
+          "movedByDestTier": {
+            "untracked": 3448137334,
+            "1-250K": 319123724,
+            "10M-25M": 64518426,
+            "1M-5M": 31636803,
+            "250K-1M": 111245858,
+            "5M-10M": 116083949,
+            "50M-100M": 76030551
+          },
+          "splitDestinationSlots": 1734
         }
       },
       "attributedDays": 90,
       "totalDays": 90
     },
     "365": {
-      "from": "2025-12-21",
-      "to": "2026-12-20",
+      "from": "2025-12-22",
+      "to": "2026-12-21",
       "tiers": {
-        "1-250K": {
-          "dex": 3622273146,
-          "dexSwap": 3523385398,
-          "dexLp": 98887752,
-          "cex": 694341794,
-          "moved": 12893289354,
-          "splitWallets": 18164,
-          "splitEvents": 5986,
-          "splitTel": 7485752346,
-          "byExchange": {
-            "Bitrue": 11420090,
-            "MEXC": 157830721,
-            "KuCoin": 354123267,
-            "Uphold": 20275105,
-            "BingX": 656096,
-            "Bybit": 53200186,
-            "Coinbase": 10000,
-            "Gate.io": 38566,
-            "Indodax": 736582,
-            "HitBTC": 705016,
-            "CoinSpot": 101808,
-            "XT.com": 244359,
-            "Upbit": 95000000
-          },
-          "inflows": {
-            "dex": 2358395105,
-            "dexSwap": 2215749730,
-            "dexLp": 142645370,
-            "cex": 3848066407,
-            "wallet": 11412047579
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 974596646,
-              "dexSwap": 886346040,
-              "dexLp": 88250613,
-              "cex": 297619197,
-              "moved": 4940715945,
-              "inflows": {
-                "dex": 803638105,
-                "dexSwap": 721354530,
-                "dexLp": 82283576,
-                "cex": 2321551470,
-                "wallet": 3420838597
-              }
-            },
-            "polygon": {
-              "dex": 2647676493,
-              "dexSwap": 2637039353,
-              "dexLp": 10637138,
-              "cex": 396722603,
-              "moved": 7625595848,
-              "inflows": {
-                "dex": 1554757009,
-                "dexSwap": 1494395215,
-                "dexLp": 60361793,
-                "cex": 1526514933,
-                "wallet": 7680492167
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 326977556,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 310716831
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "1M-5M": 342313194,
-            "untracked": 4930729817,
-            "100M-250M": 1046665233,
-            "10M-25M": 2477613574,
-            "1-250K": 610111113,
-            "5M-10M": 247487154,
-            "25M-50M": 361105488,
-            "250K-1M": 71324182,
-            "50M-100M": 323673826,
-            "500M+": 232751564,
-            "250M-500M": 768272434
-          },
-          "movedByDestTier": {
-            "5M-10M": 192579014,
-            "untracked": 9296830310,
-            "100M-250M": 896341856,
-            "25M-50M": 208754230,
-            "1-250K": 610111121,
-            "250K-1M": 78095561,
-            "1M-5M": 510258806,
-            "10M-25M": 187591655,
-            "50M-100M": 96220798,
-            "500M+": 707009739,
-            "250M-500M": 109496264
-          },
-          "splitDestinationSlots": 18164
-        },
-        "25M-50M": {
-          "dex": 103884123,
-          "dexSwap": 46427501,
-          "dexLp": 57456618,
-          "cex": 165361781,
-          "moved": 7914896691,
-          "splitWallets": 8973,
-          "splitEvents": 663,
-          "splitTel": 3403741878,
-          "byExchange": {
-            "Upbit": 92830247,
-            "Bybit": 72531534
-          },
-          "inflows": {
-            "dex": 134412939,
-            "dexSwap": 28588529,
-            "dexLp": 105824410,
-            "cex": 1211570220,
-            "wallet": 4604601663
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 48760907,
-              "dexSwap": 46427501,
-              "dexLp": 2333404,
-              "cex": 165361781,
-              "moved": 3422707403,
-              "inflows": {
-                "dex": 28588529,
-                "dexSwap": 28588529,
-                "dexLp": 0,
-                "cex": 740493791,
-                "wallet": 2156119939
-              }
-            },
-            "polygon": {
-              "dex": 55123214,
-              "dexSwap": 0,
-              "dexLp": 55123214,
-              "cex": 0,
-              "moved": 2825114780,
-              "inflows": {
-                "dex": 105824410,
-                "dexSwap": 0,
-                "dexLp": 105824410,
-                "cex": 471076429,
-                "wallet": 800360225
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 1667074516,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 1648121524
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "untracked": 2878252609,
-            "1M-5M": 364010989,
-            "1-250K": 208754226,
-            "250K-1M": 554342525,
-            "25M-50M": 26250242,
-            "5M-10M": 245075761,
-            "250M-500M": 125370349,
-            "10M-25M": 54297475,
-            "500M+": 145516513,
-            "50M-100M": 100638,
-            "100M-250M": 2630336
-          },
-          "movedByDestTier": {
-            "untracked": 6150826973,
-            "1M-5M": 262093924,
-            "250K-1M": 582060477,
-            "1-250K": 361105494,
-            "5M-10M": 240327169,
-            "25M-50M": 26250242,
-            "10M-25M": 49525998,
-            "50M-100M": 158075093,
-            "100M-250M": 35285417,
-            "500M+": 49345904
-          },
-          "splitDestinationSlots": 8973
-        },
         "5M-10M": {
-          "dex": 774601360,
-          "dexSwap": 764785749,
+          "dex": 775667014,
+          "dexSwap": 765851403,
           "dexLp": 9815611,
           "cex": 0,
-          "moved": 8446256219,
-          "splitWallets": 10172,
-          "splitEvents": 1077,
-          "splitTel": 3524059198,
+          "moved": 8455944402,
+          "splitWallets": 10176,
+          "splitEvents": 1075,
+          "splitTel": 3525049887,
           "byExchange": {},
           "inflows": {
-            "dex": 982088872,
-            "dexSwap": 956744684,
+            "dex": 983803495,
+            "dexSwap": 958459307,
             "dexLp": 25344184,
             "cex": 610835001,
-            "wallet": 4951030800
+            "wallet": 4944318197
           },
           "byChain": {
             "ethereum": {
-              "dex": 129071937,
-              "dexSwap": 119256327,
+              "dex": 129107180,
+              "dexSwap": 119291570,
               "dexLp": 9815611,
               "cex": 0,
-              "moved": 2951836480,
+              "moved": 2961826196,
               "inflows": {
-                "dex": 132637959,
-                "dexSwap": 132281791,
+                "dex": 132682898,
+                "dexSwap": 132326730,
                 "dexLp": 356167,
                 "cex": 300099132,
-                "wallet": 1859720137
+                "wallet": 1860767581
               }
             },
             "polygon": {
-              "dex": 645529411,
-              "dexSwap": 645529411,
+              "dex": 646559822,
+              "dexSwap": 646559822,
               "dexLp": 0,
               "cex": 0,
-              "moved": 5216902763,
+              "moved": 5216601230,
               "inflows": {
-                "dex": 849450917,
-                "dexSwap": 824462900,
+                "dex": 851120601,
+                "dexSwap": 826132584,
                 "dexLp": 24988017,
                 "cex": 310735867,
-                "wallet": 2823899707
+                "wallet": 2816139660
               }
             },
             "base": {
@@ -2925,40 +2651,135 @@
             }
           },
           "inflowsBySourceTier": {
-            "untracked": 3574502684,
-            "1M-5M": 97452968,
-            "1-250K": 192579014,
+            "1M-5M": 90452636,
             "250K-1M": 79330616,
+            "untracked": 3574578448,
             "25M-50M": 240327169,
+            "1-250K": 192758421,
             "5M-10M": 42188919,
             "100M-250M": 386098329,
-            "10M-25M": 111398617,
+            "10M-25M": 111431175,
             "500M+": 103617967,
             "50M-100M": 116633950,
             "250M-500M": 6900567
           },
           "movedByDestTier": {
-            "1M-5M": 601974644,
-            "untracked": 6254878168,
-            "250K-1M": 131997506,
-            "1-250K": 247487151,
+            "1-250K": 247481685,
             "10M-25M": 132744470,
+            "1M-5M": 601674512,
+            "250K-1M": 131736797,
+            "untracked": 6265132658,
             "100M-250M": 720952766,
             "25M-50M": 245075762,
             "5M-10M": 42188917,
             "50M-100M": 68956835
           },
-          "splitDestinationSlots": 10172
+          "splitDestinationSlots": 10176
+        },
+        "1M-5M": {
+          "dex": 232481853,
+          "dexSwap": 214600895,
+          "dexLp": 17880957,
+          "cex": 754327859,
+          "moved": 13225093598,
+          "splitWallets": 9461,
+          "splitEvents": 1866,
+          "splitTel": 5980135808,
+          "byExchange": {
+            "BingX": 5810193,
+            "Uphold": 6580504,
+            "KuCoin": 723377367,
+            "Bybit": 2547572,
+            "HitBTC": 12097162,
+            "CoinSpot": 2256463,
+            "Indodax": 1658598
+          },
+          "inflows": {
+            "dex": 244155494,
+            "dexSwap": 202653954,
+            "dexLp": 41501540,
+            "cex": 1594889686,
+            "wallet": 8827430023
+          },
+          "byChain": {
+            "ethereum": {
+              "dex": 194245742,
+              "dexSwap": 190667784,
+              "dexLp": 3577959,
+              "cex": 209047972,
+              "moved": 4236811297,
+              "inflows": {
+                "dex": 181823139,
+                "dexSwap": 181823139,
+                "dexLp": 0,
+                "cex": 840321955,
+                "wallet": 2495997621
+              }
+            },
+            "polygon": {
+              "dex": 38236104,
+              "dexSwap": 23933105,
+              "dexLp": 14302998,
+              "cex": 545279886,
+              "moved": 8325992742,
+              "inflows": {
+                "dex": 62332358,
+                "dexSwap": 20830819,
+                "dexLp": 41501540,
+                "cex": 754567731,
+                "wallet": 5668066502
+              }
+            },
+            "base": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 662289557,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 663365917
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "1-250K": 510180807,
+            "untracked": 6550236943,
+            "1M-5M": 233576988,
+            "5M-10M": 601674512,
+            "25M-50M": 261864334,
+            "250K-1M": 56708971,
+            "100M-250M": 273014026,
+            "10M-25M": 88497835,
+            "50M-100M": 33953403,
+            "500M+": 200311998,
+            "250M-500M": 17410206
+          },
+          "movedByDestTier": {
+            "25M-50M": 363858945,
+            "100M-250M": 213125893,
+            "50M-100M": 64180224,
+            "250K-1M": 83981826,
+            "5M-10M": 90452629,
+            "1-250K": 342256135,
+            "1M-5M": 233576994,
+            "untracked": 11626596105,
+            "10M-25M": 207064847
+          },
+          "splitDestinationSlots": 9461
         },
         "250K-1M": {
-          "dex": 2720452760,
-          "dexSwap": 1848859576,
-          "dexLp": 871593184,
-          "cex": 426394103,
-          "moved": 3383004955,
-          "splitWallets": 5199,
-          "splitEvents": 1208,
-          "splitTel": 1103716956,
+          "dex": 2715017632,
+          "dexSwap": 1848171391,
+          "dexLp": 866846241,
+          "cex": 426840525,
+          "moved": 3379992529,
+          "splitWallets": 5202,
+          "splitEvents": 1207,
+          "splitTel": 1097048108,
           "byExchange": {
             "MEXC": 12352265,
             "Uphold": 4698272,
@@ -2967,42 +2788,42 @@
             "CoinSpot": 2288811,
             "HitBTC": 3319018,
             "Bybit": 763354,
-            "Indodax": 627558
+            "Indodax": 1073980
           },
           "inflows": {
-            "dex": 1963206809,
-            "dexSwap": 1116460472,
-            "dexLp": 846746327,
-            "cex": 1595857080,
-            "wallet": 2427123455
+            "dex": 1959262930,
+            "dexSwap": 1117402979,
+            "dexLp": 841859941,
+            "cex": 1593460952,
+            "wallet": 2421500895
           },
           "byChain": {
             "ethereum": {
-              "dex": 2628029698,
-              "dexSwap": 1756436519,
-              "dexLp": 871593184,
-              "cex": 413009077,
-              "moved": 1463302123,
+              "dex": 2622612765,
+              "dexSwap": 1755766529,
+              "dexLp": 866846241,
+              "cex": 413455499,
+              "moved": 1458375002,
               "inflows": {
-                "dex": 1784889943,
+                "dex": 1780003557,
                 "dexSwap": 949072556,
-                "dexLp": 835817373,
-                "cex": 1467086541,
-                "wallet": 1137893186
+                "dexLp": 830930987,
+                "cex": 1464941400,
+                "wallet": 1133902301
               }
             },
             "polygon": {
-              "dex": 92423059,
-              "dexSwap": 92423059,
+              "dex": 92404865,
+              "dexSwap": 92404865,
               "dexLp": 0,
               "cex": 13385025,
-              "moved": 1800358142,
+              "moved": 1801348603,
               "inflows": {
-                "dex": 178316890,
-                "dexSwap": 167387936,
+                "dex": 179259397,
+                "dexSwap": 168330443,
                 "dexLp": 10928954,
-                "cex": 128770537,
-                "wallet": 1168214903
+                "cex": 128519551,
+                "wallet": 1166275156
               }
             },
             "base": {
@@ -3010,41 +2831,325 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 119344688,
+              "moved": 120268924,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 121015360
+                "wallet": 121323432
               }
             }
           },
           "inflowsBySourceTier": {
-            "1-250K": 78095551,
-            "untracked": 1064527269,
-            "5M-10M": 131997516,
-            "1M-5M": 83993176,
-            "25M-50M": 582060478,
+            "1M-5M": 83981824,
+            "1-250K": 78106574,
             "100M-250M": 212176242,
-            "250K-1M": 37624242,
+            "5M-10M": 131736807,
+            "untracked": 1062432600,
+            "25M-50M": 577956411,
+            "250K-1M": 38461456,
             "50M-100M": 112474409,
             "10M-25M": 46240681,
             "500M+": 75644316,
             "250M-500M": 2289575
           },
           "movedByDestTier": {
-            "1M-5M": 56716210,
-            "untracked": 2208879568,
-            "25M-50M": 554342535,
-            "1-250K": 71324178,
+            "1-250K": 72271777,
+            "25M-50M": 549954291,
             "5M-10M": 79330614,
-            "250K-1M": 37624242,
+            "untracked": 2208477814,
+            "1M-5M": 56708970,
+            "250K-1M": 38461455,
             "100M-250M": 216750452,
             "50M-100M": 53738058,
             "10M-25M": 104299098
           },
-          "splitDestinationSlots": 5199
+          "splitDestinationSlots": 5202
+        },
+        "25M-50M": {
+          "dex": 103853042,
+          "dexSwap": 46396420,
+          "dexLp": 57456618,
+          "cex": 165361781,
+          "moved": 7906722081,
+          "splitWallets": 8943,
+          "splitEvents": 661,
+          "splitTel": 3395582268,
+          "byExchange": {
+            "Upbit": 92830247,
+            "Bybit": 72531534
+          },
+          "inflows": {
+            "dex": 134412939,
+            "dexSwap": 28588529,
+            "dexLp": 105824410,
+            "cex": 1211570220,
+            "wallet": 4584805650
+          },
+          "byChain": {
+            "ethereum": {
+              "dex": 48729826,
+              "dexSwap": 46396420,
+              "dexLp": 2333404,
+              "cex": 165361781,
+              "moved": 3417552815,
+              "inflows": {
+                "dex": 28588529,
+                "dexSwap": 28588529,
+                "dexLp": 0,
+                "cex": 740493791,
+                "wallet": 2150372960
+              }
+            },
+            "polygon": {
+              "dex": 55123214,
+              "dexSwap": 0,
+              "dexLp": 55123214,
+              "cex": 0,
+              "moved": 2825099780,
+              "inflows": {
+                "dex": 105824410,
+                "dexSwap": 0,
+                "dexLp": 105824410,
+                "cex": 471076429,
+                "wallet": 799938345
+              }
+            },
+            "base": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 1664069494,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 1634494371
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "1M-5M": 363858942,
+            "250K-1M": 549954281,
+            "1-250K": 206361829,
+            "untracked": 2865389284,
+            "25M-50M": 26250242,
+            "5M-10M": 245075761,
+            "250M-500M": 125370349,
+            "10M-25M": 54297475,
+            "500M+": 145516513,
+            "50M-100M": 100638,
+            "100M-250M": 2630336
+          },
+          "movedByDestTier": {
+            "untracked": 6147045486,
+            "1-250K": 361046032,
+            "5M-10M": 240327169,
+            "250K-1M": 577956410,
+            "1M-5M": 261864330,
+            "25M-50M": 26250242,
+            "10M-25M": 49525998,
+            "50M-100M": 158075093,
+            "100M-250M": 35285417,
+            "500M+": 49345904
+          },
+          "splitDestinationSlots": 8943
+        },
+        "1-250K": {
+          "dex": 3588306211,
+          "dexSwap": 3489418463,
+          "dexLp": 98887752,
+          "cex": 694423664,
+          "moved": 12885417810,
+          "splitWallets": 18154,
+          "splitEvents": 5982,
+          "splitTel": 7482579428,
+          "byExchange": {
+            "Bitrue": 11420090,
+            "MEXC": 157830721,
+            "KuCoin": 354123267,
+            "Uphold": 20275105,
+            "BingX": 656096,
+            "Bybit": 53200186,
+            "Coinbase": 10000,
+            "Gate.io": 38566,
+            "Indodax": 818452,
+            "HitBTC": 705016,
+            "CoinSpot": 101808,
+            "XT.com": 244359,
+            "Upbit": 95000000
+          },
+          "inflows": {
+            "dex": 2356550988,
+            "dexSwap": 2213905613,
+            "dexLp": 142645370,
+            "cex": 3847559107,
+            "wallet": 11379387856
+          },
+          "byChain": {
+            "ethereum": {
+              "dex": 975698959,
+              "dexSwap": 887448353,
+              "dexLp": 88250613,
+              "cex": 297701067,
+              "moved": 4941406253,
+              "inflows": {
+                "dex": 803630461,
+                "dexSwap": 721346886,
+                "dexLp": 82283576,
+                "cex": 2321138689,
+                "wallet": 3422088243
+              }
+            },
+            "polygon": {
+              "dex": 2612607245,
+              "dexSwap": 2601970105,
+              "dexLp": 10637138,
+              "cex": 396722603,
+              "moved": 7619868088,
+              "inflows": {
+                "dex": 1552920536,
+                "dexSwap": 1492558742,
+                "dexLp": 60361793,
+                "cex": 1526420414,
+                "wallet": 7646386792
+              }
+            },
+            "base": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 324143464,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 310912837
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "5M-10M": 247481688,
+            "1-250K": 607003461,
+            "250K-1M": 72271780,
+            "1M-5M": 342256133,
+            "100M-250M": 1047021733,
+            "untracked": 4931013503,
+            "10M-25M": 2446595289,
+            "25M-50M": 361046026,
+            "50M-100M": 323674245,
+            "500M+": 232751564,
+            "250M-500M": 768272434
+          },
+          "movedByDestTier": {
+            "1M-5M": 510180810,
+            "1-250K": 607003469,
+            "10M-25M": 187591655,
+            "250K-1M": 78106584,
+            "25M-50M": 206361833,
+            "untracked": 9295096880,
+            "100M-250M": 895388519,
+            "5M-10M": 192758421,
+            "50M-100M": 96423636,
+            "500M+": 707009739,
+            "250M-500M": 109496264
+          },
+          "splitDestinationSlots": 18154
+        },
+        "10M-25M": {
+          "dex": 123898873,
+          "dexSwap": 104465971,
+          "dexLp": 19432903,
+          "cex": 356337963,
+          "moved": 13595031318,
+          "splitWallets": 4669,
+          "splitEvents": 1388,
+          "splitTel": 4740730276,
+          "byExchange": {
+            "KuCoin": 200,
+            "Bybit": 356337763
+          },
+          "inflows": {
+            "dex": 90846605,
+            "dexSwap": 63661923,
+            "dexLp": 27184682,
+            "cex": 3318832944,
+            "wallet": 5491119030
+          },
+          "byChain": {
+            "ethereum": {
+              "dex": 120309745,
+              "dexSwap": 100895983,
+              "dexLp": 19413763,
+              "cex": 356337763,
+              "moved": 4622895241,
+              "inflows": {
+                "dex": 60524063,
+                "dexSwap": 60511657,
+                "dexLp": 12406,
+                "cex": 1927340733,
+                "wallet": 1728572862
+              }
+            },
+            "polygon": {
+              "dex": 3589128,
+              "dexSwap": 3569988,
+              "dexLp": 19140,
+              "cex": 200,
+              "moved": 8881324347,
+              "inflows": {
+                "dex": 30322542,
+                "dexSwap": 3150266,
+                "dexLp": 27172276,
+                "cex": 1391492208,
+                "wallet": 3634623676
+              }
+            },
+            "base": {
+              "dex": 0,
+              "dexSwap": 0,
+              "dexLp": 0,
+              "cex": 0,
+              "moved": 90811737,
+              "inflows": {
+                "dex": 0,
+                "dexSwap": 0,
+                "dexLp": 0,
+                "cex": 0,
+                "wallet": 127922498
+              }
+            }
+          },
+          "inflowsBySourceTier": {
+            "1-250K": 187591654,
+            "untracked": 4425782221,
+            "5M-10M": 132744465,
+            "100M-250M": 44227894,
+            "1M-5M": 207064844,
+            "25M-50M": 49525995,
+            "50M-100M": 81327834,
+            "500M+": 152896334,
+            "10M-25M": 83168441,
+            "250K-1M": 104299095,
+            "250M-500M": 22490253
+          },
+          "movedByDestTier": {
+            "untracked": 10729559270,
+            "1-250K": 2446595288,
+            "1M-5M": 88497837,
+            "50M-100M": 15346312,
+            "5M-10M": 111431176,
+            "250K-1M": 46240679,
+            "25M-50M": 54297475,
+            "100M-250M": 19894841,
+            "10M-25M": 83168440
+          },
+          "splitDestinationSlots": 4669
         },
         "250M-500M": {
           "dex": 0,
@@ -3064,7 +3169,7 @@
             "dex": 0,
             "dexSwap": 0,
             "dexLp": 0,
-            "cex": 3065408105,
+            "cex": 3062719691,
             "wallet": 2894210909
           },
           "byChain": {
@@ -3078,7 +3183,7 @@
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
-                "cex": 3041948228,
+                "cex": 3039259814,
                 "wallet": 1246847574
               }
             },
@@ -3117,230 +3222,46 @@
           },
           "splitDestinationSlots": 467
         },
-        "1M-5M": {
-          "dex": 232397670,
-          "dexSwap": 214516712,
-          "dexLp": 17880957,
-          "cex": 754327859,
-          "moved": 13223721830,
-          "splitWallets": 9497,
-          "splitEvents": 1870,
-          "splitTel": 5989407328,
-          "byExchange": {
-            "BingX": 5810193,
-            "Uphold": 6580504,
-            "KuCoin": 723377367,
-            "Bybit": 2547572,
-            "HitBTC": 12097162,
-            "CoinSpot": 2256463,
-            "Indodax": 1658598
-          },
-          "inflows": {
-            "dex": 244153113,
-            "dexSwap": 202651573,
-            "dexLp": 41501540,
-            "cex": 1598019199,
-            "wallet": 8833224039
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 194157228,
-              "dexSwap": 190579270,
-              "dexLp": 3577959,
-              "cex": 209047972,
-              "moved": 4229691468,
-              "inflows": {
-                "dex": 181823139,
-                "dexSwap": 181823139,
-                "dexLp": 0,
-                "cex": 843113511,
-                "wallet": 2495870673
-              }
-            },
-            "polygon": {
-              "dex": 38240435,
-              "dexSwap": 23937436,
-              "dexLp": 14302998,
-              "cex": 545279886,
-              "moved": 8332170938,
-              "inflows": {
-                "dex": 62329977,
-                "dexSwap": 20828438,
-                "dexLp": 41501540,
-                "cex": 754905688,
-                "wallet": 5672729599
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 661859422,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 664623785
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "5M-10M": 601974644,
-            "250K-1M": 56716211,
-            "25M-50M": 262093928,
-            "untracked": 6552174442,
-            "1M-5M": 233580832,
-            "100M-250M": 276251737,
-            "1-250K": 510258803,
-            "10M-25M": 88497835,
-            "50M-100M": 33953403,
-            "500M+": 200311998,
-            "250M-500M": 17410206
-          },
-          "movedByDestTier": {
-            "5M-10M": 97452961,
-            "1-250K": 342313196,
-            "50M-100M": 64173238,
-            "25M-50M": 364010992,
-            "100M-250M": 215346742,
-            "10M-25M": 207069757,
-            "1M-5M": 233580838,
-            "250K-1M": 83993178,
-            "untracked": 11615780928
-          },
-          "splitDestinationSlots": 9497
-        },
-        "10M-25M": {
-          "dex": 123958882,
-          "dexSwap": 104465971,
-          "dexLp": 19492912,
-          "cex": 356337963,
-          "moved": 13602605808,
-          "splitWallets": 4693,
-          "splitEvents": 1397,
-          "splitTel": 4773561315,
-          "byExchange": {
-            "KuCoin": 200,
-            "Bybit": 356337763
-          },
-          "inflows": {
-            "dex": 90846605,
-            "dexSwap": 63661923,
-            "dexLp": 27184682,
-            "cex": 3318979423,
-            "wallet": 5477916756
-          },
-          "byChain": {
-            "ethereum": {
-              "dex": 120369754,
-              "dexSwap": 100895983,
-              "dexLp": 19473772,
-              "cex": 356337763,
-              "moved": 4609002765,
-              "inflows": {
-                "dex": 60524063,
-                "dexSwap": 60511657,
-                "dexLp": 12406,
-                "cex": 1927341542,
-                "wallet": 1728627072
-              }
-            },
-            "polygon": {
-              "dex": 3589128,
-              "dexSwap": 3569988,
-              "dexLp": 19140,
-              "cex": 200,
-              "moved": 8902791313,
-              "inflows": {
-                "dex": 30322542,
-                "dexSwap": 3150266,
-                "dexLp": 27172276,
-                "cex": 1391637878,
-                "wallet": 3621367192
-              }
-            },
-            "base": {
-              "dex": 0,
-              "dexSwap": 0,
-              "dexLp": 0,
-              "cex": 0,
-              "moved": 90811737,
-              "inflows": {
-                "dex": 0,
-                "dexSwap": 0,
-                "dexLp": 0,
-                "cex": 0,
-                "wallet": 127922498
-              }
-            }
-          },
-          "inflowsBySourceTier": {
-            "untracked": 4428263171,
-            "1M-5M": 207069754,
-            "1-250K": 187591654,
-            "5M-10M": 132744465,
-            "100M-250M": 44227894,
-            "25M-50M": 49525995,
-            "50M-100M": 81327834,
-            "500M+": 152896334,
-            "10M-25M": 67480307,
-            "250K-1M": 104299095,
-            "250M-500M": 22490253
-          },
-          "movedByDestTier": {
-            "untracked": 10721836167,
-            "1-250K": 2477613573,
-            "1M-5M": 88497837,
-            "50M-100M": 15346312,
-            "5M-10M": 111398618,
-            "250K-1M": 46240679,
-            "25M-50M": 54297475,
-            "100M-250M": 19894841,
-            "10M-25M": 67480306
-          },
-          "splitDestinationSlots": 4693
-        },
         "100M-250M": {
-          "dex": 137868434,
-          "dexSwap": 137868217,
+          "dex": 139248972,
+          "dexSwap": 139248755,
           "dexLp": 217,
-          "cex": 82833098,
-          "moved": 22490842166,
-          "splitWallets": 9087,
-          "splitEvents": 379,
-          "splitTel": 15806364315,
+          "cex": 189394905,
+          "moved": 22500742891,
+          "splitWallets": 9119,
+          "splitEvents": 380,
+          "splitTel": 15816265040,
           "byExchange": {
-            "BingX": 82833098
+            "BingX": 82833098,
+            "Indodax": 106561807
           },
           "inflows": {
-            "dex": 212083539,
-            "dexSwap": 212079600,
+            "dex": 211613627,
+            "dexSwap": 211609688,
             "dexLp": 3938,
             "cex": 312829868,
-            "wallet": 17475154020
+            "wallet": 17466436130
           },
           "byChain": {
             "polygon": {
-              "dex": 137055842,
-              "dexSwap": 137055625,
+              "dex": 138436380,
+              "dexSwap": 138436163,
               "dexLp": 217,
               "cex": 0,
-              "moved": 18646012026,
+              "moved": 18655912751,
               "inflows": {
-                "dex": 206798377,
-                "dexSwap": 206794438,
+                "dex": 206328465,
+                "dexSwap": 206324526,
                 "dexLp": 3938,
                 "cex": 81558830,
-                "wallet": 16186195708
+                "wallet": 16177477818
               }
             },
             "ethereum": {
               "dex": 812592,
               "dexSwap": 812592,
               "dexLp": 0,
-              "cex": 82833098,
+              "cex": 189394905,
               "moved": 3838781385,
               "inflows": {
                 "dex": 5285164,
@@ -3366,9 +3287,9 @@
             }
           },
           "inflowsBySourceTier": {
-            "1-250K": 896341865,
-            "1M-5M": 215346741,
-            "untracked": 14468120208,
+            "untracked": 14462576504,
+            "1M-5M": 213125892,
+            "1-250K": 895388528,
             "5M-10M": 720952761,
             "250K-1M": 216750456,
             "10M-25M": 19894840,
@@ -3379,11 +3300,11 @@
             "250M-500M": 36917624
           },
           "movedByDestTier": {
-            "1-250K": 1046665235,
-            "untracked": 19687248898,
-            "1M-5M": 276251732,
+            "untracked": 19700030834,
+            "1-250K": 1047021735,
             "250K-1M": 212176252,
             "10M-25M": 44227889,
+            "1M-5M": 273014021,
             "5M-10M": 386098330,
             "50M-100M": 215080130,
             "500M+": 261757001,
@@ -3391,17 +3312,17 @@
             "100M-250M": 201049847,
             "250M-500M": 157656516
           },
-          "splitDestinationSlots": 9087
+          "splitDestinationSlots": 9119
         },
         "50M-100M": {
           "dex": 22206917,
           "dexSwap": 22206917,
           "dexLp": 0,
           "cex": 117068069,
-          "moved": 4812774516,
-          "splitWallets": 1760,
-          "splitEvents": 154,
-          "splitTel": 1001371098,
+          "moved": 4813290500,
+          "splitWallets": 1768,
+          "splitEvents": 155,
+          "splitTel": 1001887082,
           "byExchange": {
             "Upbit": 89694084,
             "Bybit": 27373985
@@ -3411,7 +3332,7 @@
             "dexSwap": 8009605,
             "dexLp": 148951068,
             "cex": 243944664,
-            "wallet": 2215941615
+            "wallet": 2216027795
           },
           "byChain": {
             "polygon": {
@@ -3425,7 +3346,7 @@
                 "dexSwap": 3600492,
                 "dexLp": 148951068,
                 "cex": 46815226,
-                "wallet": 1609372660
+                "wallet": 1608972314
               }
             },
             "ethereum": {
@@ -3447,20 +3368,20 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 93555779,
+              "moved": 94071763,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 30434303
+                "wallet": 30920829
               }
             }
           },
           "inflowsBySourceTier": {
-            "1M-5M": 64173235,
-            "untracked": 1234610158,
-            "1-250K": 96220800,
+            "1M-5M": 64180221,
+            "untracked": 1234486514,
+            "1-250K": 96423638,
             "10M-25M": 15346313,
             "500M+": 70042070,
             "250K-1M": 53738058,
@@ -3471,8 +3392,8 @@
             "50M-100M": 76030551
           },
           "movedByDestTier": {
-            "1-250K": 323673826,
-            "untracked": 4059127055,
+            "1-250K": 323674245,
+            "untracked": 4059642620,
             "250K-1M": 112474409,
             "10M-25M": 81327832,
             "1M-5M": 33953403,
@@ -3481,7 +3402,7 @@
             "5M-10M": 116633949,
             "50M-100M": 76030551
           },
-          "splitDestinationSlots": 1760
+          "splitDestinationSlots": 1768
         },
         "500M+": {
           "dex": 0,
@@ -3557,17 +3478,17 @@
     },
     "ytd": {
       "from": "2026-01-01",
-      "to": "2026-12-20",
+      "to": "2026-12-21",
       "tiers": {
         "250K-1M": {
-          "dex": 2485942363,
-          "dexSwap": 1796892558,
+          "dex": 2486259886,
+          "dexSwap": 1797210081,
           "dexLp": 689049805,
-          "cex": 426280676,
-          "moved": 3283454368,
-          "splitWallets": 5124,
-          "splitEvents": 1184,
-          "splitTel": 1027766760,
+          "cex": 426727098,
+          "moved": 3289830007,
+          "splitWallets": 5135,
+          "splitEvents": 1186,
+          "splitTel": 1027811365,
           "byExchange": {
             "KuCoin": 402338825,
             "MEXC": 12338891,
@@ -3576,42 +3497,42 @@
             "CoinSpot": 2288811,
             "HitBTC": 3319018,
             "Bybit": 763354,
-            "Indodax": 627558
+            "Indodax": 1073980
           },
           "inflows": {
-            "dex": 1768666947,
-            "dexSwap": 1106369740,
+            "dex": 1769684904,
+            "dexSwap": 1107387697,
             "dexLp": 662297196,
-            "cex": 1535098257,
-            "wallet": 2325179810
+            "cex": 1535226529,
+            "wallet": 2327057633
           },
           "byChain": {
             "ethereum": {
-              "dex": 2397515035,
-              "dexSwap": 1708465233,
+              "dex": 2397823920,
+              "dexSwap": 1708774118,
               "dexLp": 689049805,
-              "cex": 412895650,
-              "moved": 1376303215,
+              "cex": 413342072,
+              "moved": 1377772284,
               "inflows": {
                 "dex": 1594582832,
                 "dexSwap": 943214577,
                 "dexLp": 651368242,
-                "cex": 1411071629,
-                "wallet": 1055150486
+                "cex": 1411199901,
+                "wallet": 1055603102
               }
             },
             "polygon": {
-              "dex": 88427325,
-              "dexSwap": 88427325,
+              "dex": 88435963,
+              "dexSwap": 88435963,
               "dexLp": 0,
               "cex": 13385025,
-              "moved": 1789226147,
+              "moved": 1792458291,
               "inflows": {
-                "dex": 174084137,
-                "dexSwap": 163155183,
+                "dex": 175102094,
+                "dexSwap": 164173140,
                 "dexLp": 10928954,
                 "cex": 124026625,
-                "wallet": 1153139225
+                "wallet": 1153492473
               }
             },
             "base": {
@@ -3619,41 +3540,41 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 117925004,
+              "moved": 119599431,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 116890092
+                "wallet": 117962051
               }
             }
           },
           "inflowsBySourceTier": {
-            "1-250K": 76850725,
+            "1-250K": 76862952,
             "25M-50M": 511950176,
-            "untracked": 1039473375,
+            "untracked": 1040501757,
             "5M-10M": 128460514,
             "1M-5M": 83447545,
             "100M-250M": 211545820,
-            "250K-1M": 36818174,
+            "250K-1M": 37655388,
             "10M-25M": 46240681,
             "50M-100M": 112458909,
             "500M+": 75644316,
             "250M-500M": 2289575
           },
           "movedByDestTier": {
-            "untracked": 2193306452,
+            "untracked": 2197897279,
             "25M-50M": 477568850,
             "5M-10M": 76112284,
-            "1-250K": 70600372,
-            "250K-1M": 36818174,
+            "1-250K": 71547971,
+            "250K-1M": 37655387,
             "100M-250M": 215528742,
             "1M-5M": 55482338,
             "50M-100M": 53738058,
             "10M-25M": 104299098
           },
-          "splitDestinationSlots": 5124
+          "splitDestinationSlots": 5135
         },
         "25M-50M": {
           "dex": 101764567,
@@ -3747,14 +3668,14 @@
           "splitDestinationSlots": 8514
         },
         "1-250K": {
-          "dex": 3399806578,
-          "dexSwap": 3301389353,
+          "dex": 3401523860,
+          "dexSwap": 3303106635,
           "dexLp": 98417229,
-          "cex": 679095482,
-          "moved": 12515541719,
-          "splitWallets": 17362,
-          "splitEvents": 5744,
-          "splitTel": 7260530830,
+          "cex": 679177352,
+          "moved": 12520938771,
+          "splitWallets": 17402,
+          "splitEvents": 5758,
+          "splitTel": 7261307013,
           "byExchange": {
             "KuCoin": 346475017,
             "MEXC": 157722162,
@@ -3764,46 +3685,46 @@
             "Coinbase": 10000,
             "Bitrue": 11316200,
             "Gate.io": 38566,
-            "Indodax": 736582,
+            "Indodax": 818452,
             "HitBTC": 705016,
             "CoinSpot": 101808,
             "XT.com": 244359,
             "Upbit": 95000000
           },
           "inflows": {
-            "dex": 2239804745,
-            "dexSwap": 2097685476,
+            "dex": 2240792057,
+            "dexSwap": 2098672788,
             "dexLp": 142119264,
             "cex": 3762298343,
-            "wallet": 11018667781
+            "wallet": 11023827347
           },
           "byChain": {
             "ethereum": {
-              "dex": 949598600,
-              "dexSwap": 861817244,
+              "dex": 950795933,
+              "dexSwap": 863014577,
               "dexLp": 87781362,
-              "cex": 290104094,
-              "moved": 4868360915,
+              "cex": 290185964,
+              "moved": 4869772768,
               "inflows": {
-                "dex": 792978424,
-                "dexSwap": 711140757,
+                "dex": 793013656,
+                "dexSwap": 711175989,
                 "dexLp": 81837667,
                 "cex": 2257011233,
-                "wallet": 3369753957
+                "wallet": 3371490664
               }
             },
             "polygon": {
-              "dex": 2450207972,
-              "dexSwap": 2439572105,
+              "dex": 2450727921,
+              "dexSwap": 2440092054,
               "dexLp": 10635866,
               "cex": 388991394,
-              "moved": 7342206791,
+              "moved": 7345743429,
               "inflows": {
-                "dex": 1446826328,
-                "dexSwap": 1386544731,
+                "dex": 1447778408,
+                "dexSwap": 1387496811,
                 "dexLp": 60281596,
                 "cex": 1505287105,
-                "wallet": 7359677465
+                "wallet": 7362863484
               }
             },
             "base": {
@@ -3811,53 +3732,53 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 304974011,
+              "moved": 305422572,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 289236376
+                "wallet": 289473216
               }
             }
           },
           "inflowsBySourceTier": {
-            "1M-5M": 341421515,
-            "100M-250M": 1008880962,
-            "untracked": 4779282460,
-            "1-250K": 568958007,
-            "5M-10M": 244949993,
+            "1M-5M": 341421516,
+            "100M-250M": 1009466125,
+            "untracked": 4782064878,
+            "1-250K": 569748489,
+            "5M-10M": 245003478,
             "25M-50M": 353128048,
-            "250K-1M": 70600377,
+            "250K-1M": 71547975,
             "10M-25M": 2326849845,
             "500M+": 232751564,
-            "50M-100M": 323572576,
+            "50M-100M": 323572995,
             "250M-500M": 768272434
           },
           "movedByDestTier": {
-            "250K-1M": 76850736,
-            "5M-10M": 189010424,
+            "250K-1M": 76862962,
+            "5M-10M": 189200848,
             "1M-5M": 481810616,
             "25M-50M": 203008318,
-            "100M-250M": 874006490,
-            "untracked": 9040992321,
-            "1-250K": 568958015,
+            "100M-250M": 874576326,
+            "untracked": 9044623567,
+            "1-250K": 569748497,
             "10M-25M": 187261706,
             "500M+": 707009739,
-            "50M-100M": 77137090,
+            "50M-100M": 77339928,
             "250M-500M": 109496264
           },
-          "splitDestinationSlots": 17362
+          "splitDestinationSlots": 17402
         },
         "1M-5M": {
-          "dex": 223088823,
-          "dexSwap": 206443473,
+          "dex": 223177337,
+          "dexSwap": 206531987,
           "dexLp": 16645349,
           "cex": 751482097,
-          "moved": 13126001135,
-          "splitWallets": 9090,
-          "splitEvents": 1816,
-          "splitTel": 5945217656,
+          "moved": 13139641880,
+          "splitWallets": 9094,
+          "splitEvents": 1818,
+          "splitTel": 5947327369,
           "byExchange": {
             "BingX": 4474485,
             "KuCoin": 723377367,
@@ -3868,25 +3789,25 @@
             "Indodax": 1658598
           },
           "inflows": {
-            "dex": 226842295,
-            "dexSwap": 201029798,
+            "dex": 226845432,
+            "dexSwap": 201032935,
             "dexLp": 25812498,
-            "cex": 1558614561,
-            "wallet": 8711049774
+            "cex": 1558703075,
+            "wallet": 8714819940
           },
           "byChain": {
             "ethereum": {
-              "dex": 193828664,
-              "dexSwap": 190250706,
+              "dex": 193917178,
+              "dexSwap": 190339220,
               "dexLp": 3577959,
               "cex": 206202210,
-              "moved": 4206350095,
+              "moved": 4214551948,
               "inflows": {
                 "dex": 180246442,
                 "dexSwap": 180246442,
                 "dexLp": 0,
-                "cex": 811764565,
-                "wallet": 2452643811
+                "cex": 811853079,
+                "wallet": 2454276994
               }
             },
             "polygon": {
@@ -3894,13 +3815,13 @@
               "dexSwap": 16192762,
               "dexLp": 13067390,
               "cex": 545279886,
-              "moved": 8262950035,
+              "moved": 8267233581,
               "inflows": {
-                "dex": 46595855,
-                "dexSwap": 20783358,
+                "dex": 46598992,
+                "dexSwap": 20786495,
                 "dexLp": 25812498,
                 "cex": 746849996,
-                "wallet": 5599696372
+                "wallet": 5601791994
               }
             },
             "base": {
@@ -3908,19 +3829,19 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 656701002,
+              "moved": 657856348,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 658709609
+                "wallet": 658750970
               }
             }
           },
           "inflowsBySourceTier": {
             "5M-10M": 599333730,
-            "untracked": 6472029423,
+            "untracked": 6475799589,
             "25M-50M": 260050734,
             "1-250K": 481810615,
             "1M-5M": 232724830,
@@ -3932,59 +3853,59 @@
             "250M-500M": 17410206
           },
           "movedByDestTier": {
-            "1-250K": 341421517,
+            "1-250K": 341421518,
             "250K-1M": 83447545,
-            "untracked": 11544809836,
+            "untracked": 11558323208,
             "1M-5M": 232724838,
             "5M-10M": 90364014,
-            "50M-100M": 64156216,
-            "100M-250M": 201247094,
+            "50M-100M": 64163443,
+            "100M-250M": 201367239,
             "25M-50M": 362272418,
             "10M-25M": 205557657
           },
-          "splitDestinationSlots": 9090
+          "splitDestinationSlots": 9094
         },
         "5M-10M": {
-          "dex": 768821557,
-          "dexSwap": 761920629,
+          "dex": 769887211,
+          "dexSwap": 762986283,
           "dexLp": 6900930,
           "cex": 0,
-          "moved": 8337784350,
-          "splitWallets": 9797,
-          "splitEvents": 1044,
-          "splitTel": 3471241188,
+          "moved": 8348702500,
+          "splitWallets": 9821,
+          "splitEvents": 1045,
+          "splitTel": 3472660538,
           "byExchange": {},
           "inflows": {
-            "dex": 979893325,
-            "dexSwap": 954604079,
+            "dex": 981721497,
+            "dexSwap": 956432251,
             "dexLp": 25289242,
             "cex": 608038782,
-            "wallet": 4833369222
+            "wallet": 4834669770
           },
           "byChain": {
             "ethereum": {
-              "dex": 123368878,
-              "dexSwap": 116467950,
+              "dex": 123404121,
+              "dexSwap": 116503193,
               "dexLp": 6900930,
               "cex": 0,
-              "moved": 2885480031,
+              "moved": 2895898181,
               "inflows": {
-                "dex": 130537205,
-                "dexSwap": 130235979,
+                "dex": 130601075,
+                "dexSwap": 130299849,
                 "dexLp": 301225,
                 "cex": 297625128,
-                "wallet": 1776799834
+                "wallet": 1778100382
               }
             },
             "polygon": {
-              "dex": 645452668,
-              "dexSwap": 645452668,
+              "dex": 646483079,
+              "dexSwap": 646483079,
               "dexLp": 0,
               "cex": 0,
-              "moved": 5178352756,
+              "moved": 5178852756,
               "inflows": {
-                "dex": 849356125,
-                "dexSwap": 824368108,
+                "dex": 851120427,
+                "dexSwap": 826132410,
                 "dexLp": 24988017,
                 "cex": 310413652,
                 "wallet": 2794313075
@@ -4007,13 +3928,13 @@
           },
           "inflowsBySourceTier": {
             "25M-50M": 235147381,
-            "1-250K": 189010425,
-            "untracked": 3476179661,
+            "1-250K": 189200849,
+            "untracked": 3477257227,
             "1M-5M": 90364021,
             "250K-1M": 76112285,
             "5M-10M": 41907046,
             "100M-250M": 386097302,
-            "10M-25M": 111398617,
+            "10M-25M": 111431175,
             "500M+": 103617967,
             "50M-100M": 116633950,
             "250M-500M": 6900567
@@ -4021,41 +3942,42 @@
           "movedByDestTier": {
             "1M-5M": 599333729,
             "250K-1M": 128460504,
-            "untracked": 6162027123,
-            "1-250K": 244949990,
+            "untracked": 6172891788,
+            "1-250K": 245003475,
             "5M-10M": 41907044,
             "100M-250M": 719982220,
             "10M-25M": 131536584,
             "25M-50M": 240630321,
             "50M-100M": 68956835
           },
-          "splitDestinationSlots": 9797
+          "splitDestinationSlots": 9821
         },
         "100M-250M": {
-          "dex": 132452429,
-          "dexSwap": 132452212,
+          "dex": 133860703,
+          "dexSwap": 133860486,
           "dexLp": 217,
-          "cex": 80326830,
-          "moved": 22156129047,
-          "splitWallets": 8790,
-          "splitEvents": 368,
-          "splitTel": 15522035125,
+          "cex": 186888637,
+          "moved": 22175157995,
+          "splitWallets": 8837,
+          "splitEvents": 370,
+          "splitTel": 15541064073,
           "byExchange": {
-            "BingX": 80326830
+            "BingX": 80326830,
+            "Indodax": 106561807
           },
           "inflows": {
-            "dex": 199417894,
-            "dexSwap": 199413955,
+            "dex": 199691949,
+            "dexSwap": 199688010,
             "dexLp": 3938,
             "cex": 308974654,
-            "wallet": 17165697642
+            "wallet": 17171738861
           },
           "byChain": {
             "ethereum": {
               "dex": 787592,
               "dexSwap": 787592,
               "dexLp": 0,
-              "cex": 80326830,
+              "cex": 186888637,
               "moved": 3834559776,
               "inflows": {
                 "dex": 5285164,
@@ -4066,17 +3988,17 @@
               }
             },
             "polygon": {
-              "dex": 131664837,
-              "dexSwap": 131664620,
+              "dex": 133073111,
+              "dexSwap": 133072894,
               "dexLp": 217,
               "cex": 0,
-              "moved": 18315520516,
+              "moved": 18334549464,
               "inflows": {
-                "dex": 194132732,
-                "dexSwap": 194128793,
+                "dex": 194406787,
+                "dexSwap": 194402848,
                 "dexLp": 3938,
                 "cex": 81558830,
-                "wallet": 15876739330
+                "wallet": 15882780549
               }
             },
             "base": {
@@ -4095,9 +4017,9 @@
             }
           },
           "inflowsBySourceTier": {
-            "1-250K": 874006498,
-            "untracked": 14197291099,
-            "1M-5M": 201247095,
+            "1-250K": 874576334,
+            "untracked": 14202642337,
+            "1M-5M": 201367240,
             "5M-10M": 719982216,
             "250K-1M": 215528745,
             "10M-25M": 19894840,
@@ -4108,10 +4030,10 @@
             "250M-500M": 36917624
           },
           "movedByDestTier": {
-            "1-250K": 1008880964,
+            "1-250K": 1009466127,
             "1M-5M": 269694654,
             "250K-1M": 211545829,
-            "untracked": 19397509397,
+            "untracked": 19415953182,
             "10M-25M": 44227070,
             "5M-10M": 386097303,
             "50M-100M": 215080130,
@@ -4120,7 +4042,7 @@
             "100M-250M": 201049847,
             "250M-500M": 157656516
           },
-          "splitDestinationSlots": 8790
+          "splitDestinationSlots": 8837
         },
         "250M-500M": {
           "dex": 0,
@@ -4198,10 +4120,10 @@
           "dexSwap": 104465971,
           "dexLp": 19432903,
           "cex": 356337763,
-          "moved": 13383166290,
-          "splitWallets": 4450,
-          "splitEvents": 1310,
-          "splitTel": 4603501874,
+          "moved": 13412746900,
+          "splitWallets": 4453,
+          "splitEvents": 1311,
+          "splitTel": 4604255935,
           "byExchange": {
             "Bybit": 356337763
           },
@@ -4210,7 +4132,7 @@
             "dexSwap": 63056107,
             "dexLp": 27184682,
             "cex": 3202721210,
-            "wallet": 5424061037
+            "wallet": 5439749171
           },
           "byChain": {
             "ethereum": {
@@ -4218,7 +4140,7 @@
               "dexSwap": 100895983,
               "dexLp": 19413763,
               "cex": 356337763,
-              "moved": 4599375180,
+              "moved": 4613267656,
               "inflows": {
                 "dex": 59918247,
                 "dexSwap": 59905841,
@@ -4232,13 +4154,13 @@
               "dexSwap": 3569988,
               "dexLp": 19140,
               "cex": 0,
-              "moved": 8692979380,
+              "moved": 8708667514,
               "inflows": {
                 "dex": 30322542,
                 "dexSwap": 3150266,
                 "dexLp": 27172276,
                 "cex": 1291333184,
-                "wallet": 3594572910
+                "wallet": 3610261044
               }
             },
             "base": {
@@ -4265,32 +4187,32 @@
             "50M-100M": 81327834,
             "25M-50M": 49367631,
             "500M+": 152896334,
-            "10M-25M": 67480307,
+            "10M-25M": 83168441,
             "250K-1M": 104299095,
             "250M-500M": 22490253
           },
           "movedByDestTier": {
-            "untracked": 10657767455,
-            "5M-10M": 111398618,
+            "untracked": 10671627373,
+            "5M-10M": 111431176,
             "1-250K": 2326849846,
             "1M-5M": 88247837,
             "250K-1M": 46240679,
             "25M-50M": 54297475,
             "100M-250M": 19894841,
-            "10M-25M": 67480306,
+            "10M-25M": 83168440,
             "50M-100M": 10989233
           },
-          "splitDestinationSlots": 4450
+          "splitDestinationSlots": 4453
         },
         "50M-100M": {
           "dex": 22206917,
           "dexSwap": 22206917,
           "dexLp": 0,
           "cex": 117068069,
-          "moved": 4809657766,
-          "splitWallets": 1758,
-          "splitEvents": 153,
-          "splitTel": 1001269848,
+          "moved": 4810173750,
+          "splitWallets": 1766,
+          "splitEvents": 154,
+          "splitTel": 1001785832,
           "byExchange": {
             "Upbit": 89694084,
             "Bybit": 27373985
@@ -4300,7 +4222,7 @@
             "dexSwap": 8009605,
             "dexLp": 148951068,
             "cex": 243944664,
-            "wallet": 2187404401
+            "wallet": 2187890927
           },
           "byChain": {
             "polygon": {
@@ -4336,20 +4258,20 @@
               "dexSwap": 0,
               "dexLp": 0,
               "cex": 0,
-              "moved": 93555779,
+              "moved": 94071763,
               "inflows": {
                 "dex": 0,
                 "dexSwap": 0,
                 "dexLp": 0,
                 "cex": 0,
-                "wallet": 30434303
+                "wallet": 30920829
               }
             }
           },
           "inflowsBySourceTier": {
-            "untracked": 1229530753,
-            "1M-5M": 64156213,
-            "1-250K": 77137092,
+            "untracked": 1229807214,
+            "1M-5M": 64163440,
+            "1-250K": 77339930,
             "500M+": 70042070,
             "250K-1M": 53738058,
             "25M-50M": 158075091,
@@ -4360,17 +4282,17 @@
             "50M-100M": 76030551
           },
           "movedByDestTier": {
-            "untracked": 4056127055,
+            "untracked": 4056642620,
             "10M-25M": 81327832,
             "1M-5M": 33953403,
             "250K-1M": 112458909,
             "25M-50M": 100639,
-            "1-250K": 323572576,
+            "1-250K": 323572995,
             "100M-250M": 9452852,
             "5M-10M": 116633949,
             "50M-100M": 76030551
           },
-          "splitDestinationSlots": 1758
+          "splitDestinationSlots": 1766
         },
         "500M+": {
           "dex": 0,
@@ -4441,8 +4363,8 @@
           "splitDestinationSlots": 2738
         }
       },
-      "attributedDays": 354,
-      "totalDays": 354
+      "attributedDays": 355,
+      "totalDays": 355
     }
   }
 }
