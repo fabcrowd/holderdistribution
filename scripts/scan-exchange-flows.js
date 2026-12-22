@@ -116,7 +116,7 @@ const scanChain = async (chainKey, cexSet, dexSet, checkpoint, dayBuckets) => {
   // the settled end cutoff[today]-1 (scripts/lib/dayBlocks.js), so every
   // chain and every feed ends on the same block of the same day.
   const { end, dateOf } = await cutoffScanWindow({
-    project, chain: chainKey, from, latest, maxBlocks: MAX_BLOCKS_PER_RUN,
+    project, chain: chainKey, from, latest, maxBlocks: MAX_BLOCKS_PER_RUN, skipBackfill: !flowScanHasTargets(cexSet, dexSet),
     getBlockTimestamp: (b) => blockTimestampSec(rpcUrls[0], b),
   });
   if (from > end) {
