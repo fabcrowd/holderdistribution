@@ -1,22 +1,22 @@
 {
  "version": 1,
- "generated": "2026-12-21T22:13:21.194Z",
+ "generated": "2026-12-22T20:26:28.500Z",
  "generator": "scripts/generate-wallet-flows.js",
  "project": "ondo",
- "priceUsd": 0.154582,
+ "priceUsd": 0.153613,
  "priceSource": "CoinGecko simple/price (ondo-finance)",
  "chains": [
   "ethereum"
  ],
  "windows": {
   "ethereum": {
-   "head": 26681647,
-   "headTime": "2026-12-21T22:07:47.000Z",
+   "head": 26688295,
+   "headTime": "2026-12-22T20:20:47.000Z",
    "startBlocks": {
-    "24h": 26674478,
-    "72h": 26660122,
-    "30d": 26466366,
-    "90d": 26035907
+    "24h": 26681115,
+    "72h": 26666769,
+    "30d": 26473015,
+    "90d": 26042523
    }
   }
  },
@@ -36,7 +36,7 @@
     "label": "Telcoin-linked: TEL Treasury",
     "group": "telcoin",
     "tel": 5179207574,
-    "share": 0.517920757416252
+    "share": 0.5179207574162522
    },
    {
     "key": "association",
@@ -50,7 +50,7 @@
     "label": "Telcoin-linked: Telcoin Holdings (company)",
     "group": "telcoin",
     "tel": 304719710,
-    "share": 0.030471970965567956
+    "share": 0.03047197096556797
    },
    {
     "key": "escrow",
@@ -70,8 +70,8 @@
     "key": "cex",
     "label": "Centralised exchanges (incl. deposit relays)",
     "group": "market",
-    "tel": 1037088407,
-    "share": 0.10370884070868133
+    "tel": 1046456307,
+    "share": 0.1046456306631422
    },
    {
     "key": "dex",
@@ -98,8 +98,8 @@
     "key": "retail",
     "label": "Retail & unlabelled holders",
     "group": "retail",
-    "tel": 3478984309,
-    "share": 0.3478984309094987
+    "tel": 3469616410,
+    "share": 0.3469616409550376
    }
   ],
   "movedFromRetail": [],
@@ -142,14 +142,12 @@
    "balanceDetail": {
     "ethereum_legacy": 5179207574
    },
-   "balanceUsd": 800612265,
+   "balanceUsd": 795593613,
    "outflows": {
     "24h": {},
     "72h": {},
     "30d": {},
-    "90d": {
-     "internal": 150000000
-    }
+    "90d": {}
    },
    "sellVenue": {
     "24h": 0,
@@ -159,7 +157,7 @@
    },
    "sellVenueUsd90d": 0,
    "sampleTxs": [],
-   "verdict": "internal / treasury moves"
+   "verdict": "inactive (no outflows in window)"
   },
   {
    "label": "Ondo distribution Safe C (funded by Multisig 2)",
@@ -175,7 +173,7 @@
    "balanceDetail": {
     "ethereum_legacy": 100182196
    },
-   "balanceUsd": 15486364,
+   "balanceUsd": 15389288,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -205,7 +203,7 @@
    "balanceDetail": {
     "ethereum_legacy": 95738091
    },
-   "balanceUsd": 14799386,
+   "balanceUsd": 14706615,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -235,7 +233,7 @@
    "balanceDetail": {
     "ethereum_legacy": 48443680
    },
-   "balanceUsd": 7488521,
+   "balanceUsd": 7441579,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -265,7 +263,7 @@
    "balanceDetail": {
     "ethereum_legacy": 44109630
    },
-   "balanceUsd": 6818555,
+   "balanceUsd": 6775813,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -296,12 +294,10 @@
    "balanceDetail": {
     "ethereum_legacy": 16007902
    },
-   "balanceUsd": 2474534,
+   "balanceUsd": 2459022,
    "outflows": {
     "24h": {},
-    "72h": {
-     "unlabelled": 20000000
-    },
+    "72h": {},
     "30d": {
      "unlabelled": 20000000
     },
@@ -333,7 +329,7 @@
    "balanceDetail": {
     "ethereum_legacy": 238210
    },
-   "balanceUsd": 36823,
+   "balanceUsd": 36592,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -554,9 +550,24 @@
    ],
    "destination": "OKX via 0x6e11…7b16",
    "tel": 9346659,
-   "netTel": 8143350,
-   "usd": 1444825,
+   "netTel": 9346659,
+   "usd": 1435768,
    "sampleTx": "https://etherscan.io/tx/0x6739e362c4d521f1afbc9178178384358ab14c0fb0234636b5a9a6fe80066536"
+  },
+  {
+   "rank": 2,
+   "entity": "Unlabelled wallet",
+   "addresses": [
+    "0xefef30bd1cca520619306c95091ab18473febc5c"
+   ],
+   "chains": [
+    "ethereum"
+   ],
+   "destination": "OKX via 0xc9cf…6361, Coinbase via 0xbd72…5c50, Bithumb via 0x002d…adf9",
+   "tel": 6001950,
+   "netTel": 5381681,
+   "usd": 921977,
+   "sampleTx": "https://etherscan.io/tx/0xc30c16b4703cff10a258acaba51d106060dea21eb494ee2363fadea2ee51f7a8"
   }
  ]
 }
