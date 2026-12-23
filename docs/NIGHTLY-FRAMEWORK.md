@@ -114,6 +114,10 @@ Two limits, both estimates from the published Alchemy rate card (`ALCHEMY_CU`; u
 
 Cost note: public mode does one `eth_getBlockByNumber` per block that has transfers. A full ONDO backfill on public RPC is slow; use Alchemy for that backfill. The nightly incremental run is the 0 CU target.
 
+### Nightly recap
+
+The unattended nightly check records a structured recap comment on the "Nightly pipeline problems" issue on every run, clean or not. Format, links and template: [`docs/NIGHTLY-RECAP.md`](NIGHTLY-RECAP.md).
+
 ### Pipeline status and the watchdog
 
 `node scripts/write-pipeline-status.js [--project <slug> | --all] [--check] [--json] [--out-dir <dir>] [--no-write]`
