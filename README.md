@@ -184,6 +184,7 @@ supabase/functions/wallet-analysis-gate/   Supabase edge function for wallet ana
 ```
 docs/DEPLOYMENT.md                 deploy and production-readiness runbook
 docs/NIGHTLY-FRAMEWORK.md          nightly job plan, Alchemy CU budget guard, public ledger source
+docs/NIGHTLY-RECAP.md              format of the per-run nightly recap comment on the problems issue
 docs/LEDGER.md                     developer-wallet ledger
 docs/FORENSICS.md                  password-gated forensics (Wallet flows), gate hardening, password rotation
 docs/MULTI-TOKEN.md                multi-token layout, --project flag, Solana support, onboarding checklist
@@ -382,6 +383,7 @@ that already cost a run or a PR.
   through `live-data.mjs` without a deploy.
 
 ## Recent work
+- **2026-12-23: the nightly check records a structured recap on every run (docs only).** New [`docs/NIGHTLY-RECAP.md`](docs/NIGHTLY-RECAP.md) defines one developer-style, LLM-readable comment per run on the "Nightly pipeline problems" issue, clean nights included: checks table, one block per problem with run links, verbatim log line, commit-pinned file permalinks and cause, questions for the owner, and actions. Linked from `docs/NIGHTLY-FRAMEWORK.md`.
 - **2026-12-22: a flow scan with no CEX or DEX address no longer resolves a day cutoff for every day since the token's deploy (nightly fix, follow-up to the 2026-12-20 entry).** The VVS Finance exchange-flows step still timed out at 25 minutes every night: the no-targets shortcut sat after `cutoffScanWindow`, which binary-searched a Cronos block for each of the ~1,800 days since block 5,260 over rate-limited public RPC, so no history file was ever written and the schema reset repeated. `cutoffScanWindow` takes `skipBackfill` (set when there are no targets) and starts two days before today; the cursor still lands on the settled end block. Test in `dayBlocks.test.js`.
 - **2026-12-20: a ledger scan that stops on a failing chunk continues on the next public RPC (nightly fix, follow-up to #268).** Codex flagged that a public endpoint failing mid-scan returned a `partial` result and the remaining endpoints were never tried. `scanEvmChain` now reports `stats.chunkFailed` (not set when only the budget ran out) and `build-ledger.js` hands the cursor and the rows found so far to the next endpoint.
 - **2026-12-20: VVS ledger is a 30-day, resumable, batched scan; onboarding scaffolds 30 days (nightly fix).** The VVS ledger never finished its first scan: 90 days of Cronos is 17.8M blocks, scanned one wallet and direction at a time (about 295,000 sequential `eth_getLogs` calls) with the cursor saved only at the very end, so every night timed out and started over. `historyDays` is now 30 for VVS. The public-RPC ledger scan walks ascending 2,000-block chunks, one call per direction for all wallets, stops at `LEDGER_EVM_MAX_MS` (20 minutes) and saves its cursor, reported as `partial` in coverage. `add-project.js` now scaffolds `historyDays: 30` with only the windows it covers. Tests: `evmLogsSource.test.js`, `addProjectLedgerDefaults.test.js`.
