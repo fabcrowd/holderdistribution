@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-23T07:16:59.602Z",
+  "generatedAt": "2026-12-24T07:28:12.712Z",
   "asOf": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "blocks": {
-      "ethereum": 26689385,
-      "polygon": 99518983,
-      "base": 73968121
+      "ethereum": 26696515,
+      "polygon": 99576580,
+      "base": 74400121
     },
     "settled": true
   },
@@ -18,29 +18,29 @@
     "totalSupply": 100000000000,
     "originChain": "ethereum",
     "byChain": {
-      "ethereum": 58534967599.65693,
-      "polygon": 40509272562.525826,
-      "base": 955759837.8172487
+      "ethereum": 58518823969.250175,
+      "polygon": 40521626788.14363,
+      "base": 959549242.6061909
     },
-    "bridgeLocked": 40272954212.689995,
-    "mirrorResidual": -530291.109992981,
-    "v3Residual": -6706046.172233582,
-    "crossCheckTotal": 99992763662.62769,
+    "bridgeLocked": 40272822936.21,
+    "mirrorResidual": -530291.1100006104,
+    "v3Residual": -6806047.172218323,
+    "crossCheckTotal": 99992663661.63382,
     "tokens": {
       "legacy": {
         "ethereum": 100000000000,
-        "polygon": 39386352602.44,
-        "base": 886071319.14
+        "polygon": 39386182453.59,
+        "base": 886110191.51
       },
       "v3": {
-        "ethereum": 12084611322.598276,
-        "polygon": 30405651391.00235,
-        "base": 267712829.377145
+        "ethereum": 12223139199.857649,
+        "polygon": 30475048843.574036,
+        "base": 271666623.016088
       },
       "retiredLegacy": {
-        "ethereum": 13283925847.6,
-        "polygon": 29282731430.89,
-        "base": 198024310.66
+        "ethereum": 13438828632.74,
+        "polygon": 29339604509,
+        "base": 198227571.88
       },
       "strandedInUpgrade": {
         "ethereum": 0,
@@ -51,8 +51,8 @@
   },
   "source": {
     "type": "rpc",
-    "snapshotDate": "2026-12-22",
-    "refreshedAt": "2026-12-23T07:16:59.602Z",
+    "snapshotDate": "2026-12-23",
+    "refreshedAt": "2026-12-24T07:28:12.712Z",
     "upstream": "rpc"
   },
   "chainOrder": [
@@ -65,6 +65,26 @@
       "key": "combined",
       "label": "Combined",
       "metrics": {
+        "holderCount": 101770,
+        "totalBalance": 66562911754.00723,
+        "retail": {
+          "count": 101770,
+          "balance": 66562911754.00723
+        },
+        "underThreshold": {
+          "count": 0,
+          "balance": 0
+        },
+        "mega": {
+          "count": 0,
+          "balance": 0
+        },
+        "excluded": {
+          "count": 0,
+          "balance": 0
+        }
+      },
+      "previousMetrics": {
         "holderCount": 101771,
         "totalBalance": 66456073770.18729,
         "retail": {
@@ -84,28 +104,17 @@
           "balance": 0
         }
       },
-      "previousMetrics": {
-        "holderCount": 101752,
-        "totalBalance": 66547630095.07043,
-        "retail": {
-          "count": 101752,
-          "balance": 66547630095.07043
-        },
-        "underThreshold": {
-          "count": 0,
-          "balance": 0
-        },
-        "mega": {
-          "count": 0,
-          "balance": 0
-        },
-        "excluded": {
-          "count": 0,
-          "balance": 0
-        }
-      },
       "concentration": {
         "top": {
+          "10": 4894546519.292378,
+          "25": 8492725661.030151,
+          "50": 12225555978.892494,
+          "100": 16585203982.168718,
+          "250": 23826968924.20142,
+          "500": 30539879563.16942,
+          "1000": 38194262313.25787
+        },
+        "previousTop": {
           "10": 4912714271.857333,
           "25": 8495299351.711906,
           "50": 12240446114.88738,
@@ -113,39 +122,30 @@
           "250": 23828120202.07533,
           "500": 30532385700.81897,
           "1000": 38165505485.64188
-        },
-        "previousTop": {
-          "10": 4882294582.044468,
-          "25": 8460181291.762053,
-          "50": 12245124245.126526,
-          "100": 16664069265.868046,
-          "250": 23927921038.132977,
-          "500": 30641949777.91362,
-          "1000": 38274159392.786705
         }
       },
       "balanceStats": {
-        "count": 101771,
-        "total": 66456073770.18729,
-        "average": 652996.1754349205,
-        "median": 9676.73,
-        "p50": 9676.73,
-        "p75": 98678.36,
-        "p90": 657969.52,
-        "p99": 11133426.660000013,
-        "gini": 0.9438477972181053,
+        "count": 101770,
+        "total": 66562911754.00723,
+        "average": 654052.3902329492,
+        "median": 9687.645,
+        "p50": 9687.645,
+        "p75": 98739.3975,
+        "p90": 659575.1960000002,
+        "p99": 11199112.08339991,
+        "gini": 0.943816513541476,
         "distributionBuckets": [
           {
             "rangeLabel": "1–100",
-            "count": 9090
+            "count": 9088
           },
           {
             "rangeLabel": "100–1K",
-            "count": 8854
+            "count": 8852
           },
           {
             "rangeLabel": "1K–10K",
-            "count": 22293
+            "count": 22284
           },
           {
             "rangeLabel": "10K–100K",
@@ -153,33 +153,33 @@
           },
           {
             "rangeLabel": "100K–1M",
-            "count": 17013
+            "count": 17011
           },
           {
             "rangeLabel": "1M–10M",
-            "count": 6953
+            "count": 6962
           },
           {
             "rangeLabel": "10M+",
-            "count": 1211
+            "count": 1216
           }
         ],
         "averageRangeLabel": "100K–1M"
       },
       "stakingStats": {
         "stakerCount": 1991,
-        "holderCount": 101771,
-        "stakedTotal": 3341987347.418818,
-        "stakedShareOfRetail": 0.050288666751150436,
-        "stakerShareOfHolders": 0.01956352988572383,
-        "averageStakedPerStaker": 1678547.1358206016,
+        "holderCount": 101770,
+        "stakedTotal": 3342319940.482252,
+        "stakedShareOfRetail": 0.05021294670573117,
+        "stakerShareOfHolders": 0.019563722118502505,
+        "averageStakedPerStaker": 1678714.1840694386,
         "legacy": {
-          "stakerCount": 1049,
-          "stakedTotal": 424100079.39
+          "stakerCount": 1048,
+          "stakedTotal": 424066079.39
         },
         "v3": {
-          "stakerCount": 943,
-          "stakedTotal": 2917887268.028818,
+          "stakerCount": 944,
+          "stakedTotal": 2918253861.0922523,
           "deployDate": "2026-09-01",
           "deployBlock": 93048895,
           "module": "0x573105be2148b8621f202a6d510016a2aa825731"
@@ -202,15 +202,15 @@
           },
           {
             "rangeLabel": "10K–100K",
-            "count": 437
+            "count": 436
           },
           {
             "rangeLabel": "100K–1M",
-            "count": 494
+            "count": 496
           },
           {
             "rangeLabel": "1M–10M",
-            "count": 352
+            "count": 351
           },
           {
             "rangeLabel": "10M+",
@@ -223,110 +223,130 @@
         {
           "label": "500M+",
           "count": 4,
-          "totalBalance": 2663064281.2422647,
-          "percent": 4.007254913149769,
+          "totalBalance": 2584896378.67731,
+          "percent": 3.8833883773446756,
           "previousCount": 4,
-          "previousTotalBalance": 2632644591.4293985,
-          "previousPercent": 3.9560305718902136
+          "previousTotalBalance": 2663064281.2422647,
+          "previousPercent": 4.007254913149769
         },
         {
           "label": "250M-500M",
           "count": 13,
-          "totalBalance": 4144253053.0650682,
-          "percent": 6.236078687700345,
+          "totalBalance": 4224253053.0650682,
+          "percent": 6.346256408788727,
           "previousCount": 13,
           "previousTotalBalance": 4144253053.0650682,
-          "previousPercent": 6.227499081702171
+          "previousPercent": 6.236078687700345
         },
         {
           "label": "100M-250M",
           "count": 49,
-          "totalBalance": 7171499317.74285,
-          "percent": 10.791337662442588,
-          "previousCount": 50,
-          "previousTotalBalance": 7331702578.494861,
-          "previousPercent": 11.017225659307082
+          "totalBalance": 7154777084.312918,
+          "percent": 10.74889438544158,
+          "previousCount": 49,
+          "previousTotalBalance": 7171499317.74285,
+          "previousPercent": 10.791337662442588
         },
         {
           "label": "50M-100M",
-          "count": 97,
-          "totalBalance": 6110379209.373988,
-          "percent": 9.194613618770768,
-          "previousCount": 96,
-          "previousTotalBalance": 6067363445.171574,
-          "previousPercent": 9.117324593683794
+          "count": 98,
+          "totalBalance": 6178904444.895032,
+          "percent": 9.282803714672305,
+          "previousCount": 97,
+          "previousTotalBalance": 6110379209.373988,
+          "previousPercent": 9.194613618770768
         },
         {
           "label": "25M-50M",
           "count": 223,
-          "totalBalance": 7866831603.868351,
-          "percent": 11.837641253187414,
-          "previousCount": 224,
-          "previousTotalBalance": 7912482019.346271,
-          "previousPercent": 11.889953117853246
+          "totalBalance": 7841246002.574887,
+          "percent": 11.780202812571263,
+          "previousCount": 223,
+          "previousTotalBalance": 7866831603.868351,
+          "previousPercent": 11.837641253187414
         },
         {
           "label": "10M-25M",
-          "count": 825,
-          "totalBalance": 12412111580.937965,
-          "percent": 18.677166550435206,
-          "previousCount": 826,
-          "previousTotalBalance": 12408555567.896961,
-          "previousPercent": 18.64612691717197
+          "count": 829,
+          "totalBalance": 12469346086.499771,
+          "percent": 18.733174012251787,
+          "previousCount": 825,
+          "previousTotalBalance": 12412111580.937965,
+          "previousPercent": 18.677166550435206
         },
         {
           "label": "5M-10M",
-          "count": 1073,
-          "totalBalance": 7282525404.581427,
-          "percent": 10.958404539162565,
-          "previousCount": 1067,
-          "previousTotalBalance": 7236550045.8362665,
-          "previousPercent": 10.874241555256106
+          "count": 1074,
+          "totalBalance": 7288163457.766194,
+          "percent": 10.949285819557662,
+          "previousCount": 1073,
+          "previousTotalBalance": 7282525404.581427,
+          "previousPercent": 10.958404539162565
         },
         {
           "label": "1M-5M",
-          "count": 5880,
-          "totalBalance": 12225561118.242315,
-          "percent": 18.39645411572117,
-          "previousCount": 5882,
-          "previousTotalBalance": 12241166794.719887,
-          "previousPercent": 18.39459463429737
+          "count": 5888,
+          "totalBalance": 12242396849.131254,
+          "percent": 18.39221952064655,
+          "previousCount": 5880,
+          "previousTotalBalance": 12225561118.242315,
+          "previousPercent": 18.39645411572117
         },
         {
           "label": "250K-1M",
-          "count": 8214,
-          "totalBalance": 4189694584.595662,
-          "percent": 6.304456984750718,
-          "previousCount": 8207,
-          "previousTotalBalance": 4183688644.740204,
-          "previousPercent": 6.2867582793908
+          "count": 8216,
+          "totalBalance": 4188857462.950265,
+          "percent": 6.293080264323152,
+          "previousCount": 8214,
+          "previousTotalBalance": 4189694584.595662,
+          "previousPercent": 6.304456984750718
         },
         {
           "label": "1-250K",
-          "count": 85393,
-          "totalBalance": 2390151074.886095,
-          "percent": 3.5965878501211357,
-          "previousCount": 85383,
-          "previousTotalBalance": 2389220813.758669,
-          "previousPercent": 3.5902417717135995
+          "count": 85376,
+          "totalBalance": 2390068389.4498878,
+          "percent": 3.5906908614255455,
+          "previousCount": 85393,
+          "previousTotalBalance": 2390151074.886095,
+          "previousPercent": 3.5965878501211357
         }
       ],
       "velocity": {
-        "currentCount": 99113,
-        "previousCount": 99096,
-        "added": 56,
-        "removed": 39,
-        "net": 17,
-        "days": 0.9870152546296296,
-        "addedPerDay": 56.7367117552946,
-        "removedPerDay": 39.513067115294454,
-        "netPerDay": 17.223644640000146
+        "currentCount": 99112,
+        "previousCount": 99113,
+        "added": 47,
+        "removed": 48,
+        "net": -1,
+        "days": 1.007790625,
+        "addedPerDay": 46.63667118356057,
+        "removedPerDay": 47.6289407832108,
+        "netPerDay": -0.992269599650225
       }
     },
     "ethereum": {
       "key": "ethereum",
       "label": "ethereum",
       "metrics": {
+        "holderCount": 58228,
+        "totalBalance": 30861651768.15684,
+        "retail": {
+          "count": 58228,
+          "balance": 30861651768.15684
+        },
+        "underThreshold": {
+          "count": 0,
+          "balance": 0
+        },
+        "mega": {
+          "count": 0,
+          "balance": 0
+        },
+        "excluded": {
+          "count": 0,
+          "balance": 0
+        }
+      },
+      "previousMetrics": {
         "holderCount": 58229,
         "totalBalance": 30861559570.549435,
         "retail": {
@@ -346,28 +366,17 @@
           "balance": 0
         }
       },
-      "previousMetrics": {
-        "holderCount": 58222,
-        "totalBalance": 31003593115.171345,
-        "retail": {
-          "count": 58222,
-          "balance": 31003593115.171345
-        },
-        "underThreshold": {
-          "count": 0,
-          "balance": 0
-        },
-        "mega": {
-          "count": 0,
-          "balance": 0
-        },
-        "excluded": {
-          "count": 0,
-          "balance": 0
-        }
-      },
       "concentration": {
         "top": {
+          "10": 3653948904.4199996,
+          "25": 6301752325.33222,
+          "50": 8464387541.296217,
+          "100": 10825816152.025202,
+          "250": 14504161269.824152,
+          "500": 17602357941.96329,
+          "1000": 20868624416.352097
+        },
+        "previousTop": {
           "10": 3653948904.4199996,
           "25": 6318095910.36222,
           "50": 8481982863.518673,
@@ -375,39 +384,30 @@
           "250": 14518333086.509644,
           "500": 17616882069.80878,
           "1000": 20880193583.76028
-        },
-        "previousTop": {
-          "10": 3653948904.4199996,
-          "25": 6345420549.34222,
-          "50": 8574093698.028412,
-          "100": 10964719759.92403,
-          "250": 14655485519.649649,
-          "500": 17761101078.011242,
-          "1000": 21025138588.07939
         }
       },
       "balanceStats": {
-        "count": 58229,
-        "total": 30861559570.549435,
-        "average": 530003.2556037273,
-        "median": 14462.79,
-        "p50": 14462.79,
+        "count": 58228,
+        "total": 30861651768.15684,
+        "average": 530013.9411993687,
+        "median": 14464.73,
+        "p50": 14464.73,
         "p75": 100000.9,
-        "p90": 521667.4640000015,
-        "p99": 8133729.134400012,
-        "gini": 0.9363144322691043,
+        "p90": 522006.0290000007,
+        "p99": 8141043.794899976,
+        "gini": 0.9362722853797721,
         "distributionBuckets": [
           {
             "rangeLabel": "1–100",
-            "count": 2156
+            "count": 2154
           },
           {
             "rangeLabel": "100–1K",
-            "count": 4943
+            "count": 4945
           },
           {
             "rangeLabel": "1K–10K",
-            "count": 14898
+            "count": 14895
           },
           {
             "rangeLabel": "10K–100K",
@@ -415,11 +415,11 @@
           },
           {
             "rangeLabel": "100K–1M",
-            "count": 10739
+            "count": 10736
           },
           {
             "rangeLabel": "1M–10M",
-            "count": 3507
+            "count": 3511
           },
           {
             "rangeLabel": "10M+",
@@ -430,7 +430,7 @@
       },
       "stakingStats": {
         "stakerCount": 0,
-        "holderCount": 58229,
+        "holderCount": 58228,
         "stakedTotal": 0,
         "stakedShareOfRetail": 0,
         "stakerShareOfHolders": 0,
@@ -446,109 +446,129 @@
           "label": "500M+",
           "count": 2,
           "totalBalance": 1253275534.9299998,
-          "percent": 4.0609598230608395,
+          "percent": 4.060947691150911,
           "previousCount": 2,
           "previousTotalBalance": 1253275534.9299998,
-          "previousPercent": 4.042355769134127
+          "previousPercent": 4.0609598230608395
         },
         {
           "label": "250M-500M",
           "count": 8,
           "totalBalance": 2400673369.49,
-          "percent": 7.7788465744968835,
+          "percent": 7.778823335590297,
           "previousCount": 8,
           "previousTotalBalance": 2400673369.49,
-          "previousPercent": 7.7432101517138365
+          "previousPercent": 7.7788465744968835
         },
         {
           "label": "100M-250M",
           "count": 24,
-          "totalBalance": 3646065124.972222,
-          "percent": 11.814260768764221,
-          "previousCount": 25,
-          "previousTotalBalance": 3803246719.6622214,
-          "previousPercent": 12.26711596147588
+          "totalBalance": 3629721539.9422216,
+          "percent": 11.761267890681667,
+          "previousCount": 24,
+          "previousTotalBalance": 3646065124.972222,
+          "previousPercent": 11.814260768764221
         },
         {
           "label": "50M-100M",
           "count": 36,
-          "totalBalance": 2264587088.3602514,
-          "percent": 7.33788933505908,
+          "totalBalance": 2263209778.424762,
+          "percent": 7.333404561190562,
           "previousCount": 36,
-          "previousTotalBalance": 2261685364.7578773,
-          "previousPercent": 7.2949137100213735
+          "previousTotalBalance": 2264587088.3602514,
+          "previousPercent": 7.33788933505908
         },
         {
           "label": "25M-50M",
-          "count": 84,
-          "totalBalance": 2982535239.9051247,
-          "percent": 9.6642401790715,
+          "count": 85,
+          "totalBalance": 3004106408.0751247,
+          "percent": 9.734107657759175,
           "previousCount": 84,
-          "previousTotalBalance": 2982464719.107504,
-          "previousPercent": 9.619738938091212
+          "previousTotalBalance": 2982535239.9051247,
+          "previousPercent": 9.6642401790715
         },
         {
           "label": "10M-25M",
-          "count": 324,
-          "totalBalance": 4852456178.851186,
-          "percent": 15.723301888741187,
-          "previousCount": 326,
-          "previousTotalBalance": 4871664836.883644,
-          "previousPercent": 15.713226588887649
+          "count": 323,
+          "totalBalance": 4834081777.801187,
+          "percent": 15.663716945925133,
+          "previousCount": 324,
+          "previousTotalBalance": 4852456178.851186,
+          "previousPercent": 15.723301888741187
         },
         {
           "label": "5M-10M",
-          "count": 483,
-          "totalBalance": 3290125958.53168,
-          "percent": 10.660919293499935,
-          "previousCount": 478,
-          "previousTotalBalance": 3252068620.6183333,
-          "previousPercent": 10.489328151539187
+          "count": 485,
+          "totalBalance": 3302624577.8189864,
+          "percent": 10.701386311495634,
+          "previousCount": 483,
+          "previousTotalBalance": 3290125958.53168,
+          "previousPercent": 10.660919293499935
         },
         {
           "label": "1M-5M",
-          "count": 3024,
-          "totalBalance": 6105831434.228733,
-          "percent": 19.78458483366928,
-          "previousCount": 3026,
-          "previousTotalBalance": 6116498483.251071,
-          "previousPercent": 19.728353615433093
+          "count": 3026,
+          "totalBalance": 6109831300.572038,
+          "percent": 19.797486364213928,
+          "previousCount": 3024,
+          "previousTotalBalance": 6105831434.228733,
+          "previousPercent": 19.78458483366928
         },
         {
           "label": "250K-1M",
-          "count": 4862,
-          "totalBalance": 2437875113.906385,
-          "percent": 7.899390529287445,
-          "previousCount": 4857,
-          "previousTotalBalance": 2434242293.1333656,
-          "previousPercent": 7.85148445243332
+          "count": 4860,
+          "totalBalance": 2435814538.846971,
+          "percent": 7.892690116347735,
+          "previousCount": 4862,
+          "previousTotalBalance": 2437875113.906385,
+          "previousPercent": 7.899390529287445
         },
         {
           "label": "1-250K",
-          "count": 49382,
-          "totalBalance": 1628133667.7737212,
-          "percent": 5.275603989007141,
-          "previousCount": 49380,
-          "previousTotalBalance": 1627772313.747184,
-          "previousPercent": 5.250269888720245
+          "count": 49379,
+          "totalBalance": 1628312081.855422,
+          "percent": 5.27616633771858,
+          "previousCount": 49382,
+          "previousTotalBalance": 1628133667.7737212,
+          "previousPercent": 5.275603989007141
         }
       ],
       "velocity": {
-        "currentCount": 58229,
-        "previousCount": 58222,
-        "added": 25,
-        "removed": 18,
-        "net": 7,
-        "days": 0.9870152546296296,
-        "addedPerDay": 25.328889176470806,
-        "removedPerDay": 18.23680020705898,
-        "netPerDay": 7.092088969411825
+        "currentCount": 58228,
+        "previousCount": 58229,
+        "added": 20,
+        "removed": 21,
+        "net": -1,
+        "days": 1.007790625,
+        "addedPerDay": 19.8453919930045,
+        "removedPerDay": 20.837661592654726,
+        "netPerDay": -0.992269599650225
       }
     },
     "polygon": {
       "key": "polygon",
       "label": "polygon",
       "metrics": {
+        "holderCount": 38622,
+        "totalBalance": 35191939500.43312,
+        "retail": {
+          "count": 38622,
+          "balance": 35191939500.43312
+        },
+        "underThreshold": {
+          "count": 0,
+          "balance": 0
+        },
+        "mega": {
+          "count": 0,
+          "balance": 0
+        },
+        "excluded": {
+          "count": 0,
+          "balance": 0
+        }
+      },
+      "previousMetrics": {
         "holderCount": 38620,
         "totalBalance": 35088983119.00942,
         "retail": {
@@ -568,28 +588,17 @@
           "balance": 0
         }
       },
-      "previousMetrics": {
-        "holderCount": 38612,
-        "totalBalance": 35041096718.573746,
-        "retail": {
-          "count": 38612,
-          "balance": 35041096718.573746
-        },
-        "underThreshold": {
-          "count": 0,
-          "balance": 0
-        },
-        "mega": {
-          "count": 0,
-          "balance": 0
-        },
-        "excluded": {
-          "count": 0,
-          "balance": 0
-        }
-      },
       "concentration": {
         "top": {
+          "10": 3749692445.168995,
+          "25": 5923803653.560268,
+          "50": 8112849426.780788,
+          "100": 10868264690.212822,
+          "250": 15825109044.184937,
+          "500": 20284639712.42055,
+          "1000": 25060131564.0522
+        },
+        "previousTop": {
           "10": 3748059855.312882,
           "25": 5922350204.525156,
           "50": 8111395977.745676,
@@ -597,27 +606,18 @@
           "250": 15800869849.512741,
           "500": 20251444818.52189,
           "1000": 24997970910.937416
-        },
-        "previousTop": {
-          "10": 3713294175.953027,
-          "25": 5894952180.774301,
-          "50": 8084861783.890883,
-          "100": 10828686535.436779,
-          "250": 15780348926.51736,
-          "500": 20222388152.00809,
-          "1000": 24959751693.723656
         }
       },
       "balanceStats": {
-        "count": 38620,
-        "total": 35088983119.00942,
-        "average": 908570.2516574165,
+        "count": 38622,
+        "total": 35191939500.43312,
+        "average": 911188.9467255223,
         "median": 5000,
         "p50": 5000,
-        "p75": 104537.2425,
-        "p90": 1022518.0349999992,
-        "p99": 16888074.645899974,
-        "gini": 0.9438364558034295,
+        "p75": 104667.5625,
+        "p90": 1024360.047000001,
+        "p99": 16922302.95260003,
+        "gini": 0.9437722708165943,
         "distributionBuckets": [
           {
             "rangeLabel": "1–100",
@@ -625,15 +625,15 @@
           },
           {
             "rangeLabel": "100–1K",
-            "count": 3453
+            "count": 3452
           },
           {
             "rangeLabel": "1K–10K",
-            "count": 6647
+            "count": 6642
           },
           {
             "rangeLabel": "10K–100K",
-            "count": 6526
+            "count": 6525
           },
           {
             "rangeLabel": "100K–1M",
@@ -641,29 +641,29 @@
           },
           {
             "rangeLabel": "1M–10M",
-            "count": 3375
+            "count": 3381
           },
           {
             "rangeLabel": "10M+",
-            "count": 724
+            "count": 728
           }
         ],
         "averageRangeLabel": "100K–1M"
       },
       "stakingStats": {
         "stakerCount": 1991,
-        "holderCount": 38620,
-        "stakedTotal": 3341987347.418818,
-        "stakedShareOfRetail": 0.09524320884660518,
-        "stakerShareOfHolders": 0.05155359917141378,
-        "averageStakedPerStaker": 1678547.1358206016,
+        "holderCount": 38622,
+        "stakedTotal": 3342319940.482252,
+        "stakedShareOfRetail": 0.0949740192762356,
+        "stakerShareOfHolders": 0.05155092952203407,
+        "averageStakedPerStaker": 1678714.1840694386,
         "legacy": {
-          "stakerCount": 1049,
-          "stakedTotal": 424100079.39
+          "stakerCount": 1048,
+          "stakedTotal": 424066079.39
         },
         "v3": {
-          "stakerCount": 943,
-          "stakedTotal": 2917887268.028818,
+          "stakerCount": 944,
+          "stakedTotal": 2918253861.0922523,
           "deployDate": "2026-09-01",
           "deployBlock": 93048895,
           "module": "0x573105be2148b8621f202a6d510016a2aa825731"
@@ -686,15 +686,15 @@
           },
           {
             "rangeLabel": "10K–100K",
-            "count": 437
+            "count": 436
           },
           {
             "rangeLabel": "100K–1M",
-            "count": 494
+            "count": 496
           },
           {
             "rangeLabel": "1M–10M",
-            "count": 352
+            "count": 351
           },
           {
             "rangeLabel": "10M+",
@@ -707,110 +707,130 @@
         {
           "label": "500M+",
           "count": 2,
-          "totalBalance": 1409788746.312265,
-          "percent": 4.01775321197186,
+          "totalBalance": 1331620843.74731,
+          "percent": 3.783880236924484,
           "previousCount": 2,
-          "previousTotalBalance": 1379369056.499399,
-          "previousPercent": 3.9364323199629085
+          "previousTotalBalance": 1409788746.312265,
+          "previousPercent": 4.01775321197186
         },
         {
           "label": "250M-500M",
           "count": 5,
-          "totalBalance": 1743579683.575068,
-          "percent": 4.9690231194830075,
+          "totalBalance": 1823579683.575068,
+          "percent": 5.181810691486966,
           "previousCount": 5,
           "previousTotalBalance": 1743579683.575068,
-          "previousPercent": 4.975813678374036
+          "previousPercent": 4.9690231194830075
         },
         {
           "label": "100M-250M",
           "count": 25,
-          "totalBalance": 3525434192.7706294,
-          "percent": 10.047125563068054,
+          "totalBalance": 3525055544.370697,
+          "percent": 10.01665607070992,
           "previousCount": 25,
-          "previousTotalBalance": 3528455858.83264,
-          "previousPercent": 10.069478952587579
+          "previousTotalBalance": 3525434192.7706294,
+          "previousPercent": 10.047125563068054
         },
         {
           "label": "50M-100M",
-          "count": 60,
-          "totalBalance": 3774781520.36501,
-          "percent": 10.757739851172904,
-          "previousCount": 59,
-          "previousTotalBalance": 3735937684.8449483,
-          "previousPercent": 10.661588919004044
+          "count": 61,
+          "totalBalance": 3844724035.465557,
+          "percent": 10.925013199168061,
+          "previousCount": 60,
+          "previousTotalBalance": 3774781520.36501,
+          "previousPercent": 10.757739851172904
         },
         {
           "label": "25M-50M",
-          "count": 138,
-          "totalBalance": 4859175046.77323,
-          "percent": 13.84815008828448,
-          "previousCount": 139,
-          "previousTotalBalance": 4904895983.04877,
-          "previousPercent": 13.997552709156219
+          "count": 137,
+          "totalBalance": 4812018277.309767,
+          "percent": 13.673637615939139,
+          "previousCount": 138,
+          "previousTotalBalance": 4859175046.77323,
+          "previousPercent": 13.84815008828448
         },
         {
           "label": "10M-25M",
-          "count": 494,
-          "totalBalance": 7460887208.196674,
-          "percent": 21.26276268221277,
-          "previousCount": 493,
-          "previousTotalBalance": 7438086542.43765,
-          "previousPercent": 21.226751554539806
+          "count": 498,
+          "totalBalance": 7523455809.611188,
+          "percent": 21.378349464139635,
+          "previousCount": 494,
+          "previousTotalBalance": 7460887208.196674,
+          "previousPercent": 21.26276268221277
         },
         {
           "label": "5M-10M",
           "count": 585,
-          "totalBalance": 3960274695.785562,
-          "percent": 11.286376360220274,
-          "previousCount": 584,
-          "previousTotalBalance": 3953594787.03227,
-          "previousPercent": 11.282737006734846
+          "totalBalance": 3963132153.30721,
+          "percent": 11.261476944907892,
+          "previousCount": 585,
+          "previousTotalBalance": 3960274695.785562,
+          "previousPercent": 11.286376360220274
         },
         {
           "label": "1M-5M",
-          "count": 2790,
-          "totalBalance": 5998149294.183311,
-          "percent": 17.09410977753248,
+          "count": 2796,
+          "totalBalance": 6011204812.430348,
+          "percent": 17.081197847468356,
           "previousCount": 2790,
-          "previousTotalBalance": 6002857212.323907,
-          "previousPercent": 17.130905634988462
+          "previousTotalBalance": 5998149294.183311,
+          "previousPercent": 17.09410977753248
         },
         {
           "label": "250K-1M",
-          "count": 3166,
-          "totalBalance": 1656957916.6097045,
-          "percent": 4.722159975368592,
-          "previousCount": 3164,
-          "previousTotalBalance": 1654884230.7966588,
-          "previousPercent": 4.7226953085617245
+          "count": 3169,
+          "totalBalance": 1657547678.0041966,
+          "percent": 4.710020821625351,
+          "previousCount": 3166,
+          "previousTotalBalance": 1656957916.6097045,
+          "previousPercent": 4.722159975368592
         },
         {
           "label": "1-250K",
-          "count": 31355,
-          "totalBalance": 699953592.4565088,
-          "percent": 1.994795888163854,
-          "previousCount": 31351,
-          "previousTotalBalance": 699434457.8010367,
-          "previousPercent": 1.9960404305219626
+          "count": 31344,
+          "totalBalance": 699599438.3968801,
+          "percent": 1.9879536289503734,
+          "previousCount": 31355,
+          "previousTotalBalance": 699953592.4565088,
+          "previousPercent": 1.994795888163854
         }
       ],
       "velocity": {
-        "currentCount": 38620,
-        "previousCount": 38612,
-        "added": 29,
-        "removed": 21,
-        "net": 8,
-        "days": 0.9870152546296296,
-        "addedPerDay": 29.381511444706135,
-        "removedPerDay": 21.276266908235478,
-        "netPerDay": 8.105244536470657
+        "currentCount": 38622,
+        "previousCount": 38620,
+        "added": 32,
+        "removed": 30,
+        "net": 2,
+        "days": 1.007790625,
+        "addedPerDay": 31.7526271888072,
+        "removedPerDay": 29.76808798950675,
+        "netPerDay": 1.98453919930045
       }
     },
     "base": {
       "key": "base",
       "label": "base",
       "metrics": {
+        "holderCount": 4920,
+        "totalBalance": 509320485.41794497,
+        "retail": {
+          "count": 4920,
+          "balance": 509320485.41794497
+        },
+        "underThreshold": {
+          "count": 0,
+          "balance": 0
+        },
+        "mega": {
+          "count": 0,
+          "balance": 0
+        },
+        "excluded": {
+          "count": 0,
+          "balance": 0
+        }
+      },
+      "previousMetrics": {
         "holderCount": 4922,
         "totalBalance": 505531080.62900287,
         "retail": {
@@ -830,28 +850,17 @@
           "balance": 0
         }
       },
-      "previousMetrics": {
-        "holderCount": 4918,
-        "totalBalance": 502940261.3258968,
-        "retail": {
-          "count": 4918,
-          "balance": 502940261.3258968
-        },
-        "underThreshold": {
-          "count": 0,
-          "balance": 0
-        },
-        "mega": {
-          "count": 0,
-          "balance": 0
-        },
-        "excluded": {
-          "count": 0,
-          "balance": 0
-        }
-      },
       "concentration": {
         "top": {
+          "10": 207900447.282094,
+          "25": 267589559.18035698,
+          "50": 316896594.78893095,
+          "100": 369619006.43476313,
+          "250": 442751147.1966129,
+          "500": 482108829.9419586,
+          "1000": 503095412.8849511
+        },
+        "previousTop": {
           "10": 204618135.35300002,
           "25": 264313130.331263,
           "50": 313658176.62529796,
@@ -859,27 +868,18 @@
           "250": 439304796.9493929,
           "500": 478502982.8104107,
           "1000": 499338794.2650031
-        },
-        "previousTop": {
-          "10": 202145812.880062,
-          "25": 261845651.848325,
-          "50": 311301979.6831989,
-          "100": 364360095.3487671,
-          "250": 436763750.52170086,
-          "500": 475983491.0060546,
-          "1000": 496762599.153219
         }
       },
       "balanceStats": {
-        "count": 4922,
-        "total": 505531080.62900287,
-        "average": 102708.46823019156,
-        "median": 72.28,
-        "p50": 72.28,
-        "p75": 9681.295,
-        "p90": 94225.35600000061,
-        "p99": 1493929.4299999985,
-        "gini": 0.9557017840885393,
+        "count": 4920,
+        "total": 509320485.41794497,
+        "average": 103520.42386543597,
+        "median": 71.905,
+        "p50": 71.905,
+        "p75": 9754.965,
+        "p90": 95003.641,
+        "p99": 1494806.7300000177,
+        "gini": 0.9557932896067797,
         "distributionBuckets": [
           {
             "rangeLabel": "1–100",
@@ -887,34 +887,34 @@
           },
           {
             "rangeLabel": "100–1K",
-            "count": 458
+            "count": 455
           },
           {
             "rangeLabel": "1K–10K",
-            "count": 748
-          },
-          {
-            "rangeLabel": "10K–100K",
             "count": 747
           },
           {
+            "rangeLabel": "10K–100K",
+            "count": 748
+          },
+          {
             "rangeLabel": "100K–1M",
-            "count": 393
+            "count": 394
           },
           {
             "rangeLabel": "1M–10M",
-            "count": 71
+            "count": 70
           },
           {
             "rangeLabel": "10M+",
-            "count": 9
+            "count": 10
           }
         ],
         "averageRangeLabel": "100K–1M"
       },
       "stakingStats": {
         "stakerCount": 0,
-        "holderCount": 4922,
+        "holderCount": 4920,
         "stakedTotal": 0,
         "stakedShareOfRetail": 0,
         "stakerShareOfHolders": 0,
@@ -929,77 +929,77 @@
         {
           "label": "50M-100M",
           "count": 1,
-          "totalBalance": 71010600.648725,
-          "percent": 14.046732905199546,
+          "totalBalance": 70970631.004709,
+          "percent": 13.934375906060598,
           "previousCount": 1,
-          "previousTotalBalance": 69740395.568745,
-          "previousPercent": 13.866536630988547
+          "previousTotalBalance": 71010600.648725,
+          "previousPercent": 14.046732905199546
         },
         {
           "label": "25M-50M",
           "count": 1,
           "totalBalance": 25121317.19,
-          "percent": 4.969292324963089,
+          "percent": 4.932320200980256,
           "previousCount": 1,
           "previousTotalBalance": 25121317.19,
-          "previousPercent": 4.994890869101014
+          "previousPercent": 4.969292324963089
         },
         {
           "label": "10M-25M",
-          "count": 7,
-          "totalBalance": 98768193.890089,
-          "percent": 19.537511673307502,
+          "count": 8,
+          "totalBalance": 111808499.08738501,
+          "percent": 21.952484199734418,
           "previousCount": 7,
-          "previousTotalBalance": 98804188.575653,
-          "previousPercent": 19.64531300699141
+          "previousTotalBalance": 98768193.890089,
+          "previousPercent": 19.537511673307502
         },
         {
           "label": "5M-10M",
-          "count": 5,
-          "totalBalance": 32124750.264186,
-          "percent": 6.354653847240222,
+          "count": 4,
+          "totalBalance": 22406726.64,
+          "percent": 4.399337407686084,
           "previousCount": 5,
-          "previousTotalBalance": 30886638.185663998,
-          "previousPercent": 6.141214088575418
+          "previousTotalBalance": 32124750.264186,
+          "previousPercent": 6.354653847240222
         },
         {
           "label": "1M-5M",
           "count": 66,
-          "totalBalance": 121580389.8302269,
-          "percent": 24.05003262686668,
+          "totalBalance": 121360736.1288279,
+          "percent": 23.82797071852315,
           "previousCount": 66,
-          "previousTotalBalance": 121811099.14486392,
-          "previousPercent": 24.21979477716388
+          "previousTotalBalance": 121580389.8302269,
+          "previousPercent": 24.05003262686668
         },
         {
           "label": "250K-1M",
-          "count": 186,
-          "totalBalance": 94861554.07958597,
-          "percent": 18.764732321018773,
+          "count": 187,
+          "totalBalance": 95495246.09911098,
+          "percent": 18.749539598971406,
           "previousCount": 186,
-          "previousTotalBalance": 94562120.81019497,
-          "previousPercent": 18.801859401930106
+          "previousTotalBalance": 94861554.07958597,
+          "previousPercent": 18.764732321018773
         },
         {
           "label": "1-250K",
-          "count": 4656,
-          "totalBalance": 62063814.65578394,
-          "percent": 12.276953294060881,
-          "previousCount": 4652,
-          "previousTotalBalance": 62014042.21036993,
-          "previousPercent": 12.330299834593253
+          "count": 4653,
+          "totalBalance": 62156869.19750593,
+          "percent": 12.203881637806187,
+          "previousCount": 4656,
+          "previousTotalBalance": 62063814.65578394,
+          "previousPercent": 12.276953294060881
         }
       ],
       "velocity": {
-        "currentCount": 4922,
-        "previousCount": 4918,
-        "added": 8,
-        "removed": 4,
-        "net": 4,
-        "days": 0.9870152546296296,
-        "addedPerDay": 8.105244536470657,
-        "removedPerDay": 4.052622268235329,
-        "netPerDay": 4.052622268235329
+        "currentCount": 4920,
+        "previousCount": 4922,
+        "added": 1,
+        "removed": 3,
+        "net": -2,
+        "days": 1.007790625,
+        "addedPerDay": 0.992269599650225,
+        "removedPerDay": 2.976808798950675,
+        "netPerDay": -1.98453919930045
       }
     }
   },
@@ -1010,34 +1010,34 @@
       "base"
     ],
     "chainCounts": {
-      "ethereum": 58229,
-      "polygon": 38620,
-      "base": 4922
+      "ethereum": 58228,
+      "polygon": 38622,
+      "base": 4920
     },
-    "uniqueCount": 99113,
-    "multiChainCount": 2519,
-    "multiChainShare": 0.025415434907630683
+    "uniqueCount": 99112,
+    "multiChainCount": 2516,
+    "multiChainShare": 0.025385422552264104
   },
   "cex": {
-    "generatedAt": "2026-12-23T07:17:01.955Z",
-    "listUpdatedAt": "2026-12-23T07:17:01.078Z",
+    "generatedAt": "2026-12-24T07:28:15.048Z",
+    "listUpdatedAt": "2026-12-24T07:28:14.107Z",
     "overall": {
-      "walletCount": 82,
-      "walletCountWithBalance": 82,
+      "walletCount": 83,
+      "walletCountWithBalance": 83,
       "previousWalletCountWithBalance": 82,
-      "currentBalance": 26210266663.917747,
-      "previousBalance": 26098402182.92843,
-      "inflow": 168627650.51923102,
-      "outflow": 56763169.52991633,
-      "net": 111864480.98931469,
+      "currentBalance": 26125370808.7482,
+      "previousBalance": 26210266663.917747,
+      "inflow": 49681872.377636105,
+      "outflow": 134577727.54718393,
+      "net": -84895855.16954783,
       "byChain": {
         "ethereum": {
-          "previousBalance": 22089010082.863583,
-          "currentBalance": 22230659064.33541
+          "previousBalance": 22230659064.33541,
+          "currentBalance": 22214627083.37737
         },
         "polygon": {
-          "previousBalance": 4009392100.0648527,
-          "currentBalance": 3979607599.582339
+          "previousBalance": 3979607599.582339,
+          "currentBalance": 3910743725.3708296
         },
         "base": {
           "previousBalance": 0,
@@ -1051,11 +1051,11 @@
         "walletCount": 18,
         "walletCountWithBalance": 18,
         "previousWalletCountWithBalance": 18,
-        "currentBalance": 12848030898.98,
-        "previousBalance": 12892008128.23,
-        "inflow": 4015971.46,
-        "outflow": 47993200.71,
-        "net": -43977229.25,
+        "currentBalance": 12749598883.970001,
+        "previousBalance": 12848030898.98,
+        "inflow": 0,
+        "outflow": 98432015.01000002,
+        "net": -98432015.01000002,
         "wallets": [
           {
             "address": "0xaa10db8804d076601999c7cd769e02e44a99d5b2",
@@ -1126,8 +1126,8 @@
           {
             "address": "0x58edf78281334335effa23101bbe3371b6a36a51",
             "walletName": "KuCoin 32",
-            "currentBalance": 520724293.86,
-            "previousBalance": 541250285.86
+            "currentBalance": 481851907.81,
+            "previousBalance": 520724293.86
           },
           {
             "address": "0x17a30350771d02409046a683b18fe1c13ccfc4a8",
@@ -1136,28 +1136,28 @@
             "previousBalance": 185440839.72
           },
           {
-            "address": "0x9ac5637d295fea4f51e086c329d791cc157b1c84",
-            "walletName": "KuCoin 23",
-            "currentBalance": 44702675.37,
-            "previousBalance": 72169884.08
-          },
-          {
             "address": "0xe58c8d45477d894bb9a1501bb0d0a32af8419eda",
             "walletName": "KuCoin 55",
-            "currentBalance": 21630281.17,
-            "previousBalance": 21615974.17
-          },
-          {
-            "address": "0xd91efec7e42f80156d1d9f660a69847188950747",
-            "walletName": "KuCoin 26",
-            "currentBalance": 5087517.45,
-            "previousBalance": 1085852.99
+            "currentBalance": 6640491.61,
+            "previousBalance": 21630281.17
           },
           {
             "address": "0xb8e6d31e7b212b2b7250ee9c26c56cebbfbe6b23",
             "walletName": "KuCoin 15",
             "currentBalance": 3524676.24,
             "previousBalance": 3524676.24
+          },
+          {
+            "address": "0x9ac5637d295fea4f51e086c329d791cc157b1c84",
+            "walletName": "KuCoin 23",
+            "currentBalance": 3300481.83,
+            "previousBalance": 44702675.37
+          },
+          {
+            "address": "0xd91efec7e42f80156d1d9f660a69847188950747",
+            "walletName": "KuCoin 26",
+            "currentBalance": 1919871.59,
+            "previousBalance": 5087517.45
           },
           {
             "address": "0xf16e9b0d03470827a95cdfd0cb8a8a3b46969b91",
@@ -1191,29 +1191,29 @@
         "walletCount": 5,
         "walletCountWithBalance": 5,
         "previousWalletCountWithBalance": 5,
-        "currentBalance": 3351682239.8249993,
-        "previousBalance": 3357599046.323,
-        "inflow": 26819.951999999583,
-        "outflow": 5943626.450000286,
-        "net": -5916806.4980002865,
+        "currentBalance": 3331819297.9339995,
+        "previousBalance": 3351682239.8249993,
+        "inflow": 7747811.393000133,
+        "outflow": 27610753.28399992,
+        "net": -19862941.890999787,
         "wallets": [
           {
             "address": "0xd2dd7b597fd2435b6db61ddf48544fd931e6869f",
             "walletName": "Kraken 246 (Blockscout name tag, eth+poly)",
-            "currentBalance": 2016618614.962,
-            "previousBalance": 2017217453.276
+            "currentBalance": 2024287466.322,
+            "previousBalance": 2016618614.962
           },
           {
             "address": "0x7dafba1d69f6c01ae7567ffd7b046ca03b706f83",
             "walletName": "Kraken 245 (Blockscout name tag, eth+poly)",
-            "currentBalance": 1321028122.682,
-            "previousBalance": 1326372910.818
+            "currentBalance": 1293417369.398,
+            "previousBalance": 1321028122.682
           },
           {
             "address": "0xcc282e2004428939ee5149a9e7872f0b4d5d5ec7",
             "walletName": "Kraken: Hot Wallet 3 (Etherscan/Blockscout name tag)",
-            "currentBalance": 13978208.771,
-            "previousBalance": 13951388.819
+            "currentBalance": 14057168.804,
+            "previousBalance": 13978208.771
           },
           {
             "address": "0xf30ba13e4b04ce5dc4d254ae5fa95477800f0eb0",
@@ -1234,11 +1234,11 @@
         "walletCount": 3,
         "walletCountWithBalance": 3,
         "previousWalletCountWithBalance": 3,
-        "currentBalance": 1793788527.08,
-        "previousBalance": 1793823691.53,
+        "currentBalance": 1793718564.6499999,
+        "previousBalance": 1793788527.08,
         "inflow": 0,
-        "outflow": 35164.449999999255,
-        "net": -35164.449999999255,
+        "outflow": 69962.4299999997,
+        "net": -69962.4299999997,
         "wallets": [
           {
             "address": "0xf35a6bd6e0459a4b53a27862c51a2a7292b383d1",
@@ -1249,8 +1249,8 @@
           {
             "address": "0xeed86b90448c371eab47b7f16e294297c27e4f51",
             "walletName": "CoinSpot 11",
-            "currentBalance": 29701402.43,
-            "previousBalance": 29736566.88
+            "currentBalance": 29631440,
+            "previousBalance": 29701402.43
           },
           {
             "address": "0x916ed5586bb328e0ec1a428af060dc3d10919d84",
@@ -1284,23 +1284,23 @@
         "walletCount": 6,
         "walletCountWithBalance": 6,
         "previousWalletCountWithBalance": 6,
-        "currentBalance": 1003504397.472611,
-        "previousBalance": 1001863615.570866,
-        "inflow": 3569587.1017450094,
-        "outflow": 1928805.2000000477,
-        "net": 1640781.9017449617,
+        "currentBalance": 1030640749.7410939,
+        "previousBalance": 1003504397.472611,
+        "inflow": 34535800.51848298,
+        "outflow": 7399448.25,
+        "net": 27136352.268482983,
         "wallets": [
           {
             "address": "0xf89d7b9c864f589bbf53a82105107622b35eaa40",
             "walletName": "Bybit 5",
-            "currentBalance": 772152790.3,
-            "previousBalance": 774081595.5
+            "currentBalance": 764753342.05,
+            "previousBalance": 772152790.3
           },
           {
             "address": "0x6522b7f9d481eceb96557f44753a4b893f837e90",
             "walletName": "Bybit cold",
-            "currentBalance": 231310525.752611,
-            "previousBalance": 227740938.650866
+            "currentBalance": 265846326.271094,
+            "previousBalance": 231310525.752611
           },
           {
             "address": "0xb5873e333161e5b45adac57379ec2b15d861178d",
@@ -1382,16 +1382,16 @@
         "walletCount": 1,
         "walletCountWithBalance": 1,
         "previousWalletCountWithBalance": 1,
-        "currentBalance": 696980900.17,
+        "currentBalance": 696702834.17,
         "previousBalance": 696980900.17,
         "inflow": 0,
-        "outflow": 0,
-        "net": 0,
+        "outflow": 278066,
+        "net": -278066,
         "wallets": [
           {
             "address": "0x6cc8dcbca746a6e4fdefb98e1d0df903b107fd21",
             "walletName": "Bitrue (OLI + Blockscout tag)",
-            "currentBalance": 696980900.17,
+            "currentBalance": 696702834.17,
             "previousBalance": 696980900.17
           }
         ]
@@ -1401,11 +1401,11 @@
         "walletCount": 3,
         "walletCountWithBalance": 3,
         "previousWalletCountWithBalance": 3,
-        "currentBalance": 487597081.590131,
-        "previousBalance": 485073503.64456105,
-        "inflow": 3385950.665486008,
-        "outflow": 862372.719916001,
-        "net": 2523577.945570007,
+        "currentBalance": 494200649.79643804,
+        "previousBalance": 487597081.590131,
+        "inflow": 7391050.779490992,
+        "outflow": 787482.5731839985,
+        "net": 6603568.206306994,
         "wallets": [
           {
             "address": "0x576b81f0c21edbc920ad63feeeb2b0736b018a58",
@@ -1416,14 +1416,14 @@
           {
             "address": "0x51e3d44172868acc60d68ca99591ce4230bc75e0",
             "walletName": "MEXC 8",
-            "currentBalance": 123205202.617338,
-            "previousBalance": 119819251.951852
+            "currentBalance": 130596253.396829,
+            "previousBalance": 123205202.617338
           },
           {
             "address": "0x9642b23ed1e01df1092b92641051881a322f5d4e",
             "walletName": "MEXC 21",
-            "currentBalance": 115732964.012793,
-            "previousBalance": 116595336.732709
+            "currentBalance": 114945481.439609,
+            "previousBalance": 115732964.012793
           }
         ]
       },
@@ -1433,16 +1433,16 @@
         "walletCountWithBalance": 2,
         "previousWalletCountWithBalance": 2,
         "currentBalance": 157958356.58,
-        "previousBalance": 528292.3,
-        "inflow": 157430064.28,
+        "previousBalance": 157958356.58,
+        "inflow": 0,
         "outflow": 0,
-        "net": 157430064.28,
+        "net": 0,
         "wallets": [
           {
             "address": "0x91dca37856240e5e1906222ec79278b16420dc92",
             "walletName": "Indodax 8",
             "currentBalance": 157958356.43,
-            "previousBalance": 528292.15
+            "previousBalance": 157958356.43
           },
           {
             "address": "0xf077b0289016cdc8a9ae8196705a37f1aefa5091",
@@ -1526,10 +1526,10 @@
         "walletCountWithBalance": 2,
         "previousWalletCountWithBalance": 2,
         "currentBalance": 8057505.34,
-        "previousBalance": 7858248.28,
-        "inflow": 199257.06,
+        "previousBalance": 8057505.34,
+        "inflow": 0,
         "outflow": 0,
-        "net": 199257.06,
+        "net": 0,
         "wallets": [
           {
             "address": "0x120051a72966950b8ce12eb5496b5d1eeec1541b",
@@ -1541,7 +1541,7 @@
             "address": "0xec174c25bba7359b56fd672c8899664121e7dbcf",
             "walletName": "LBank 15",
             "currentBalance": 200583.63,
-            "previousBalance": 1326.57
+            "previousBalance": 200583.63
           }
         ]
       },
@@ -1848,6 +1848,25 @@
         ]
       },
       {
+        "name": "Uphold",
+        "walletCount": 1,
+        "walletCountWithBalance": 1,
+        "previousWalletCountWithBalance": 0,
+        "currentBalance": 7209.686662,
+        "previousBalance": 0,
+        "inflow": 7209.686662,
+        "outflow": 0,
+        "net": 7209.686662,
+        "wallets": [
+          {
+            "address": "0x1c727a55ea3c11b0ab7d3a361fe0f3c47ce6de5d",
+            "walletName": "Uphold (OLI + Blockscout tag)",
+            "currentBalance": 7209.686662,
+            "previousBalance": 0
+          }
+        ]
+      },
+      {
         "name": "Wirex",
         "walletCount": 1,
         "walletCountWithBalance": 1,
@@ -1972,15 +1991,6 @@
       "available": true,
       "windowDays": 1,
       "previous": {
-        "date": "2026-12-21",
-        "blocks": {
-          "ethereum": 26682208,
-          "polygon": 99461383,
-          "base": 73536121
-        },
-        "settled": true
-      },
-      "current": {
         "date": "2026-12-22",
         "blocks": {
           "ethereum": 26689385,
@@ -1988,14 +1998,23 @@
           "base": 73968121
         },
         "settled": true
+      },
+      "current": {
+        "date": "2026-12-23",
+        "blocks": {
+          "ethereum": 26696515,
+          "polygon": 99576580,
+          "base": 74400121
+        },
+        "settled": true
       }
     },
     "asOf": {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "blocks": {
-        "ethereum": 26689385,
-        "polygon": 99518983,
-        "base": 73968121
+        "ethereum": 26696515,
+        "polygon": 99576580,
+        "base": 74400121
       },
       "settled": true
     }
