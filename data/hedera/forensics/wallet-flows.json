@@ -1,17 +1,17 @@
 {
  "version": 1,
- "generated": "2026-12-24T20:06:37.599Z",
+ "generated": "2026-12-25T19:52:52.441Z",
  "generator": "scripts/generate-wallet-flows-hedera.js",
  "project": "hedera",
- "priceUsd": 0.04673812,
+ "priceUsd": 0.04716125,
  "priceSource": "CoinGecko simple/price (hedera-hashgraph)",
  "chains": [
   "hedera"
  ],
  "asOf": {
-  "date": "2026-12-23",
-  "through": "1798070401.822640742",
-  "anchor": "2026-12-24T00:00:01.000Z",
+  "date": "2026-12-24",
+  "through": "1798156800.297190203",
+  "anchor": "2026-12-25T00:00:00.000Z",
   "settled": true
  },
  "notes": [
@@ -19,7 +19,7 @@
   "Reaching a sell venue is not proof of a market sale: it can be market making, OTC settlement or treasury operations.",
   "Labels marked medium/low confidence come from this repo's own forensics, not from Hedera.",
   "USD values use the price above and are rough.",
-  "Hedera outflows are first-hop HBAR transfers sent by the project-controlled treasury accounts, classified by recipient (exchange list, DEX/wrapped HBAR, another treasury account, or unlabelled). Windows end at the settled day end 2026-12-24T00:00:01.000Z.",
+  "Hedera outflows are first-hop HBAR transfers sent by the project-controlled treasury accounts, classified by recipient (exchange list, DEX/wrapped HBAR, another treasury account, or unlabelled). Windows end at the settled day end 2026-12-25T00:00:00.000Z.",
   "Treasury accounts that are not traced (they stay treasury for supply): 0.0.54 (Network administration account (about 100 HBAR): an estimated 5.6 million file-update records with no HBAR movement in 90 days (about 56,000 mirror pages, over the 20,000-page limit for one account), so it is not traced. Owner decision pending.) 0.0.98 (Network system account: its payouts are protocol rewards or fees, not project disbursements, so they are not traced.) 0.0.800 (Network system account: its payouts are protocol rewards or fees, not project disbursements, so they are not traced.) 0.0.801 (Network system account: its payouts are protocol rewards or fees, not project disbursements, so they are not traced.)",
   "Onward hops from unlabelled recipients are not traced for Hedera. Wrapped HBAR (WHBAR) is counted as DEX with no look-through to its holders.",
   "Fees are not flows, staking-reward legs are removed, and a failed transaction moves nothing but its fee. In a transaction with several senders and recipients, transfers are paired largest to largest.",
@@ -55,8 +55,8 @@
     "key": "treasury",
     "label": "Treasury",
     "group": "telcoin",
-    "tel": 5777938867,
-    "share": 0.11555877734145834
+    "tel": 5777753707,
+    "share": 0.1155550741496165
    },
    {
     "key": "association",
@@ -90,15 +90,15 @@
     "key": "cex",
     "label": "Centralised exchanges",
     "group": "market",
-    "tel": 3272885855,
-    "share": 0.06545771710577714
+    "tel": 3285396975,
+    "share": 0.06570793949234348
    },
    {
     "key": "dex",
     "label": "DEX pools",
     "group": "market",
-    "tel": 229223496,
-    "share": 0.004584469927620928
+    "tel": 228747114,
+    "share": 0.004574942275890338
    },
    {
     "key": "bots",
@@ -118,8 +118,8 @@
     "key": "retail",
     "label": "Retail & unlabelled holders",
     "group": "retail",
-    "tel": 40719951781,
-    "share": 0.8143990356251436
+    "tel": 40708102204,
+    "share": 0.8141620440821496
    }
   ],
   "movedFromRetail": [],
@@ -138,14 +138,14 @@
   },
   "30d": {
    "total": 6636187,
-   "usd": 310163,
+   "usd": 312971,
    "byVenue": {
     "CEX": 6636187
    }
   },
   "90d": {
    "total": 159362514,
-   "usd": 7448304,
+   "usd": 7515735,
    "byVenue": {
     "CEX": 159362514
    }
@@ -166,7 +166,7 @@
    "balanceDetail": {
     "hedera": 3563356
    },
-   "balanceUsd": 166545,
+   "balanceUsd": 168052,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -182,7 +182,7 @@
     "30d": 0,
     "90d": 150000000
    },
-   "sellVenueUsd90d": 7010718,
+   "sellVenueUsd90d": 7074188,
    "sampleTxs": [
     "https://hashscan.io/mainnet/transaction/1792778705.753586242"
    ],
@@ -202,7 +202,7 @@
    "balanceDetail": {
     "hedera": 1023874
    },
-   "balanceUsd": 47854,
+   "balanceUsd": 48287,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -221,7 +221,7 @@
     "30d": 6636187,
     "90d": 9237029
    },
-   "sellVenueUsd90d": 431721,
+   "sellVenueUsd90d": 435630,
    "sampleTxs": [
     "https://hashscan.io/mainnet/transaction/1797352505.847920310",
     "https://hashscan.io/mainnet/transaction/1797352505.581380468",
@@ -262,7 +262,7 @@
     "30d": 0,
     "90d": 125481
    },
-   "sellVenueUsd90d": 5865,
+   "sellVenueUsd90d": 5918,
    "sampleTxs": [
     "https://hashscan.io/mainnet/transaction/1792083605.428414216",
     "https://hashscan.io/mainnet/transaction/1794762005.763914104"
@@ -283,7 +283,7 @@
    "balanceDetail": {
     "hedera": 245
    },
-   "balanceUsd": 11,
+   "balanceUsd": 12,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -320,7 +320,7 @@
    "balanceDetail": {
     "hedera": 378275343
    },
-   "balanceUsd": 17679878,
+   "balanceUsd": 17839938,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -351,7 +351,7 @@
    "balanceDetail": {
     "hedera": 354611852
    },
-   "balanceUsd": 16573891,
+   "balanceUsd": 16723938,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -384,7 +384,7 @@
    "balanceDetail": {
     "hedera": 322577184
    },
-   "balanceUsd": 15076651,
+   "balanceUsd": 15213143,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -417,7 +417,7 @@
    "balanceDetail": {
     "hedera": 319937600
    },
-   "balanceUsd": 14953282,
+   "balanceUsd": 15088657,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -450,7 +450,7 @@
    "balanceDetail": {
     "hedera": 319639654
    },
-   "balanceUsd": 14939357,
+   "balanceUsd": 15074606,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -483,7 +483,7 @@
    "balanceDetail": {
     "hedera": 300317355
    },
-   "balanceUsd": 14036269,
+   "balanceUsd": 14163342,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -514,7 +514,7 @@
    "balanceDetail": {
     "hedera": 289453932
    },
-   "balanceUsd": 13528533,
+   "balanceUsd": 13651009,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -545,7 +545,7 @@
    "balanceDetail": {
     "hedera": 271527977
    },
-   "balanceUsd": 12690707,
+   "balanceUsd": 12805599,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -576,7 +576,7 @@
    "balanceDetail": {
     "hedera": 262000000
    },
-   "balanceUsd": 12245387,
+   "balanceUsd": 12356248,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -607,7 +607,7 @@
    "balanceDetail": {
     "hedera": 258664386
    },
-   "balanceUsd": 12089487,
+   "balanceUsd": 12198936,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -638,7 +638,7 @@
    "balanceDetail": {
     "hedera": 257529590
    },
-   "balanceUsd": 12036449,
+   "balanceUsd": 12145417,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -669,7 +669,7 @@
    "balanceDetail": {
     "hedera": 250000238
    },
-   "balanceUsd": 11684541,
+   "balanceUsd": 11790324,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -700,7 +700,7 @@
    "balanceDetail": {
     "hedera": 224116366
    },
-   "balanceUsd": 10474778,
+   "balanceUsd": 10569608,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -731,7 +731,7 @@
    "balanceDetail": {
     "hedera": 214749653
    },
-   "balanceUsd": 10036995,
+   "balanceUsd": 10127862,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -764,7 +764,7 @@
    "balanceDetail": {
     "hedera": 160383189
    },
-   "balanceUsd": 7496009,
+   "balanceUsd": 7563872,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -797,7 +797,7 @@
    "balanceDetail": {
     "hedera": 133165643
    },
-   "balanceUsd": 6223912,
+   "balanceUsd": 6280258,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -828,7 +828,7 @@
    "balanceDetail": {
     "hedera": 113380643
    },
-   "balanceUsd": 5299198,
+   "balanceUsd": 5347173,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -859,7 +859,7 @@
    "balanceDetail": {
     "hedera": 101029994
    },
-   "balanceUsd": 4721952,
+   "balanceUsd": 4764701,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -892,7 +892,7 @@
    "balanceDetail": {
     "hedera": 96302202
    },
-   "balanceUsd": 4500984,
+   "balanceUsd": 4541732,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -923,7 +923,7 @@
    "balanceDetail": {
     "hedera": 77213709
    },
-   "balanceUsd": 3608824,
+   "balanceUsd": 3641495,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -956,7 +956,7 @@
    "balanceDetail": {
     "hedera": 73259819
    },
-   "balanceUsd": 3424026,
+   "balanceUsd": 3455025,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -989,7 +989,7 @@
    "balanceDetail": {
     "hedera": 65718723
    },
-   "balanceUsd": 3071570,
+   "balanceUsd": 3099377,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1020,7 +1020,7 @@
    "balanceDetail": {
     "hedera": 63169255
    },
-   "balanceUsd": 2952412,
+   "balanceUsd": 2979141,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1053,7 +1053,7 @@
    "balanceDetail": {
     "hedera": 62031303
    },
-   "balanceUsd": 2899226,
+   "balanceUsd": 2925474,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1084,7 +1084,7 @@
    "balanceDetail": {
     "hedera": 60518522
    },
-   "balanceUsd": 2828522,
+   "balanceUsd": 2854129,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1119,7 +1119,7 @@
    "balanceDetail": {
     "hedera": 60508972
    },
-   "balanceUsd": 2828076,
+   "balanceUsd": 2853679,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1150,7 +1150,7 @@
    "balanceDetail": {
     "hedera": 58531429
    },
-   "balanceUsd": 2735649,
+   "balanceUsd": 2760415,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1183,7 +1183,7 @@
    "balanceDetail": {
     "hedera": 57501727
    },
-   "balanceUsd": 2687523,
+   "balanceUsd": 2711853,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1214,7 +1214,7 @@
    "balanceDetail": {
     "hedera": 56747494
    },
-   "balanceUsd": 2652271,
+   "balanceUsd": 2676283,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1245,7 +1245,7 @@
    "balanceDetail": {
     "hedera": 50000019
    },
-   "balanceUsd": 2336907,
+   "balanceUsd": 2358063,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1278,7 +1278,7 @@
    "balanceDetail": {
     "hedera": 45000005
    },
-   "balanceUsd": 2103216,
+   "balanceUsd": 2122256,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1309,7 +1309,7 @@
    "balanceDetail": {
     "hedera": 44591947
    },
-   "balanceUsd": 2084144,
+   "balanceUsd": 2103012,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1340,7 +1340,7 @@
    "balanceDetail": {
     "hedera": 44200038
    },
-   "balanceUsd": 2065827,
+   "balanceUsd": 2084529,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1371,7 +1371,7 @@
    "balanceDetail": {
     "hedera": 38747501
    },
-   "balanceUsd": 1810985,
+   "balanceUsd": 1827381,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1402,7 +1402,7 @@
    "balanceDetail": {
     "hedera": 25655341
    },
-   "balanceUsd": 1199082,
+   "balanceUsd": 1209938,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1433,7 +1433,7 @@
    "balanceDetail": {
     "hedera": 23747558
    },
-   "balanceUsd": 1109916,
+   "balanceUsd": 1119965,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1464,7 +1464,7 @@
    "balanceDetail": {
     "hedera": 16630126
    },
-   "balanceUsd": 777261,
+   "balanceUsd": 784298,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1495,7 +1495,7 @@
    "balanceDetail": {
     "hedera": 15559134
    },
-   "balanceUsd": 727205,
+   "balanceUsd": 733788,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1526,7 +1526,7 @@
    "balanceDetail": {
     "hedera": 14000023
    },
-   "balanceUsd": 654335,
+   "balanceUsd": 660259,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1557,7 +1557,7 @@
    "balanceDetail": {
     "hedera": 13220727
    },
-   "balanceUsd": 617912,
+   "balanceUsd": 623506,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1590,7 +1590,7 @@
    "balanceDetail": {
     "hedera": 9000029
    },
-   "balanceUsd": 420644,
+   "balanceUsd": 424453,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1621,7 +1621,7 @@
    "balanceDetail": {
     "hedera": 8747501
    },
-   "balanceUsd": 408842,
+   "balanceUsd": 412543,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1652,7 +1652,7 @@
    "balanceDetail": {
     "hedera": 5326012
    },
-   "balanceUsd": 248928,
+   "balanceUsd": 251181,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1687,7 +1687,7 @@
    "balanceDetail": {
     "hedera": 5000019
    },
-   "balanceUsd": 233691,
+   "balanceUsd": 235807,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1718,7 +1718,7 @@
    "balanceDetail": {
     "hedera": 5000000
    },
-   "balanceUsd": 233691,
+   "balanceUsd": 235806,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1749,7 +1749,7 @@
    "balanceDetail": {
     "hedera": 3747499
    },
-   "balanceUsd": 175151,
+   "balanceUsd": 176737,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1780,7 +1780,7 @@
    "balanceDetail": {
     "hedera": 3517889
    },
-   "balanceUsd": 164420,
+   "balanceUsd": 165908,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1811,7 +1811,7 @@
    "balanceDetail": {
     "hedera": 2705384
    },
-   "balanceUsd": 126445,
+   "balanceUsd": 127589,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1842,7 +1842,7 @@
    "balanceDetail": {
     "hedera": 2000031
    },
-   "balanceUsd": 93478,
+   "balanceUsd": 94324,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1873,7 +1873,7 @@
    "balanceDetail": {
     "hedera": 1370118
    },
-   "balanceUsd": 64037,
+   "balanceUsd": 64616,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1904,7 +1904,7 @@
    "balanceDetail": {
     "hedera": 1000025
    },
-   "balanceUsd": 46739,
+   "balanceUsd": 47162,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1935,7 +1935,7 @@
    "balanceDetail": {
     "hedera": 1000025
    },
-   "balanceUsd": 46739,
+   "balanceUsd": 47162,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1966,7 +1966,7 @@
    "balanceDetail": {
     "hedera": 1000025
    },
-   "balanceUsd": 46739,
+   "balanceUsd": 47162,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1997,7 +1997,7 @@
    "balanceDetail": {
     "hedera": 843528
    },
-   "balanceUsd": 39425,
+   "balanceUsd": 39782,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2028,7 +2028,7 @@
    "balanceDetail": {
     "hedera": 747497
    },
-   "balanceUsd": 34937,
+   "balanceUsd": 35253,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2059,7 +2059,7 @@
    "balanceDetail": {
     "hedera": 747497
    },
-   "balanceUsd": 34937,
+   "balanceUsd": 35253,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2090,7 +2090,7 @@
    "balanceDetail": {
     "hedera": 401399
    },
-   "balanceUsd": 18761,
+   "balanceUsd": 18930,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2121,7 +2121,7 @@
    "balanceDetail": {
     "hedera": 385431
    },
-   "balanceUsd": 18014,
+   "balanceUsd": 18177,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2152,7 +2152,7 @@
    "balanceDetail": {
     "hedera": 115505
    },
-   "balanceUsd": 5398,
+   "balanceUsd": 5447,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2183,7 +2183,7 @@
    "balanceDetail": {
     "hedera": 77920
    },
-   "balanceUsd": 3642,
+   "balanceUsd": 3675,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2210,11 +2210,11 @@
    "chains": [
     "hedera"
    ],
-   "balance": 64269,
+   "balance": 67778,
    "balanceDetail": {
-    "hedera": 64269
+    "hedera": 67778
    },
-   "balanceUsd": 3004,
+   "balanceUsd": 3196,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2249,7 +2249,7 @@
    "balanceDetail": {
     "hedera": 54471
    },
-   "balanceUsd": 2546,
+   "balanceUsd": 2569,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2280,7 +2280,7 @@
    "balanceDetail": {
     "hedera": 28053
    },
-   "balanceUsd": 1311,
+   "balanceUsd": 1323,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2311,7 +2311,7 @@
    "balanceDetail": {
     "hedera": 9988
    },
-   "balanceUsd": 467,
+   "balanceUsd": 471,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2342,7 +2342,7 @@
    "balanceDetail": {
     "hedera": 7264
    },
-   "balanceUsd": 340,
+   "balanceUsd": 343,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2373,7 +2373,7 @@
    "balanceDetail": {
     "hedera": 5097
    },
-   "balanceUsd": 238,
+   "balanceUsd": 240,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2404,7 +2404,7 @@
    "balanceDetail": {
     "hedera": 5094
    },
-   "balanceUsd": 238,
+   "balanceUsd": 240,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2435,7 +2435,7 @@
    "balanceDetail": {
     "hedera": 4352
    },
-   "balanceUsd": 203,
+   "balanceUsd": 205,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2466,7 +2466,7 @@
    "balanceDetail": {
     "hedera": 3614
    },
-   "balanceUsd": 169,
+   "balanceUsd": 170,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2497,7 +2497,7 @@
    "balanceDetail": {
     "hedera": 2502
    },
-   "balanceUsd": 117,
+   "balanceUsd": 118,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2528,7 +2528,7 @@
    "balanceDetail": {
     "hedera": 2255
    },
-   "balanceUsd": 105,
+   "balanceUsd": 106,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2710,11 +2710,11 @@
    "chains": [
     "hedera"
    ],
-   "balance": 759,
+   "balance": 758,
    "balanceDetail": {
-    "hedera": 759
+    "hedera": 758
    },
-   "balanceUsd": 35,
+   "balanceUsd": 36,
    "outflows": {
     "24h": {
      "unlabelled": 2
@@ -2726,7 +2726,7 @@
      "unlabelled": 52
     },
     "90d": {
-     "unlabelled": 117
+     "unlabelled": 118
     }
    },
    "sellVenue": {
@@ -2784,7 +2784,7 @@
    "balanceDetail": {
     "hedera": 520
    },
-   "balanceUsd": 24,
+   "balanceUsd": 25,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2908,7 +2908,7 @@
    "balanceDetail": {
     "hedera": 500
    },
-   "balanceUsd": 23,
+   "balanceUsd": 24,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2997,9 +2997,9 @@
    "chains": [
     "hedera"
    ],
-   "balance": 397,
+   "balance": 399,
    "balanceDetail": {
-    "hedera": 397
+    "hedera": 399
    },
    "balanceUsd": 19,
    "outflows": {
@@ -3121,9 +3121,9 @@
    "chains": [
     "hedera"
    ],
-   "balance": 210,
+   "balance": 213,
    "balanceDetail": {
-    "hedera": 210
+    "hedera": 213
    },
    "balanceUsd": 10,
    "outflows": {
