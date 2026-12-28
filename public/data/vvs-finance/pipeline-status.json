@@ -1,9 +1,11 @@
 {
   "schemaVersion": 1,
   "project": "vvs-finance",
-  "generatedAt": "2026-12-27T09:58:11.379Z",
-  "healthy": true,
-  "problems": [],
+  "generatedAt": "2026-12-28T10:47:20.823Z",
+  "healthy": false,
+  "problems": [
+    "wallet-flows: stale"
+  ],
   "jobs": [
     {
       "id": "holders",
@@ -23,7 +25,7 @@
           "path": "public/data/vvs-finance/holders-summary.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-27T09:57:52.389Z",
+          "generatedAt": "2026-12-28T10:47:00.502Z",
           "timestampSource": "field",
           "status": "fresh"
         },
@@ -31,7 +33,7 @@
           "path": "public/data/vvs-finance/holders-history.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-27T09:57:55.073Z",
+          "generatedAt": "2026-12-28T10:47:02.664Z",
           "timestampSource": "field",
           "status": "fresh"
         },
@@ -39,7 +41,7 @@
           "path": "public/data/vvs-finance/supply-reconciliation.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-27T09:57:56.857Z",
+          "generatedAt": "2026-12-28T10:47:04.488Z",
           "timestampSource": "field",
           "status": "fresh"
         },
@@ -47,13 +49,13 @@
           "path": "public/data/vvs-finance/cex-wallets.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-27T09:57:53.789Z",
+          "generatedAt": "2026-12-28T10:47:01.440Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-27",
+        "day": "2026-12-28",
         "cu": 0
       }
     },
@@ -75,13 +77,13 @@
           "path": "public/data/vvs-finance/exchange-flow-history.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-27T09:58:09.758Z",
+          "generatedAt": "2026-12-28T10:47:19.197Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-27",
+        "day": "2026-12-28",
         "cu": 0
       }
     },
@@ -103,13 +105,13 @@
           "path": "public/data/vvs-finance/tier-outflows.json",
           "maxAgeHours": 30,
           "ageHours": 0,
-          "generatedAt": "2026-12-27T09:58:10.724Z",
+          "generatedAt": "2026-12-28T10:47:20.128Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-27",
+        "day": "2026-12-28",
         "cu": 0
       }
     },
@@ -198,7 +200,7 @@
       "health": "ok",
       "outputs": [],
       "alchemyCuLatest": {
-        "day": "2026-12-27",
+        "day": "2026-12-28",
         "cu": 0
       }
     },
@@ -215,19 +217,19 @@
       "alchemyOnly": false,
       "alchemyCuBudget": 0,
       "budgetMode": "enforce",
-      "health": "ok",
+      "health": "stale",
       "outputs": [
         {
           "path": "data/vvs-finance/forensics/wallet-flows.json",
           "maxAgeHours": 30,
-          "ageHours": 15.1,
+          "ageHours": 39.9,
           "generatedAt": "2026-12-26T18:54:42.632Z",
           "timestampSource": "field",
-          "status": "fresh"
+          "status": "stale"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-27",
+        "day": "2026-12-28",
         "cu": 0
       }
     },
@@ -249,14 +251,14 @@
         {
           "path": "data/vvs-finance/ledger/ledger.json",
           "maxAgeHours": 30,
-          "ageHours": 23.9,
-          "generatedAt": "2026-12-26T10:07:02.000Z",
+          "ageHours": 24.6,
+          "generatedAt": "2026-12-27T10:12:56.000Z",
           "timestampSource": "field",
           "status": "fresh"
         }
       ],
       "alchemyCuLatest": {
-        "day": "2026-12-27",
+        "day": "2026-12-28",
         "cu": 0
       }
     },
@@ -274,7 +276,7 @@
       "health": "ok",
       "outputs": [],
       "alchemyCuLatest": {
-        "day": "2026-12-27",
+        "day": "2026-12-28",
         "cu": 0
       }
     },
@@ -292,7 +294,7 @@
       "health": "ok",
       "outputs": [],
       "alchemyCuLatest": {
-        "day": "2026-12-27",
+        "day": "2026-12-28",
         "cu": 0
       }
     }
