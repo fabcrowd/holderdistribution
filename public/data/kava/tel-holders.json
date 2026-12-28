@@ -1,6 +1,6 @@
 {
   "layout": "sharded-v2",
-  "generatedAt": "2026-12-27T09:46:23.921Z",
+  "generatedAt": "2026-12-28T10:36:21.893Z",
   "thresholds": {
     "retail": 2.5,
     "megaHolder": 250000000,
@@ -9,8 +9,8 @@
   "totals": {
     "method": "bridge-netting",
     "totalSupply": 1082846736.319366,
-    "circulatingSupply": 1078233193.280304,
-    "nonCirculating": 4613543.039061999,
+    "circulatingSupply": 1078232736.830538,
+    "nonCirculating": 4613999.488828,
     "originChain": "kava",
     "byChain": {
       "kava": 1082846736.319366
@@ -18,7 +18,7 @@
     "bridgeModes": {
       "kava": "origin"
     },
-    "bridgeLocked": 4613543.039061999,
+    "bridgeLocked": 4613999.488828,
     "lockAddresses": [
       "kava10d07y265gmmuvt4z0w9aw880jnsr700jxh8cq5",
       "kava19pk5wfhpqkrttyv62a7kh5jgpy0e9vefshe40w",
@@ -30,7 +30,7 @@
     "mirrorResidual": 0,
     "backingResidual": 0,
     "v3Residual": 0,
-    "crossCheckTotal": 1078233193.2695768,
+    "crossCheckTotal": 1078232736.8198128,
     "tokens": {
       "legacy": {
         "kava": 1082846736.319366
@@ -126,23 +126,23 @@
         }
       },
       "metrics": {
-        "holderCount": 2878266,
-        "totalBalance": 878026883.1877351,
+        "holderCount": 2878289,
+        "totalBalance": 877933008.8611035,
         "retail": {
-          "count": 76876,
-          "balance": 877882558.9360781
+          "count": 76889,
+          "balance": 877788682.5574942
         },
         "underThreshold": {
-          "count": 2801390,
-          "balance": 144324.25590642798
+          "count": 2801400,
+          "balance": 144326.30785942767
         },
         "mega": {
           "count": 0,
           "balance": 0
         },
         "excluded": {
-          "count": 23,
-          "balance": 204819853.127374
+          "count": 24,
+          "balance": 204913727.454004
         }
       },
       "holdersOmitted": [
@@ -168,28 +168,29 @@
         "kava1rsu5g9e6hm39v3ttzjvzn879qxk4h0t0lq2jsr",
         "kava1jm068whkhkxk48gx80ppm2m0nwy677pr2tn7lv",
         "kava19pk5wfhpqkrttyv62a7kh5jgpy0e9vefshe40w",
-        "kava1w9vxuke5dz6hyza2j932qgmxltnfxwl78u920k"
+        "kava1w9vxuke5dz6hyza2j932qgmxltnfxwl78u920k",
+        "kava17xpfvakm2amg962yls6f84z3kell8c5lvvhaa6"
       ]
     }
   },
   "combined": {
-    "holderCount": 2878266,
-    "totalBalance": 878026883.1877351,
+    "holderCount": 2878289,
+    "totalBalance": 877933008.8611035,
     "retail": {
-      "count": 76876,
-      "balance": 877882558.9360781
+      "count": 76889,
+      "balance": 877788682.5574942
     },
     "underThreshold": {
-      "count": 2801390,
-      "balance": 144324.25590642798
+      "count": 2801400,
+      "balance": 144326.30785942767
     },
     "mega": {
       "count": 0,
       "balance": 0
     },
     "excluded": {
-      "count": 23,
-      "balance": 204819853.127374
+      "count": 24,
+      "balance": 204913727.454004
     }
   },
   "chainOrder": [
@@ -197,14 +198,14 @@
   ],
   "source": {
     "type": "rpc",
-    "snapshotDate": "2026-12-27",
-    "refreshedAt": "2026-12-27T09:46:23.921Z",
+    "snapshotDate": "2026-12-28",
+    "refreshedAt": "2026-12-28T10:36:21.893Z",
     "upstream": "rpc"
   },
   "asOf": {
-    "date": "2026-12-27",
+    "date": "2026-12-28",
     "blocks": {
-      "kava": 24137114
+      "kava": 24152821
     },
     "settled": false,
     "live": [
@@ -216,231 +217,231 @@
     "hash": "sha256-u32be-mod",
     "order": "total-desc-address-asc",
     "column": "kava_balance",
-    "rows": 2878289,
+    "rows": 2878313,
     "files": [
       {
         "file": "wallets-000.tsv",
         "bucket": 0,
-        "rows": 90025,
-        "bytes": 4771613,
-        "sha256": "f183cb6eda1848c3b64dd38f5a86cbfa2f8e5e3d78b28ea256ab4111d43765dc"
+        "rows": 90026,
+        "bytes": 4771675,
+        "sha256": "a50209307459aa6325cf4d5cae10079ed67695f2c92dfc0872a5c2f3411b4024"
       },
       {
         "file": "wallets-001.tsv",
         "bucket": 1,
         "rows": 89744,
-        "bytes": 4756830,
-        "sha256": "f135fa21386b9191c0dce5f99fd2913db6b3010dc089580e079f9309aebf715a"
+        "bytes": 4756840,
+        "sha256": "24d9c89959408c2e4c83aa312111ef4aa3fff95dcfad80287a1aa735484bc1d1"
       },
       {
         "file": "wallets-002.tsv",
         "bucket": 2,
         "rows": 89937,
         "bytes": 4767019,
-        "sha256": "00fd82f8c5afb309f7a15183eeabeac6f23d4f997d5394a45e8381c4a6825593"
+        "sha256": "a7cc8ceaeef886fa3b68d9d810a3cabbe77ce4af868aac80241fec1039b5cdc9"
       },
       {
         "file": "wallets-003.tsv",
         "bucket": 3,
         "rows": 89468,
-        "bytes": 4742022,
-        "sha256": "3c34b728b42967c26cb674004d89210783ff5f89f1236c804f8854cd38ccd971"
+        "bytes": 4742024,
+        "sha256": "6a69e2dbcb3420b1d980408a9fc791dd0ee6ca0079817c48746199f71643b2fe"
       },
       {
         "file": "wallets-004.tsv",
         "bucket": 4,
-        "rows": 89918,
-        "bytes": 4766345,
-        "sha256": "67a406f4d376214cdc25142ac9563df12b5cb4be867f51d20dd312a95178de0e"
+        "rows": 89917,
+        "bytes": 4766287,
+        "sha256": "6e9aa69a6800a440f283b246f7aa37262108f27bed57f124a6708bb2db89eee0"
       },
       {
         "file": "wallets-005.tsv",
         "bucket": 5,
-        "rows": 90180,
-        "bytes": 4779937,
-        "sha256": "51ab8a2277a4d410f70fb94ea37972046f34fdde2c458ce7551feacd00ce109b"
+        "rows": 90185,
+        "bytes": 4780201,
+        "sha256": "89c6432328836a3f2e429205c26d57c25d6cf6e10772fe3ea8620adb889aa788"
       },
       {
         "file": "wallets-006.tsv",
         "bucket": 6,
-        "rows": 90243,
-        "bytes": 4783205,
-        "sha256": "d439e21159a062e9fc62c46d593a8a6384868bf8b26cbe91d6dddc03c78cc4f2"
+        "rows": 90242,
+        "bytes": 4783150,
+        "sha256": "7b1dc9cfd304c2cec0b7e795c873efa35fb132d9b4cecbfc270c8ea9fe82e324"
       },
       {
         "file": "wallets-007.tsv",
         "bucket": 7,
-        "rows": 90277,
-        "bytes": 4784920,
-        "sha256": "13ef0ed1facb169d8441201bf4804fee3fb967fe99d8dbd6d24aa917855fd83b"
+        "rows": 90278,
+        "bytes": 4784975,
+        "sha256": "9b3a34cb419a2ec879995f66ef0720f54217ca9f377ee9abf274eaa04f2538eb"
       },
       {
         "file": "wallets-008.tsv",
         "bucket": 8,
-        "rows": 89102,
-        "bytes": 4722826,
-        "sha256": "d771a634efd384c813899b463b148bbf4adfed30c7669726493afe8caa5099d6"
+        "rows": 89104,
+        "bytes": 4722923,
+        "sha256": "f2a57fb123ff672893634f1a9e696ce709ccaf5a4ee124243e599efa04c3e018"
       },
       {
         "file": "wallets-009.tsv",
         "bucket": 9,
-        "rows": 90243,
-        "bytes": 4783389,
-        "sha256": "5a84991cb235f7003c341aad64dccfa70639fd55f8fdcabacd16cd825bf0c738"
+        "rows": 90242,
+        "bytes": 4783328,
+        "sha256": "17d14a35c83b4b539164f5ef24035be439167b917ca1b0e97f00048d8b711bb8"
       },
       {
         "file": "wallets-010.tsv",
         "bucket": 10,
-        "rows": 89809,
-        "bytes": 4760052,
-        "sha256": "e9637541633e9dd5b450be9ebd8612d3fc9de6f5e020934178ef36ce604542a9"
+        "rows": 89810,
+        "bytes": 4760109,
+        "sha256": "c3820e8869104f22a4b7ae8331f3c191fd6e0d4023f7f8a1a4cee31b8de44194"
       },
       {
         "file": "wallets-011.tsv",
         "bucket": 11,
-        "rows": 90076,
-        "bytes": 4774568,
-        "sha256": "634c3f9adbad09e83709e130ddbdc7efb92d7d7057ac95829bb3318a946923f2"
+        "rows": 90078,
+        "bytes": 4774668,
+        "sha256": "9938311fecbba4182f255bfe0aef2de042bd69f7cee7d2884e453502fa61ce77"
       },
       {
         "file": "wallets-012.tsv",
         "bucket": 12,
         "rows": 89806,
-        "bytes": 4759861,
-        "sha256": "2be771d3d81e97ed30806ce728cc59701a3d0ab73ba34579e0cdea8751bee9fd"
+        "bytes": 4759864,
+        "sha256": "73412afc20b0d0d21880f807c1d4348dd76d039d1696d4d7acb1a0cc00ca1e36"
       },
       {
         "file": "wallets-013.tsv",
         "bucket": 13,
-        "rows": 89977,
-        "bytes": 4769038,
-        "sha256": "4608d011ab51f8b6369deb75912fa5a4cf6543e70fe8e5fb0d965e14c337ccce"
+        "rows": 89978,
+        "bytes": 4769090,
+        "sha256": "c494c75dc08814085355c9ce07c867b37557bcc80b684d4284ed8d1c7ed77779"
       },
       {
         "file": "wallets-014.tsv",
         "bucket": 14,
-        "rows": 90173,
-        "bytes": 4779659,
-        "sha256": "5ddf937c3ca88eb3b721445732ef807786d94e9b8053aea3414a66350b448766"
+        "rows": 90174,
+        "bytes": 4779710,
+        "sha256": "546f776af0f0165c2d97c114fb23cfb3f78244f55c32360a98b8ca398c57f085"
       },
       {
         "file": "wallets-015.tsv",
         "bucket": 15,
-        "rows": 89615,
-        "bytes": 4749665,
-        "sha256": "4ccb9a764e36accef61e4d4e98a24af2672426f11e26565f48fac7d2ba8f9177"
+        "rows": 89616,
+        "bytes": 4749718,
+        "sha256": "8f07cdba472f86ad5792d97a2006d2107f3402bb8b0a47cf21a29a0bbe7e7588"
       },
       {
         "file": "wallets-016.tsv",
         "bucket": 16,
-        "rows": 89553,
-        "bytes": 4746615,
-        "sha256": "5c9ce14781b1bebd466829e8d96e9dfd545af22b4f15860489fa97b21720aaad"
+        "rows": 89551,
+        "bytes": 4746505,
+        "sha256": "c86a2a3bd2da04bb622ac9eae8930bcac2ce117d8726498fb503e39651a24b01"
       },
       {
         "file": "wallets-017.tsv",
         "bucket": 17,
-        "rows": 89964,
-        "bytes": 4768546,
-        "sha256": "0eb50cb4646d1f9a6412434a50e75a97e20c5df1c754c37ff26ecbed3aa4865c"
+        "rows": 89965,
+        "bytes": 4768598,
+        "sha256": "b3ff5ca67bc1714040c060ade3c68119dbb387908cdb622a3495ba3a67e3aa5e"
       },
       {
         "file": "wallets-018.tsv",
         "bucket": 18,
-        "rows": 89409,
-        "bytes": 4738825,
-        "sha256": "103a7be8613437e4150e0bc98d4d5412fe60cd5e5baea7d06c5c937ddec9a67f"
+        "rows": 89410,
+        "bytes": 4738897,
+        "sha256": "41cffdaf57683d08f0bca37fe825c77855c0e6928554d7349f1683c61eab962d"
       },
       {
         "file": "wallets-019.tsv",
         "bucket": 19,
-        "rows": 90281,
-        "bytes": 4785239,
-        "sha256": "1df3576bc5eba162a08121f53ac3962485675c74551274ae7adfb46f91cdc77e"
+        "rows": 90286,
+        "bytes": 4785505,
+        "sha256": "eea407ed19c436241e6e76a461a0f614422d7dd517027e6ead5e0bdd6239fe86"
       },
       {
         "file": "wallets-020.tsv",
         "bucket": 20,
-        "rows": 90587,
-        "bytes": 4801364,
-        "sha256": "58b7685dbcb6b8a06cb9d7d85c35cd433c3af0de49b345ab79122ce0c1f6790b"
+        "rows": 90588,
+        "bytes": 4801409,
+        "sha256": "c5e1470ea5567d75310ddfc662df044fba185791abb5ae642e6afb608913d003"
       },
       {
         "file": "wallets-021.tsv",
         "bucket": 21,
         "rows": 89602,
-        "bytes": 4749226,
-        "sha256": "ab002df80e879040d57d64a17cc01c3e5ffeb1ff23dfa0adf9c85062fe20ae71"
+        "bytes": 4749224,
+        "sha256": "efab5301a29e65a2d5a8ed916abba7e6916dcbebd15327d0e3173dd6926446a9"
       },
       {
         "file": "wallets-022.tsv",
         "bucket": 22,
-        "rows": 89666,
-        "bytes": 4752583,
-        "sha256": "645bd953b40bd44ecfcf9e7875fd06c5e4b3be7d9f164fefb0d90a29586ebf20"
+        "rows": 89667,
+        "bytes": 4752638,
+        "sha256": "1c76b2de2116795ed849e5ac1a6f7a9b4b1a12a480087c13d0616f48637efbc5"
       },
       {
         "file": "wallets-023.tsv",
         "bucket": 23,
-        "rows": 90387,
-        "bytes": 4790752,
-        "sha256": "c8f54a85019d0b1066a81e59a793e2b6dabf4b1f14b0f0d15e779079e52002ed"
+        "rows": 90386,
+        "bytes": 4790698,
+        "sha256": "ecb72e38b47432e68bcc30f40745e8f5a00b8d608c6733e02fc89f9ddb7cbfd6"
       },
       {
         "file": "wallets-024.tsv",
         "bucket": 24,
-        "rows": 90192,
-        "bytes": 4780530,
-        "sha256": "e7ffc72bc29decd339aad07d2818c27b08c286315ac5616f7fa874e017cc6251"
+        "rows": 90191,
+        "bytes": 4780475,
+        "sha256": "618b7dcfcd336f4927157ba431b2cc9ab0ebfd60ab14f2f588cb1b4e60cf05a4"
       },
       {
         "file": "wallets-025.tsv",
         "bucket": 25,
-        "rows": 89807,
-        "bytes": 4759981,
-        "sha256": "8b80eb37b4bc5d8cc035baa692bd114c2337554370777d145e3e7af551164b0d"
+        "rows": 89806,
+        "bytes": 4759928,
+        "sha256": "7e826f7275ba85b9dd3e7b12bfdbbd02057532a77d24b3f895d1bc32ed4acc27"
       },
       {
         "file": "wallets-026.tsv",
         "bucket": 26,
-        "rows": 90153,
-        "bytes": 4778389,
-        "sha256": "8ad60617de3c4db9faf0f748dd5d82f789a118853e2e22280790ba9de294d525"
+        "rows": 90154,
+        "bytes": 4778443,
+        "sha256": "12ea6193352e87842ccc9503230d223c7a9d308d9a7118762ba298a2a2c239d8"
       },
       {
         "file": "wallets-027.tsv",
         "bucket": 27,
         "rows": 90323,
         "bytes": 4787166,
-        "sha256": "fe8df3e38088cf200882dc1496adeecd3c2796cbd0b9ce5270f6904e8322b300"
+        "sha256": "62f13e48931f5a40505c6644986072b4ffeca5f5a580af0cf3a80e07d364af43"
       },
       {
         "file": "wallets-028.tsv",
         "bucket": 28,
-        "rows": 90049,
-        "bytes": 4772798,
-        "sha256": "af71b35b63a138176c45c1d751f759473d2d9809e7753117f2fc8770bb181782"
+        "rows": 90051,
+        "bytes": 4772903,
+        "sha256": "a23cb0e8a1d70af43aeb206c6bda7b728577413480ac0ae3e1c0c13b6180ce36"
       },
       {
         "file": "wallets-029.tsv",
         "bucket": 29,
-        "rows": 89997,
-        "bytes": 4770286,
-        "sha256": "cc878a283fe20abd23ab31e0cae361b907886adfb033417f51ad40a58cd356a2"
+        "rows": 89999,
+        "bytes": 4770398,
+        "sha256": "851efdb8cc8166352b3166df3d60043ebb7c1f523173d6fc6d6aefd7dba8010e"
       },
       {
         "file": "wallets-030.tsv",
         "bucket": 30,
-        "rows": 89918,
-        "bytes": 4765575,
-        "sha256": "89d7c4a2aff7afb01631e9b9dae432c2bc998d9ce2fef998a704fa40752a5487"
+        "rows": 89919,
+        "bytes": 4765633,
+        "sha256": "03dd00633aa205526cb733d405f0ecb00539a0a6a62a5a98327e351d9b4c97e4"
       },
       {
         "file": "wallets-031.tsv",
         "bucket": 31,
-        "rows": 89808,
-        "bytes": 4759982,
-        "sha256": "1c0b1903bce26f22985cca669459f01ab18d24ec6ef015f8d445a4ed2270ff96"
+        "rows": 89810,
+        "bytes": 4760106,
+        "sha256": "15ef79cfaec0d74baaed9bd2bfab79a14ff10369b329b6da03440d185e07d3d6"
       }
     ]
   }
