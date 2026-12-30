@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-29T11:54:03.065Z",
+  "generatedAt": "2026-12-30T10:47:30.940Z",
   "asOf": {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "blocks": {
-      "cronos": 114549386
+      "cronos": 114720265
     },
     "settled": true
   },
@@ -29,7 +29,7 @@
     "mirrorResidual": 0,
     "backingResidual": 0,
     "v3Residual": 0,
-    "crossCheckTotal": 101636273184337.33,
+    "crossCheckTotal": 101636273184337.55,
     "tokens": {
       "legacy": {
         "cronos": 101636273184342.1
@@ -47,8 +47,8 @@
   },
   "source": {
     "type": "rpc",
-    "snapshotDate": "2026-12-28",
-    "refreshedAt": "2026-12-29T11:54:03.065Z",
+    "snapshotDate": "2026-12-29",
+    "refreshedAt": "2026-12-30T10:47:30.940Z",
     "upstream": "rpc"
   },
   "chainOrder": [
@@ -60,6 +60,26 @@
       "label": "Combined",
       "metrics": {
         "holderCount": 115636,
+        "totalBalance": 15530198588367.61,
+        "retail": {
+          "count": 115636,
+          "balance": 15530198588367.61
+        },
+        "underThreshold": {
+          "count": 0,
+          "balance": 0
+        },
+        "mega": {
+          "count": 0,
+          "balance": 0
+        },
+        "excluded": {
+          "count": 0,
+          "balance": 0
+        }
+      },
+      "previousMetrics": {
+        "holderCount": 115636,
         "totalBalance": 15529337828424.482,
         "retail": {
           "count": 115636,
@@ -78,28 +98,17 @@
           "balance": 0
         }
       },
-      "previousMetrics": {
-        "holderCount": 115632,
-        "totalBalance": 15530369149913.559,
-        "retail": {
-          "count": 115632,
-          "balance": 15530369149913.559
-        },
-        "underThreshold": {
-          "count": 0,
-          "balance": 0
-        },
-        "mega": {
-          "count": 0,
-          "balance": 0
-        },
-        "excluded": {
-          "count": 0,
-          "balance": 0
-        }
-      },
       "concentration": {
         "top": {
+          "10": 14252508644444.83,
+          "25": 14637922377409.08,
+          "50": 14808072941820.596,
+          "100": 14939896240851.08,
+          "250": 15070501214570.994,
+          "500": 15156957525475.172,
+          "1000": 15236842981918.393
+        },
+        "previousTop": {
           "10": 14254725237158.9,
           "25": 14639573249497.703,
           "50": 14807531989349.932,
@@ -107,31 +116,22 @@
           "250": 15069978063980.664,
           "500": 15156428774282.637,
           "1000": 15236253472535.762
-        },
-        "previousTop": {
-          "10": 14259509689850.62,
-          "25": 14641851594300.25,
-          "50": 14808773843764.605,
-          "100": 14940475925842.531,
-          "250": 15071034112033.71,
-          "500": 15157363890847.82,
-          "1000": 15237233974759.834
         }
       },
       "balanceStats": {
         "count": 115636,
-        "total": 15529337828424.482,
-        "average": 134295010.45024458,
-        "median": 64000,
-        "p50": 64000,
-        "p75": 1139671.2155585,
-        "p90": 5997000,
-        "p99": 96106024.6435944,
-        "gini": 0.9973022950926006,
+        "total": 15530198588367.61,
+        "average": 134302454.15240592,
+        "median": 64027.101295,
+        "p50": 64027.101295,
+        "p75": 1140522.6398540002,
+        "p90": 5999803.0322425,
+        "p99": 96293315.8136901,
+        "gini": 0.9973003864860722,
         "distributionBuckets": [
           {
             "rangeLabel": "1–100",
-            "count": 5831
+            "count": 5825
           },
           {
             "rangeLabel": "100–1K",
@@ -139,7 +139,7 @@
           },
           {
             "rangeLabel": "1K–10K",
-            "count": 10990
+            "count": 10992
           },
           {
             "rangeLabel": "10K–100K",
@@ -147,7 +147,7 @@
           },
           {
             "rangeLabel": "100K–1M",
-            "count": 23586
+            "count": 23588
           },
           {
             "rangeLabel": "1M–10M",
@@ -155,7 +155,7 @@
           },
           {
             "rangeLabel": "10M+",
-            "count": 8149
+            "count": 8155
           }
         ],
         "averageRangeLabel": "10M+"
@@ -177,104 +177,104 @@
         {
           "label": "500M+",
           "count": 263,
-          "totalBalance": 15076529756728.11,
-          "percent": 97.08417656503315,
+          "totalBalance": 15077052907318.44,
+          "percent": 97.08216428482388,
           "previousCount": 263,
-          "previousTotalBalance": 15077585045519.771,
-          "previousPercent": 97.08452452080762
+          "previousTotalBalance": 15076529756728.11,
+          "previousPercent": 97.08417656503315
         },
         {
           "label": "250M-500M",
           "count": 224,
-          "totalBalance": 76735317852.02083,
-          "percent": 0.49413129329678546,
+          "totalBalance": 76738977536.12474,
+          "percent": 0.4941274710653319,
           "previousCount": 224,
-          "previousTotalBalance": 76616419327.19559,
-          "previousPercent": 0.493332892396972
+          "previousTotalBalance": 76735317852.02083,
+          "previousPercent": 0.49413129329678546
         },
         {
           "label": "100M-250M",
-          "count": 622,
-          "totalBalance": 94348194405.5462,
-          "percent": 0.6075480838136821,
-          "previousCount": 624,
-          "previousTotalBalance": 94601396082.578,
-          "previousPercent": 0.6091381033470447
+          "count": 623,
+          "totalBalance": 94517558968.63837,
+          "percent": 0.6086049603991135,
+          "previousCount": 622,
+          "previousTotalBalance": 94348194405.5462,
+          "previousPercent": 0.6075480838136821
         },
         {
           "label": "50M-100M",
           "count": 953,
-          "totalBalance": 66698443849.598885,
-          "percent": 0.42949959996050735,
-          "previousCount": 951,
-          "previousTotalBalance": 66564721902.49824,
-          "previousPercent": 0.42861004307079675
+          "totalBalance": 66699388544.323494,
+          "percent": 0.42948187793479026,
+          "previousCount": 953,
+          "previousTotalBalance": 66698443849.598885,
+          "previousPercent": 0.42949959996050735
         },
         {
           "label": "25M-50M",
-          "count": 1742,
-          "totalBalance": 60730482683.23757,
-          "percent": 0.3910693640270877,
+          "count": 1746,
+          "totalBalance": 60881747459.74609,
+          "percent": 0.39202169317620694,
           "previousCount": 1742,
-          "previousTotalBalance": 60729681431.411896,
-          "previousPercent": 0.3910382351198002
+          "previousTotalBalance": 60730482683.23757,
+          "previousPercent": 0.3910693640270877
         },
         {
           "label": "10M-25M",
-          "count": 4345,
-          "totalBalance": 67000170350.51157,
-          "percent": 0.4314425450122945,
-          "previousCount": 4344,
-          "previousTotalBalance": 66988742383.64125,
-          "previousPercent": 0.4313403096668446
+          "count": 4346,
+          "totalBalance": 67016328112.8669,
+          "percent": 0.43152267327130833,
+          "previousCount": 4345,
+          "previousTotalBalance": 67000170350.51157,
+          "previousPercent": 0.4314425450122945
         },
         {
           "label": "5M-10M",
           "count": 4937,
-          "totalBalance": 34857830711.448364,
-          "percent": 0.22446437250946738,
+          "totalBalance": 34856114538.1892,
+          "percent": 0.22444088103481846,
           "previousCount": 4937,
-          "previousTotalBalance": 34860144025.877945,
-          "previousPercent": 0.2244643619824837
+          "previousTotalBalance": 34857830711.448364,
+          "previousPercent": 0.22446437250946738
         },
         {
           "label": "1M-5M",
           "count": 18015,
-          "totalBalance": 42036386421.38928,
-          "percent": 0.2706901407247836,
-          "previousCount": 18011,
-          "previousTotalBalance": 42020068014.139275,
-          "previousPercent": 0.27056709089476577
+          "totalBalance": 42033481167.95164,
+          "percent": 0.2706564306230794,
+          "previousCount": 18015,
+          "previousTotalBalance": 42036386421.38928,
+          "previousPercent": 0.2706901407247836
         },
         {
           "label": "250K-1M",
-          "count": 15627,
-          "totalBalance": 8435416300.282586,
-          "percent": 0.05431922721677564,
-          "previousCount": 15628,
-          "previousTotalBalance": 8436579882.3625345,
-          "previousPercent": 0.05432311235441233
+          "count": 15628,
+          "totalBalance": 8436174286.09363,
+          "percent": 0.054321097300149605,
+          "previousCount": 15627,
+          "previousTotalBalance": 8435416300.282586,
+          "previousPercent": 0.05431922721677564
         },
         {
           "label": "1-250K",
-          "count": 68908,
-          "totalBalance": 1965827003.586326,
-          "percent": 0.01265879476192558,
+          "count": 68901,
+          "totalBalance": 1965908318.121519,
+          "percent": 0.012658616739093208,
           "previousCount": 68908,
-          "previousTotalBalance": 1966349225.3307357,
-          "previousPercent": 0.012661316716619582
+          "previousTotalBalance": 1965827003.586326,
+          "previousPercent": 0.01265879476192558
         }
       ],
       "velocity": {
         "currentCount": 115636,
-        "previousCount": 115632,
-        "added": 12,
-        "removed": 8,
-        "net": 4,
-        "days": 1.0465574421296295,
-        "addedPerDay": 11.46616470050733,
-        "removedPerDay": 7.644109800338219,
-        "netPerDay": 3.8220549001691095
+        "previousCount": 115636,
+        "added": 16,
+        "removed": 16,
+        "net": 0,
+        "days": 0.9537948495370371,
+        "addedPerDay": 16.775095826703453,
+        "removedPerDay": 16.775095826703453,
+        "netPerDay": 0
       }
     },
     "cronos": {
@@ -282,6 +282,26 @@
       "label": "cronos",
       "metrics": {
         "holderCount": 115636,
+        "totalBalance": 15530198588367.61,
+        "retail": {
+          "count": 115636,
+          "balance": 15530198588367.61
+        },
+        "underThreshold": {
+          "count": 0,
+          "balance": 0
+        },
+        "mega": {
+          "count": 0,
+          "balance": 0
+        },
+        "excluded": {
+          "count": 0,
+          "balance": 0
+        }
+      },
+      "previousMetrics": {
+        "holderCount": 115636,
         "totalBalance": 15529337828424.482,
         "retail": {
           "count": 115636,
@@ -300,28 +320,17 @@
           "balance": 0
         }
       },
-      "previousMetrics": {
-        "holderCount": 115632,
-        "totalBalance": 15530369149913.559,
-        "retail": {
-          "count": 115632,
-          "balance": 15530369149913.559
-        },
-        "underThreshold": {
-          "count": 0,
-          "balance": 0
-        },
-        "mega": {
-          "count": 0,
-          "balance": 0
-        },
-        "excluded": {
-          "count": 0,
-          "balance": 0
-        }
-      },
       "concentration": {
         "top": {
+          "10": 14252508644444.83,
+          "25": 14637922377409.08,
+          "50": 14808072941820.596,
+          "100": 14939896240851.08,
+          "250": 15070501214570.994,
+          "500": 15156957525475.172,
+          "1000": 15236842981918.393
+        },
+        "previousTop": {
           "10": 14254725237158.9,
           "25": 14639573249497.703,
           "50": 14807531989349.932,
@@ -329,31 +338,22 @@
           "250": 15069978063980.664,
           "500": 15156428774282.637,
           "1000": 15236253472535.762
-        },
-        "previousTop": {
-          "10": 14259509689850.62,
-          "25": 14641851594300.25,
-          "50": 14808773843764.605,
-          "100": 14940475925842.531,
-          "250": 15071034112033.71,
-          "500": 15157363890847.82,
-          "1000": 15237233974759.834
         }
       },
       "balanceStats": {
         "count": 115636,
-        "total": 15529337828424.482,
-        "average": 134295010.45024458,
-        "median": 64000,
-        "p50": 64000,
-        "p75": 1139671.2155585,
-        "p90": 5997000,
-        "p99": 96106024.6435944,
-        "gini": 0.9973022950926006,
+        "total": 15530198588367.61,
+        "average": 134302454.15240592,
+        "median": 64027.101295,
+        "p50": 64027.101295,
+        "p75": 1140522.6398540002,
+        "p90": 5999803.0322425,
+        "p99": 96293315.8136901,
+        "gini": 0.9973003864860722,
         "distributionBuckets": [
           {
             "rangeLabel": "1–100",
-            "count": 5831
+            "count": 5825
           },
           {
             "rangeLabel": "100–1K",
@@ -361,7 +361,7 @@
           },
           {
             "rangeLabel": "1K–10K",
-            "count": 10990
+            "count": 10992
           },
           {
             "rangeLabel": "10K–100K",
@@ -369,7 +369,7 @@
           },
           {
             "rangeLabel": "100K–1M",
-            "count": 23586
+            "count": 23588
           },
           {
             "rangeLabel": "1M–10M",
@@ -377,7 +377,7 @@
           },
           {
             "rangeLabel": "10M+",
-            "count": 8149
+            "count": 8155
           }
         ],
         "averageRangeLabel": "10M+"
@@ -399,104 +399,104 @@
         {
           "label": "500M+",
           "count": 263,
-          "totalBalance": 15076529756728.11,
-          "percent": 97.08417656503315,
+          "totalBalance": 15077052907318.44,
+          "percent": 97.08216428482388,
           "previousCount": 263,
-          "previousTotalBalance": 15077585045519.771,
-          "previousPercent": 97.08452452080762
+          "previousTotalBalance": 15076529756728.11,
+          "previousPercent": 97.08417656503315
         },
         {
           "label": "250M-500M",
           "count": 224,
-          "totalBalance": 76735317852.02083,
-          "percent": 0.49413129329678546,
+          "totalBalance": 76738977536.12474,
+          "percent": 0.4941274710653319,
           "previousCount": 224,
-          "previousTotalBalance": 76616419327.19559,
-          "previousPercent": 0.493332892396972
+          "previousTotalBalance": 76735317852.02083,
+          "previousPercent": 0.49413129329678546
         },
         {
           "label": "100M-250M",
-          "count": 622,
-          "totalBalance": 94348194405.5462,
-          "percent": 0.6075480838136821,
-          "previousCount": 624,
-          "previousTotalBalance": 94601396082.578,
-          "previousPercent": 0.6091381033470447
+          "count": 623,
+          "totalBalance": 94517558968.63837,
+          "percent": 0.6086049603991135,
+          "previousCount": 622,
+          "previousTotalBalance": 94348194405.5462,
+          "previousPercent": 0.6075480838136821
         },
         {
           "label": "50M-100M",
           "count": 953,
-          "totalBalance": 66698443849.598885,
-          "percent": 0.42949959996050735,
-          "previousCount": 951,
-          "previousTotalBalance": 66564721902.49824,
-          "previousPercent": 0.42861004307079675
+          "totalBalance": 66699388544.323494,
+          "percent": 0.42948187793479026,
+          "previousCount": 953,
+          "previousTotalBalance": 66698443849.598885,
+          "previousPercent": 0.42949959996050735
         },
         {
           "label": "25M-50M",
-          "count": 1742,
-          "totalBalance": 60730482683.23757,
-          "percent": 0.3910693640270877,
+          "count": 1746,
+          "totalBalance": 60881747459.74609,
+          "percent": 0.39202169317620694,
           "previousCount": 1742,
-          "previousTotalBalance": 60729681431.411896,
-          "previousPercent": 0.3910382351198002
+          "previousTotalBalance": 60730482683.23757,
+          "previousPercent": 0.3910693640270877
         },
         {
           "label": "10M-25M",
-          "count": 4345,
-          "totalBalance": 67000170350.51157,
-          "percent": 0.4314425450122945,
-          "previousCount": 4344,
-          "previousTotalBalance": 66988742383.64125,
-          "previousPercent": 0.4313403096668446
+          "count": 4346,
+          "totalBalance": 67016328112.8669,
+          "percent": 0.43152267327130833,
+          "previousCount": 4345,
+          "previousTotalBalance": 67000170350.51157,
+          "previousPercent": 0.4314425450122945
         },
         {
           "label": "5M-10M",
           "count": 4937,
-          "totalBalance": 34857830711.448364,
-          "percent": 0.22446437250946738,
+          "totalBalance": 34856114538.1892,
+          "percent": 0.22444088103481846,
           "previousCount": 4937,
-          "previousTotalBalance": 34860144025.877945,
-          "previousPercent": 0.2244643619824837
+          "previousTotalBalance": 34857830711.448364,
+          "previousPercent": 0.22446437250946738
         },
         {
           "label": "1M-5M",
           "count": 18015,
-          "totalBalance": 42036386421.38928,
-          "percent": 0.2706901407247836,
-          "previousCount": 18011,
-          "previousTotalBalance": 42020068014.139275,
-          "previousPercent": 0.27056709089476577
+          "totalBalance": 42033481167.95164,
+          "percent": 0.2706564306230794,
+          "previousCount": 18015,
+          "previousTotalBalance": 42036386421.38928,
+          "previousPercent": 0.2706901407247836
         },
         {
           "label": "250K-1M",
-          "count": 15627,
-          "totalBalance": 8435416300.282586,
-          "percent": 0.05431922721677564,
-          "previousCount": 15628,
-          "previousTotalBalance": 8436579882.3625345,
-          "previousPercent": 0.05432311235441233
+          "count": 15628,
+          "totalBalance": 8436174286.09363,
+          "percent": 0.054321097300149605,
+          "previousCount": 15627,
+          "previousTotalBalance": 8435416300.282586,
+          "previousPercent": 0.05431922721677564
         },
         {
           "label": "1-250K",
-          "count": 68908,
-          "totalBalance": 1965827003.586326,
-          "percent": 0.01265879476192558,
+          "count": 68901,
+          "totalBalance": 1965908318.121519,
+          "percent": 0.012658616739093208,
           "previousCount": 68908,
-          "previousTotalBalance": 1966349225.3307357,
-          "previousPercent": 0.012661316716619582
+          "previousTotalBalance": 1965827003.586326,
+          "previousPercent": 0.01265879476192558
         }
       ],
       "velocity": {
         "currentCount": 115636,
-        "previousCount": 115632,
-        "added": 12,
-        "removed": 8,
-        "net": 4,
-        "days": 1.0465574421296295,
-        "addedPerDay": 11.46616470050733,
-        "removedPerDay": 7.644109800338219,
-        "netPerDay": 3.8220549001691095
+        "previousCount": 115636,
+        "added": 16,
+        "removed": 16,
+        "net": 0,
+        "days": 0.9537948495370371,
+        "addedPerDay": 16.775095826703453,
+        "removedPerDay": 16.775095826703453,
+        "netPerDay": 0
       }
     }
   },
