@@ -4,13 +4,15 @@
  "knownWallets": [
   {
    "address": "0x17fcc1f337fd68ff831017684798d08cbd424143",
-   "label": "Settlement hub",
-   "group": "Association-funded hub",
-   "entityClass": "association",
-   "source": "repo forensics ledger: funded by TAO Safe/TAO Distribution (1.26B TEL), routes to KuCoin",
-   "confidence": "medium",
+   "label": "Telcoin Holdings sell hub",
+   "group": "Telcoin Holdings (company)",
+   "entityClass": "holdings",
+   "source": "Owner decision 2026-11-07 and config/exclusions.json: Telcoin Inc (formerly Telcoin Holdings). Paid by TAO Safe / TA Sale Wallet and stocked by Holdings wallets; funds the 10 Polygon sell bots and KuCoin deposits",
+   "confidence": "confirmed",
    "chains": [
-    "polygon"
+    "ethereum",
+    "polygon",
+    "base"
    ]
   },
   {
@@ -58,7 +60,9 @@
    "source": "repo exclusions.json (explorer-label)",
    "confidence": "confirmed",
    "chains": [
-    "ethereum"
+    "ethereum",
+    "polygon",
+    "base"
    ]
   },
   {
@@ -70,7 +74,8 @@
    "confidence": "high",
    "chains": [
     "ethereum",
-    "base"
+    "base",
+    "polygon"
    ]
   },
   {
@@ -93,7 +98,9 @@
    "source": "repo exclusions.json (signer-graph)",
    "confidence": "confirmed",
    "chains": [
-    "polygon"
+    "ethereum",
+    "polygon",
+    "base"
    ]
   },
   {
@@ -386,7 +393,9 @@
    "source": "repo exclusions.json (signer-graph)",
    "confidence": "confirmed",
    "chains": [
-    "polygon"
+    "ethereum",
+    "polygon",
+    "base"
    ]
   },
   {
@@ -397,6 +406,8 @@
    "source": "repo exclusions.json (signer-graph)",
    "confidence": "high",
    "chains": [
+    "ethereum",
+    "polygon",
     "base"
    ]
   },
@@ -408,6 +419,8 @@
    "source": "repo exclusions.json (signer-graph)",
    "confidence": "high",
    "chains": [
+    "ethereum",
+    "polygon",
     "base"
    ]
   },
@@ -419,7 +432,9 @@
    "source": "repo exclusions.json (signer-graph)",
    "confidence": "confirmed",
    "chains": [
-    "ethereum"
+    "ethereum",
+    "polygon",
+    "base"
    ]
   },
   {
@@ -500,6 +515,19 @@
    ]
   },
   {
+   "address": "0x51fbbf15bad8928591e2244ee6c32476c8da7af2",
+   "label": "Telcoin Holdings bridge investment wallet",
+   "group": "Telcoin Holdings (company)",
+   "entityClass": "holdings",
+   "source": "Owner decision 2026-12-31 and config/exclusions.json",
+   "confidence": "confirmed",
+   "chains": [
+    "ethereum",
+    "polygon",
+    "base"
+   ]
+  },
+  {
    "address": "0xfecee4ab07127fff4ee4a3ba61df5fd7b906f84c",
    "label": "Telco: Deployer",
    "group": "Telcoin deployer EOA",
@@ -508,7 +536,8 @@
    "confidence": "high",
    "chains": [
     "ethereum",
-    "polygon"
+    "polygon",
+    "base"
    ]
   }
  ],

@@ -4,6 +4,8 @@
  * data/<slug>/ledger/ledger.json from scripts/build-ledger.js, served only by
  * the forensics gate ("project-ledger"). See docs/LEDGER.md.
  */
+import type { MarketDay } from "@/lib/sellingImpact";
+import type { LimitLog } from "@/lib/sellingLimit";
 import type { TxTypeInfo } from "@/lib/txTypes";
 
 export const LEDGER_WINDOWS = ["24h", "72h", "30d", "90d"] as const;
@@ -29,6 +31,10 @@ export type LedgerEvent = {
   headline?: boolean;
 };
 
+export type EntitySelling = { id: string; label: string; sold: { dex: number; cex: number; bot: number; total: number; usd?: number }; sales: number; sellDays: number };
+export type EntityPayment = { from: string; to: string; count: number; token: number; stable: number; usd?: number | null };
+export type PaymentRow = { date: string; time: number; from: string; to: string; asset: "token" | "stable"; symbol: string; amount: number; usd: number | null; chain: string; hash: string };
+
 type Destination = { address: string; label: string | null; asset: string; symbol: string; type: string; count: number; amount: number; lastHash: string | null; lastTime: number };
 
 export type WindowSummary = {
@@ -51,6 +57,9 @@ export type WindowSummary = {
     topTokenDestinations: Destination[];
   };
   byType: Record<string, { count: number; amount: number }>;
+  /** Only for projects whose ledger config lists separate organizations (`entities`). */
+  entities?: EntitySelling[];
+  entityPayments?: EntityPayment[];
 };
 
 export type LedgerPattern = { kind: string; wallet: string; walletLabel: string; count: number; description: string; sampleHashes: string[] };
@@ -65,6 +74,17 @@ export type LedgerReport = {
   defaultWindow: LedgerWindow;
   historyDays: number;
   rule: string;
+  entities?: { id: string; label: string; note?: string }[] | null;
+  /** Every transfer between organizations in the history window. */
+  payments?: PaymentRow[];
+  /** Price, volume and selling per day (ledger config `market`). */
+  market?: { benchmarkLabel: string; focusEntity: string; days: MarketDay[] } | null;
+  /** Daily selling limit and the permanent record against it (ledger config `market.limit`). */
+  limits?: LimitLog | null;
+  /** Tokens each organization's tracked wallets hold (scripts/lib/ledger/holdings.js). */
+  holdings?: { asOf: string; entities: { id: string; total: number; wallets: { label: string; amount: number }[] }[] } | null;
+  /** One-off agreements between the organizations, entered by hand in the ledger config. */
+  deals?: { date: string; from: string; to: string; amount: number; symbol: string; usd?: number; title: string; note?: string; url?: string }[];
   txTypes: Record<string, TxTypeInfo>;
   coverage: Record<string, { status?: string; [k: string]: unknown }>;
   crossCheck: unknown;
@@ -73,6 +93,7 @@ export type LedgerReport = {
     chain: string;
     addresses: string[];
     devShare: number;
+    entity?: string | null;
     evidence: unknown[];
     windows: Record<string, { sold: number; sales: number; devShare: number }>;
     recentSales: { hash: string; time: number; amount: number; venue?: string }[];
@@ -84,6 +105,7 @@ export type LedgerReport = {
     label: string;
     group: string | null;
     entityClass: string | null;
+    entity?: string | null;
     chains: string[];
     windows: Partial<Record<LedgerWindow, { sold: number; stableOut: number; internal: number; txs: number }>>;
     lastActivity: string | null;
@@ -122,16 +144,18 @@ export type FlowEdge = { key: string; label: string; amount: number; kind: "sell
 export function flowEdges(s: WindowSummary | undefined, ticker: string): FlowEdge[] {
   if (!s) return [];
   const by = (t: string) => s.byType?.[t]?.amount ?? 0;
+  const org = !!s.entities;
   const edges: FlowEdge[] = [
     { key: "dex", label: "DEX sales", amount: s.devSold.dex, kind: "sell", tip: `${ticker} swapped on a DEX by a developer wallet.` },
     { key: "cex", label: "Exchange deposits", amount: s.devSold.cex, kind: "sell", tip: `${ticker} sent to an exchange deposit or hot wallet.` },
-    { key: "bot", label: "Bot cluster (dev share)", amount: s.devSold.botDevShare, kind: "sell", tip: "Only the developer-funded share of the bot cluster's sales counts." },
+    { key: "bot", label: org ? "Sold by selling bots" : "Bot cluster (dev share)", amount: s.devSold.botDevShare, kind: "sell", tip: "Only the developer-funded share of the bot cluster's sales counts." },
     { key: "transfer_out", label: "Other wallets", amount: by("transfer_out"), kind: "move", tip: `${ticker} sent to an unlabelled wallet (not counted as selling).` },
     { key: "bridge", label: "Bridges", amount: by("bridge"), kind: "move", tip: "Moved to another chain." },
     { key: "custody", label: "Custody / escrow", amount: by("custody"), kind: "move", tip: "BitGo / Anchorage and escrow contracts: custody, not a sale." },
     { key: "staking", label: "Staking", amount: by("staking"), kind: "move", tip: "Staking and reward contracts." },
-    { key: "bot_funding", label: "Bot funding", amount: by("bot_funding"), kind: "move", tip: "Developer wallets funding the bot cluster (its sales count pro-rata)." },
-    { key: "internal", label: "Internal shuffles", amount: s.internal.amount, kind: "internal", tip: "Between developer wallets: noted, never counted." },
+    { key: "bot_funding", label: org ? "Moved to selling bots" : "Bot funding", amount: by("bot_funding"), kind: "move", tip: "Developer wallets funding the bot cluster (its sales count pro-rata)." },
+    { key: "entity_payment", label: "Paid to the other organization", amount: (s.entityPayments ?? []).reduce((n, p) => n + p.token, 0), kind: "payment", tip: "Payments from one organization to another. Not a sale." },
+    { key: "internal", label: org ? "Same organization" : "Internal shuffles", amount: s.internal.amount, kind: "internal", tip: "Between developer wallets: noted, never counted." },
   ];
   return edges.filter((e) => e.amount > 0).sort((a, b) => b.amount - a.amount);
 }
