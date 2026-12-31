@@ -105,7 +105,7 @@ export type PeriodChange<T> = {
   end: T;
   startDayMs: number;
   endDayMs: number;
-  /** The start point's day when it is more than 1 day away from the baseline day. */
+  /** The start point's day when it is not the baseline day; for YTD a start on Jan 1 counts as the baseline. */
   sinceMs: number | null;
   /** The end point's day when it is earlier than the period's last day. */
   throughMs: number | null;
@@ -144,13 +144,14 @@ export const periodChange = <T>(
     }
   }
   if (!start) return null;
+  const onBaseline = start.day === period.baselineMs || (period.id === "ytd" && start.day === period.baselineMs + DAY_MS);
 
   return {
     start: start.p,
     end: end.p,
     startDayMs: start.day,
     endDayMs: end.day,
-    sinceMs: Math.abs(start.day - period.baselineMs) > DAY_MS ? start.day : null,
+    sinceMs: onBaseline ? null : start.day,
     throughMs: end.day < period.lastDayMs ? end.day : null,
   };
 };
@@ -216,11 +217,22 @@ export const periodRows = <T extends { date: string }>(rows: readonly T[], perio
   };
 };
 
-/** Chart points from the baseline day through the last day, ascending. */
-export const periodSeries = <T>(points: readonly T[], period: PagePeriod, getDayMs: (point: T) => number): T[] =>
-  datedAscending(points, getDayMs)
-    .filter((x) => x.day >= period.baselineMs && x.day <= period.lastDayMs)
+/**
+ * Chart points from the row `periodChange` starts at (the baseline day when it
+ * measures none) through the last day, ascending, with that change's `sinceMs`.
+ */
+export const periodSeries = <T>(
+  points: readonly T[],
+  period: PagePeriod,
+  getDayMs: (point: T) => number,
+): T[] & { sinceMs: number | null } => {
+  const change = periodChange(points, period, getDayMs);
+  const fromMs = change?.startDayMs ?? period.baselineMs;
+  const series = datedAscending(points, getDayMs)
+    .filter((x) => x.day >= fromMs && x.day <= period.lastDayMs)
     .map((x) => x.p);
+  return Object.assign(series, { sinceMs: change?.sinceMs ?? null });
+};
 
 /** "YTD", "since Jan 18", "through Dec 18" or "Jan 18 to Dec 18". */
 export const spanLabel = (period: PagePeriod, span?: DataSpan): string => {

@@ -298,7 +298,7 @@ const DistributionAnalysisWidget = ({
                           {distributionCountEvents.length ? (
                             row.previousCount != null && <WithheldCell />
                           ) : (
-                            <ChangeIndicator current={row.count} previous={row.previousCount ?? null} metric="tierWallets" span={countSpan} />
+                            <ChangeIndicator current={row.count} previous={row.previousCount ?? null} metric="tierWallets" row={row.label} span={countSpan} />
                           )}
                         </div>
                       </TableCell>
@@ -314,6 +314,7 @@ const DistributionAnalysisWidget = ({
                                 previous={balance.previousTotalBalance ?? null}
                                 formatter={formatTokenAmount}
                                 metric="tierBalance"
+                                row={row.label}
                                 span={balanceSpan}
                               />
                               {/* percentage change repeats the same delta as the
@@ -326,6 +327,7 @@ const DistributionAnalysisWidget = ({
                                   mode="percentage"
                                   precision={2}
                                   metric="tierBalance"
+                                  row={row.label}
                                   span={balanceSpan}
                                 />
                               </span>

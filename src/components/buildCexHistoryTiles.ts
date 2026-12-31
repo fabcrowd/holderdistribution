@@ -1,5 +1,7 @@
 import type { CexHistoryEntry } from "@/hooks/useCexBalanceHistory";
-import { dayMsOf, periodChange, periodSeries, type PagePeriod } from "@/lib/period";
+import { dayMsOf, periodSeries, type PagePeriod } from "@/lib/period";
+import { exchangeBalanceChange, untrackedReason } from "@/lib/exchangeView";
+import type { ClassificationChangelog } from "@/lib/classificationChangelog";
 
 /** Hide dust-only exchanges from sparklines (e.g. OKX ~1.71 TEL). Table still lists them. */
 export const MIN_CEX_TILE_BALANCE = 1000;
@@ -12,6 +14,10 @@ export type CexHistoryTile = {
   /** Where the change's data departs from the period (lib/period). */
   sinceMs: number | null;
   throughMs: number | null;
+  /** Why there is no change: the exchange is not tracked on both days. */
+  untracked?: string;
+  /** Set when the total change beside these tiles leaves exchanges out. */
+  sameExchanges?: string;
 };
 
 /**
@@ -36,6 +42,7 @@ export function buildCexHistoryTiles(
   entries: CexHistoryEntry[] | null | undefined,
   period: PagePeriod,
   minBalance: number = MIN_CEX_TILE_BALANCE,
+  changelog?: ClassificationChangelog | null,
 ): CexHistoryTile[] {
   if (!entries || entries.length === 0) return [];
   const inRange = periodSeries(entries, period, (e) => dayMsOf(e.date));
@@ -49,6 +56,10 @@ export function buildCexHistoryTiles(
     }
   }
 
+  // Every tile is measured between the total change's two rows. Taken from the
+  // full archive, so a baseline just before the period is still found.
+  const measured = exchangeBalanceChange(entries, period, undefined, changelog);
+
   return Array.from(names)
     .map((name) => {
       const series = inRange.map((e) => ({
@@ -56,21 +67,16 @@ export function buildCexHistoryTiles(
         balance: e.exchanges[name] ?? 0,
       }));
       const current = latest.exchanges[name] ?? 0;
-      // Measured against the FULL archive (not the `inRange` window), so a
-      // baseline just before the period is still found; no change when the
-      // archive cannot measure one.
-      const fullSeries = entries.map((e) => ({
-        timestamp: dayMsOf(e.date),
-        balance: e.exchanges[name] ?? 0,
-      }));
-      const measured = periodChange(fullSeries, period, (p) => p.timestamp);
+      const untracked = untrackedReason(measured, name, current);
       return {
         name,
         series,
         current,
-        change: measured ? measured.end.balance - measured.start.balance : null,
+        change: measured && !untracked ? (measured.end.exchanges[name] ?? 0) - (measured.start.exchanges[name] ?? 0) : null,
         sinceMs: measured?.sinceMs ?? null,
         throughMs: measured?.throughMs ?? null,
+        ...(untracked ? { untracked } : {}),
+        ...(measured?.sameExchanges ? { sameExchanges: measured.sameExchanges } : {}),
       };
     })
     .filter((t) => t.current > minBalance)

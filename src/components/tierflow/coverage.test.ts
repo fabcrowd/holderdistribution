@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolvePeriod, spanLabel } from "@/lib/period";
-import { outflowsWindow, type TierOutflows } from "@/hooks/useTierOutflows";
+import { lastCompleteDayMs, outflowsWindow, type TierOutflows } from "@/hooks/useTierOutflows";
 import { transitionsWindow } from "@/hooks/useHolderTransitions";
 import { hasSpan, noSettledDays, noTierFlowsText, windowSpan } from "./coverage";
 
@@ -33,6 +33,45 @@ describe("outflowsWindow", () => {
   it("is null for a missing window or one without dates", () => {
     expect(outflowsWindow(undefined, "30d")).toBeNull();
     expect(outflowsWindow({ ranges: {} }, "30d")).toBeNull();
+  });
+});
+
+describe("an incomplete feed without an as-of day", () => {
+  const feed: TierOutflows = {
+    complete: false,
+    asOf: { date: null } as unknown as TierOutflows["asOf"],
+    ranges: {
+      "1": { from: "2026-06-18", to: "2026-06-18", tiers: {}, totalDays: 1 },
+      "30": { from: "2026-05-20", to: "2026-06-18", tiers: {}, totalDays: 30 },
+    },
+  };
+
+  it("takes the last complete day from its own range ends", () => {
+    expect(outflowsWindow(feed, "1d")?.completeThroughMs).toBe(day("2026-06-18"));
+    expect(lastCompleteDayMs(feed)).toBe(day("2026-06-18"));
+  });
+
+  it("gives the empty state for a period that starts after them", () => {
+    const oneDay = resolvePeriod("1d", day("2026-06-30"));
+    const window = outflowsWindow(feed, "1d");
+    expect(noSettledDays(oneDay, window)).toBe(true);
+    expect(noTierFlowsText(oneDay, window)).toBe("No tier flows for these days yet. Tier flows are complete through Jun 18.");
+  });
+
+  it("claims no day when it has no range", () => {
+    expect(lastCompleteDayMs({ complete: false, ranges: {} })).toBeNull();
+  });
+});
+
+describe("counted days", () => {
+  const window = (totalDays: number) =>
+    outflowsWindow(outflows("2026-04-02", "2026-06-30", { complete: true, ranges: { "90": { from: "2026-04-02", to: "2026-06-30", tiers: {}, totalDays } } }), "90d");
+
+  it("prints the real days of a range that counts fewer than its window", () => {
+    const quarter = resolvePeriod("90d", day("2026-06-30"));
+    expect(window(46)?.fromMs).toBe(day("2026-05-16"));
+    expect(spanLabel(quarter, windowSpan(quarter, window(46), "flow"))).toBe("since May 16");
+    expect(hasSpan(windowSpan(quarter, window(90), "flow"))).toBe(false);
   });
 });
 

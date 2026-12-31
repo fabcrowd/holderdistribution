@@ -39,6 +39,8 @@ export type ChangeIndicatorProps = {
   metric?: MetricId;
   /** Baseline and end day of the change, as data-from / data-to. */
   span?: DaySpan | null;
+  /** Names the row of a change that is one row's and not a total, as data-row. */
+  row?: string;
 };
 
 const PILL_TONE: Record<Tone, string> = {
@@ -79,6 +81,7 @@ export const ChangeIndicator = ({
   variant = "pill",
   metric,
   span,
+  row,
 }: ChangeIndicatorProps) => {
   if (previous === null || previous === undefined) {
     return null;
@@ -163,6 +166,7 @@ export const ChangeIndicator = ({
         "data-tone": metricTone,
         "data-from": span?.from,
         "data-to": span?.to,
+        "data-row": row,
       }
     : {};
 

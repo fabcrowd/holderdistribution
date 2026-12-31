@@ -33,6 +33,15 @@ describe("PeriodNote", () => {
     expect(html).toContain(`title="${start}, so this change is measured from that day (selected period: YTD)."`);
   });
 
+  it("marks a change that leaves exchanges out, with or without days", () => {
+    const sameExchanges = "The change counts the 2 exchanges tracked on both days.";
+    const onBaseline = renderToStaticMarkup(<PeriodNote period={period} span={{ sameExchanges }} />);
+    expect(onBaseline).toContain(">same exchanges</span>");
+    expect(onBaseline).toContain(`title="${sameExchanges}"`);
+    const dated = renderToStaticMarkup(<PeriodNote period={period} span={{ sinceMs: jan18, sameExchanges }} />);
+    expect(dated).toContain(">since Jan 18 · same exchanges</span>");
+  });
+
   it("explains the label in a full sentence and keeps extra classes", () => {
     const html = renderToStaticMarkup(<PeriodNote period={period} span={{ sinceMs: jan18 }} className="ml-1" />);
     expect(html).toContain('class="text-xs text-muted-foreground whitespace-nowrap ml-1"');

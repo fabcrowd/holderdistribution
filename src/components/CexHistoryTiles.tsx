@@ -10,8 +10,8 @@ import { useChartZoom } from "@/hooks/useChartZoom";
 import { useExchangeView } from "@/hooks/useExchangeView";
 import { buildCexHistoryTiles, MIN_CEX_TILE_BALANCE } from "@/components/buildCexHistoryTiles";
 import { ChangeIndicator } from "@/components/ChangeIndicator";
-import { PeriodNote } from "@/components/PeriodNote";
-import { WithheldChange } from "@/components/terminal/TerminalPanel";
+import { PeriodNote, SameExchangesNote } from "@/components/PeriodNote";
+import { WithheldCell, WithheldChange } from "@/components/terminal/TerminalPanel";
 import { dayMsOf, stockSpan, type PagePeriod } from "@/lib/period";
 import { formatFeedDate } from "@/lib/flowWindow";
 import { COMPACT_CEX_TILE, formatCompact } from "@/lib/format";
@@ -89,10 +89,10 @@ export const CexHistoryTiles = ({ period }: CexHistoryTilesProps) => {
   // The level shown per exchange is the view's, as in the exchange tables.
   const tiles = useMemo(() => {
     const held = new Map((view?.exchanges ?? []).map((e) => [e.name, e.currentBalance]));
-    return buildCexHistoryTiles(entries, period)
+    return buildCexHistoryTiles(entries, period, MIN_CEX_TILE_BALANCE, changelog)
       .map((t) => ({ ...t, current: held.get(t.name) ?? t.current }))
       .sort((a, b) => b.current - a.current);
-  }, [view, entries, period]);
+  }, [view, entries, period, changelog]);
 
   // A reclassification (e.g. the 2026-08-08 KuCoin vault relabel) between a
   // tile's baseline point and now means its change conflates real inflow
@@ -103,7 +103,8 @@ export const CexHistoryTiles = ({ period }: CexHistoryTilesProps) => {
   const cexEventsByTile = useMemo(() => {
     const map = new Map<string, ReturnType<typeof getEventsAffecting>>();
     for (const tile of tiles) {
-      const baselineTs = tile.series[0]?.timestamp;
+      // The day the change is measured from, which is later than the sparkline's first after a break.
+      const baselineTs = tile.sinceMs ?? tile.series[0]?.timestamp;
       map.set(
         tile.name,
         Number.isFinite(baselineTs) ? getEventsAffecting(changelog, "cexBalance", baselineTs, nowMs) : [],
@@ -154,9 +155,15 @@ export const CexHistoryTiles = ({ period }: CexHistoryTilesProps) => {
                         previous={tile.current - tile.change}
                         formatter={formatCompactAmount}
                         metric="exchangeBalance"
+                        row={tile.name}
                         span={stockSpan(period, tile)}
                       />
                     )}
+                  </span>
+                )}
+                {tile.untracked && (
+                  <span className="ml-1.5">
+                    <WithheldCell reason={tile.untracked} />
                   </span>
                 )}
                 {tile.change !== null && events.length === 0 && <PeriodNote period={period} span={tile} className="ml-1.5" />}
@@ -186,6 +193,7 @@ export const CexHistoryTiles = ({ period }: CexHistoryTilesProps) => {
           )}
         </button>
       )}
+      <SameExchangesNote note={tiles.find((t) => t.change !== null && !cexEventsByTile.get(t.name)?.length)?.sameExchanges} />
       <p className="text-xs text-muted-foreground">
         Daily {ticker} held in known wallets per exchange.
         {entries?.length ? ` History begins ${formatFeedDate(dayMsOf(entries[0].date))}.` : ""}

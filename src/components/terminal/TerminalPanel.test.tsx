@@ -17,6 +17,11 @@ describe("Delta", () => {
     }
   });
 
+  it("names its row in data-row, and a total carries none", () => {
+    expect(renderToStaticMarkup(<Delta value={5} format={format} metric="exchangeBalance" row="top-10" />)).toContain('data-row="top-10"');
+    expect(renderToStaticMarkup(<Delta value={5} format={format} metric="exchangeBalance" />)).not.toContain("data-row");
+  });
+
   it("says in words why a change is withheld, with the latest date", () => {
     const html = renderToStaticMarkup(
       <Delta value={5} format={format} metric="retailWallets" relabel={[event("2000-03-02", "relabel"), event("2000-04-09", "relabel")]} />,

@@ -62,9 +62,10 @@ import type { CexHistoryEntry } from "@/hooks/useCexBalanceHistory";
 import { useExchangeView } from "@/hooks/useExchangeView";
 import type { ExchangeView } from "@/lib/exchangeView";
 import { useHolderGrowth } from "@/hooks/useHolderGrowth";
-import { dayMsOf, periodChange, stockSpan, type DataSpan, type PagePeriod, type RangeId } from "@/lib/period";
+import { stockSpan, type DataSpan, type PagePeriod, type RangeId } from "@/lib/period";
+import { exchangeBalanceChange, isTracked, untrackedReason } from "@/lib/exchangeView";
 import { formatSigned, TONE_CLASS, toneFor, type MetricId } from "@/lib/metricPolarity";
-import { PeriodNote } from "@/components/PeriodNote";
+import { PeriodNote, SameExchangesNote } from "@/components/PeriodNote";
 import { WithheldCell, WithheldChange } from "@/components/terminal/TerminalPanel";
 import { baselineLabel } from "@/lib/baseline";
 import { cexFlowsFallbackUsable } from "@/lib/cexComparison";
@@ -202,6 +203,8 @@ type StatItem = {
   badgeNote?: string | null;
   previous: number | null;
   rawValue: number;
+  /** End of the change when it is not `rawValue`. */
+  changeEnd?: number;
   icon: LucideIcon;
   formatter?: (v: number) => string;
   info: string;
@@ -216,7 +219,7 @@ const renderMetrics = (
   result: DisplayResult,
   totals: HolderLiteSnapshot["totals"],
   period: PagePeriod,
-  exchange: { view: ExchangeView | null; history?: CexHistoryEntry[]; movedNote: string | null },
+  exchange: { view: ExchangeView | null; history?: CexHistoryEntry[]; movedNote: string | null; changelog?: ClassificationChangelog | null },
   selection?: DisplaySelection,
   historicalPrevious?: (HistoricalPrevious & DataSpan) | null,
   deltaLabel?: string,
@@ -235,7 +238,7 @@ const renderMetrics = (
   // change against a retail-only current value. Still read from one field so
   // this never drifts from HolderKpiHero's number.
   const previousRetailHeld = heldBase?.totalBalance ?? null;
-  const exchangeChange = exchange.history ? periodChange(exchange.history, period, (e) => dayMsOf(e.date)) : null;
+  const exchangeChange = exchangeBalanceChange(exchange.history, period, exchange.view?.total, exchange.changelog);
   // Staked = legacy + v3 StakingModule, so compare against the combined
   // baseline; inside the unmeasured v3 window there is none (see lib/staking).
   const v3Stats = result.stakingStats?.v3;
@@ -311,7 +314,8 @@ const renderMetrics = (
       description: `${formatPercentage(
         percentOf(currentBalance, totals.totalSupply),
       )} of total supply`,
-      previous: exchangeChange?.start.total ?? null,
+      previous: exchangeChange?.startTotal ?? null,
+      changeEnd: exchangeChange?.endTotal,
       metric: "exchangeBalance",
       span: exchangeChange,
       rawValue: currentBalance,
@@ -351,7 +355,7 @@ const renderMetrics = (
                 <WithheldChange events={item.changelogEvents} />
               ) : (
                 <ChangeIndicator
-                  current={item.rawValue}
+                  current={item.changeEnd ?? item.rawValue}
                   previous={item.previous}
                   size="md"
                   formatter={item.formatter}
@@ -373,6 +377,7 @@ const renderMetrics = (
         );
       })}
     </div>
+    {exchangeShown && !cexEvents?.length && <SameExchangesNote note={exchangeChange?.sameExchanges} />}
     {exchangeShown && exchange.movedNote && <p className="text-xs text-muted-foreground" data-testid="moved-note">{exchange.movedNote}</p>}
     </>
   );
@@ -406,7 +411,8 @@ const renderConcentration = (
   const span = stockSpan(period, baselineSpan ?? undefined);
   const currentTop = (n: number) => result.concentration.top[String(n)] ?? 0;
   const previousTop = (n: number) => historicalTop?.[String(n)] ?? 0;
-  const changeData = (metric: MetricId, value: number) => ({
+  const changeData = (metric: MetricId, value: number, row?: string) => ({
+    "data-row": row,
     "data-metric": metric,
     "data-value": String(value),
     "data-tone": toneFor(metric, value),
@@ -420,7 +426,7 @@ const renderConcentration = (
   // every holder says nothing).
   const holderCount = result.metrics.holderCount;
   const allConcentrationItems = shownConcentrationBuckets(copy.tiers.concentrationBuckets, result.concentration.top, holderCount)
-    .map((n) => ({ label: `Top ${n}`, value: currentTop(n), previousValue: hasPrevious ? previousTop(n) : null }));
+    .map((n) => ({ label: `Top ${n}`, row: `top-${n}`, value: currentTop(n), previousValue: hasPrevious ? previousTop(n) : null }));
   const concentrationChartData = allConcentrationItems.map((item) => ({
     label: item.label,
     value: item.value,
@@ -460,7 +466,7 @@ const renderConcentration = (
       ) : cohortChange !== null && (
         <div className="rounded-2xl border border-border/50 bg-muted/20 px-5 py-4 text-center">
           <div className="text-xl font-bold text-foreground">
-            Top 100 holders: <span {...changeData("concentration", cohortChange)}>{formatSigned(cohortChange, formatTokenAmount)} {copy.ticker}</span>
+            Top 100 holders: <span {...changeData("concentration", cohortChange, "top-100")}>{formatSigned(cohortChange, formatTokenAmount)} {copy.ticker}</span>
           </div>
           <div className="text-sm text-muted-foreground mt-1">
             Total retail holdings: <span {...changeData("retailHeld", retailChange)}>{formatSigned(retailChange, formatTokenAmount)}</span> over the same period
@@ -487,6 +493,7 @@ const renderConcentration = (
                     previous={item.previousValue ?? null}
                     formatter={formatTokenAmount}
                     metric="concentration"
+                    row={item.row}
                     span={span}
                   />
                 )}
@@ -532,6 +539,8 @@ type HolderMomentum = {
   baseline: number;
   days: number;
   span: DataSpan;
+  /** Reclassifications that block the change; empty when it can be compared. */
+  withheld: ClassificationEvent[];
 };
 
 const renderVelocity = (
@@ -544,14 +553,18 @@ const renderVelocity = (
   if (!momentum) return null;
 
   const rangeLabel = period.label;
-  const netTone = TONE_CLASS[toneFor("retailWallets", momentum.net)];
+  const blocked = momentum.withheld.length > 0;
+  const netTone = TONE_CLASS[toneFor("retailWallets", blocked ? null : momentum.net)];
   const positiveTone = TONE_CLASS[toneFor("retailWallets", everHeld?.newInRange)];
   const span = stockSpan(period, momentum.span);
-  const change = (value: number, text: string) => (
-    <span data-metric="retailWallets" data-value={String(value)} data-tone={toneFor("retailWallets", value)} data-from={span?.from} data-to={span?.to}>
-      {text}
-    </span>
-  );
+  const change = (value: number, text: string) =>
+    blocked ? (
+      <WithheldChange events={momentum.withheld} />
+    ) : (
+      <span data-metric="retailWallets" data-value={String(value)} data-tone={toneFor("retailWallets", value)} data-from={span?.from} data-to={span?.to}>
+        {text}
+      </span>
+    );
   const ticker = copy.t("{ticker}");
   const items: Array<{ label: string; value: ReactNode; sub: string; tone: string; info: string }> = [];
   if (everHeld?.total != null) {
@@ -573,7 +586,7 @@ const renderVelocity = (
     items.push({
       label: `Net Active Wallets (${rangeLabel})`,
       value: change(momentum.net, formatSignedInteger(momentum.net)),
-      sub: `${momentum.pct >= 0 ? "+" : ""}${momentum.pct.toFixed(2)}% active base`,
+      sub: blocked ? "—" : `${momentum.pct >= 0 ? "+" : ""}${momentum.pct.toFixed(2)}% active base`,
       tone: netTone,
       info: `Wallets gained minus wallets lost in ${rangeLabel}, with the percentage relative to the active base at the start. Negative means more ${ticker} wallets left than joined.`,
     });
@@ -581,13 +594,13 @@ const renderVelocity = (
     items.push({
       label: `Net New Wallets (${rangeLabel})`,
       value: change(momentum.net, formatSignedInteger(momentum.net)),
-      sub: `${formatSignedInteger(Math.round(momentum.perDay))} / day`,
+      sub: blocked ? "—" : `${formatSignedInteger(Math.round(momentum.perDay))} / day`,
       tone: netTone,
       info: `Wallets holding ${ticker} at the end of ${rangeLabel} minus at the start. Negative means more wallets left than joined. The per-day figure is the same change averaged over the days.`,
     });
     items.push({
       label: "Growth",
-      value: `${momentum.pct >= 0 ? "+" : ""}${momentum.pct.toFixed(2)}%`,
+      value: blocked ? "—" : `${momentum.pct >= 0 ? "+" : ""}${momentum.pct.toFixed(2)}%`,
       sub: `over ${Math.round(momentum.days)} days`,
       tone: netTone,
       info: `Percentage change in the ${ticker} wallet count from the start of the range to the end.`,
@@ -1040,7 +1053,7 @@ const renderCexFlows = (
 
   // The page period over the per-exchange balance history. Falls back to
   // snapshot-over-snapshot values when no history is available, labelled so.
-  const windowPick = cexHistory ? periodChange(cexHistory, period, (e) => dayMsOf(e.date)) : null;
+  const windowPick = exchangeBalanceChange(cexHistory, period, overall.currentBalance, changelog);
   const rangeStart = windowPick?.start ?? null;
   const rangeLatest = windowPick?.end ?? null;
   // Not exactly the period's baseline and last day.
@@ -1054,10 +1067,10 @@ const renderCexFlows = (
     if (rangeStart && rangeLatest) return (rangeLatest.exchanges[name] ?? 0) - (rangeStart.exchanges[name] ?? 0);
     return fallback ? previousRunNet : null;
   };
-  const balanceData = (value: number | null) =>
+  const balanceData = (value: number | null, row?: string) =>
     value == null || fallback
       ? {}
-      : { "data-metric": "exchangeBalance", "data-value": String(value), "data-tone": toneFor("exchangeBalance", value), "data-from": span?.from, "data-to": span?.to };
+      : { "data-row": row, "data-metric": "exchangeBalance","data-value": String(value), "data-tone": toneFor("exchangeBalance", value), "data-from": span?.from, "data-to": span?.to };
   const withheld = windowPick && cexEvents.length > 0 ? cexEvents : null;
   const walletSetEvents = (name: string) =>
     windowPick ? walletSetChangesFor(changelog, name, windowPick.startDayMs, windowPick.endDayMs) : [];
@@ -1072,11 +1085,13 @@ const renderCexFlows = (
     let inflow = 0, outflow = 0;
     const names = new Set([...Object.keys(latest.exchanges), ...Object.keys(rangeStart.exchanges)]);
     for (const n of names) {
-      const d = (latest.exchanges[n] ?? 0) - (rangeStart.exchanges[n] ?? 0);
+      // Up and down cover the same exchanges as the net.
+      if (!isTracked(rangeStart, n) || !isTracked(latest, n)) continue;
+      const d = latest.exchanges[n] - rangeStart.exchanges[n];
       if (d > 0) inflow += d; else outflow += -d;
     }
-    // Today's total against the period's baseline, as the header and the chip do.
-    return { previousBalance: rangeStart.total, inflow, outflow, net: overall.currentBalance - rangeStart.total };
+    // End row minus start row, as the header does.
+    return { previousBalance: windowPick!.startTotal, inflow, outflow, net: windowPick!.change };
   })();
   const updatedAt = cex.listUpdatedAt
     ? new Date(cex.listUpdatedAt).toLocaleString()
@@ -1143,7 +1158,7 @@ const renderCexFlows = (
                 <WithheldChange events={withheld} />
               ) : (
                 <ChangeIndicator
-                  current={overall.currentBalance}
+                  current={windowPick?.endTotal ?? overall.currentBalance}
                   previous={overallRange.previousBalance}
                   mode="percentage"
                   precision={2}
@@ -1172,6 +1187,7 @@ const renderCexFlows = (
               <>
                 <div className={`text-2xl font-semibold ${TONE_CLASS[toneFor("exchangeBalance", overallRange.net)]}`} {...balanceData(overallRange.net)}>{formatSignedTokenAmount(overallRange.net)}</div>
                 <div className="text-xs text-muted-foreground">Exchanges up {formatTokenAmount(overallRange.inflow)} • down {formatTokenAmount(overallRange.outflow)}{approximate ? " (nearest snapshot)" : ""}</div>
+                <PeriodNote period={period} span={windowPick} />
               </>
             )}
           </div>
@@ -1244,14 +1260,15 @@ const renderCexFlows = (
                         <TableCell className="hidden sm:table-cell px-2 sm:px-4 py-2 text-right text-sm text-muted-foreground">{formatInteger(exchange.walletCountWithBalance)}</TableCell>
                         <TableCell className="px-1 sm:px-4 py-2 max-sm:text-xs text-right text-sm text-muted-foreground whitespace-nowrap">{formatTokenAmount(exchange.currentBalance)}</TableCell>
                         {(() => {
-                          const net = exchangeNet(exchange.name, exchange.net);
+                          const untracked = untrackedReason(windowPick, exchange.name, exchange.currentBalance);
+                          const net = untracked ? null : exchangeNet(exchange.name, exchange.net);
                           // A balance change mixes custody and relabeling: neutral.
                           return (
                             <TableCell
                               className={`px-1 sm:px-4 py-2 max-sm:text-xs text-right text-sm font-medium tabular-nums whitespace-nowrap ${TONE_CLASS[toneFor("exchangeBalance", net)]}`}
-                              {...balanceData(net)}
+                              {...balanceData(net, exchange.name)}
                             >
-                              {net == null ? "—" : formatSignedTokenAmount(net)}
+                              {untracked ? <WithheldCell reason={untracked} /> : net == null ? "—" : formatSignedTokenAmount(net)}
                             </TableCell>
                           );
                         })()}
@@ -1310,6 +1327,7 @@ const renderCexFlows = (
             </Table>
           </div>
         )}
+        {!withheld && <SameExchangesNote note={windowPick?.sameExchanges} />}
         {movedNote && <p className="text-xs text-muted-foreground" data-testid="moved-note">{movedNote}</p>}
 
         {/* ExchangeNetflow moved out to its own top-level "Exchange Flows"
@@ -1445,21 +1463,6 @@ const WalletHoldingsWidget = ({ selectedView, onViewChange, period, onRangeChang
     ? athHistoryNote(historyDays((fullHistory?.series ?? []).map((p) => Date.parse(p.timestamp))))
     : null;
 
-  // Range-aware holder momentum: net new holders over the selected window,
-  // computed within the same history series so both ends are consistent.
-  const holderMomentum = useMemo(() => {
-    const pts = (fullHistory?.series ?? [])
-      .map((p) => ({ ts: Date.parse(p.timestamp), holders: p.holders }))
-      .filter((p) => Number.isFinite(p.ts))
-      .sort((a, b) => a.ts - b.ts);
-    const change = periodChange(pts, period, (p) => p.ts);
-    if (!change) return null;
-    const { start: baseline, end: latest } = change;
-    const net = latest.holders - baseline.holders;
-    const days = Math.max(1, (latest.ts - baseline.ts) / 86400000);
-    const pct = baseline.holders > 0 ? (net / baseline.holders) * 100 : 0;
-    return { net, perDay: net / days, pct, current: latest.holders, baseline: baseline.holders, days, span: change };
-  }, [fullHistory, period]);
   const { isAdmin } = useUserRole();
   const error = queryError ? (queryError instanceof Error ? queryError.message : "Unable to load holder snapshot.") : null;
 
@@ -1467,6 +1470,21 @@ const WalletHoldingsWidget = ({ selectedView, onViewChange, period, onRangeChang
     () => displayResults(copy, snapshot ?? null, selectedView),
     [copy, snapshot, selectedView],
   );
+
+  // Holder momentum is the header's own comparison (today's count against the
+  // same row), so both print one change, over the same days, from the same
+  // reclassification day.
+  const walletsNow = display?.metrics.holderCount;
+  const { row: walletsBase, withheld: walletsWithheld } = compared.retailWallets;
+  const holderMomentum = useMemo(() => {
+    const baseline = walletsBase?.holderCount;
+    if (walletsNow == null || !walletsBase || baseline == null) return null;
+    const net = walletsNow - baseline;
+    const toMs = walletsBase.throughMs ?? period.lastDayMs;
+    const days = Math.max(1, (toMs - (walletsBase.sinceMs ?? period.baselineMs)) / 86400000);
+    const pct = baseline > 0 ? (net / baseline) * 100 : 0;
+    return { net, perDay: net / days, pct, current: walletsNow, baseline, days, span: walletsBase, withheld: walletsWithheld };
+  }, [walletsNow, walletsBase, walletsWithheld, period]);
 
   const generatedAt = snapshot?.generatedAt ?? null;
   const formattedGeneratedAt = useMemo(() => {
@@ -1575,7 +1593,7 @@ const WalletHoldingsWidget = ({ selectedView, onViewChange, period, onRangeChang
                   display,
                   snapshot.totals,
                   period,
-                  { view: exchangeView, history: cexHistory, movedNote },
+                  { view: exchangeView, history: cexHistory, movedNote, changelog },
                   selectedView,
                   historicalDelta ?? null,
                   baselineLabel(historicalDelta?.referenceDate),
@@ -1619,10 +1637,10 @@ const WalletHoldingsWidget = ({ selectedView, onViewChange, period, onRangeChang
                   period,
                   selectedView === "combined"
                     ? {
-                        total: historicalDelta?.latestCumulativeHolders ?? null,
+                        total: walletsBase?.latestCumulativeHolders ?? null,
                         newInRange:
-                          historicalDelta?.latestCumulativeHolders != null && historicalDelta?.cumulativeHolders != null
-                            ? historicalDelta.latestCumulativeHolders - historicalDelta.cumulativeHolders
+                          walletsBase?.latestCumulativeHolders != null && walletsBase?.cumulativeHolders != null
+                            ? walletsBase.latestCumulativeHolders - walletsBase.cumulativeHolders
                             : null,
                       }
                     : null,

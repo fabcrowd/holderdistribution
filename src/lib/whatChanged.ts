@@ -8,12 +8,14 @@ import type { PriceHistoryEntry } from "@/hooks/usePriceHistory";
 import type { TierOutflows } from "@/hooks/useTierOutflows";
 import { outflowsKeyFor } from "@/hooks/useTierOutflows";
 import type { PriceFigure } from "@/lib/answerCards";
-import type { ClassificationEvent } from "@/lib/classificationChangelog";
+import type { ClassificationChangelog, ClassificationEvent } from "@/lib/classificationChangelog";
 import { isPartialOutflowWindow } from "@/lib/flowFeeds";
 import { flowWindow } from "@/lib/flowWindow";
 import { COMPACT_TOKEN_AMOUNT, formatCompact, formatPrice, isZeroText } from "@/lib/format";
 import { formatSigned, toneFor, type MetricId, type Tone } from "@/lib/metricPolarity";
 import { dayMsOf, flowSpan, formatDay, periodChange, spanLabel, stockSpan, type DataSpan, type DaySpan, type PagePeriod } from "@/lib/period";
+import { walletSetChangesFor } from "@/lib/settledEnd";
+import { exchangeBalanceChange, isTracked, leftOutSentences, trackedOnBothDays } from "@/lib/exchangeView";
 
 const DAY_MS = 86_400_000;
 
@@ -46,6 +48,8 @@ export type WhatChangedInput = {
     total: number;
     history: readonly CexHistoryEntry[];
     events?: ClassificationEvent[];
+    /** Names exchanges whose wallet set changed inside the change's days. */
+    changelog?: ClassificationChangelog | null;
   } | null;
   /** Settled exchange-flow rows, ascending, and where the settled days end (exclusive). */
   flow: { rows: ReadonlyArray<{ date: string; in: number; out: number }>; settledEnd: number } | null;
@@ -72,12 +76,23 @@ export type WhatChangedLine = {
   note?: string;
 };
 
-export type WhatChangedSummary = { headline: string; lines: WhatChangedLine[]; footnote: string };
+/** The headline's price move, in the header Price figure's unit (USD difference). */
+export type HeadlinePrice = { value: number; tone: Tone; from: string | null; to: string | null };
+
+export type WhatChangedSummary = {
+  headline: string;
+  /** Null when the headline states no price move. */
+  price: HeadlinePrice | null;
+  lines: WhatChangedLine[];
+  footnote: string;
+};
 
 const integer = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const amount = (v: number): string => formatCompact(v, COMPACT_TOKEN_AMOUNT);
-const signedAmount = (v: number): string => formatSigned(v, amount);
 const signedPercent = (v: number): string => formatSigned(v, (abs) => `${abs.toFixed(1)}%`);
+/** A percent that would print as "0.0%" is left out. */
+const percentPrints = (v: number): boolean => Math.abs(v).toFixed(1) !== "0.0";
+const moreOrLess = (diff: number): "more" | "less" => (diff < 0 ? "less" : "more");
 /** A change that prints as zero is treated as none. */
 const printsZero = (v: number): boolean => v === 0 || isZeroText(amount(Math.abs(v)));
 
@@ -88,7 +103,9 @@ const priceOver = (rows: WhatChangedInput["priceRows"], fromMs: number, toMs: nu
   const close = (day: number) => rows?.find((r) => dayMsOf(r.date) === day && r.usd > 0)?.usd;
   const from = close(fromMs);
   const to = close(toMs);
-  return from && to ? `price ${signedPercent(((to - from) / from) * 100)}` : null;
+  if (!from || !to) return null;
+  const percent = ((to - from) / from) * 100;
+  return percentPrints(percent) ? `price ${signedPercent(percent)}` : null;
 };
 
 /** Puts the line's own days, and the price over them, in front of its sentence. */
@@ -158,11 +175,23 @@ const flowSentence = (change: number, net: number, startBalance: number): string
   return `Tracked transfers over the same days show ${measured}; the two measures do not reconcile for these days.`;
 };
 
-/** The exchange that accounts for at least a third of the total change. */
-const largestMove = (start: CexHistoryEntry, end: CexHistoryEntry, change: number): string | null => {
+/**
+ * The largest exchange move in the total's own direction whose wallet set did
+ * not change in those days, when it is at least a third of the total change.
+ */
+const largestMove = (
+  start: CexHistoryEntry,
+  end: CexHistoryEntry,
+  change: number,
+  walletSetChanged: (name: string) => boolean,
+): string | null => {
   let best: { name: string; delta: number } | null = null;
   for (const name of new Set([...Object.keys(start.exchanges), ...Object.keys(end.exchanges)])) {
-    const delta = (end.exchanges[name] ?? 0) - (start.exchanges[name] ?? 0);
+    // An exchange added to or dropped from tracking has no change of its own.
+    if (!isTracked(start, name) || !isTracked(end, name) || walletSetChanged(name)) continue;
+    const delta = end.exchanges[name] - start.exchanges[name];
+    // "Rose" followed by a falling exchange would contradict the sentence.
+    if (Math.sign(delta) !== Math.sign(change)) continue;
     if (!best || Math.abs(delta) > Math.abs(best.delta)) best = { name, delta };
   }
   if (!best || Math.abs(best.delta) < Math.abs(change) / 3) return null;
@@ -172,27 +201,41 @@ const largestMove = (start: CexHistoryEntry, end: CexHistoryEntry, change: numbe
 const exchangeLine = (input: WhatChangedInput): WhatChangedLine | null => {
   const { exchange, period, ticker } = input;
   if (!exchange) return null;
-  const change = periodChange(exchange.history, period, (e) => dayMsOf(e.date));
+  const change = exchangeBalanceChange(exchange.history, period, exchange.total, exchange.changelog);
   if (!change) return null;
   const span = stockSpan(period, change);
   if (exchange.events?.length) {
     const text = `Exchange balances are not comparable across these days (${reclassified(exchange.events, period)}).`;
     return overItsDays(line("exchanges", "exchangeBalance", null, text, span), change, input);
   }
-  const diff = change.end.total - change.start.total;
+  const diff = change.change;
   const sentences: string[] = [];
+  // A total paired with the change belongs to the day the change ends on.
+  const total = change.end.total;
+  // With exchanges left out, the current total covers another set, so no "to <total>".
+  const partial = change.sameExchanges != null;
+  const where = `at ${trackedOnBothDays(change.compared)}`;
+  const leftOut = partial ? leftOutSentences(change, "not counted", change.sinceMs != null ? "then" : undefined) : [];
   if (printsZero(diff)) {
-    sentences.push(`Exchange balances were unchanged at ${amount(exchange.total)} ${ticker}.`);
+    sentences.push(partial ? `Exchange balances were unchanged ${where}.` : `Exchange balances were unchanged at ${amount(total)} ${ticker}.`, ...leftOut);
   } else {
-    const percent = change.start.total > 0 ? ` (${signedPercent((diff / change.start.total) * 100)})` : "";
-    sentences.push(`Exchange balances ${diff < 0 ? "fell" : "rose"} ${amount(Math.abs(diff))} ${ticker}${percent}, to ${amount(exchange.total)}.`);
-    const move = largestMove(change.start, change.end, diff);
+    const share = change.startTotal > 0 ? (diff / change.startTotal) * 100 : 0;
+    const percent = percentPrints(share) ? ` (${signedPercent(share)})` : "";
+    const end = partial ? ` ${where}.` : `, to ${amount(total)}.`;
+    sentences.push(`Exchange balances ${diff < 0 ? "fell" : "rose"} ${amount(Math.abs(diff))} ${ticker}${percent}${end}`, ...leftOut);
+    const move = largestMove(
+      change.start,
+      change.end,
+      diff,
+      (name) => walletSetChangesFor(exchange.changelog, name, change.startDayMs, change.endDayMs).length > 0,
+    );
     if (move) sentences.push(move);
   }
   const net = netFlowBetween(input.flow, period, change.startDayMs, change.endDayMs);
-  if (net != null) sentences.push(flowSentence(diff, net, change.start.total));
+  if (net != null) sentences.push(flowSentence(diff, net, change.startTotal));
   const figure = amount(Math.abs(diff));
-  return overItsDays(line("exchanges", "exchangeBalance", diff, sentences.join(" "), span, figure), change, input);
+  const text = `${sentences.join(" ")}${breakSentence(change, period)}`;
+  return overItsDays(line("exchanges", "exchangeBalance", diff, text, span, figure), change, input);
 };
 
 const walletsLine = (input: WhatChangedInput): WhatChangedLine | null => {
@@ -203,11 +246,12 @@ const walletsLine = (input: WhatChangedInput): WhatChangedLine | null => {
     return overItsDays(line("retailWallets", "retailWallets", null, text, f.span), f, input);
   }
   const diff = f.current - f.previous;
-  const figure = formatSigned(diff, (v) => integer.format(v));
+  const figure = integer.format(Math.abs(diff));
+  const wallets = `${diff < 0 ? "fewer" : "more"} ${Math.abs(diff) === 1 ? "wallet holds" : "wallets hold"}`;
   const text =
     diff === 0
-      ? `The number of wallets holding ${ticker} outside exchanges is unchanged (${integer.format(f.current)} now).`
-      : `${figure} wallets hold ${ticker} outside exchanges (${integer.format(f.current)} now).`;
+      ? `The number of wallets holding ${ticker} outside exchanges did not change (${integer.format(f.current)}).`
+      : `${figure} ${wallets} ${ticker} outside exchanges (${integer.format(f.current)} now).`;
   return overItsDays(line("retailWallets", "retailWallets", diff, `${text}${breakSentence(f, period)}`, f.span, figure), f, input);
 };
 
@@ -219,11 +263,13 @@ const heldLine = (input: WhatChangedInput): WhatChangedLine | null => {
     return overItsDays(line("retailHeld", "retailHeld", null, text, f.span), f, input);
   }
   const diff = f.current - f.previous;
-  const percent = f.previous > 0 ? `${signedPercent((diff / f.previous) * 100)}, ` : "";
+  const share = f.previous > 0 ? (diff / f.previous) * 100 : 0;
+  const percent = percentPrints(share) ? `${signedPercent(share)}, ` : "";
+  const figure = amount(Math.abs(diff));
   const text = printsZero(diff)
     ? `${ticker} held in wallets outside exchanges is unchanged (${amount(f.current)} now).`
-    : `${signedAmount(diff)} ${ticker} held in wallets outside exchanges (${percent}${amount(f.current)} now).`;
-  return overItsDays(line("retailHeld", "retailHeld", diff, `${text}${breakSentence(f, period)}`, f.span, signedAmount(diff)), f, input);
+    : `${figure} ${moreOrLess(diff)} ${ticker} is held in wallets outside exchanges (${percent}${amount(f.current)} now).`;
+  return overItsDays(line("retailHeld", "retailHeld", diff, `${text}${breakSentence(f, period)}`, f.span, figure), f, input);
 };
 
 /** Left out, not explained, when there is no comparable baseline. */
@@ -231,19 +277,22 @@ const stakedLine = (input: WhatChangedInput): WhatChangedLine | null => {
   const { staked: f, ticker } = input;
   if (!f || f.previous == null || f.events?.length) return null;
   const diff = f.current - f.previous;
+  const figure = amount(Math.abs(diff));
   const text = printsZero(diff)
     ? `Staked ${ticker} is unchanged (${amount(f.current)} now).`
-    : `${signedAmount(diff)} ${ticker} staked (${amount(f.current)} now).`;
-  return overItsDays(line("staked", "staked", diff, text, f.span, signedAmount(diff)), f, input);
+    : `${figure} ${moreOrLess(diff)} ${ticker} is staked (${amount(f.current)} now).`;
+  return overItsDays(line("staked", "staked", diff, text, f.span, figure), f, input);
 };
 
-/** Only when the feed is complete and its window is exactly the page's days. */
+/** Only when the feed is complete, its window is exactly the page's days and it counted all of them. */
 const tierLine = ({ tierOutflows, period, ticker, chainSelected }: WhatChangedInput): WhatChangedLine | null => {
   if (!tierOutflows || tierOutflows.complete !== true) return null;
   const key = outflowsKeyFor(period.id);
   const range = tierOutflows.ranges?.[key];
   if (!range || isPartialOutflowWindow(tierOutflows, key)) return null;
   if (dayMsOf(range.from) !== period.startMs || dayMsOf(range.to) !== period.lastDayMs) return null;
+  // `from` is the requested window; `totalDays` is how many of its days the feed holds.
+  if (!((range.totalDays ?? 0) >= period.days)) return null;
   let top: { label: string; sent: number } | null = null;
   for (const [label, cell] of Object.entries(range.tiers)) {
     if (!top || cell.cex > top.sent) top = { label, sent: cell.cex };
@@ -269,7 +318,20 @@ const headlineFor = ({ price, period }: WhatChangedInput, wholePeriod: boolean):
   return `Price ${move} from ${from} to ${to} ${prices}. What holders did:`;
 };
 
-export const buildWhatChanged = (input: WhatChangedInput): WhatChangedSummary | null => {
+const headlinePrice = ({ price }: WhatChangedInput): HeadlinePrice | null => {
+  if (!price || price.previousUsd == null) return null;
+  const value = price.usd - price.previousUsd;
+  // Same rule as ChangeIndicator: a move that prints as "0.0%" is neutral.
+  const flat = isZeroText(Math.abs((value / price.previousUsd) * 100).toFixed(1));
+  return {
+    value,
+    tone: toneFor("price", flat ? 0 : value),
+    from: price.span?.from ?? null,
+    to: price.span?.to ?? null,
+  };
+};
+
+export const buildWhatChanged =(input: WhatChangedInput): WhatChangedSummary | null => {
   const lines = [exchangeLine(input), walletsLine(input), heldLine(input), stakedLine(input), tierLine(input)].filter(
     (l): l is WhatChangedLine => l !== null,
   );
@@ -281,5 +343,5 @@ export const buildWhatChanged = (input: WhatChangedInput): WhatChangedSummary | 
     "They describe what holders did, not why the price moved.",
     ...(chainSelected ? [scope] : []),
   ].join(" ");
-  return { headline: headlineFor(input, lines.every((l) => !l.lead)), lines, footnote };
+  return { headline: headlineFor(input, lines.every((l) => !l.lead)), price: headlinePrice(input), lines, footnote };
 };

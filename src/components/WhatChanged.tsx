@@ -32,7 +32,15 @@ export const WhatChanged = ({ summary, className }: Props) => {
       data-testid="what-changed"
       className={`rounded-lg border border-border bg-card px-4 py-2.5${className ? ` ${className}` : ""}`}
     >
-      <h2 id={headingId} className="text-[13px] font-semibold text-foreground">
+      <h2
+        id={headingId}
+        data-metric={summary.price ? "price" : undefined}
+        data-value={summary.price ? String(summary.price.value) : undefined}
+        data-tone={summary.price?.tone}
+        data-from={summary.price?.from ?? undefined}
+        data-to={summary.price?.to ?? undefined}
+        className="text-[13px] font-semibold text-foreground"
+      >
         {summary.headline}
       </h2>
       <ul className="mt-1.5 grid grid-cols-1 gap-x-6 gap-y-1 text-[13px] leading-snug lg:grid-cols-2">

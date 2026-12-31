@@ -39,6 +39,16 @@ describe("visibleRanges", () => {
     expect(ids(history("2026-11-04", 3))).toEqual(["1d", "ytd"]);
   });
 
+  it("still lists a range whose baseline row is one day missing", () => {
+    // Oct 28 is the 7D baseline.
+    const holed = history("2026-11-04", 31).filter((e) => e.date !== "2026-10-28");
+    expect(ids(holed)).toEqual(["1d", "7d", "30d", "ytd"]);
+  });
+
+  it("lists what a 40 day history reaches back to", () => {
+    expect(ids(history("2026-11-04", 40))).toEqual(["1d", "7d", "30d", "ytd"]);
+  });
+
   it("keeps the selected option even when the history does not cover it", () => {
     expect(ids(history("2026-11-04", 3), "1y")).toEqual(["1d", "ytd", "1y"]);
   });

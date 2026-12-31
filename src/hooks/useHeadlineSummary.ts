@@ -1,5 +1,6 @@
 import { useHolderLiteSnapshot, type HolderLiteSnapshot } from "@/hooks/useHolderSnapshot";
-import { useEcosystemHeadlineTiles, type EcosystemHeadlineTile, type HeadlineView } from "@/hooks/useEcosystemHeadlineTiles";
+import { useClassificationChangelog } from "@/hooks/useClassificationChangelog";
+import { useEcosystemHeadlineTiles,type EcosystemHeadlineTile, type HeadlineView } from "@/hooks/useEcosystemHeadlineTiles";
 import { useExchangeFlow } from "@/hooks/useExchangeFlow";
 import { useExchangeView } from "@/hooks/useExchangeView";
 import { feedAsOf } from "@/hooks/useFeedAsOf";
@@ -33,6 +34,7 @@ export const useHeadlineSummary = (period: PagePeriod, chain: HeadlineView = "co
   const snapshot = data as HolderLiteSnapshot | undefined;
   const result = useEcosystemHeadlineTiles(period, chain);
   const { view, history } = useExchangeView();
+  const { data: changelog } = useClassificationChangelog();
   const priceHistory = usePriceHistory();
   const flow = useExchangeFlow();
   const tierOutflows = useTierOutflows();
@@ -48,15 +50,16 @@ export const useHeadlineSummary = (period: PagePeriod, chain: HeadlineView = "co
     flowInput = { rows, settledEnd: settledEndMs({ asOf: feedAsOf(flow.data) }, undefined, last ? dayMsOf(last.date) : null) };
   }
 
+  // Without the exchange view the tiles would print a zero exchange balance, so they wait (skeleton).
   const summary =
-    snapshot && result
+    snapshot && result && view
       ? buildWhatChanged({
           ticker: project.ticker,
           period,
           chainSelected: chain !== "combined",
           price,
           priceRows: entries,
-          exchange: view && history ? { total: view.total, history, events: tile("cex")?.changelogEvents } : null,
+          exchange: history ? { total: view.total, history, events: tile("cex")?.changelogEvents, changelog } : null,
           flow: flowInput,
           retailWallets: figureOf(tile("holders")),
           retailHeld: figureOf(tile("retailHeld")),
@@ -65,5 +68,5 @@ export const useHeadlineSummary = (period: PagePeriod, chain: HeadlineView = "co
         })
       : null;
 
-  return { summary, snapshot, isError, tiles: result?.tiles ?? [], price, hasPriceFeed: (entries?.length ?? 0) > 0 };
+  return { summary, snapshot, isError, tiles: view ? (result?.tiles ?? []) : [], price, hasPriceFeed: (entries?.length ?? 0) > 0 };
 };

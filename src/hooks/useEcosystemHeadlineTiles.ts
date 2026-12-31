@@ -63,6 +63,8 @@ export type EcosystemHeadlineTile = {
   /** Set when the change is measured from a reclassification day. */
   reason?: DataSpan["reason"];
   breakMs?: number;
+  /** Set when the change leaves exchanges out (lib/exchangeView). */
+  sameExchanges?: string;
 };
 
 export type HeadlineView = ChainView;
@@ -93,6 +95,9 @@ export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineVie
   // Primitives for the memo below (cexSpan is a new object every render).
   const cexSinceMs = cexSpan.sinceMs;
   const cexThroughMs = cexSpan.throughMs;
+  const cexReason = cexSpan.reason;
+  const cexBreakMs = cexSpan.breakMs;
+  const cexSameExchanges = cexSpan.sameExchanges;
   const { ticker, chains } = useProjectCopy();
   const { project } = useProject();
   // Registry-driven (config staking[]): where the Staked figure is measured on this view.
@@ -258,7 +263,10 @@ export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineVie
       }] satisfies EcosystemHeadlineTile[]),
       {
         id: "cex",
-        metric: "exchangeBalance", ...stockFields({ sinceMs: cexSinceMs, throughMs: cexThroughMs }),
+        metric: "exchangeBalance",
+        ...stockFields({ sinceMs: cexSinceMs, throughMs: cexThroughMs, ...(cexReason ? { reason: cexReason, breakMs: cexBreakMs } : {}) }),
+        // A withheld change has no days to name after its note; `span` stays.
+        ...(events.cex.length ? { sinceMs: null, throughMs: null } : cexSameExchanges ? { sameExchanges: cexSameExchanges } : {}),
         icon: Building2, label: "Exchange Balance", value: formatTokenAmount(cexHeld),
         sub: perChain ? `All chains · ${pctOfSupply(cexHeld, supply)}` : pctOfSupply(cexHeld, supply),
         // Both sides of the change come from the history; `value` is the Supply view's total.
@@ -273,5 +281,5 @@ export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineVie
     ];
 
     return { tiles, isAth };
-  }, [snap, historicalDelta, holdersMeasured, heldMeasured, cexPrevious, cexCurrent, exchangeTotal, cexSinceMs, cexThroughMs, period, events, isAth, athNote, chain, ticker, chains, project, stakingKind, stakedWhere]);
+  }, [snap, historicalDelta, holdersMeasured, heldMeasured, cexPrevious, cexCurrent, exchangeTotal, cexSinceMs, cexThroughMs, cexReason, cexBreakMs, cexSameExchanges, period, events, isAth, athNote, chain, ticker, chains, project, stakingKind, stakedWhere]);
 };

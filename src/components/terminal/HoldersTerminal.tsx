@@ -5,7 +5,9 @@ import { useMemo, useState } from "react";
 import { useIntro } from "@/hooks/useMotion";
 import { useClassificationChangelog, getEventsAffecting } from "@/hooks/useClassificationChangelog";
 import { shortBucketLabel } from "@/lib/chartRange";
-import { dayMsOf, flowSpan, periodChange, stockSpan, type PagePeriod } from "@/lib/period";
+import { flowSpan, periodChange, stockSpan, type PagePeriod } from "@/lib/period";
+import { exchangeBalanceChange, exchangeLineNote, untrackedReason } from "@/lib/exchangeView";
+import { SameExchangesNote } from "@/components/PeriodNote";
 import { useExchangeView } from "@/hooks/useExchangeView";
 import { PeriodNote } from "@/components/PeriodNote";
 import { withExchangeHistory } from "@/components/buildCexHistoryTiles";
@@ -22,7 +24,7 @@ import { useCexBalanceHistory } from "@/hooks/useCexBalanceHistory";
 import { settledEndMs, walletSetChangesFor } from "@/lib/settledEnd";
 import type { DisplaySelection, HolderLiteSnapshot } from "@/hooks/useHolderSnapshot";
 import { formatCompact, formatSignedCompact } from "@/lib/format";
-import { TerminalPanel, PanelMessage, PanelError, PanelSkeleton, Delta, WithheldNote } from "./TerminalPanel";
+import { TerminalPanel, PanelMessage, PanelError, PanelSkeleton, Delta, WithheldCell, WithheldNote } from "./TerminalPanel";
 import { StakingNoneNote } from "./StakingNoneNote";
 import { TimeChart, StackedTimeCharts, StackedBody, SignedBars, CategoryBars, FlowColorLegend, type ChartMarker } from "./MiniCharts";
 import { DetailsButton } from "./DetailsButton";
@@ -174,20 +176,25 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, period,
 
   // Same period as the netflow panel.
   const cexPick = useMemo(
-    () => (exchangeHistory ? periodChange(exchangeHistory, period, (e) => dayMsOf(e.date)) : null),
-    [exchangeHistory, period],
+    () => exchangeBalanceChange(exchangeHistory, period, exchangeView?.total, changelog),
+    [exchangeHistory, period, exchangeView, changelog],
   );
   const exchanges = useMemo(() => {
     if (!exchangeView) return [];
     const held = new Map(exchangeView.exchanges.map((e) => [e.name, e.currentBalance]));
     const names = new Set([...held.keys(), ...Object.keys(cexPick?.end.exchanges ?? {})]);
     return [...names]
-      .map((name) => ({
-        name,
-        bal: held.get(name) ?? 0,
-        delta: cexPick ? (cexPick.end.exchanges[name] ?? 0) - (cexPick.start.exchanges[name] ?? 0) : null,
-        walletSetChanges: cexPick ? walletSetChangesFor(changelog, name, cexPick.startDayMs, cexPick.endDayMs) : [],
-      }))
+      .map((name) => {
+        const bal = held.get(name) ?? 0;
+        const untracked = untrackedReason(cexPick, name, bal);
+        return {
+          name,
+          bal,
+          untracked,
+          delta: cexPick && !untracked ? (cexPick.end.exchanges[name] ?? 0) - (cexPick.start.exchanges[name] ?? 0) : null,
+          walletSetChanges: cexPick ? walletSetChangesFor(changelog, name, cexPick.startDayMs, cexPick.endDayMs) : [],
+        };
+      })
       .filter((r) => r.bal > 0 || (r.delta ?? 0) !== 0)
       .sort((a, b) => b.bal - a.bal);
   }, [exchangeView, cexPick, changelog]);
@@ -239,8 +246,14 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, period,
   const walletsSpan = walletsBase?.referenceDate ? walletsBase : null;
   const walletsRelabel = compared.retailWallets.withheld;
 
+  // The held panel's retail line carries the header card's change.
+  const heldBase = compared.retailHeld.row;
+  const heldSince = compared.retailHeld.withheld.length === 0 && heldBase?.totalBalance != null ? heldBase.sinceMs : null;
+  const walletsSince = walletsRelabel.length === 0 && walletsChange != null ? walletsSpan?.sinceMs : null;
+
   // Where each chart's own data departs from the period (nothing when it covers it).
   const stakedSpan = periodChange(staking, period, (p) => p.t);
+  const stakedSince = stakedRelabel.length === 0 && stakedFirst != null ? stakedSpan?.sinceMs : null;
   const flowNet = flowTotals.in - flowTotals.out;
   const flowNote = { sinceMs: flowWin.sinceMs, throughMs: flowWin.stale ? null : flowWin.throughMs };
   const concentrationSpan = compared.concentration.row?.referenceDate ? compared.concentration.row : null;
@@ -249,9 +262,11 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, period,
     topRelabel.length === 0 &&
     Object.keys(prevTop).some((n) => n in top) &&
     (concentrationSpan?.sinceMs != null || concentrationSpan?.throughMs != null);
-  // Same baseline and total as the header's exchange card.
+  // The same change as the header's exchange card.
   const cexRelabel = cexPick ? getEventsAffecting(changelog, "cexBalance", cexPick.startDayMs, Date.now()) : [];
-  const cexChange = cexPick && cexTotal != null ? cexTotal - cexPick.start.total : null;
+  const cexChange = cexPick && cexTotal != null ? cexPick.change : null;
+  // Said only beside a change that is shown.
+  const lineNote = isCombined && cexRelabel.length === 0 && cexChange != null ? exchangeLineNote(cexPick) : null;
   // Wallets under the lowest wallet-size range are in the count but in no bar.
   const dustFloor = dustFloorText(holderTiersFor(project));
   const barsLeaveDust =
@@ -282,7 +297,7 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, period,
         {series(
           <TimeChart
             data={holders}
-            series={[{ key: "holders", label: "Wallets", color: "hsl(var(--primary))" }]}
+            series={[{ key: "holders", label: "Wallets", color: "hsl(var(--primary))", measuredFromMs: walletsSince }]}
             format={(n) => int.format(n)}
             tableTitle="Retail wallets by date"
             label={h ? `Retail wallets from ${int.format(h.first.holders)} to ${int.format(h.last.holders)} over the period.` : "Retail wallets"}
@@ -327,11 +342,11 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, period,
                 data={balance}
                 tableTitle="Retail and exchange balances by date"
                 series={[
-                  { key: "retail", label: "Retail", color: "hsl(var(--primary))" },
-                  { key: "cex", label: "Exchanges", color: "hsl(var(--ha-accent))" },
+                  { key: "retail", label: "Retail", color: "hsl(var(--primary))", measuredFromMs: heldSince },
+                  { key: "cex", label: "Exchanges", color: "hsl(var(--ha-accent))", measuredFromMs: cexRelabel.length === 0 && cexChange != null ? cexPick?.sinceMs : null },
                 ]}
                 format={(n) => `${formatCompact(n)} ${tk}`}
-                label={b ? `Retail ${tk} ${formatCompact(b.last.retail)}, exchange ${tk} ${b.last.cex != null ? formatCompact(b.last.cex) : "unknown"} at the end of the period.` : `${tk} held`}
+                label={b ? `Retail ${tk} ${formatCompact(b.last.retail)}, exchange ${tk} ${b.last.cex != null ? formatCompact(b.last.cex) : "unknown"} at the end of the period.${lineNote ? ` ${lineNote}` : ""}` : `${tk} held`}
                 markers={balanceMarkers}
                 breaks={balanceBreaks}
                 highlight={balanceFocus}
@@ -341,6 +356,7 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, period,
             )
           )}
         </StackedBody>
+        <SameExchangesNote note={lineNote} className="px-3 py-1" />
         {isCombined && exchangeShareNote}
       </TerminalPanel>
 
@@ -449,7 +465,7 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, period,
                       </td>
                       <td className="px-3 py-1 text-right">
                         <span className="mr-1.5">{formatCompact(bal)}</span>
-                        <Delta inTable value={prev != null ? bal - prev : null} format={(x) => formatCompact(x, 1)} relabel={topRelabel} metric="concentration" span={stockSpan(period, concentrationSpan ?? undefined)} />
+                        <Delta inTable value={prev != null ? bal - prev : null} format={(x) => formatCompact(x, 1)} relabel={topRelabel} metric="concentration" row={`top-${n}`} span={stockSpan(period, concentrationSpan ?? undefined)} />
                       </td>
                     </tr>
                   );
@@ -519,7 +535,7 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, period,
                   <TimeChart
                     data={staking}
                     series={[
-                      { key: "stakingTotal", label: "Total staked", color: "hsl(var(--primary))", connectNulls: false },
+                      { key: "stakingTotal", label: "Total staked", color: "hsl(var(--primary))", connectNulls: false, measuredFromMs: stakedSince },
                       { key: "staking", label: wording.legacy, color: "hsl(var(--muted-foreground))", dashed: true },
                       { key: "stakingV3", label: wording.v3, color: "hsl(var(--ha-accent))", connectNulls: false },
                     ]}
@@ -536,7 +552,7 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, period,
                 kind="area"
                 breaks={stakingBreaks}
                 data={staking.map((p) => ({ t: p.t, staking: p.stakingTotal ?? p.staking ?? p.stakingV3 }))}
-                series={[{ key: "staking", label: "Staked", color: "hsl(var(--primary))" }]}
+                series={[{ key: "staking", label: "Staked", color: "hsl(var(--primary))", measuredFromMs: stakedSince }]}
                 format={(n) => `${formatCompact(n)} ${tk}`}
                 tableTitle={`Staked ${tk} by date`}
                 label={s ? `Staked ${tk} ${formatCompact(s.last.stakingTotal ?? s.last.staking ?? s.last.stakingV3 ?? 0)} at the end of the period.` : `Staked ${tk}`}
@@ -632,12 +648,19 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, period,
                     )}
                   </th>
                   <td className="px-2 py-1 text-right">{formatCompact(r.bal)}</td>
-                  <td className="px-3 py-1 text-right"><Delta value={r.delta} format={(x) => formatCompact(x, 1)} metric="exchangeBalance" span={stockSpan(period, cexPick ?? undefined)} /></td>
+                  <td className="px-3 py-1 text-right">
+                    {r.untracked ? (
+                      <WithheldCell reason={r.untracked} />
+                    ) : (
+                      <Delta value={r.delta} format={(x) => formatCompact(x, 1)} metric="exchangeBalance" row={r.name} span={stockSpan(period, cexPick ?? undefined)} />
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
+        {cexRelabel.length === 0 && cexChange != null && <SameExchangesNote note={cexPick?.sameExchanges} className="px-3 py-1" />}
         {exchangeShareNote}
       </TerminalPanel>
             </div>

@@ -57,12 +57,12 @@ const rows = () =>
   );
 
 const relabel = (...items: ReturnType<typeof item>[]) => {
-  state.reconciliation = { data: { items } };
+  state.reconciliation = { data: { items }, isLoading: false };
 };
 
 beforeEach(() => {
   state.snapshot = { data: { cex: { exchanges: EXCHANGES } }, isLoading: false, isError: false };
-  state.reconciliation = { data: undefined, isLoading: true };
+  state.reconciliation = { data: null, isLoading: false };
   state.history = { data: rows(), isLoading: false };
 });
 
@@ -89,8 +89,9 @@ const run = (): UseExchangeView => {
 
 describe("useExchangeView", () => {
   it("gives the raw exchange list and no note without reconciliation data", () => {
-    for (const reconciliation of [{ data: undefined, isLoading: true }, { data: null }, { isError: true }]) {
-      state.reconciliation = reconciliation;
+    // Feed absent, feed without items, and a failed fetch (404 included).
+    for (const reconciliation of [{ data: null }, { data: {} }, { data: undefined, isError: true }]) {
+      state.reconciliation = { ...reconciliation, isLoading: false };
       const result = run();
       expect(result.view?.exchanges).toEqual(EXCHANGES);
       expect(result.view?.total).toBe(5_500_000);
@@ -100,6 +101,19 @@ describe("useExchangeView", () => {
       expect(result.isLoading).toBe(false);
       expect(result.isError).toBe(false);
     }
+  });
+
+  it("has no view or history while the reconciliation loads, then the adjusted ones", () => {
+    state.reconciliation = { data: undefined, isLoading: true };
+    const { renders, render, unmount } = mount();
+    expect([renders[0].view, renders[0].history, renders[0].isLoading]).toEqual([null, undefined, true]);
+    relabel(item("0xbb01", "escrow"));
+    render();
+    unmount();
+    const loaded = renders[renders.length - 1];
+    expect(loaded.view?.total).toBe(2_500_000);
+    expect(loaded.history?.map((r) => r.total)).toEqual([10, 12]);
+    expect(loaded.isLoading).toBe(false);
   });
 
   it("lowers the total by exactly the moved wallet's balance and lists it", () => {

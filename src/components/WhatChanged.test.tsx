@@ -7,6 +7,7 @@ import type { WhatChangedSummary } from "@/lib/whatChanged";
 const summary: WhatChangedSummary = {
   headline: "What changed over 7D:",
   footnote: "Footnote.",
+  price: { value: -0.5, tone: "negative", from: "2026-11-03", to: "2026-11-10" },
   lines: [
     { id: "retailWallets", text: "Since Nov 6: +3 wallets.", lead: "Since Nov 6: ", figure: "+3", tone: "positive", metric: "retailWallets", value: 3, from: "2026-11-03", to: "2026-11-10" },
     { id: "exchanges", text: "Exchange line.", tone: "neutral", metric: "exchangeBalance", value: null, from: "2026-11-06", to: "2026-11-10", note: "all chains" },
@@ -35,6 +36,13 @@ describe("WhatChanged", () => {
     ]);
     expect(exchanges.hasAttribute("data-value")).toBe(false);
     expect(exchanges.textContent).toBe("Exchange line.(all chains)");
+  });
+
+  it("puts the price move's data on the headline, and none without a move", () => {
+    const h2 = (s: WhatChangedSummary) => domOf(renderToStaticMarkup(<WhatChanged summary={s} />)).querySelector("h2")!;
+    const read = (el: Element) => ["metric", "value", "tone", "from", "to"].map((k) => el.getAttribute(`data-${k}`));
+    expect(read(h2(summary))).toEqual(["price", "-0.5", "negative", "2026-11-03", "2026-11-10"]);
+    expect(read(h2({ ...summary, price: null }))).toEqual([null, null, null, null, null]);
   });
 
   it("colors only the leading figure, not the sentence", () => {

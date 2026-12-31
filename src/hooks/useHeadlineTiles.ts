@@ -2,7 +2,8 @@ import { useHolderHistoricalDelta, type HistoricalDelta } from "./useHolderHisto
 import type { ChainView } from "@/lib/chainViews";
 import { useExchangeView } from "./useExchangeView";
 import { useClassificationChangelog, type ClassificationEvent } from "./useClassificationChangelog";
-import { dayMsOf, periodChange, type PagePeriod } from "@/lib/period";
+import { dayMsOf, type PagePeriod } from "@/lib/period";
+import { exchangeBalanceChange } from "@/lib/exchangeView";
 import { breakReasonOn, comparisonFor, seriesBreakIn } from "@/lib/periodBreaks";
 
 type Params = {
@@ -40,10 +41,10 @@ const measuredFrom = (
 export const useHeadlineTiles = ({ view, period }: Params) => {
   const { data: historicalDelta } = useHolderHistoricalDelta({ view, period, enabled: true });
   // The adjusted history, so the header agrees with the Supply view and the exchange panels.
-  const { history: cexHistory } = useExchangeView();
+  const { view: exchangeView, history: cexHistory } = useExchangeView();
   const { data: changelog } = useClassificationChangelog();
 
-  const cexChange = cexHistory && period ? periodChange(cexHistory, period, (e) => dayMsOf(e.date)) : null;
+  const cexChange = period ? exchangeBalanceChange(cexHistory, period, exchangeView?.total, changelog) : null;
   const cexBaseline = cexChange?.start ?? null;
 
   const nowMs = Date.now();
@@ -98,11 +99,17 @@ export const useHeadlineTiles = ({ view, period }: Params) => {
       tierBalances: comparisonFor(historicalDelta, measured.retailHeld, events.retailBalance, "distribution"),
       concentration: comparisonFor(historicalDelta, measured.retailHeld, events.concentration, "concentrationTop"),
     },
-    cexPrevious: cexBaseline?.total ?? null,
+    cexPrevious: cexChange?.startTotal ?? null,
     /** The history's own end total, the other side of `cexPrevious`. */
-    cexCurrent: cexChange?.end.total ?? null,
+    cexCurrent: cexChange?.endTotal ?? null,
     cexReferenceDate: cexBaseline?.date ?? null,
-    cexSpan: { sinceMs: cexChange?.sinceMs ?? null, throughMs: cexChange?.throughMs ?? null },
+    cexSpan: {
+      sinceMs: cexChange?.sinceMs ?? null,
+      throughMs: cexChange?.throughMs ?? null,
+      reason: cexChange?.reason,
+      breakMs: cexChange?.breakMs,
+      sameExchanges: cexChange?.sameExchanges,
+    },
     events,
   };
 };

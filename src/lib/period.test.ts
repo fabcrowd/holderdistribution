@@ -132,6 +132,34 @@ describe("periodChange", () => {
     expect(stockSpan(ytd, c ?? undefined)).toEqual({ from: "2025-12-31", to: "2026-12-30" });
   });
 
+  it("says since when the 1D baseline row is missing", () => {
+    const one = resolvePeriod("1d", d("2026-12-29"));
+    const c = periodChange([{ date: "2026-12-27" }, { date: "2026-12-29" }], one, getDay)!;
+    expect(c).toMatchObject({ start: { date: "2026-12-27" }, sinceMs: d("2026-12-27"), throughMs: null });
+    expect(stockSpan(one, c)).toEqual({ from: "2026-12-27", to: "2026-12-29" });
+    expect(spanLabel(one, c)).toBe("since Dec 27");
+  });
+
+  it("says since when the start row is one day before a 7D baseline", () => {
+    const c = periodChange([{ date: "2026-12-22" }, { date: "2026-12-30" }], week, getDay)!;
+    expect(c).toMatchObject({ start: { date: "2026-12-22" }, sinceMs: d("2026-12-22") });
+    expect(stockSpan(week, c)).toEqual({ from: "2026-12-22", to: "2026-12-30" });
+    expect(spanLabel(week, c)).toBe("since Dec 22");
+  });
+
+  it("says since Dec 30 when a YTD series has no Dec 31 row", () => {
+    const c = periodChange([{ date: "2025-12-30" }, { date: "2026-12-30" }], ytd, getDay)!;
+    expect(c.sinceMs).toBe(d("2025-12-30"));
+    expect(spanLabel(ytd, c)).toBe("since Dec 30, 2025");
+    expect(stockSpan(ytd, c)).toEqual({ from: "2025-12-30", to: "2026-12-30" });
+  });
+
+  it("says since for a YTD series starting on Jan 2", () => {
+    const c = periodChange(series("2026-01-02", "2026-12-30"), ytd, getDay)!;
+    expect(c.sinceMs).toBe(d("2026-01-02"));
+    expect(spanLabel(ytd, c)).toBe("since Jan 2");
+  });
+
   it("takes the nearest point inside the tolerance", () => {
     const points = [{ date: "2026-12-01" }, { date: "2026-12-21" }, { date: "2026-12-30" }];
     expect(periodChange(points, week, getDay)).toMatchObject({ start: { date: "2026-12-21" }, sinceMs: d("2026-12-21") });
@@ -198,6 +226,36 @@ describe("periodSeries", () => {
     expect(chart[0]).toBe(change?.start);
     expect(chart[chart.length - 1]).toBe(change?.end);
     expect(chart).toHaveLength(91);
+    expect(chart.sinceMs).toBeNull();
+  });
+
+  it("starts at the change's start row when it precedes the baseline", () => {
+    const points = [{ date: "2026-12-27", v: 100 }, { date: "2026-12-29", v: 730 }];
+    for (const id of ["1d", "7d"] as const) {
+      const period = resolvePeriod(id, d(id === "1d" ? "2026-12-29" : "2027-01-04"));
+      const rows = id === "1d" ? points : [...points, { date: "2027-01-04", v: 900 }];
+      const day = (p: (typeof rows)[number]) => getDay(p);
+      const chart = periodSeries(rows, period, day);
+      const change = periodChange(rows, period, day)!;
+      expect(chart[0]).toBe(change.start);
+      expect(chart[chart.length - 1].v - chart[0].v).toBe(change.end.v - change.start.v);
+      expect(chart.sinceMs).toBe(change.sinceMs);
+      expect(chart.sinceMs).not.toBeNull();
+    }
+  });
+
+  it("keeps the in-period rows when no change can be measured", () => {
+    const week = resolvePeriod("7d", d("2026-12-30"));
+    const chart = periodSeries([{ date: "2026-12-01" }, { date: "2026-12-30" }], week, getDay);
+    expect([chart.map((p) => p.date), chart.sinceMs]).toEqual([["2026-12-30"], null]);
+  });
+});
+
+describe("flow days are not moved by a stock start row", () => {
+  it("still counts the period's own days", () => {
+    const one = resolvePeriod("1d", d("2026-12-29"));
+    const rows = [{ date: "2026-12-27" }, { date: "2026-12-29" }];
+    expect(flowSpan(one, periodRows(rows, one))).toEqual({ from: "2026-12-29", to: "2026-12-29" });
   });
 });
 
@@ -213,7 +271,7 @@ describe("spanLabel and span days", () => {
 
   it("gives two panels over the same days identical strings", () => {
     const daily = series("2025-12-01", "2026-12-30");
-    const sparse = daily.filter((r) => r.date !== "2025-12-31");
+    const sparse = daily.filter((r) => r.date !== "2026-06-15");
     const a = periodChange(daily, period, getDay);
     const b = periodChange(sparse, period, getDay);
     expect(stockSpan(period, a ?? undefined)).toEqual(stockSpan(period, b ?? undefined));

@@ -17,6 +17,15 @@ const event = (type: ClassificationEvent["type"]): ClassificationEvent => ({
 const words = (html: string) => html.replace(/<[^>]*>/g, " ").match(/not comparable/gi)?.length ?? 0;
 const withheld = [event("cex-relabel")];
 
+describe("ChangeIndicator row", () => {
+  it("names its row in data-row, and a total carries none", () => {
+    for (const variant of ["pill", "plain"] as const) {
+      expect(renderToStaticMarkup(<ChangeIndicator variant={variant} current={2} previous={1} metric="tierWallets" row="1-10" />)).toContain('data-row="1-10"');
+      expect(renderToStaticMarkup(<ChangeIndicator variant={variant} current={2} previous={1} metric="tierWallets" />)).not.toContain("data-row");
+    }
+  });
+});
+
 describe("ChangeIndicator withheld words", () => {
   it("prints them once in the plain form", () => {
     const html = renderToStaticMarkup(<ChangeIndicator variant="plain" current={2} previous={1} changelogEvents={withheld} />);

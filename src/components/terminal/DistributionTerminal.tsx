@@ -376,11 +376,11 @@ Select a tier here or in the Tiers table to see where its wallets and ${tk} came
                     </th>
                     <td className="px-2 py-1 text-right">{Number.isFinite(r.count) ? int.format(r.count) : "—"}</td>
                     <td className="px-2 py-1 text-right">
-                      <Delta inTable value={previousCount != null ? r.count - previousCount : null} format={(n) => int.format(n)} relabel={countRelabel} metric="tierWallets" span={countSpan} />
+                      <Delta inTable value={previousCount != null ? r.count - previousCount : null} format={(n) => int.format(n)} relabel={countRelabel} metric="tierWallets" row={r.label} span={countSpan} />
                     </td>
                     <td className="px-2 py-1 text-right">{formatCompact(r.totalBalance)}</td>
                     <td className="px-2 py-1 text-right">
-                      <Delta inTable value={previousBalance != null ? r.totalBalance - previousBalance : null} format={(n) => formatCompact(n, 1)} relabel={balanceRelabel} metric="tierBalance" span={balanceSpan} />
+                      <Delta inTable value={previousBalance != null ? r.totalBalance - previousBalance : null} format={(n) => formatCompact(n, 1)} relabel={balanceRelabel} metric="tierBalance" row={r.label} span={balanceSpan} />
                     </td>
                     <td className="px-3 py-1 text-right">{Number.isFinite(r.percent) ? `${r.percent.toFixed(1)}%` : "—"}</td>
                   </tr>

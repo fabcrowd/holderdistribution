@@ -126,10 +126,10 @@ export const WithheldChange = ({ events }: { events: ClassificationEvent[] }) =>
 );
 
 /** A withheld change inside a table: a muted dash. The table says why once, with WithheldNote. */
-export const WithheldCell = () => (
-  <span className="text-xs text-muted-foreground" data-testid="withheld-cell">
+export const WithheldCell = ({ reason }: { reason?: string }) => (
+  <span className="text-xs text-muted-foreground" data-testid="withheld-cell" title={reason}>
     <span aria-hidden="true">—</span>
-    <span className="sr-only">not comparable</span>
+    <span className="sr-only">{reason ?? "not comparable"}</span>
   </span>
 );
 
@@ -155,7 +155,10 @@ export const Delta = ({
   metric,
   span,
   inTable = false,
+  row,
 }: {
+  /** Names the row of a change that is one row's and not a total, as data-row. */
+  row?: string;
   /** A withheld change shows a dash; the table carries the one WithheldNote. */
   inTable?: boolean;
   value: number | null | undefined;
@@ -182,7 +185,7 @@ export const Delta = ({
   const tone = metricTone ? TONE_CLASS[metricTone] : v > 0 ? "text-positive" : v < 0 ? "text-negative" : "text-muted-foreground";
   const sign = v > 0 ? "+" : v < 0 ? "−" : "";
   const data = metricTone
-    ? { "data-metric": metric, "data-value": String(value), "data-tone": metricTone, "data-from": span?.from, "data-to": span?.to }
+    ? { "data-metric": metric, "data-value": String(value), "data-tone": metricTone, "data-from": span?.from, "data-to": span?.to, "data-row": row }
     : {};
   return (
     <span {...data} className={`text-xs font-semibold tabular-nums ${tone}`}>

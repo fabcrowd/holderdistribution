@@ -88,19 +88,50 @@ export type FeedWindow = {
   completeThroughMs: number | null;
 };
 
+const DAY_MS = 86_400_000;
+
+/** Latest `to` among the ranges that count at least one day; NaN without one. */
+const lastRangeEndMs = (outflows: TierOutflows): number =>
+  Object.values(outflows.ranges ?? {}).reduce((latest, r) => {
+    const to = r.totalDays === 0 ? NaN : dayMsOf(r.to ?? "");
+    return Number.isFinite(to) && !(latest >= to) ? to : latest;
+  }, NaN);
+
 /**
- * The window of one range key. An incomplete feed still stamps `to` with its
- * latest day, so its last day is the settled `asOf` day when that falls inside.
+ * The feed's last complete day, or null. An incomplete feed gives it as `asOf`,
+ * else as the latest end its own ranges count. A complete one without `asOf`
+ * ends on `latestDate`, or the day before while that is still in progress.
+ */
+export const lastCompleteDayMs = (outflows: TierOutflows | null | undefined): number | null => {
+  if (!outflows) return null;
+  const asOf = dayMsOf(outflows.asOf?.date ?? "");
+  if (Number.isFinite(asOf)) return asOf;
+  if (outflows.complete === false) {
+    const end = lastRangeEndMs(outflows);
+    return Number.isFinite(end) ? end : null;
+  }
+  const latest = dayMsOf(outflows.latestDate ?? "");
+  if (!Number.isFinite(latest)) return null;
+  return outflows.partialDate === outflows.latestDate ? latest - DAY_MS : latest;
+};
+
+/**
+ * The window of one range key. Its first day is the first one counted (`to`
+ * back `totalDays`, when that is shorter than `from`..`to`). An incomplete feed
+ * still stamps `to` with its latest day, so its last day is the last complete
+ * day when that falls inside.
  */
 export const outflowsWindow = (outflows: TierOutflows | null | undefined, rangeId: RangeId): FeedWindow | null => {
   const range = outflows?.ranges?.[outflowsKeyFor(rangeId)];
-  const fromMs = dayMsOf(range?.from ?? "");
+  const statedFromMs = dayMsOf(range?.from ?? "");
   const end = dayMsOf(range?.to ?? "");
-  if (!Number.isFinite(fromMs) || !Number.isFinite(end)) return null;
+  if (!Number.isFinite(statedFromMs) || !Number.isFinite(end)) return null;
+  const counted = range?.totalDays ?? 0;
+  const fromMs = counted > 0 ? Math.max(statedFromMs, end - (counted - 1) * DAY_MS) : statedFromMs;
   const complete = outflows?.complete ?? null;
-  const settled = complete === false ? dayMsOf(outflows?.asOf?.date ?? "") : NaN;
-  const toMs = settled >= fromMs && settled < end ? settled : end;
-  return { fromMs, toMs, complete, completeThroughMs: Number.isFinite(settled) ? settled : null };
+  const settled = complete === false ? lastCompleteDayMs(outflows) : null;
+  const toMs = settled != null && settled >= fromMs && settled < end ? settled : end;
+  return { fromMs, toMs, complete, completeThroughMs: settled };
 };
 
 export const useTierOutflows = (rangeId?: RangeId) => {
@@ -127,5 +158,5 @@ export const useTierOutflows = (rangeId?: RangeId) => {
     gcTime: 24 * 60 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
-  return { ...query, window: rangeId ? outflowsWindow(query.data, rangeId) : null };
+  return { ...query, window: rangeId ? outflowsWindow(query.data, rangeId) : null, throughMs: lastCompleteDayMs(query.data) };
 };

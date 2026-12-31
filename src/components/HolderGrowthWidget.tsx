@@ -8,10 +8,11 @@ import { useProjectCopy } from "@/hooks/useProjectCopy";
 import { SubPanelTabs } from "@/components/SubPanelTabs";
 import { TabsContent } from "@/components/ui/tabs";
 import { WithheldChange } from "@/components/terminal/TerminalPanel";
-import { PeriodNote } from "@/components/PeriodNote";
+import { PeriodNote, SameExchangesNote } from "@/components/PeriodNote";
 import { useExchangeView } from "@/hooks/useExchangeView";
 import { useCexBalanceHistory } from "@/hooks/useCexBalanceHistory";
 import { withExchangeHistory } from "@/components/buildCexHistoryTiles";
+import { exchangeBalanceChange, exchangeLineNote } from "@/lib/exchangeView";
 import { TONE_CLASS, toneFor, type MetricId } from "@/lib/metricPolarity";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +20,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Callout } from "@/components/ui/callout";
 import { NotedTooltip, markerLines } from "@/components/chart/ChartMarkers";
+import { beforeKeyOf, measuredFromDay, measuredFromLine, measuredFromSentence, withMeasuredBefore } from "@/components/terminal/MiniCharts";
 import { groupMarkers, markerCollapseGap, markerNotesByRow, reclassMarkers } from "@/lib/chartMarkers";
 import { useHolderGrowth } from "@/hooks/useHolderGrowth";
 import { useHeadlineTiles } from "@/hooks/useHeadlineTiles";
@@ -103,6 +105,18 @@ const isolatedDot = (rows: Array<Record<string, number | null>>, key: string, co
 };
 
 const formatInteger = (value: number) => new Intl.NumberFormat().format(value);
+
+const isoDay = (ms: number | null): string | undefined => (ms == null ? undefined : new Date(ms).toISOString().slice(0, 10));
+
+/** NotedTooltip without the muted overlay lines, which repeat their series' value. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const DrawnTooltip = ({ payload, ...props }: any) => (
+  <NotedTooltip
+    {...props}
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    payload={payload?.filter((p: any) => !String(p.dataKey).endsWith(beforeKeyOf("")))}
+  />
+);
 
 // Tier is picked from the MAGNITUDE while the printed number keeps its sign, so
 // a negative delta renders "-1.23B <ticker>". Testing `value >= 1e9` directly (as this
@@ -208,11 +222,17 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
     [chartData, holdersBreaks],
   );
 
+  // The printed wallets change can start after the chart's first point: mark that day.
+  const holdersSince =
+    compared.retailWallets.withheld.length === 0 && walletsBase?.holderCount != null
+      ? measuredFromDay(walletsBase.sinceMs, chartData, "holders", "timestamp")
+      : null;
+
   const holdersZoom = useChartZoom(holdersLineData, (p) => p.timestamp);
   // Segments the domain rule excludes are not drawn (see maskExcludedSegments).
   const holdersRows = useMemo(
-    () => maskExcludedSegments(holdersZoom.rows, ["holders"], holdersBreaks.map((b) => b.t), "timestamp"),
-    [holdersZoom.rows, holdersBreaks],
+    () => withMeasuredBefore(maskExcludedSegments(holdersZoom.rows, ["holders"], holdersBreaks.map((b) => b.t), "timestamp"), "holders", holdersSince, "timestamp"),
+    [holdersZoom.rows, holdersBreaks, holdersSince],
   );
   // Text alternative: the full observed series, not the zoom window.
   const holdersTableRows = useMemo(() => chartData.map((p) => ({ date: p.timestamp, wallets: p.holders })), [chartData]);
@@ -395,7 +415,19 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
     }));
   }, [balanceChartData, balanceMode]);
 
+  // The exchange line draws the feed's total; the change above may count fewer exchanges.
+  const exchangeChange = exchangeBalanceChange(exchangeHistory, period, exchangeView?.total, changelog);
+  const exchangeChangeShown =
+    exchangeChange != null && getEventsAffecting(changelog, "cexBalance", exchangeChange.startDayMs, Date.now()).length === 0;
+  const lineNote = renderedBalanceSeries.cex && exchangeChangeShown ? exchangeLineNote(exchangeChange) : null;
+
+  const balanceSince =
+    compared.retailHeld.withheld.length === 0 && heldBase?.totalBalance != null
+      ? measuredFromDay(heldBase.sinceMs, balanceChartData, "retail", "timestamp")
+      : null;
+
   const balanceZoom = useChartZoom(balanceDisplayData, (p) => p.timestamp);
+  const balanceRows = useMemo(() => withMeasuredBefore(balanceZoom.rows, "retail", balanceSince, "timestamp"), [balanceZoom.rows, balanceSince]);
   const balanceInView = useMemo(() => sliceWindow(balanceDisplayData, (p) => p.timestamp, balanceZoom.window), [balanceDisplayData, balanceZoom.window]);
 
   const holdersChangelogEvents = useMemo(() => {
@@ -605,6 +637,11 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
   const balanceSpan = heldBase?.referenceDate ? heldBase : null;
   const balanceRelabel = compared.retailHeld.withheld;
   const stakingSpan = periodChange(stakingChartData, period, (p) => p.timestamp);
+  const stakingSince =
+    stakingStats.change != null ? measuredFromDay(stakingSpan?.sinceMs, stakingChartData, "stakingTotal", "timestamp") : null;
+  const stakingRows = withMeasuredBefore(stakingZoom.rows, "stakingTotal", stakingSince, "timestamp");
+  const lastOf = (rows: ReadonlyArray<{ timestamp: number }>) => rows[rows.length - 1]?.timestamp;
+  const measuredNote = (fromMs: number | null) => (fromMs == null ? "" : `. ${measuredFromSentence(fromMs)}`);
   // Colored by the metric's polarity, with the data attributes every change carries.
   const changeProps = (metric: MetricId, value: number, departs: DataSpan | null) => {
     const tone = toneFor(metric, value);
@@ -700,7 +737,7 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
 
               {!isLoading && !error && chartData.length > 0 && (<>
                 <ZoomFrame zoom={holdersZoom} className="h-56 w-full sm:h-64" yAxes={{ left: holdersYAuto.domain }} notes={<><HistoryStartNote firstTimestamp={chartData[0]?.timestamp} period={period} /><AxisBaselineNote baseline={holdersY.baseline} format={(n) => formatInteger(Math.round(n))} /></>}>
-                <div className="h-full w-full" role="group" aria-label={holdersAriaSummary} data-testid="holder-growth-chart">
+                <div className="h-full w-full" role="group" aria-label={holdersSince == null ? holdersAriaSummary : `${holdersAriaSummary} ${measuredFromSentence(holdersSince)}`} data-testid="holder-growth-chart" data-measured-from={isoDay(holdersSince)}>
                   <ChartContainer config={chartConfig} className="h-full w-full aspect-auto">
                     <LineChart data={holdersRows} accessibilityLayer>
                       <CartesianGrid vertical={false} />
@@ -727,7 +764,7 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
                       <ChartTooltip
                         position={{ y: 0 }}
                         content={
-                          <NotedTooltip notes={holdersNotes} base={
+                          <DrawnTooltip notes={holdersNotes} base={
                             <ChartTooltipContent
                               className="min-w-0 px-2 py-1 text-xs"
                             labelFormatter={(value) => formatDateValue(value, tooltipFormatter)}
@@ -742,6 +779,10 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
                         strokeWidth={2}
                         dot={false}
                       />
+                      {holdersSince != null && (
+                        <Line dataKey={beforeKeyOf("holders")} type="monotone" stroke="hsl(var(--muted-foreground))" strokeWidth={2.5} dot={false} activeDot={false} isAnimationActive={false} />
+                      )}
+                      {holdersSince != null && measuredFromLine(holdersSince, lastOf(chartData))}
                       {markerLines(holdersMarkers, "holders")}
                     </LineChart>
                   </ChartContainer>
@@ -753,7 +794,7 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
                   </p>
                 )}
                 <ChartDataTable
-                  caption={`Retail wallets by date, ${config.label}`}
+                  caption={`Retail wallets by date, ${config.label}${measuredNote(holdersSince)}`}
                   title={`Retail wallets by date, ${config.label}`}
                   columns={[
                     { key: "date", label: "Date", format: (v) => formatDateValue(v, tooltipFormatter) },
@@ -891,9 +932,9 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
                   </div>
                 ) : (
                   <ZoomFrame zoom={balanceZoom} className="h-56 w-full sm:h-64" yAxes={balanceLog ? undefined : { left: balanceYAuto.domain }} notes={<AxisBaselineNote baseline={balanceLog ? null : balanceY.baseline} format={(n) => (balanceMode === "change" ? formatSignedAmount(n) : formatCompactAmount(n))} />}>
-                    <div className="h-full w-full" role="group" aria-label="Balance by holder type over time">
+                    <div className="h-full w-full" role="group" aria-label={`Balance by holder type over time${measuredNote(balanceSince)}${lineNote ? `. ${lineNote}` : ""}`} data-measured-from={isoDay(balanceSince)}>
                     <ChartContainer config={balanceChartConfig} className="h-full w-full aspect-auto">
-                      <LineChart data={balanceZoom.rows} accessibilityLayer>
+                      <LineChart data={balanceRows} accessibilityLayer>
                         <CartesianGrid vertical={false} />
                         <XAxis
                           dataKey="timestamp"
@@ -917,7 +958,7 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
                         <ChartTooltip
                         position={{ y: 0 }}
                           content={
-                            <NotedTooltip notes={balanceNotes} base={
+                            <DrawnTooltip notes={balanceNotes} base={
                               <ChartTooltipContent
                                 className="min-w-0 px-2 py-1 text-xs"
                               labelFormatter={(value) => formatDateValue(value, tooltipFormatter)}
@@ -962,6 +1003,10 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
                             connectNulls
                           />
                         )}
+                        {balanceSince != null && renderedBalanceSeries.retail && (
+                          <Line dataKey={beforeKeyOf("retail")} type="monotone" stroke="hsl(var(--muted-foreground))" strokeWidth={2.5} dot={false} activeDot={false} isAnimationActive={false} connectNulls />
+                        )}
+                        {balanceSince != null && measuredFromLine(balanceSince, lastOf(balanceChartData))}
                         {markerLines(balanceMarkers, "balance")}
                       </LineChart>
                     </ChartContainer>
@@ -972,6 +1017,7 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
               {selectedView === "combined" && exchangeHistoryFailed && (exchangeView?.total ?? 0) > 0 && (
                 <p className="mt-2 text-xs text-muted-foreground">Couldn&apos;t load exchange balances.</p>
               )}
+              {selectedView === "combined" && <SameExchangesNote note={lineNote} className="mt-2" />}
               {selectedView === "combined" && movedNote && (
                 <p className="mt-2 text-xs text-muted-foreground" data-testid="moved-note">{movedNote}</p>
               )}
@@ -1045,9 +1091,9 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
                     />
                   )}
                   <ZoomFrame zoom={stakingZoom} className="h-56 w-full sm:h-64" yAxes={{ left: stakingYAuto.domain }} notes={<AxisBaselineNote baseline={stakingY.baseline} format={(n) => formatCompactAmount(n)} />}>
-                    <div className="h-full w-full" role="group" aria-label="Staked supply over time">
+                    <div className="h-full w-full" role="group" aria-label={`Staked supply over time${measuredNote(stakingSince)}`} data-measured-from={isoDay(stakingSince)}>
                     <ChartContainer config={stakingChartConfig} className="h-full w-full aspect-auto">
-                      <LineChart data={stakingZoom.rows} accessibilityLayer>
+                      <LineChart data={stakingRows} accessibilityLayer>
                         <CartesianGrid vertical={false} />
                         <XAxis
                           dataKey="timestamp"
@@ -1068,7 +1114,7 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
                         <ChartTooltip
                         position={{ y: 0 }}
                           content={
-                            <NotedTooltip notes={stakingNotes} base={
+                            <DrawnTooltip notes={stakingNotes} base={
                               <ChartTooltipContent
                                 className="min-w-0 px-2 py-1 text-xs"
                               labelFormatter={(value) => formatDateValue(value, tooltipFormatter)}
@@ -1080,6 +1126,7 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
                             } />
                             }
                         />
+                        {stakingSince != null && measuredFromLine(stakingSince, lastOf(stakingChartData))}
                         {markerLines(stakingMarkers, "staking")}
                         {stakingToggle.isVisible("stakingTotal") && <Line
                           dataKey="stakingTotal"
@@ -1107,6 +1154,10 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
                             strokeWidth={2}
                             dot={isolatedDot(stakingChartData, "stakingV3", "hsl(var(--ha-accent))")}
                           />
+                        )}
+                        {/* Last, so it covers the total: the part before the measured-from day, muted. */}
+                        {stakingSince != null && stakingToggle.isVisible("stakingTotal") && (
+                          <Line dataKey={beforeKeyOf("stakingTotal")} type="monotone" stroke="hsl(var(--muted-foreground))" strokeWidth={2.5} dot={false} activeDot={false} isAnimationActive={false} />
                         )}
                       </LineChart>
                     </ChartContainer>

@@ -52,7 +52,11 @@ src/main.tsx, src/App.tsx          entry point and routes
 src/pages/                         Landing (/ token picker), Holders (/<slug> terminal), NotFound
 src/components/                    widgets; terminal/ (tabs + panels), tierflow/ (tier-flow math + view),
                                    chart/, routing/, ui/ (shadcn primitives); *.test.tsx sit beside each file
+src/components/WhatChanged.tsx, PeriodNote.tsx   the "What holders did" summary under the header; the note on a figure whose days differ from the period
 src/hooks/                         TanStack Query hooks, one per feed, keyed by project slug
+src/hooks/usePagePeriod.ts, useExchangeView.ts, usePriceHistory.ts   the one page period; the one exchange view; the daily price feed
+src/lib/period.ts, periodBreaks.ts   the one definition of the page period (range ids, UTC days); where a wallet reclassification moves a change's start day
+src/lib/metricPolarity.ts, exchangeView.ts, whatChanged.ts   color of every change per metric; the exchange total and its change; the summary's sentences
 src/lib/                           pure helpers: projects.ts (registry reader; LISTED_PROJECTS skips onboarding ones),
                                    comingSoon.ts, chainViews, chart*, supply*, staking*, explorerLinks.ts (per-chain
                                    links incl. Hedera), format.ts (the one compact number formatter: T, B, M, K, sub-1),
@@ -64,6 +68,8 @@ src/data/forensicsWriteups.ts      forensics copy
 src/test/                          site-config test; projectShapes.render.test.tsx + shapeFixtures.ts (render-shape
                                    tests: every section for the registered projects and synthetic tiny, huge,
                                    hedera and solana-staking shapes)
+src/test/parity.render.test.tsx, parityFixtures.ts   a metric shown in two places has one value, the same days and one color
+src/test/noDayCountRange.test.ts   fails if a day-count range helper comes back
 src/index.css, tailwind.config.ts  design tokens (Holder Distribution palette)
 public/tokens/                     token images (per-token marks)
 ```
@@ -74,6 +80,7 @@ config/projects.json               token registry (source of truth)
 config/projects/<slug>.json        per-token config (tel.json, zebec-network.json, ondo.json, hedera.json, kava.json, vvs-finance.json)
 config/*.json                      shared classification: cex-wallets, dex-contracts, exclusions, chains, holder-tiers; explorer-profiles (site explorer link rules per chain family)
 public/data/                       generated feeds served to the browser: TEL at the root, others in public/data/<slug>/
+public/data/<slug>/price-history.json   daily USD closes (optional feed; TEL's is public/data/price-history.json)
 data/                              pipeline caches and checkpoints (not served); data/forensics/ = gated wallet flows
 data/nightly-status/               one NDJSON line per scheduled job: ok/warn/fail and the feeds that did not update (60 days kept)
 ```
@@ -90,6 +97,7 @@ scripts/push-main.sh, merge-rpc-usage.js   rebase-and-push with retry; rpc-usage
                                    PUSH_MAIN_SOFT=1 (scheduled runs) parks an unpushable commit on nightly-unpushed/* and records it
 scripts/nightly-status.js, lib/nightlyStatus.js   never-fail nightly: wraps a feed step (records a failure, exits 0), records step
                                    outcomes, publishes data/nightly-status/<UTC date>.ndjson; report reads it (docs/NIGHTLY-NEVER-FAIL.md)
+scripts/generate-price-history.js, lib/priceHistory.js   writes price-history.json from CoinGecko daily closes (no key); a nightly step that never fails the run
 scripts/lib/scanBudget.js          per-chain share of a scan's time budget (tier-outflows)
 scripts/lib/feedRows.js            the history/treasury row a cross-feed check compares with a snapshot (its own day, never a newer row)
 scripts/lib/cexFlows.js            cex-flows one-day comparison rule (previous-snapshot rotation, `comparison` block)
@@ -383,6 +391,7 @@ that already cost a run or a PR.
   through `live-data.mjs` without a deploy.
 
 ## Recent work
+- **2026-12-31: one page period, one meaning per metric, and a "What holders did" summary (#273).** Every panel now takes the same period from `src/hooks/usePagePeriod.ts`: a stock change is the value on the last day minus the value N days before, a flow sums the days in between, and YTD starts from the Dec 31 baseline. A range is an id (`1d`, `7d`, `30d`, `90d`, `ytd`, `1y`) in state and the URL, not a day count, and `src/lib/period.ts` replaces `src/lib/timeRange.ts`. A figure whose data covers different days says so ("since Oct 29", "through Dec 18"). This also removes a Dec 31 failure: YTD as a day count equals 365 that day, the same as 1Y, which fails `timeRange.test.ts`. `src/lib/metricPolarity.ts` decides the color of every change: coins moving to exchanges are negative, coins leaving are positive, and exchange balance and concentration are neutral. An exchange-list wallet that the supply reconciliation labels as another category no longer counts as an exchange anywhere on the page (the TEL header showed 24.97B beside 21.14B in Supply; both show 21.14B now), and one function in `src/lib/exchangeView.ts` computes the exchange balance change for every panel. A change that crosses a wallet reclassification is measured from the reclassification day in the header, the panels and the summary; charts mark that day and mute the earlier line. A new optional daily feed, `price-history.json` (CoinGecko daily closes, no key), adds Price as a fourth header figure. The "What holders did" summary under it states what exchange balances, retail wallets, retail holdings and staking did over the same days as the price move, and says when the balance change and the tracked transfers do not reconcile. On the Distribution tier flows, wallet figures and token figures each state their own feed's days, a period with no settled tier-flow days shows an empty state, and the badge reads "Flows through <day>". `src/test/parity.render.test.tsx` renders seven project shapes at three ranges, desktop and stacked, and fails when one metric shows a different value, days or color in two places; `src/test/noDayCountRange.test.ts` keeps day-count ranges from returning. Choices the owner can reverse: exchange inflow shows as negative, price comes from CoinGecko daily closes, and the summary never claims a cause.
 - **2026-12-23: the nightly check records a structured recap on every run (docs only).** New [`docs/NIGHTLY-RECAP.md`](docs/NIGHTLY-RECAP.md) defines one developer-style, LLM-readable comment per run on the "Nightly pipeline problems" issue, clean nights included: checks table, one block per problem with run links, verbatim log line, commit-pinned file permalinks and cause, questions for the owner, and actions. Linked from `docs/NIGHTLY-FRAMEWORK.md`.
 - **2026-12-22: a flow scan with no CEX or DEX address no longer resolves a day cutoff for every day since the token's deploy (nightly fix, follow-up to the 2026-12-20 entry).** The VVS Finance exchange-flows step still timed out at 25 minutes every night: the no-targets shortcut sat after `cutoffScanWindow`, which binary-searched a Cronos block for each of the ~1,800 days since block 5,260 over rate-limited public RPC, so no history file was ever written and the schema reset repeated. `cutoffScanWindow` takes `skipBackfill` (set when there are no targets) and starts two days before today; the cursor still lands on the settled end block. Test in `dayBlocks.test.js`.
 - **2026-12-20: a ledger scan that stops on a failing chunk continues on the next public RPC (nightly fix, follow-up to #268).** Codex flagged that a public endpoint failing mid-scan returned a `partial` result and the remaining endpoints were never tried. `scanEvmChain` now reports `stats.chunkFailed` (not set when only the budget ran out) and `build-ledger.js` hands the cursor and the rows found so far to the next endpoint.

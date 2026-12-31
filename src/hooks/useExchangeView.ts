@@ -14,7 +14,7 @@ import {
 } from "@/lib/supplyBreakdown";
 
 export type UseExchangeView = {
-  /** Exchange totals as the Supply view counts them; null until the snapshot is in. */
+  /** Exchange totals as the Supply view counts them; null until the snapshot and the reconciliation have settled. */
   view: ExchangeView | null;
   /** Balance history without fully moved exchanges; undefined while loading. */
   history: WithAsOf<CexHistoryEntry> | undefined;
@@ -67,10 +67,12 @@ export const useExchangeView = (): UseExchangeView => {
   const reconciliation = useSupplyReconciliation();
   const cexHistory = useCexBalanceHistory();
 
-  const hasSnapshot = snapshot.data !== undefined;
+  // A pending reconciliation may still move wallets out, so no total is shown before it settles.
+  // A missing or failed one leaves the raw list and is not an error here.
+  const ready = snapshot.data !== undefined && !reconciliation.isLoading;
   const cex = snapshot.data?.cex;
   const items = reconciliation.data?.items;
-  const view = useMemo(() => (hasSnapshot ? buildExchangeView(cex, items) : null), [hasSnapshot, cex, items]);
+  const view = useMemo(() => (ready ? buildExchangeView(cex, items) : null), [ready, cex, items]);
 
   // Without a view the raw history could disagree with the totals, so it waits.
   const history = useMemo(
@@ -86,7 +88,7 @@ export const useExchangeView = (): UseExchangeView => {
     [moved, ticker, developerHoldings],
   );
 
-  const isLoading = snapshot.isLoading || cexHistory.isLoading;
+  const isLoading = snapshot.isLoading || cexHistory.isLoading || reconciliation.isLoading;
   const isError = snapshot.isError;
 
   return useMemo(

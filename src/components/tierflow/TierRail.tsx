@@ -47,6 +47,8 @@ export type TierRailProps = {
   period?: { wallets: string; tel: string };
   /** Which feed behind each net exists; a missing one reads "—", not 0. */
   avail?: FlowAvailability;
+  /** Each feed's own days, given when the wallet and token figures cover different ones. */
+  days?: { wallets: string; token: string } | null;
 };
 
 const FlowFigure = ({ row }: { row: FlowSummaryRow }) => (
@@ -61,7 +63,7 @@ const FlowFigure = ({ row }: { row: FlowSummaryRow }) => (
 
 export const TierRail = ({
   layout, metric, ticker, fields, selectedField, sideTileLabel, outflowsAsOf, hint, hintHidden, totalsLine, stats,
-  expandedFlow, onSelectTier, onToggleFlow, onHoverFlow, onClose, children, tableButton, period, avail = ALL_FLOWS_AVAILABLE,
+  expandedFlow, onSelectTier, onToggleFlow, onHoverFlow, onClose, children, tableButton, period, avail = ALL_FLOWS_AVAILABLE, days,
 }: TierRailProps) => {
   const fmt = DEFAULT_FORMATTERS;
   const selectedAny = !!(selectedField || sideTileLabel);
@@ -86,7 +88,7 @@ export const TierRail = ({
       <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <h3 className="text-base font-bold text-foreground">{title}</h3>
         <div className="flex items-center gap-2">
-          {terminal && <AsOfBadge iso={outflowsAsOf} label="Flows as of" testId="tier-outflows-asof" />}
+          {terminal && <AsOfBadge iso={outflowsAsOf} utcDay label="Flows through" testId="tier-outflows-asof" />}
           {selectedAny && (
             <button
               type="button"
@@ -114,6 +116,9 @@ export const TierRail = ({
                   {period && (k.key === "netWallets" || k.key === "netTel")
                     ? <ExplainNumber value={k.label} explanation={netChangeTip(k.key === "netWallets" ? period.wallets : period.tel, k.key === "netWallets" ? "wallets" : "tel", ticker)} ariaLabel={`${k.label}: what net means`} className="inline-flex min-h-6 items-center max-xl:relative max-xl:before:absolute max-xl:before:-inset-x-1 max-xl:before:-inset-y-3 max-xl:before:content-['']" />
                     : k.label}
+                  {days && (k.key === "netWallets" || k.key === "netTel") && (
+                    <span className="ml-1" data-testid="kpi-days">({k.key === "netWallets" ? days.wallets : days.token})</span>
+                  )}
                 </dt>
                 <dd className="text-base font-bold tabular-nums" style={{ color: textColorForTone(k.tone as Tone) }}>{k.text}</dd>
               </div>
@@ -127,7 +132,7 @@ export const TierRail = ({
             <ul>{flowRows.map((r) => <FlowFigure key={r.key} row={r} />)}</ul>
             {tag && (
               <span className="mt-1 inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground" data-testid="verdict-tag">
-                {tag}
+                {tag}{days ? ` · ${days.token}` : ""}
               </span>
             )}
           </div>
