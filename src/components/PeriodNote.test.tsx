@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { PeriodNote } from "./PeriodNote";
+import { resolvePeriod } from "@/lib/period";
+
+const period = resolvePeriod("ytd", Date.UTC(2026, 11, 20));
+const jan18 = Date.UTC(2026, 0, 18);
+const dec18 = Date.UTC(2026, 11, 18);
+
+describe("PeriodNote", () => {
+  it("renders nothing when the data covers the period", () => {
+    for (const span of [undefined, null, {}, { sinceMs: null, throughMs: null }]) {
+      expect(renderToStaticMarkup(<PeriodNote period={period} span={span} />)).toBe("");
+    }
+  });
+
+  it.each([
+    [{ sinceMs: jan18 }, "since Jan 18"],
+    [{ throughMs: dec18 }, "through Dec 18"],
+    [{ sinceMs: jan18, throughMs: dec18 }, "Jan 18 to Dec 18"],
+  ])("labels %o", (span, label) => {
+    const html = renderToStaticMarkup(<PeriodNote period={period} span={span} />);
+    expect(html).toContain('data-testid="period-note"');
+    expect(html).toContain(`>${label}</span>`);
+  });
+
+  it("explains the label in a full sentence and keeps extra classes", () => {
+    const html = renderToStaticMarkup(<PeriodNote period={period} span={{ sinceMs: jan18 }} className="ml-1" />);
+    expect(html).toContain(
+      'title="This figure covers since Jan 18 because its data does not span the whole selected period (YTD)."',
+    );
+    expect(html).toContain('class="text-xs text-muted-foreground whitespace-nowrap ml-1"');
+  });
+});
