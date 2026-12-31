@@ -81,6 +81,10 @@ export type LedgerReport = {
   market?: { benchmarkLabel: string; focusEntity: string; days: MarketDay[] } | null;
   /** Daily selling limit and the permanent record against it (ledger config `market.limit`). */
   limits?: LimitLog | null;
+  /** Tokens each organization's tracked wallets hold (scripts/lib/ledger/holdings.js). */
+  holdings?: { asOf: string; entities: { id: string; total: number; wallets: { label: string; amount: number }[] }[] } | null;
+  /** One-off agreements between the organizations, entered by hand in the ledger config. */
+  deals?: { date: string; from: string; to: string; amount: number; symbol: string; usd?: number; title: string; note?: string; url?: string }[];
   txTypes: Record<string, TxTypeInfo>;
   coverage: Record<string, { status?: string; [k: string]: unknown }>;
   crossCheck: unknown;

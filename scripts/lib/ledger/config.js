@@ -73,6 +73,8 @@ export function validateLedgerConfig(cfg, { projectSlug } = {}) {
     const l = cfg.market.limit;
     if (l && !(l.share > 0 && l.share <= 1 && l.maxToken > 0 && l.days > 0 && l.minDays > 0 && l.minDays <= l.days && l.label)) errors.push("market.limit needs share (0-1), maxToken, days, minDays (at most days) and label");
   }
+  for (const d of cfg.deals ?? []) if (!/^\d{4}-\d\d-\d\d$/.test(d?.date) || !(d.amount > 0) || !d.title || !entityIds.has(d.from) || !entityIds.has(d.to)) errors.push("each deal needs date, amount, title and from/to entities");
+  for (const c of cfg.nativeChains ?? []) if (!c?.key || !c?.label || !/^https:/.test(c?.url)) errors.push("each nativeChains entry needs key, label and an https url");
   const seen = new Set();
   for (const w of cfg.developerWallets ?? []) {
     if (!walletAddressVm(w?.address)) errors.push(`developer wallet has a bad address: ${w?.address}`);

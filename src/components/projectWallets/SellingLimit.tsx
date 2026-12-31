@@ -58,6 +58,8 @@ export const SellingLimit = ({ report }: { report: LedgerReport }) => {
           const s = summarizeLimit(log.days, o.id);
           const st = STATUS[statusOf(now, o.id) === "unchecked" ? "within" : statusOf(now, o.id)];
           const shown = now.complete ? last : now;
+          // Only the organization whose wallets are all tracked: the Association also keeps TEL in a shared network safe.
+          const held = o.id === report.market!.focusEntity ? report.holdings?.entities.find((e) => e.id === o.id)?.total : undefined;
           const total = totals?.find((e) => e.id === o.id)?.sold;
           return (
             <li key={o.id} className="rounded-lg border border-border/60 p-3 sm:p-4">
@@ -66,6 +68,7 @@ export const SellingLimit = ({ report }: { report: LedgerReport }) => {
               <p className="mt-3 flex justify-between text-xs text-muted-foreground"><span>{now.complete ? "Latest day" : "Today so far"}: {fmtTel(soldBy(shown, o.id))} {t}</span><span>{pct(usedOf(shown, o.id))} of the limit</span></p>
               <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true"><div className={`h-full rounded-full ${st.bar}`} style={{ width: `${Math.min(100, usedOf(shown, o.id) * 100)}%` }} /></div>
               {total && <p className="mt-3 text-xs text-muted-foreground">Sold in the last 30 days: <span className="font-semibold text-foreground">{fmtTel(total.total)} {t}</span>{total.usd ? ` (${money(total.usd)})` : ""}</p>}
+              {!!held && <p className="mt-1 text-xs text-muted-foreground" data-testid="pw-held">Still holds: <span className="font-semibold text-foreground">{fmtTel(held)} {t}</span> ({money(held * now.close)}), {Math.ceil(held / now.limit).toLocaleString("en-US")} days of selling at the limit. Not all of it may be for sale.</p>}
             </li>
           );
         })}

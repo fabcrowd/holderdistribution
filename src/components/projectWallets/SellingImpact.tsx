@@ -220,6 +220,13 @@ export const OrgPayments = ({ report }: { report: LedgerReport }) => {
           {sold > tokens && tokens > 0 && <p className="rounded-md bg-muted/50 px-3 py-2 text-sm" data-testid="pw-pay-vs-sold">{org(rows[0].to)} sold {fmtTel(sold)} {report.ticker} in the same {report.historyDays} days, and these payments were {fmtTel(tokens)}. They can explain at most {Math.ceil((tokens / sold) * 100)}% of what it sold.</p>}
         </>
       )}
+      {(report.deals ?? []).map((d) => (
+        <div key={d.date + d.title} className="rounded-lg border border-border/60 p-3 sm:p-4" data-testid="pw-deal">
+          <p className="text-xs text-muted-foreground">Separate agreement, {shortDate(d.date)}</p>
+          <p className="mt-0.5 text-base font-bold">{d.title}: {fmtTel(d.amount)} {d.symbol}{d.usd ? ` (${money(d.usd)} at the agreed price)` : ""}</p>
+          <p className="mt-0.5 text-sm">{org(d.from)} to {org(d.to)}. {d.note}{d.url && <> <a className="text-primary underline" href={d.url} target="_blank" rel="noreferrer">Read the proposal</a></>}</p>
+        </div>
+      ))}
       <p className="text-xs text-muted-foreground">Covers {report.ticker} and dollar stablecoins sent wallet to wallet. A payment is not a sale.</p>
     </section>
   );

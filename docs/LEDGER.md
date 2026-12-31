@@ -32,6 +32,11 @@ with `LIVE_DATA_GITHUB_TOKEN` after the password / admin check.
   daily token volume over the `days` days before, and `maxToken`. Each organization is measured alone and together. `limit-log.json` is the permanent record: a
   finished day's limit is frozen when first written, and a day counts as within the limit only after every chain was
   read past its end (`checked`). `--rebuild` does not touch it. To change the rule, edit the config: only new days use it.
+- **Holdings** (`scripts/lib/ledger/holdings.js`): what each organization's tracked wallets and bots hold, every token generation,
+  plus `nativeChains` where the token is the native coin (TEL on Telcoin Network). Balances only: transfers and sales on a
+  native chain are not read yet. A failed read keeps the last snapshot.
+  The view shows it for `focusEntity` only: the Association's TEL on Telcoin Network sits in the issuance safe with bridge backing.
+- **Deals** (`deals`, optional): one-off agreements between the organizations, entered by hand and never added to payments.
 - **Layout**: a project with `entities`, `market` and `market.limit` gets one question per tab: Limit (answer, calendar, report),
   Price, Payments, Activity (everything else). Other projects keep the single page.
 - `venues.zeroAddress` labels mints and burns as bridging for a token whose supply never really burns.

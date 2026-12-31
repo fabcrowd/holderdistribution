@@ -229,6 +229,11 @@ describe("separate organizations (entities)", () => {
   it("a transfer between organizations is a payment, never a sale or an internal shuffle", () => {
     expect(day.entityPayments).toEqual([{ from: "a", to: "b", count: 2, token: 5000, stable: 70, usd: null }]); // no price feed: no made-up dollar value
     const day0 = new Date((NOW - 3 * H) * 1000).toISOString().slice(0, 10);
+    // Market days reach further back than the kept transactions; there, selling would read as a false zero.
+    const old = (n) => new Date((NOW - n * 86400) * 1000).toISOString().slice(0, 10);
+    const mkt = { cfg: { ...orgCfg, botCluster: { ...orgCfg.botCluster, sharePeriods: [] }, market: { benchmarkLabel: "B", focusEntity: "b" } }, events: evs, botSales: bots, nowSec: NOW, txTypes: { types } };
+    const flat = (date) => ({ date, open: 2, close: 2, change: 0, benchmarkChange: 0, volume: 10, complete: true });
+    expect(buildLedgerReport({ ...mkt, marketDays: [flat(old(95)), flat(old(20))] }).market.days.map((d) => d.date)).toEqual([old(20)]);
     const priced = buildLedgerReport({ cfg: { ...orgCfg, market: { benchmarkLabel: "B", focusEntity: "b" } }, events: evs, botSales: bots, nowSec: NOW, txTypes: { types }, marketDays: [{ date: day0, open: 2, close: 2, change: 0, benchmarkChange: null, volume: null, complete: false }] });
     expect(priced.byWindow["24h"].entityPayments[0].usd).toBe(10_070);
     expect(priced.payments.map((p) => [p.asset, p.usd]).sort()).toEqual([["stable", 70], ["token", 10_000]]);

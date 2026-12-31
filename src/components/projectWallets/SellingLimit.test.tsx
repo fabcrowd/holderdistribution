@@ -16,6 +16,8 @@ const orgs = [{ id: "a", label: "Org A" }, { id: "b", label: "Org B" }];
 const make = (days: ReturnType<typeof day>[]) => ({
   slug: "tel", ticker: "TEL", historyDays: 90, entities: orgs, market: { benchmarkLabel: "Bitcoin", focusEntity: "b", days },
   limits: { version: 1, rule: { share: 0.1, maxToken: 50e6, days: 30, minDays: 14, label: "Rule X" }, days },
+  holdings: { asOf: "2026-12-31T00:00:00Z", entities: [{ id: "b", total: 1e9, wallets: [] }] },
+  deals: [{ date: "2026-12-30", from: "a", to: "b", amount: 5e9, symbol: "TEL", usd: 9e6, title: "Share purchase" }],
   byWindow: { "90d": { entities: [{ id: "b", label: "Org B", sold: { total: 400e6 } }] } },
   payments: [{ date: "2026-12-01", time: 1, from: "a", to: "b", asset: "token", symbol: "TEL", amount: 100e6, usd: 100_000, chain: "x", hash: "0x1" }, { date: "2026-12-01", time: 1, from: "a", to: "b", asset: "stable", symbol: "USDC", amount: 50_000, usd: 50_000, chain: "x", hash: "0x2" }],
 }) as unknown as LedgerReport;
@@ -28,6 +30,7 @@ describe("selling limit view", () => {
     expect(text).toMatch(/Org B1day over the limit, out of 2/);
     expect(text).toMatch(/Org A0days over the limit, out of 2/);
     expect(text).toContain("1 day over");
+    expect(text).toContain("Still holds: 1.00B TEL ($1.0M), 20 days of selling at the limit");
     expect(textOf(<SellingLimit report={make([day(1, 60e6)])} />)).toContain("Org B sold more than the limit on Dec 1.");
   });
 
@@ -50,6 +53,7 @@ describe("selling limit view", () => {
     const paid = textOf(<OrgPayments report={report} />);
     expect(paid).toContain("Org A paid Org B $150.0K");
     expect(paid).toContain("Stablecoins: $50.0K");
+    expect(paid).toContain("Share purchase: 5.00B TEL ($9.0M at the agreed price)");
     expect(paid).toContain("at most 25% of what it sold");
   });
 });

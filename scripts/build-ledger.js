@@ -41,6 +41,7 @@ import {
   walletsForChain,
 } from "./lib/ledger/config.js";
 import { classifyBotTransfer, classifyTransfer } from "./lib/ledger/classify.js";
+import { readHoldings } from "./lib/ledger/holdings.js";
 import { readThroughSec } from "./lib/ledger/limits.js";
 import { fetchMarketDays } from "./lib/ledger/market.js";
 import { buildLedgerReport, validateLedgerReport } from "./lib/ledger/aggregate.js";
@@ -300,6 +301,15 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     }
   }
 
+  // What the organizations still hold. A failed read keeps the previous snapshot, which carries its own time.
+  if (cfg.entities && !flag(argv, "--dry-run")) {
+    try {
+      ck.holdings = await readHoldings({ cfg, chainMap, urlsFor: getPublicFallbackUrls, rpc: rpcCall, nowSec });
+    } catch (err) {
+      logger.warn(`[build-ledger] holdings: ${String(err?.message ?? err).slice(0, 120)}; keeping the previous snapshot`);
+    }
+  }
+
   const report = buildLedgerReport({
     cfg,
     events: ck.events,
@@ -311,6 +321,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     project: { name: project.config?.name, ticker },
     devShare: ix.botShare,
     marketDays: ck.marketDays ?? null,
+    holdings: ck.holdings ?? null,
     limitLog: readJson(limitFile, null),
     readThrough: readThroughSec(cfg.chains, ck.chains),
   });
