@@ -80,6 +80,7 @@ describe("ledger config", () => {
     const c = loadLedgerConfig("tel", root);
     const of = (a) => c.developerWallets.find((w) => w.address === a).entity;
     expect(of("0x17fcc1f337fd68ff831017684798d08cbd424143")).toBe("telcoin-inc");
+    expect(of("0x51fbbf15bad8928591e2244ee6c32476c8da7af2")).toBe("telcoin-inc");
     expect(of("0x11cb903d2f797d4410fd5e65ba9aa641a0741fc3")).toBe("association");
     expect(of("0xe71e5bb31d76be3a4a840e1781a4b49645079105")).toBe("association");
     expect(c.botCluster.entity).toBe("telcoin-inc");
