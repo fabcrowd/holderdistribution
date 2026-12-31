@@ -3,7 +3,7 @@ import { dataUrl } from "@/lib/dataUrl";
 import { useProject } from "@/hooks/useProject";
 import { FeedError } from "@/lib/fetchJson";
 import type { FeedAsOf } from "@/hooks/useFeedAsOf";
-import type { RangeId } from "@/lib/period";
+import { dayMsOf, type RangeId } from "@/lib/period";
 
 export type TierOutflowCell = {
   dex: number;
@@ -78,9 +78,34 @@ const OUTFLOWS_KEYS: Record<RangeId, string> = { "1d": "1", "7d": "7", "30d": "3
 // windows plus calendar YTD.
 export const outflowsKeyFor = (rangeId: RangeId): string => OUTFLOWS_KEYS[rangeId];
 
-export const useTierOutflows = () => {
+/** The days a pre-computed tier feed's window really covers. */
+export type FeedWindow = {
+  fromMs: number;
+  toMs: number;
+  /** The feed's own flag; null when the feed has none. */
+  complete: boolean | null;
+  /** Last complete day of a feed marked incomplete; null otherwise or when unknown. */
+  completeThroughMs: number | null;
+};
+
+/**
+ * The window of one range key. An incomplete feed still stamps `to` with its
+ * latest day, so its last day is the settled `asOf` day when that falls inside.
+ */
+export const outflowsWindow = (outflows: TierOutflows | null | undefined, rangeId: RangeId): FeedWindow | null => {
+  const range = outflows?.ranges?.[outflowsKeyFor(rangeId)];
+  const fromMs = dayMsOf(range?.from ?? "");
+  const end = dayMsOf(range?.to ?? "");
+  if (!Number.isFinite(fromMs) || !Number.isFinite(end)) return null;
+  const complete = outflows?.complete ?? null;
+  const settled = complete === false ? dayMsOf(outflows?.asOf?.date ?? "") : NaN;
+  const toMs = settled >= fromMs && settled < end ? settled : end;
+  return { fromMs, toMs, complete, completeThroughMs: Number.isFinite(settled) ? settled : null };
+};
+
+export const useTierOutflows = (rangeId?: RangeId) => {
   const { slug } = useProject();
-  return useQuery({
+  const query = useQuery({
     queryKey: ["tier-outflows", slug],
     queryFn: async (): Promise<TierOutflows | null> => {
       // No Date.now() cache-buster: this data refreshes once a day, so a
@@ -102,4 +127,5 @@ export const useTierOutflows = () => {
     gcTime: 24 * 60 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
+  return { ...query, window: rangeId ? outflowsWindow(query.data, rangeId) : null };
 };

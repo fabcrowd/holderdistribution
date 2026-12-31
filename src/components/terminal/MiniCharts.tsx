@@ -16,6 +16,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatCompact } from "@/lib/format";
+import { TONE_CLASS, toneFor, type MetricId, type Tone } from "@/lib/metricPolarity";
 import { useChartIntro } from "@/hooks/useMotion";
 import { CHART_DRAW_MS } from "@/lib/motion";
 import { computeBreakAwareDomain, maskExcludedSegments } from "@/lib/chartDomain";
@@ -108,7 +109,9 @@ const TooltipBox = ({
   series,
   format,
   notes,
+  metric,
 }: {
+  metric?: MetricId;
   active?: boolean;
   payload?: Array<{ dataKey?: string | number; value?: number }>;
   label?: unknown;
@@ -128,7 +131,7 @@ const TooltipBox = ({
           <div key={s.key} className="flex items-center gap-1 tabular-nums">
             <span className="h-1.5 w-1.5 shrink-0 rounded-sm" style={{ background: s.color }} aria-hidden="true" />
             <span className="truncate text-muted-foreground">{s.label}</span>
-            <span className="ml-auto pl-2 font-semibold">{format(p.value)}</span>
+            <span className={`ml-auto pl-2 font-semibold ${metric ? TONE_CLASS[toneFor(metric, p.value)] : ""}`}>{format(p.value)}</span>
           </div>
         );
       })}
@@ -547,10 +550,25 @@ type SignedBarsProps = {
   format?: (n: number) => string;
   label: string;
   seriesLabel: string;
+  /** Decides which sign is good (lib/metricPolarity). */
+  metric: MetricId;
 };
 
-/** Daily signed bars (green = positive, red = negative). */
-export const SignedBars = ({ data: allData, format = (n) => formatCompact(n), label, seriesLabel }: SignedBarsProps) => {
+const TONE_FILL: Record<Tone, string> = {
+  positive: "hsl(var(--ha-positive))",
+  negative: "hsl(var(--ha-negative))",
+  neutral: "hsl(var(--muted-foreground))",
+};
+
+/** What the colors of an exchange net-flow figure mean, in words. */
+export const FlowColorLegend = ({ className = "" }: { className?: string }) => (
+  <p className={`text-xs text-muted-foreground ${className}`} data-testid="flow-color-legend">
+    Green: left exchanges. Red: moved to exchanges.
+  </p>
+);
+
+/** Daily signed bars, colored by the metric's polarity. */
+export const SignedBars = ({ data: allData, format = (n) => formatCompact(n), label, seriesLabel, metric }: SignedBarsProps) => {
   const anim = useChartIntro();
   // Bars sit on a category axis, so the zoom window is in row-index units.
   const zoom = useChartZoom(allData, (_, i) => i);
@@ -569,11 +587,11 @@ export const SignedBars = ({ data: allData, format = (n) => formatCompact(n), la
           <ReferenceLine y={0} stroke="hsl(var(--border))" />
           <Tooltip
             cursor={{ fill: "hsl(var(--muted))" }}
-            content={<TooltipBox series={[{ key: "value", label: seriesLabel, color: "hsl(var(--primary))" }]} format={format} />}
+            content={<TooltipBox series={[{ key: "value", label: seriesLabel, color: "hsl(var(--primary))" }]} format={format} metric={metric} />}
           />
           <Bar dataKey="value" maxBarSize={sizing.maxBarSize} minPointSize={sizing.minPointSize} isAnimationActive={anim} animationDuration={CHART_DRAW_MS} animationEasing="ease-out">
             {data.map((d) => (
-              <Cell key={d.t} fill={d.value >= 0 ? "hsl(var(--ha-positive))" : "hsl(var(--ha-negative))"} />
+              <Cell key={d.t} fill={TONE_FILL[toneFor(metric, d.value)]} />
             ))}
           </Bar>
         </BarChart>

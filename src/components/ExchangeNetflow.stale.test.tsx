@@ -36,12 +36,12 @@ describe("ExchangeNetflow with a stale feed", () => {
     const html = renderToStaticMarkup(<ExchangeNetflow period={period("ytd")} />);
     expect(html).toContain('data-testid="exchange-flow-empty"');
     expect(html).toContain("No exchange-flow data in this range. Feed has data through Oct 27, 2025.");
-    expect(html).not.toContain("Deposits (in)");
+    expect(html).not.toContain("To exchanges (deposits)");
   });
 
   it("shows a Data through caveat when rows do fall in the range but the feed is old", () => {
     const html = renderToStaticMarkup(<ExchangeNetflow period={resolvePeriod("1y", Date.parse("2026-01-31"))} />);
-    expect(html).toContain("Deposits (in)");
+    expect(html).toContain("To exchanges (deposits)");
     expect(html).toContain('data-testid="exchange-flow-stale"');
     expect(html).toContain("Data through Oct 27, 2025");
   });
@@ -49,7 +49,16 @@ describe("ExchangeNetflow with a stale feed", () => {
   it("has no caveat for a fresh feed", () => {
     rows = [{ date: "2026-11-04", in: 5, out: 3, net: 2 }];
     const html = renderToStaticMarkup(<ExchangeNetflow period={period("30d")} />);
-    expect(html).toContain("Deposits (in)");
+    expect(html).toContain("To exchanges (deposits)");
     expect(html).not.toContain("exchange-flow-stale");
+  });
+
+  it("colors coins leaving exchanges as positive and coins moving to them as negative", () => {
+    for (const [inflow, outflow, tone] of [[3, 5, "positive"], [5, 3, "negative"]] as const) {
+      rows = [{ date: "2026-11-04", in: inflow, out: outflow, net: inflow - outflow }];
+      const html = renderToStaticMarkup(<ExchangeNetflow period={period("30d")} />);
+      expect(html).toContain(`data-metric="exchangeNetFlow" data-value="${inflow - outflow}" data-tone="${tone}"`);
+      expect(html).toContain("Green: left exchanges. Red: moved to exchanges.");
+    }
   });
 });

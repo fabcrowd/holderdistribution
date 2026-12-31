@@ -1,34 +1,69 @@
 import { useHolderLiteSnapshot, type HolderLiteSnapshot } from "@/hooks/useHolderSnapshot";
-import { useEcosystemHeadlineTiles, type HeadlineView } from "@/hooks/useEcosystemHeadlineTiles";
-import { buildHolderSummary, type SummaryMetric } from "@/lib/holderSummary";
-import type { PagePeriod } from "@/lib/period";
+import { useEcosystemHeadlineTiles, type EcosystemHeadlineTile, type HeadlineView } from "@/hooks/useEcosystemHeadlineTiles";
+import { useExchangeFlow } from "@/hooks/useExchangeFlow";
+import { useExchangeView } from "@/hooks/useExchangeView";
+import { feedAsOf } from "@/hooks/useFeedAsOf";
+import { usePriceHistory } from "@/hooks/usePriceHistory";
+import { useTierOutflows } from "@/hooks/useTierOutflows";
 import { useProject } from "@/hooks/useProject";
+import { buildPriceFigure } from "@/lib/answerCards";
+import { settledEntries } from "@/lib/flowFeeds";
+import { settledEndMs } from "@/lib/settledEnd";
+import { dayMsOf, type PagePeriod } from "@/lib/period";
+import { buildWhatChanged, type FigureInput, type WhatChangedInput } from "@/lib/whatChanged";
 
-/** The plain-language headline + trend bullets, from the same tile values the KPIs show. */
+const figureOf = (tile: EcosystemHeadlineTile | undefined): FigureInput | null =>
+  !tile || tile.current === null
+    ? null
+    : {
+        current: tile.current,
+        previous: tile.previous,
+        span: tile.span,
+        sinceMs: tile.sinceMs,
+        throughMs: tile.throughMs,
+        reason: tile.reason,
+        breakMs: tile.breakMs,
+        events: tile.changelogEvents,
+      };
+
+/** The header figures (tiles and price) and the "what changed" summary built from the same values. */
 export const useHeadlineSummary = (period: PagePeriod, chain: HeadlineView = "combined") => {
   const { project } = useProject();
   const { data, isError } = useHolderLiteSnapshot();
   const snapshot = data as HolderLiteSnapshot | undefined;
   const result = useEcosystemHeadlineTiles(period, chain);
-  const metric = (id: string): SummaryMetric => {
-    const t = result?.tiles.find((x) => x.id === id);
-    return {
-      current: t?.current ?? null,
-      previous: t?.previous ?? null,
-      comparisonBlocked: (t?.changelogEvents?.length ?? 0) > 0,
-    };
-  };
+  const { view, history } = useExchangeView();
+  const priceHistory = usePriceHistory();
+  const flow = useExchangeFlow();
+  const tierOutflows = useTierOutflows();
+
+  const entries = priceHistory.data?.entries;
+  const price = buildPriceFigure(entries, period);
+  const tile = (id: EcosystemHeadlineTile["id"]) => result?.tiles.find((t) => t.id === id);
+
+  let flowInput: WhatChangedInput["flow"] = null;
+  if (flow.data) {
+    const rows = settledEntries(flow.data);
+    const last = rows[rows.length - 1];
+    flowInput = { rows, settledEnd: settledEndMs({ asOf: feedAsOf(flow.data) }, undefined, last ? dayMsOf(last.date) : null) };
+  }
+
   const summary =
     snapshot && result
-      ? buildHolderSummary({
-          holders: metric("holders"),
-          retailHeld: metric("retailHeld"),
-          staked: metric("staked"),
-          cex: metric("cex"),
-          totalSupply: snapshot.totals.totalSupply,
-          rangeLabel: period.label,
+      ? buildWhatChanged({
           ticker: project.ticker,
+          period,
+          chainSelected: chain !== "combined",
+          price,
+          priceRows: entries,
+          exchange: view && history ? { total: view.total, history, events: tile("cex")?.changelogEvents } : null,
+          flow: flowInput,
+          retailWallets: figureOf(tile("holders")),
+          retailHeld: figureOf(tile("retailHeld")),
+          staked: figureOf(tile("staked")),
+          tierOutflows: tierOutflows.data ?? null,
         })
       : null;
-  return { summary, snapshot, isError, tiles: result?.tiles ?? [] };
+
+  return { summary, snapshot, isError, tiles: result?.tiles ?? [], price, hasPriceFeed: (entries?.length ?? 0) > 0 };
 };

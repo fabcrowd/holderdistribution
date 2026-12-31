@@ -14,6 +14,24 @@ export type CexHistoryTile = {
   throughMs: number | null;
 };
 
+/**
+ * A holder-history balance series with its exchange level restricted to the
+ * same exchanges as useExchangeView. With no exchange moved out, the series
+ * already is that set and keeps its longer reach. Otherwise the level comes
+ * from the adjusted exchange history by day, and a day it does not have is
+ * unknown, never the unadjusted figure. `movedExchanges` is undefined until
+ * the view is known.
+ */
+export function withExchangeHistory<T extends { timestamp: string; cex: number | null }>(
+  series: readonly T[],
+  history: readonly CexHistoryEntry[] | undefined,
+  movedExchanges: readonly string[] | undefined,
+): T[] {
+  if (movedExchanges && movedExchanges.length === 0) return [...series];
+  const byDay = new Map((history ?? []).map((e) => [dayMsOf(e.date), e.total]));
+  return series.map((p) => ({ ...p, cex: p.cex == null ? null : (byDay.get(dayMsOf(p.timestamp)) ?? null) }));
+}
+
 export function buildCexHistoryTiles(
   entries: CexHistoryEntry[] | null | undefined,
   period: PagePeriod,

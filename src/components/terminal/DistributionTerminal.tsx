@@ -8,8 +8,7 @@ import { signedInt } from "@/lib/format";
 
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { DisplaySelection, HolderLiteSnapshot } from "@/hooks/useHolderSnapshot";
-import { useHolderHistoricalDelta } from "@/hooks/useHolderHistoricalDelta";
-import { useClassificationChangelog, getEventsAffecting } from "@/hooks/useClassificationChangelog";
+import { useHeadlineTiles } from "@/hooks/useHeadlineTiles";
 import { TierFlowDiagram, type TierMetric } from "@/components/TierFlowDiagram";
 import { tierDisplayLabel } from "@/components/tierflow/geometry";
 import { SIDE_TILE_LABELS } from "@/components/tierflow/netFlow";
@@ -23,12 +22,14 @@ import {
 import { TIER_FLOWS_EXPLAINER } from "@/lib/terminalCopy";
 import { CHART_TICK, TYPE_PX } from "@/lib/terminalLayout";
 import { useTierGeometry } from "@/components/tierflow/useTierGeometry";
-import { dayMsOf, type PagePeriod } from "@/lib/period";
+import { stockSpan, type DataSpan, type PagePeriod } from "@/lib/period";
+import { PeriodNote } from "@/components/PeriodNote";
+import { hasSpan, noSettledDays, windowSpan } from "@/components/tierflow/coverage";
 import { formatCompact } from "@/lib/format";
 import { barSizing, computeYAxisFromRows, distinctTickFormatter } from "@/lib/chartAxes";
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { TerminalPanel, PanelMessage, PanelError, PanelSkeleton, Delta } from "./TerminalPanel";
+import { TerminalPanel, PanelMessage, PanelError, PanelSkeleton, Delta, WithheldNote } from "./TerminalPanel";
 
 /** Room beyond the longest bar for its value label. */
 const NET_LABEL_HEADROOM = 0.3;
@@ -88,7 +89,7 @@ export const DistributionTerminal = ({ snapshot, snapshotError, selectedView, pe
   const { tiers: tierOrder } = useTierGeometry();
   const tk = project.ticker;
   const dustFloor = dustFloorText(holderTiersFor(project));
-  const { data: historicalDelta } = useHolderHistoricalDelta({ view: selectedView, period });
+  const { historicalDelta, events, compared } = useHeadlineTiles({ view: selectedView, period });
   const intro = useIntro();
   const chartIntro = useChartIntro();
   const [metric, setMetric] = useState<TierMetric>("wallets");
@@ -118,28 +119,28 @@ export const DistributionTerminal = ({ snapshot, snapshotError, selectedView, pe
     () => mergeDistributionBaseline(view?.distribution ?? [], historicalDelta?.distribution ?? []),
     [view, historicalDelta],
   );
-  // † rule shared with the header KPIs and the Holders cards: when a
-  // reclassification falls after this period's baseline, tier deltas mix
-  // relabelling with real movement, so they're replaced by a † that says so.
-  const { data: changelog } = useClassificationChangelog();
-  const baselineMs = historicalDelta?.referenceDate ? dayMsOf(historicalDelta.referenceDate) : NaN;
-  const countRelabel = useMemo(
-    () => (Number.isFinite(baselineMs) ? getEventsAffecting(changelog, "retail.count", baselineMs, Date.now()) : []),
-    [changelog, baselineMs],
-  );
-  const balanceRelabel = useMemo(
-    () => (Number.isFinite(baselineMs) ? getEventsAffecting(changelog, "retail.balance", baselineMs, Date.now()) : []),
-    [changelog, baselineMs],
-  );
-  const countSuppressed = countRelabel.length > 0; // Tiers table "Change" columns only
-  const balanceSuppressed = balanceRelabel.length > 0;
+  // The Tiers table's "Change" columns, as the header: measured from a
+  // reclassification day when a later row carries tiers, else withheld.
+  const { tierWallets, tierBalances } = compared;
+  const countRelabel = tierWallets.withheld;
+  const balanceRelabel = tierBalances.withheld;
+  const countRows = mergeDistributionBaseline(view?.distribution ?? [], tierWallets.row?.distribution ?? []);
+  const balanceRows = mergeDistributionBaseline(view?.distribution ?? [], tierBalances.row?.distribution ?? []);
+  const countSpan = stockSpan(period, tierWallets.row);
+  const balanceSpan = stockSpan(period, tierBalances.row);
+  // The diagram still compares with the period's baseline, so any event blanks it.
+  const countSuppressed = events.holders.length > 0;
+  const balanceSuppressed = events.retailBalance.length > 0;
   // Net = wallets joined minus wallets left, per tier (owner decision 2026-10-31); the Tiers table keeps its snapshot-vs-baseline columns.
   const flowRows = useMemo(
     () => rows.map((r) => ({ label: r.label, count: r.count ?? 0, totalBalance: r.totalBalance ?? 0, previousCount: r.previousCount ?? null, previousTotalBalance: r.previousTotalBalance ?? null })),
     [rows],
   );
-  const { fields: flowFields, ready: flowsReady, avail: flowAvail } = useFlowField(flowRows, chainKeyFor(selectedView), "wallets", period.id);
-  const rangeLabel = period.label;
+  const { fields: flowFields, ready: flowsReady, avail: flowAvail, crossingsDays, outflowDays } = useFlowField(flowRows, chainKeyFor(selectedView), "wallets", period.id);
+  const crossingsSpan = windowSpan(period, crossingsDays, "stock");
+  const flowsSpan = metric === "wallets" ? crossingsSpan : windowSpan(period, outflowDays, "flow");
+  // No day label over the diagram's empty state (token mode, period after the last complete day).
+  const flowsBlank = metric !== "wallets" && noSettledDays(period, outflowDays);
   const selectedTier = selection.tier;
   const selected = hasSelection(selection);
 
@@ -230,6 +231,18 @@ export const DistributionTerminal = ({ snapshot, snapshotError, selectedView, pe
   const netFmt = distinctTickFormatter(netScale.ticks, formatCompact);
   const netSizing = barSizing(netByTier.length);
 
+  // The column header carries the day note once, not each row.
+  const changeHeading = (span: DataSpan | null | undefined) => (
+    <>
+      Change
+      {span && (span.sinceMs != null || span.throughMs != null) && (
+        <>
+          {" · "}
+          <PeriodNote period={period} span={span} />
+        </>
+      )}
+    </>
+  );
   const placeholder = !snapshot ? (snapshotError ? <PanelError>Couldn't load the holder snapshot.</PanelError> : <PanelSkeleton />) : null;
   const detailTitle = selectedTier
     ? `${tierDisplayLabel(selectedTier)} tier`
@@ -258,10 +271,14 @@ export const DistributionTerminal = ({ snapshot, snapshotError, selectedView, pe
         title="Tier flows"
         info={`${t(TIER_FLOWS_EXPLAINER)}
 
-Select a tier here or in the Tiers table to see where its wallets and ${tk} came from and went to over the period. Retail only${dustFloor === null ? "." : `; sub-${dustFloor}-${tk} dust wallets are counted in the lowest tier.`}`}
+Net = in minus out over the days shown (wallets joined minus left, or ${tk} in minus out), not the Tiers table's Change.
+
+Select a tier here or in the Tiers table to see where its wallets and ${tk} came from and went to over the days shown. Retail only${dustFloor === null ? "." : `; sub-${dustFloor}-${tk} dust wallets are counted in the lowest tier.`}`}
         stat={
-          flowsReady && flowFields.length > 0 && (
-            <span className="text-xs text-muted-foreground">{rangeLabel}</span>
+          flowsReady && flowFields.length > 0 && !flowsBlank && (
+            hasSpan(flowsSpan)
+              ? <PeriodNote period={period} span={flowsSpan} />
+              : <span className="text-xs text-muted-foreground">{period.label}</span>
           )
         }
         testId="panel-tier-flows"
@@ -301,7 +318,7 @@ Select a tier here or in the Tiers table to see where its wallets and ${tk} came
       <TerminalPanel
         fit
         title="Tiers"
-        info={`Wallets and ${tk} per tier, with the change over the period, and each tier's share of retail ${tk}. Click a row to select that tier.`}
+        info={`Wallets and ${tk} per tier, and each tier's share of retail ${tk}. Change = end minus start over the period, not the tier flows' Net. Click a row to select that tier.`}
         flush
         testId="panel-tiers"
       >
@@ -314,14 +331,23 @@ Select a tier here or in the Tiers table to see where its wallets and ${tk} came
               <tr>
                 <th scope="col" className="px-3 py-1 text-left font-medium">Tier ({tk})</th>
                 <th scope="col" className="px-2 py-1 text-right font-medium">Wallets</th>
-                <th scope="col" className="px-2 py-1 text-right font-medium">Change</th>
+                <th scope="col" className="px-2 py-1 text-right font-medium">{changeHeading(countRows.some((r) => r.previousCount != null) && countRelabel.length === 0 ? tierWallets.row : null)}</th>
                 <th scope="col" className="px-2 py-1 text-right font-medium">{tk}</th>
-                <th scope="col" className="px-2 py-1 text-right font-medium">Change</th>
+                <th scope="col" className="px-2 py-1 text-right font-medium">{changeHeading(balanceRows.some((r) => r.previousTotalBalance != null) && balanceRelabel.length === 0 ? tierBalances.row : null)}</th>
                 <th scope="col" className="px-3 py-1 text-right font-medium">Share</th>
               </tr>
+              {(countRelabel.length > 0 || balanceRelabel.length > 0) && (
+                <tr>
+                  <td colSpan={6} className="px-3 pb-1">
+                    <WithheldNote events={[...countRelabel, ...balanceRelabel]} />
+                  </td>
+                </tr>
+              )}
             </thead>
             <tbody>
-              {rows.map((r) => {
+              {rows.map((r, i) => {
+                const previousCount = countRows[i]?.previousCount;
+                const previousBalance = balanceRows[i]?.previousTotalBalance;
                 const isSel = selectedTier === r.label;
                 const dim = !!selectedTier && !isSel;
                 return (
@@ -350,11 +376,11 @@ Select a tier here or in the Tiers table to see where its wallets and ${tk} came
                     </th>
                     <td className="px-2 py-1 text-right">{Number.isFinite(r.count) ? int.format(r.count) : "—"}</td>
                     <td className="px-2 py-1 text-right">
-                      <Delta value={r.previousCount != null ? r.count - r.previousCount : null} format={(n) => int.format(n)} relabel={countRelabel} />
+                      <Delta inTable value={previousCount != null ? r.count - previousCount : null} format={(n) => int.format(n)} relabel={countRelabel} metric="tierWallets" span={countSpan} />
                     </td>
                     <td className="px-2 py-1 text-right">{formatCompact(r.totalBalance)}</td>
                     <td className="px-2 py-1 text-right">
-                      <Delta value={r.previousTotalBalance != null ? r.totalBalance - r.previousTotalBalance : null} format={(n) => formatCompact(n, 1)} relabel={balanceRelabel} />
+                      <Delta inTable value={previousBalance != null ? r.totalBalance - previousBalance : null} format={(n) => formatCompact(n, 1)} relabel={balanceRelabel} metric="tierBalance" span={balanceSpan} />
                     </td>
                     <td className="px-3 py-1 text-right">{Number.isFinite(r.percent) ? `${r.percent.toFixed(1)}%` : "—"}</td>
                   </tr>
@@ -369,22 +395,23 @@ Select a tier here or in the Tiers table to see where its wallets and ${tk} came
       {netByTier.some((d) => d.has) && (
       <Accordion type="single" collapsible className="shrink-0" data-testid="distribution-details">
         <AccordionItem value="details" className="rounded-lg border border-border bg-card px-4">
-          <AccordionTrigger className="py-3 text-sm font-semibold">Details: net wallet change by tier</AccordionTrigger>
+          <AccordionTrigger className="py-3 text-sm font-semibold">Details: net wallets by tier</AccordionTrigger>
           <AccordionContent>
             {chainKeyFor(selectedView) !== "all" && (
               <p className="mb-2 text-xs text-muted-foreground" data-testid="net-change-chain-note">{ALL_CHAIN_CROSSINGS_NOTE}</p>
             )}
             <TerminalPanel
               chart="standard"
-              title="Net wallet change by tier"
-              info="Wallets that joined each tier minus wallets that left it over the period. Click a bar to select that tier."
+              title="Net wallets by tier"
+              info="Net = wallets that joined each tier minus wallets that left it, over the days shown. Click a bar to select that tier."
+              stat={<PeriodNote period={period} span={crossingsSpan} />}
               testId="panel-net-change"
             >
               {placeholder ??
                 (netByTier.some((d) => d.has) ? (
                   <div
                     role="img"
-                    aria-label={`Net wallet change by tier: ${netByTier.map((d) => `${d.name} ${signedInt(d.value)}`).join(", ")}. Select a tier in the Tiers table to see its detail.`}
+                    aria-label={`Net wallets by tier:${netByTier.map((d) => `${d.name} ${signedInt(d.value)}`).join(", ")}. Select a tier in the Tiers table to see its detail.`}
                     className="h-full w-full [&_.recharts-bar-rectangle]:cursor-pointer"
                   >
                     <ResponsiveContainer width="100%" height="100%">

@@ -3,7 +3,8 @@ import { dataUrl } from "@/lib/dataUrl";
 import { useProject } from "@/hooks/useProject";
 import { FeedError } from "@/lib/fetchJson";
 import type { FeedAsOf } from "@/hooks/useFeedAsOf";
-import type { RangeId } from "@/lib/period";
+import { dayMsOf, type RangeId } from "@/lib/period";
+import type { FeedWindow } from "@/hooks/useTierOutflows";
 
 export type TransitionCell = { count: number; tel: number };
 export type TransitionMatrix = Record<string, Record<string, TransitionCell>>;
@@ -27,9 +28,18 @@ const TRANSITIONS_KEYS: Record<RangeId, string> = { "1d": "1", "7d": "7", "30d":
 // Map the page range to the transitions key (matches the generator).
 export const transitionsKeyFor = (rangeId: RangeId): string => TRANSITIONS_KEYS[rangeId];
 
-export const useHolderTransitions = () => {
+/** The two snapshot days one range key compares. This feed has no completeness flag. */
+export const transitionsWindow = (transitions: HolderTransitions | null | undefined, rangeId: RangeId): FeedWindow | null => {
+  const range = transitions?.ranges?.[transitionsKeyFor(rangeId)];
+  const fromMs = dayMsOf(range?.from ?? "");
+  const toMs = dayMsOf(range?.to ?? "");
+  if (!Number.isFinite(fromMs) || !Number.isFinite(toMs)) return null;
+  return { fromMs, toMs, complete: null, completeThroughMs: null };
+};
+
+export const useHolderTransitions = (rangeId?: RangeId) => {
   const { slug } = useProject();
-  return useQuery({
+  const query = useQuery({
     queryKey: ["holder-transitions", slug],
     queryFn: async (): Promise<HolderTransitions | null> => {
       const res = await fetch(resolveUrl(slug));
@@ -40,4 +50,5 @@ export const useHolderTransitions = () => {
     gcTime: 24 * 60 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
+  return { ...query, window: rangeId ? transitionsWindow(query.data, rangeId) : null };
 };

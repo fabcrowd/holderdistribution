@@ -16,9 +16,9 @@ const tile = (id: EcosystemHeadlineTileId): EcosystemHeadlineTile => ({
   scope: "chain",
 });
 
-const state = vi.hoisted(() => ({ tiles: [] as EcosystemHeadlineTile[] }));
+const state = vi.hoisted(() => ({ tiles: [] as EcosystemHeadlineTile[], price: null as unknown }));
 vi.mock("@/hooks/useHeadlineSummary", () => ({
-  useHeadlineSummary: () => ({ tiles: state.tiles, isError: false, summary: null, snapshot: undefined }),
+  useHeadlineSummary: () => ({ tiles: state.tiles, isError: false, summary: null, snapshot: undefined, price: state.price }),
 }));
 
 import { MobileHeadline } from "./MobileHeadline";
@@ -39,6 +39,15 @@ describe("MobileHeadline", () => {
     state.tiles = [tile("holders"), tile("retailHeld"), tile("cex")];
     const html = renderToStaticMarkup(<MobileHeadline period={month} selectedView="combined" />);
     expect(html).not.toContain("mobile-details");
+  });
+  it("adds the price figure the desktop strip shows", () => {
+    state.tiles = [tile("holders"), tile("retailHeld"), tile("cex")];
+    state.price = { usd: 2, previousUsd: 4, span: null, sinceMs: null, throughMs: null };
+    const html = renderToStaticMarkup(<MobileHeadline period={month} selectedView="combined" />);
+    state.price = null;
+    expect(html).toContain('data-testid="price-figure"');
+    expect(html).toContain("$2.00");
+    expect(html).toContain('data-metric="price"');
   });
   it("stacks the cards on a phone and goes three-across from sm", () => {
     state.tiles = [tile("holders")];

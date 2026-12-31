@@ -364,7 +364,7 @@
         "definition": "Decentralised exchange (e.g. Uniswap, Balancer, ParaSwap). {ticker} in DEX pools is liquidity that traders buy from and sell into."
       },
       "escrow": {
-        "definition": "{ticker} held by custodians (BitGo, Anchorage) or migration contracts. It is not circulating and is excluded from retail figures."
+        "definition": "{ticker} held by custodians (BitGo, Anchorage) or migration contracts. It counts as circulating, except any part committed elsewhere (for example under a return-to-treasury agreement), and it is excluded from retail figures. A wallet on an exchange list that a project labels as escrow is counted here, not as exchange balance."
       },
       "staked": {
         "definition": "{ticker} locked in the {name} staking contract. Stakers must unstake before upgrading to v3, so staking can fall during the migration."
@@ -474,7 +474,7 @@
         ]
       },
       "holderMomentum": {
-        "how": "Holder counts and first-time wallets are derived from weekly on-chain snapshots of every wallet holding >0 TEL.",
+        "how": "Holder counts and first-time wallets are derived from daily on-chain snapshots (one per day, dated by the UTC day it covers) of every wallet holding >0 TEL.",
         "verify": "The Holders count on the token contract page reflects the same on-chain set.",
         "links": [
           {
@@ -558,7 +558,7 @@
         ]
       },
       "distribution": {
-        "how": "Retail wallets are bucketed by balance range (exchange & hot wallets excluded). Tier movement tracks the SAME wallet across weekly snapshots, and each outgoing transfer is classified from the Transfer logs: into a DEX pool as a swap = sold, into a pool as liquidity provision = added to LP (not a sale), to an exchange wallet = deposit, to another wallet = moved/split. Incoming transfers reverse those labels (bought / unstaked from LP / from exchange / from wallet).",
+        "how": "Retail wallets are bucketed by balance range (exchange & hot wallets excluded). Tier movement tracks the SAME wallet across daily snapshots, and each outgoing transfer is classified from the Transfer logs: into a DEX pool as a swap = sold, into a pool as liquidity provision = added to LP (not a sale), to an exchange wallet = deposit, to another wallet = moved/split. Incoming transfers reverse those labels (bought / unstaked from LP / from exchange / from wallet).",
         "verify": "Balances and every transfer are public on the TEL token contract; the DEX pool and exchange addresses used are themselves on-chain and linkable.",
         "links": [
           {

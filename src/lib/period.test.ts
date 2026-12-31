@@ -7,6 +7,7 @@ import {
   formatDay,
   parseRangeParam,
   periodChange,
+  periodChangeAfterBreaks,
   periodRows,
   periodSeries,
   resolvePeriod,
@@ -219,5 +220,31 @@ describe("spanLabel and span days", () => {
     expect(flowSpan(period, periodRows(daily, period))).toEqual(flowSpan(period, periodRows(sparse, period)));
     expect(flowSpan(period)).toEqual({ from: "2026-01-01", to: "2026-12-30" });
     expect(stockSpan(period)).toEqual({ from: "2025-12-31", to: "2026-12-30" });
+  });
+});
+
+describe("periodChangeAfterBreaks", () => {
+  const day = (n: number) => Date.UTC(2026, 10, n);
+  const week = resolvePeriod("7d", day(10));
+  const points = [3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ day: day(n), v: n }));
+  const at = (p: (typeof points)[number]) => p.day;
+
+  it("is periodChange without a break after the start row", () => {
+    for (const breaks of [[], [day(3)], [day(1)], [NaN]]) {
+      expect(periodChangeAfterBreaks(points, week, at, breaks)).toEqual(periodChange(points, week, at));
+    }
+  });
+
+  it("measures from the first row on or after the latest break", () => {
+    const gap = points.filter((p) => p.day !== day(7));
+    const change = periodChangeAfterBreaks(gap, week, at, [day(5), day(7)]);
+    expect(change).toMatchObject({ sinceMs: day(8), startDayMs: day(8), endDayMs: day(10), reason: "reclassified", breakMs: day(7) });
+    expect([change!.start.v, change!.end.v, change!.throughMs]).toEqual([8, 10, null]);
+    expect(stockSpan(week, change!)).toEqual({ from: "2026-11-08", to: "2026-11-10" });
+  });
+
+  it("is null when no row on or after the break precedes the end", () => {
+    expect(periodChangeAfterBreaks(points, week, at, [day(10)])).toBeNull();
+    expect(periodChangeAfterBreaks(points, week, at, [day(11)])).toBeNull();
   });
 });

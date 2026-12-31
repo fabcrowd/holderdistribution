@@ -88,8 +88,17 @@ export const formatDay = (ms: number, referenceMs?: number): string => {
   return (sameYear ? shortDay : fullDay).format(new Date(ms));
 };
 
+/** Why a change is measured from a later day than the period's baseline. */
+export type BreakReason = "reclassified" | "remeasured";
+
 /** Days at which the data departs from the period; both null when it covers it. */
-export type DataSpan = { sinceMs?: number | null; throughMs?: number | null };
+export type DataSpan = {
+  sinceMs?: number | null;
+  throughMs?: number | null;
+  /** Set when the change starts at a break in the series, on `breakMs`. */
+  reason?: BreakReason;
+  breakMs?: number;
+};
 
 export type PeriodChange<T> = {
   start: T;
@@ -100,6 +109,8 @@ export type PeriodChange<T> = {
   sinceMs: number | null;
   /** The end point's day when it is earlier than the period's last day. */
   throughMs: number | null;
+  reason?: BreakReason;
+  breakMs?: number;
 };
 
 const datedAscending = <T>(points: readonly T[], getDayMs: (point: T) => number): Array<{ p: T; day: number }> =>
@@ -141,6 +152,41 @@ export const periodChange = <T>(
     endDayMs: end.day,
     sinceMs: Math.abs(start.day - period.baselineMs) > DAY_MS ? start.day : null,
     throughMs: end.day < period.lastDayMs ? end.day : null,
+  };
+};
+
+/**
+ * `periodChange` for a series that stops being comparable on `breakDays` (the
+ * first day measured the new way). A break after the change's start row moves
+ * the start to the first row on or after the latest one; null when no row
+ * there precedes the end row. Without such a break it is `periodChange`.
+ */
+export const periodChangeAfterBreaks = <T>(
+  points: readonly T[],
+  period: PagePeriod,
+  getDayMs: (point: T) => number,
+  breakDays: readonly number[],
+): PeriodChange<T> | null => {
+  const whole = periodChange(points, period, getDayMs);
+  const from = whole?.startDayMs ?? period.baselineMs;
+  const inside = breakDays.filter(Number.isFinite).map(floorDay).filter((day) => day > from);
+  if (inside.length === 0) return whole;
+
+  const breakMs = Math.max(...inside);
+  const upToLast = datedAscending(points, getDayMs).filter((x) => x.day <= period.lastDayMs);
+  const start = upToLast.find((x) => x.day >= breakMs);
+  const end = upToLast[upToLast.length - 1];
+  if (!start || start.day >= end.day) return null;
+
+  return {
+    start: start.p,
+    end: end.p,
+    startDayMs: start.day,
+    endDayMs: end.day,
+    sinceMs: start.day,
+    throughMs: end.day < period.lastDayMs ? end.day : null,
+    reason: "reclassified",
+    breakMs,
   };
 };
 

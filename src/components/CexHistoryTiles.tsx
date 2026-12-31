@@ -7,10 +7,13 @@ import "@/lib/rechartsMotion";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { ZoomFrame } from "@/components/chart/ZoomFrame";
 import { useChartZoom } from "@/hooks/useChartZoom";
-import { useCexBalanceHistory } from "@/hooks/useCexBalanceHistory";
+import { useExchangeView } from "@/hooks/useExchangeView";
 import { buildCexHistoryTiles, MIN_CEX_TILE_BALANCE } from "@/components/buildCexHistoryTiles";
 import { ChangeIndicator } from "@/components/ChangeIndicator";
-import type { PagePeriod } from "@/lib/period";
+import { PeriodNote } from "@/components/PeriodNote";
+import { WithheldChange } from "@/components/terminal/TerminalPanel";
+import { dayMsOf, stockSpan, type PagePeriod } from "@/lib/period";
+import { formatFeedDate } from "@/lib/flowWindow";
 import { COMPACT_CEX_TILE, formatCompact } from "@/lib/format";
 import { useClassificationChangelog, getEventsAffecting } from "@/hooks/useClassificationChangelog";
 
@@ -78,15 +81,18 @@ const CexSparkline = ({ series, ticker }: { series: TileRow[]; ticker: string })
 };
 
 export const CexHistoryTiles = ({ period }: CexHistoryTilesProps) => {
-  const { data: entries } = useCexBalanceHistory();
+  const { view, history: entries } = useExchangeView();
   const { data: changelog } = useClassificationChangelog();
   const [showAll, setShowAll] = useState(false);
   const { ticker } = useProjectCopy();
 
-  const tiles = useMemo(
-    () => buildCexHistoryTiles(entries, period),
-    [entries, period],
-  );
+  // The level shown per exchange is the view's, as in the exchange tables.
+  const tiles = useMemo(() => {
+    const held = new Map((view?.exchanges ?? []).map((e) => [e.name, e.currentBalance]));
+    return buildCexHistoryTiles(entries, period)
+      .map((t) => ({ ...t, current: held.get(t.name) ?? t.current }))
+      .sort((a, b) => b.current - a.current);
+  }, [view, entries, period]);
 
   // A reclassification (e.g. the 2026-08-08 KuCoin vault relabel) between a
   // tile's baseline point and now means its change conflates real inflow
@@ -113,7 +119,7 @@ export const CexHistoryTiles = ({ period }: CexHistoryTilesProps) => {
   // How much of the exchange book the shown tiles actually account for, so
   // collapsing the tail is honest rather than silently partial.
   const shownShare = (() => {
-    const total = tiles.reduce((sum, t) => sum + t.current, 0);
+    const total = view?.total ?? 0;
     if (total <= 0) return null;
     return (visibleTiles.reduce((sum, t) => sum + t.current, 0) / total) * 100;
   })();
@@ -137,35 +143,23 @@ export const CexHistoryTiles = ({ period }: CexHistoryTilesProps) => {
               <span className="text-sm font-medium text-foreground truncate">{tile.name}</span>
               <span className="text-sm text-muted-foreground tabular-nums whitespace-nowrap">
                 {formatCompactAmount(tile.current)} {ticker}
-                {tile.change !== null && events.length > 0 ? (
-                  <span className="ml-1.5 inline-flex align-middle">
-                    <ChangeIndicator
-                      current={tile.current}
-                      previous={tile.current - tile.change}
-                      changelogEvents={events}
-                      size="sm"
-                    />
+                {tile.change !== null && (
+                  <span className="ml-1.5">
+                    {events.length > 0 ? (
+                      <WithheldChange events={events} />
+                    ) : (
+                      <ChangeIndicator
+                        variant="plain"
+                        current={tile.current}
+                        previous={tile.current - tile.change}
+                        formatter={formatCompactAmount}
+                        metric="exchangeBalance"
+                        span={stockSpan(period, tile)}
+                      />
+                    )}
                   </span>
-                ) : (
-                  /* Same polarity as Exchange Netflow / the exchange table
-                     above: MORE on the exchange (potential sell pressure) is
-                     red, LESS (leaving for self-custody) is green — kept
-                     consistent across this whole card. */
-                  tile.change !== null && (
-                    <span
-                      className={`ml-1.5 text-xs ${
-                        tile.change > 0
-                          ? "text-negative"
-                          : tile.change < 0
-                            ? "text-positive"
-                            : "text-muted-foreground"
-                      }`}
-                    >
-                      {tile.change >= 0 ? "+" : "-"}
-                      {formatCompactAmount(Math.abs(tile.change))}
-                    </span>
-                  )
                 )}
+                {tile.change !== null && events.length === 0 && <PeriodNote period={period} span={tile} className="ml-1.5" />}
               </span>
             </div>
             <CexSparkline series={tile.series} ticker={ticker} />
@@ -193,7 +187,8 @@ export const CexHistoryTiles = ({ period }: CexHistoryTilesProps) => {
         </button>
       )}
       <p className="text-xs text-muted-foreground">
-        Daily {ticker} held in known wallets per exchange. History begins Jan 2026.
+        Daily {ticker} held in known wallets per exchange.
+        {entries?.length ? ` History begins ${formatFeedDate(dayMsOf(entries[0].date))}.` : ""}
         {hidden > 0 && !showAll && shownShare !== null
           ? ` Showing the ${DEFAULT_VISIBLE_TILES} largest, ${shownShare.toFixed(1)}% of tracked exchange balance.`
           : ""}

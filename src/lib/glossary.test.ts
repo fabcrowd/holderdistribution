@@ -46,7 +46,7 @@ const TEL_GLOSSARY_BEFORE = [
     id: "escrow",
     term: "Escrow & custody",
     definition:
-      "TEL held by custodians (BitGo, Anchorage) or migration contracts. It is not circulating and is excluded from retail figures.",
+      "TEL held by custodians (BitGo, Anchorage) or migration contracts. It counts as circulating, except any part committed elsewhere (for example under a return-to-treasury agreement), and it is excluded from retail figures. A wallet on an exchange list that a project labels as escrow is counted here, not as exchange balance.",
   },
   {
     id: "staked",
@@ -109,6 +109,11 @@ describe("glossary", () => {
     expect(glossaryTerm("staked", g)?.term).toBe("Staked ABC");
     expect(glossaryTerm("snapshot", g)?.definition).toContain("every ABC balance on Ethereum and Arbitrum");
     expect(glossaryTerm("retail", g)?.definition).toContain("Abacus treasury");
+  });
+  it("says escrow is circulating except the committed part, and takes exchange-listed custody wallets", () => {
+    const text = glossaryTerm("escrow", buildGlossary(fakeProject))?.definition ?? "";
+    expect(text).toContain("counts as circulating, except any part committed elsewhere");
+    expect(text).toContain("labels as escrow is counted here, not as exchange balance");
   });
   it("lists the staked term only for projects with a staking mechanism", () => {
     const g = buildGlossary({ ...fakeProject, staking: [] });

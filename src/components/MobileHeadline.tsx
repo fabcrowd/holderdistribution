@@ -2,6 +2,7 @@ import { ExternalLink } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ChangeIndicator } from "@/components/ChangeIndicator";
 import { InfoTip } from "@/components/InfoTip";
+import { PeriodNote } from "@/components/PeriodNote";
 import { AnswerCards } from "@/components/terminal/AnswerCards";
 import { useHeadlineSummary } from "@/hooks/useHeadlineSummary";
 import type { DisplaySelection } from "@/hooks/useHolderSnapshot";
@@ -34,7 +35,9 @@ const TileInfo = ({ text, links }: { text?: string | null; links: MethodologyLin
   </div>
 );
 
-const DetailTile = ({ tile, selectedView }: { tile: EcosystemHeadlineTile; selectedView: DisplaySelection }) => (
+type DetailTileProps = { tile: EcosystemHeadlineTile; selectedView: DisplaySelection; period: PagePeriod };
+
+const DetailTile = ({ tile, selectedView, period }: DetailTileProps) => (
   <div className="flex flex-col gap-1">
     <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
       {tile.label}
@@ -57,8 +60,11 @@ const DetailTile = ({ tile, selectedView }: { tile: EcosystemHeadlineTile; selec
           formatter={tile.fmt}
           tone={tile.tone ?? "auto"}
           changelogEvents={tile.changelogEvents}
+          metric={tile.metric}
+          span={tile.span}
         />
       )}
+      {tile.current !== null && tile.previous !== null && <PeriodNote period={period} span={tile} />}
     </dd>
     <p className="text-xs text-muted-foreground">{tile.sub}</p>
   </div>
@@ -71,11 +77,11 @@ const DetailTile = ({ tile, selectedView }: { tile: EcosystemHeadlineTile; selec
  * layout already, so they are not repeated here.
  */
 export const MobileHeadline = ({ period, selectedView }: Props) => {
-  const { tiles, isError } = useHeadlineSummary(period, selectedView);
+  const { tiles, isError, price } = useHeadlineSummary(period, selectedView);
   const extra = tiles.filter((t) => !ANSWER_CARD_IDS.includes(t.id));
   return (
     <section aria-label="Headline numbers" data-testid="mobile-headline" className="mb-5 space-y-3">
-      <AnswerCards tiles={tiles} selectedView={selectedView} isError={isError} />
+      <AnswerCards tiles={tiles} selectedView={selectedView} isError={isError} period={period} price={price} />
       {extra.length > 0 && (
         <Accordion type="single" collapsible data-testid="mobile-details">
           <AccordionItem value="details" className="rounded-lg border border-border bg-card px-4">
@@ -85,7 +91,7 @@ export const MobileHeadline = ({ period, selectedView }: Props) => {
             <AccordionContent>
               <dl className="space-y-3">
                 {extra.map((t) => (
-                  <DetailTile key={t.id} tile={t} selectedView={selectedView} />
+                  <DetailTile key={t.id} tile={t} selectedView={selectedView} period={period} />
                 ))}
               </dl>
             </AccordionContent>

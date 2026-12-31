@@ -146,8 +146,8 @@ export const useFlowField = (rows: TierRow[], chain: ChainKey, metric: "wallets"
   // starts, which would flash the empty state. isPending stays true until the
   // feed settles (data or error), so a 404 that returns an empty payload
   // leaves the skeleton only for that one response.
-  const { data: transitions, isPending: transitionsLoading, isError: transitionsErrored } = useHolderTransitions();
-  const { data: outflows, isPending: outflowsLoading, isError: outflowsErrored } = useTierOutflows();
+  const { data: transitions, window: crossingsDays, isPending: transitionsLoading, isError: transitionsErrored } = useHolderTransitions(rangeId);
+  const { data: outflows, window: outflowDays, isPending: outflowsLoading, isError: outflowsErrored } = useTierOutflows(rangeId);
   // The active project's distribution tiers (TEL: geometry.TIERS, unchanged).
   const { tiers: TIERS, tierIndex } = useTierGeometry();
 
@@ -261,6 +261,9 @@ export const useFlowField = (rows: TierRow[], chain: ChainKey, metric: "wallets"
     // Which feed behind each net exists; "ready" only needs one of them.
     avail: { hasTransitions: !!rangeData, hasOutflows: outflowTiers != null } satisfies FlowAvailability,
     complete: outflows?.complete ?? null,
+    // The days each feed's window really covers (see ./coverage).
+    crossingsDays: crossingsDays ?? null,
+    outflowDays: outflowDays ?? null,
     // Window-level counterparty-tier attribution coverage — same for every
     // tier/chain in this window, so it's surfaced once here rather than per
     // field. sourceTierSince is a single value for the whole dataset.

@@ -322,15 +322,15 @@ const sectionChecks = (shape: Shape, section: Section, r: Rendered) => {
     case "holders": {
       // A sub-1 positive balance (shape A's 0.4 CEX balance) must not round to a bare "0".
       if (supplyTarget <= 1e6) {
-        // Target the CEX Balance answer cell's own value (dd[data-role="value"]'s number span),
+        // Target the Exchange Balance answer cell's own value (dd[data-role="value"]'s number span),
         // not the flattened page text, so a sub line or change indicator cannot satisfy it.
         const cexCell = Array.from(r.container.querySelectorAll<HTMLElement>('[data-testid^="answer-"]:not([data-testid="answer-cards"])')).find(
-          (el) => el.querySelector("dt")?.textContent?.includes("CEX Balance"),
+          (el) => el.querySelector("dt")?.textContent?.includes("Exchange Balance"),
         );
-        expect(cexCell, "CEX Balance answer cell rendered").toBeDefined();
+        expect(cexCell, "Exchange Balance answer cell rendered").toBeDefined();
         const cexValue = cexCell?.querySelector('dd[data-role="value"] .ha-num')?.textContent?.trim() ?? "";
-        expect(cexValue, "CEX Balance value shows the 0.4 balance").toContain("0.4");
-        expect(cexValue, "CEX Balance value is not a bare 0").not.toBe("0");
+        expect(cexValue, "Exchange Balance value shows the 0.4 balance").toContain("0.4");
+        expect(cexValue, "Exchange Balance value is not a bare 0").not.toBe("0");
       }
       const rows = topRows(r);
       expect(rows.length, "Top-N table rendered").toBeGreaterThan(0);
@@ -411,6 +411,18 @@ const sectionChecks = (shape: Shape, section: Section, r: Rendered) => {
     }
     default:
       break;
+  }
+
+  // Explore views ("#holders/<panel>") hide the header figures, and the summary with them.
+  if (isPage && !section.hash.startsWith("#holders/")) {
+    const summary = r.container.querySelector('[data-testid="what-changed"]');
+    expect(summary, "what-changed summary under the header figures").not.toBeNull();
+    for (const l of summary!.querySelectorAll('[data-testid="what-changed-line"]')) {
+      expect(l.getAttribute("data-metric")).toBeTruthy();
+      expect(l.getAttribute("data-from")! <= l.getAttribute("data-to")!, "line days").toBe(true);
+    }
+    const price = r.container.querySelector('[data-testid="price-figure"] [data-metric="price"]');
+    expect(price, "price figure with its change").not.toBeNull();
   }
 
   if (section.id.startsWith("supply/") && isPage) {

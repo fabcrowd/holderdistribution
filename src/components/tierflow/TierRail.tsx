@@ -43,7 +43,7 @@ export type TierRailProps = {
   children?: ReactNode;
   /** "View as table" trigger. */
   tableButton?: ReactNode;
-  /** Window phrases (columnCopy.periodPhrase) for the "net change" tooltips: wallets use the crossings window, TEL the selected period. */
+  /** Window phrases (columnCopy.periodPhrase) for the "Net" tooltips: wallets use the crossings window, TEL the outflows window. */
   period?: { wallets: string; tel: string };
   /** Which feed behind each net exists; a missing one reads "—", not 0. */
   avail?: FlowAvailability;
@@ -167,8 +167,8 @@ export const TierRail = ({
             <div>
               <h4 className="mb-0.5 text-xs font-semibold text-muted-foreground">
                 {period ? (
-                  <ExplainNumber value="Tiers by net change" explanation={netChangeTip(period[metric], metric, ticker)} ariaLabel="Tiers by net change: what net means" className="inline-flex min-h-6 items-center max-xl:relative max-xl:before:absolute max-xl:before:-inset-x-1 max-xl:before:-inset-y-3 max-xl:before:content-['']" />
-                ) : "Tiers by net change"}
+                  <ExplainNumber value="Tiers by net" explanation={netChangeTip(period[metric], metric, ticker)} ariaLabel="Tiers by net: what net means" className="inline-flex min-h-6 items-center max-xl:relative max-xl:before:absolute max-xl:before:-inset-x-1 max-xl:before:-inset-y-3 max-xl:before:content-['']" />
+                ) : "Tiers by net"}
               </h4>
               <ul data-testid="tier-rank-list">
                 {ranked.map((r) => {

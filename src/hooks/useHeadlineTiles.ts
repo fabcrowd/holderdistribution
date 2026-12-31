@@ -1,12 +1,27 @@
-import { useHolderHistoricalDelta } from "./useHolderHistoricalDelta";
+import { useHolderHistoricalDelta, type HistoricalDelta } from "./useHolderHistoricalDelta";
 import type { ChainView } from "@/lib/chainViews";
-import { useCexBalanceHistory } from "./useCexBalanceHistory";
-import { useClassificationChangelog, getEventsAffecting, type ClassificationEvent } from "./useClassificationChangelog";
+import { useExchangeView } from "./useExchangeView";
+import { useClassificationChangelog, type ClassificationEvent } from "./useClassificationChangelog";
 import { dayMsOf, periodChange, type PagePeriod } from "@/lib/period";
+import { breakReasonOn, comparisonFor, seriesBreakIn } from "@/lib/periodBreaks";
 
 type Params = {
   view: ChainView;
-  period: PagePeriod;
+  /** Without one nothing is compared. */
+  period?: PagePeriod;
+};
+
+/**
+ * The comparison re-measured from the latest reclassification, or null when
+ * there was none or no row after it can be compared (the change stays withheld).
+ */
+const measuredFrom = (
+  delta: HistoricalDelta | undefined,
+  events: ClassificationEvent[],
+  field: "holderCount" | "totalBalance",
+): HistoricalDelta | null => {
+  if (!delta?.reason || delta[field] == null) return null;
+  return breakReasonOn(events, delta.breakMs) === "remeasured" ? { ...delta, reason: "remeasured" } : delta;
 };
 
 /**
@@ -24,10 +39,11 @@ type Params = {
  */
 export const useHeadlineTiles = ({ view, period }: Params) => {
   const { data: historicalDelta } = useHolderHistoricalDelta({ view, period, enabled: true });
-  const { data: cexHistory } = useCexBalanceHistory();
+  // The adjusted history, so the header agrees with the Supply view and the exchange panels.
+  const { history: cexHistory } = useExchangeView();
   const { data: changelog } = useClassificationChangelog();
 
-  const cexChange = cexHistory ? periodChange(cexHistory, period, (e) => dayMsOf(e.date)) : null;
+  const cexChange = cexHistory && period ? periodChange(cexHistory, period, (e) => dayMsOf(e.date)) : null;
   const cexBaseline = cexChange?.start ?? null;
 
   const nowMs = Date.now();
@@ -47,28 +63,44 @@ export const useHeadlineTiles = ({ view, period }: Params) => {
   //
   // "Staked TEL" is still excluded: the staking contract is untouched by these
   // reclassifications.
-  const retailBalanceEvents = Number.isFinite(holdersBaselineTs)
-    ? getEventsAffecting(changelog, "retail.balance", holdersBaselineTs, nowMs)
-    : [];
+  const holdersBreak = seriesBreakIn(changelog, "retail.count", holdersBaselineTs, nowMs);
+  const balanceBreak = seriesBreakIn(changelog, "retail.balance", holdersBaselineTs, nowMs);
   const events: {
     holders: ClassificationEvent[];
     concentration: ClassificationEvent[];
     retailBalance: ClassificationEvent[];
     cex: ClassificationEvent[];
   } = {
-    holders: Number.isFinite(holdersBaselineTs)
-      ? getEventsAffecting(changelog, "retail.count", holdersBaselineTs, nowMs)
-      : [],
-    concentration: retailBalanceEvents,
-    retailBalance: retailBalanceEvents,
-    cex: Number.isFinite(cexBaselineTs)
-      ? getEventsAffecting(changelog, "cexBalance", cexBaselineTs, nowMs)
-      : [],
+    holders: holdersBreak.events,
+    concentration: balanceBreak.events,
+    retailBalance: balanceBreak.events,
+    cex: seriesBreakIn(changelog, "cexBalance", cexBaselineTs, nowMs).events,
+  };
+
+  const { data: holdersAfterBreak } = useHolderHistoricalDelta({ view, period, breakMs: holdersBreak.breakMs });
+  const { data: balanceAfterBreak } = useHolderHistoricalDelta({ view, period, breakMs: balanceBreak.breakMs });
+
+  const measured = {
+    holders: measuredFrom(holdersAfterBreak, events.holders, "holderCount"),
+    retailHeld: measuredFrom(balanceAfterBreak, events.retailBalance, "totalBalance"),
   };
 
   return {
+    /** Compared with the period's baseline; `events` says which figures that cannot measure. */
     historicalDelta,
+    /** Per figure: the comparison from its latest reclassification on, or null. */
+    measured,
+    /** Per figure: the row to compare with and what blocks it. The panels read these. */
+    compared: {
+      retailWallets: comparisonFor(historicalDelta, measured.holders, events.holders, "holderCount"),
+      retailHeld: comparisonFor(historicalDelta, measured.retailHeld, events.retailBalance, "totalBalance"),
+      tierWallets: comparisonFor(historicalDelta, measured.holders, events.holders, "distribution"),
+      tierBalances: comparisonFor(historicalDelta, measured.retailHeld, events.retailBalance, "distribution"),
+      concentration: comparisonFor(historicalDelta, measured.retailHeld, events.concentration, "concentrationTop"),
+    },
     cexPrevious: cexBaseline?.total ?? null,
+    /** The history's own end total, the other side of `cexPrevious`. */
+    cexCurrent: cexChange?.end.total ?? null,
     cexReferenceDate: cexBaseline?.date ?? null,
     cexSpan: { sinceMs: cexChange?.sinceMs ?? null, throughMs: cexChange?.throughMs ?? null },
     events,

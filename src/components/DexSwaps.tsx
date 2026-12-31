@@ -7,7 +7,9 @@ import { feedAsOf } from "@/hooks/useFeedAsOf";
 import { flowWindow } from "@/lib/flowWindow";
 import { settledEntries } from "@/lib/flowFeeds";
 import { settledEndMs } from "@/lib/settledEnd";
-import type { PagePeriod } from "@/lib/period";
+import { type PagePeriod } from "@/lib/period";
+import { PeriodNote } from "@/components/PeriodNote";
+import { completeThroughText, noSettledDays, noTierFlowsText, windowSpan } from "@/components/tierflow/coverage";
 import { COMPACT_FLOW_ROW, formatCompact } from "@/lib/format";
 
 type DexSwapsProps = {
@@ -25,7 +27,7 @@ const formatCompactAmount = (value: number) => formatCompact(value, COMPACT_FLOW
  */
 export const DexSwaps = ({ period }: DexSwapsProps) => {
   const { data: entries } = useExchangeFlow();
-  const { data: outflows } = useTierOutflows();
+  const { data: outflows, window: lpDays } = useTierOutflows(period?.id);
   const { ticker } = useProjectCopy();
 
   const view = useMemo(() => {
@@ -33,13 +35,13 @@ export const DexSwaps = ({ period }: DexSwapsProps) => {
     const settled = settledEntries(entries);
     if (settled.length === 0) return null;
     const end = settledEndMs({ asOf: feedAsOf(entries) }, undefined, Date.parse(settled[settled.length - 1].date));
-    const inRange = flowWindow(settled, period, end).rows;
+    const { rows: inRange, sinceMs, throughMs } = flowWindow(settled, period, end);
     if (inRange.length === 0) return null;
     const dexSold = inRange.reduce((s, e) => s + (e.dexIn ?? 0), 0);
     const dexBought = inRange.reduce((s, e) => s + (e.dexOut ?? 0), 0);
     const hasDex = inRange.some((e) => e.dexIn != null || e.dexOut != null);
     // Buy-positive: + when more TEL was bought (out of pools) than sold (in).
-    return { dexSold, dexBought, dexNet: dexBought - dexSold, hasDex };
+    return { dexSold, dexBought, dexNet: dexBought - dexSold, hasDex, sinceMs, throughMs };
   }, [entries, period]);
 
   const lpView = useMemo(() => {
@@ -68,6 +70,7 @@ export const DexSwaps = ({ period }: DexSwapsProps) => {
           <div className="flex items-center gap-1.5">
             <div className="text-xs text-muted-foreground font-semibold">DEX Swaps</div>
             <MethodologyInfo section="dexSwaps" />
+            {period && <PeriodNote period={period} span={view} />}
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="premium-surface-card p-4 text-center">
@@ -95,7 +98,17 @@ export const DexSwaps = ({ period }: DexSwapsProps) => {
 
       {lpView && (
         <div className="space-y-3">
-          <div className="text-xs text-muted-foreground font-semibold">LP Activity</div>
+          <div className="flex items-center gap-1.5">
+            <div className="text-xs text-muted-foreground font-semibold">LP Activity</div>
+            {period && <PeriodNote period={period} span={windowSpan(period, lpDays, "flow")} />}
+          </div>
+          {period && noSettledDays(period, lpDays) ? (
+            <p className="text-xs text-muted-foreground">{noTierFlowsText(period, lpDays, ticker)}</p>
+          ) : (
+          <>
+          {period && lpDays?.completeThroughMs != null && (
+            <p className="text-xs text-muted-foreground">{completeThroughText(period, lpDays.completeThroughMs, ticker)}</p>
+          )}
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="premium-surface-card p-4 text-center">
               <div className="text-xs text-muted-foreground font-semibold mb-1">Added to LP</div>
@@ -117,6 +130,8 @@ export const DexSwaps = ({ period }: DexSwapsProps) => {
               </div>
             </div>
           </div>
+          </>
+          )}
         </div>
       )}
 

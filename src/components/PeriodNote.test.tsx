@@ -24,11 +24,26 @@ describe("PeriodNote", () => {
     expect(html).toContain(`>${label}</span>`);
   });
 
+  it.each([
+    ["reclassified" as const, "Wallets were reclassified on Jan 18"],
+    ["remeasured" as const, "What is measured changed on Jan 18"],
+  ])("says why a %s change starts later", (reason, start) => {
+    const html = renderToStaticMarkup(<PeriodNote period={period} span={{ sinceMs: jan18, reason, breakMs: jan18 }} />);
+    expect(html).toContain(">since Jan 18</span>");
+    expect(html).toContain(`title="${start}, so this change is measured from that day (selected period: YTD)."`);
+  });
+
   it("explains the label in a full sentence and keeps extra classes", () => {
     const html = renderToStaticMarkup(<PeriodNote period={period} span={{ sinceMs: jan18 }} className="ml-1" />);
-    expect(html).toContain(
-      'title="This figure covers since Jan 18 because its data does not span the whole selected period (YTD)."',
-    );
     expect(html).toContain('class="text-xs text-muted-foreground whitespace-nowrap ml-1"');
+  });
+
+  it.each([
+    [{ sinceMs: jan18 }, "Covers the days since Jan 18"],
+    [{ throughMs: dec18 }, "Covers the days through Dec 18"],
+    [{ sinceMs: jan18, throughMs: dec18 }, "Covers Jan 18 to Dec 18"],
+  ])("titles %o as a sentence", (span, start) => {
+    const html = renderToStaticMarkup(<PeriodNote period={period} span={span} />);
+    expect(html).toContain(`title="${start}: this data does not span the whole selected period (YTD)."`);
   });
 });

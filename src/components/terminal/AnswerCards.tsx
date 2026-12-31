@@ -1,25 +1,35 @@
 import { ChangeIndicator } from "@/components/ChangeIndicator";
 import { InfoTip } from "@/components/InfoTip";
+import { PeriodNote } from "@/components/PeriodNote";
 import type { EcosystemHeadlineTile } from "@/hooks/useEcosystemHeadlineTiles";
 import type { DisplaySelection } from "@/hooks/useHolderSnapshot";
-import { pickAnswerTiles } from "@/lib/answerCards";
+import { pickAnswerTiles, type PriceFigure } from "@/lib/answerCards";
+import { formatPrice } from "@/lib/format";
+import type { PagePeriod } from "@/lib/period";
 
 type Props = {
   tiles: readonly EcosystemHeadlineTile[];
   selectedView: DisplaySelection;
   isError: boolean;
+  /** Needed to label a figure whose data does not cover the period. */
+  period?: PagePeriod;
+  /** Null or absent when the token has no price feed. */
+  price?: PriceFigure | null;
 };
 
-/** One strip for the three answer figures: stacked rows on phones, three columns from sm up. */
-const STRIP = "grid grid-cols-1 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0";
+/** One strip for the answer figures: stacked rows on phones, columns from sm up. */
+const STRIP_BASE = "grid grid-cols-1 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card sm:divide-x sm:divide-y-0";
+const STRIP = `${STRIP_BASE} sm:grid-cols-3`;
+const STRIP_WITH_PRICE = `${STRIP_BASE} sm:grid-cols-4`;
 const CELL =
   "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2.5 sm:flex sm:flex-col sm:items-start sm:gap-1 sm:py-3";
 const LABEL = "col-start-1 row-start-1 flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-muted-foreground";
 const VALUE =
   "col-start-2 row-span-2 row-start-1 flex shrink-0 flex-wrap items-baseline justify-end gap-x-2 gap-y-0.5 sm:justify-start";
+const NUMBER = "ha-num text-[22px] font-medium leading-none text-foreground sm:text-[26px]";
 
-/** Three answer figures in one strip that replaces the old KPI strip and headline sentence. */
-export const AnswerCards = ({ tiles, selectedView, isError }: Props) => {
+/** The answer figures in one strip: three from the tiles, plus the price when there is one. */
+export const AnswerCards = ({ tiles, selectedView, isError, period, price }: Props) => {
   const cards = pickAnswerTiles(tiles);
   if (cards.length === 0 && isError) {
     return (
@@ -43,7 +53,7 @@ export const AnswerCards = ({ tiles, selectedView, isError }: Props) => {
     );
   }
   return (
-    <dl data-testid="answer-cards" aria-label="Headline numbers" className={STRIP}>
+    <dl data-testid="answer-cards" aria-label="Headline numbers" className={price ? STRIP_WITH_PRICE : STRIP}>
       {cards.map((t) => (
         <div key={t.id} className={CELL} data-testid={`answer-${t.id}`}>
           {/* Phones: label left, value right, sub under the label. From sm up the
@@ -57,7 +67,7 @@ export const AnswerCards = ({ tiles, selectedView, isError }: Props) => {
             )}
           </dt>
           <dd data-role="value" className={VALUE}>
-            <span className="ha-num text-[22px] font-medium leading-none text-foreground sm:text-[26px]">{t.value}</span>
+            <span className={NUMBER}>{t.value}</span>
             {t.current !== null && (
               <ChangeIndicator
                 variant="plain"
@@ -70,6 +80,7 @@ export const AnswerCards = ({ tiles, selectedView, isError }: Props) => {
                 span={t.span}
               />
             )}
+            {period && t.previous !== null && <PeriodNote period={period} span={t} />}
           </dd>
           <dd
             data-role="sub"
@@ -80,6 +91,26 @@ export const AnswerCards = ({ tiles, selectedView, isError }: Props) => {
           </dd>
         </div>
       ))}
+      {price && (
+        <div className={CELL} data-testid="price-figure">
+          <dt className={LABEL}>Price</dt>
+          <dd data-role="value" className={VALUE}>
+            <span className={NUMBER}>{formatPrice(price.usd)}</span>
+            <ChangeIndicator
+              variant="plain"
+              mode="percentage"
+              current={price.usd}
+              previous={price.previousUsd}
+              metric="price"
+              span={price.span}
+            />
+            {period && <PeriodNote period={period} span={price} />}
+          </dd>
+          <dd data-role="sub" className="col-start-1 row-start-2 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+            <span className="min-w-0 truncate sm:whitespace-normal">USD daily close</span>
+          </dd>
+        </div>
+      )}
     </dl>
   );
 };

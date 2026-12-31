@@ -16,7 +16,8 @@ import { toggleHidden } from "@/lib/chartZoom";
 import { useProjectCopy, type UseProjectCopy } from "@/hooks/useProjectCopy";
 import { useProject } from "@/hooks/useProject";
 import { copyTextsByPrefix } from "@/lib/projectCopy";
-import { dayMsOf, periodSeries, type PagePeriod } from "@/lib/period";
+import { dayMsOf, periodChange, periodSeries, type PagePeriod } from "@/lib/period";
+import { PeriodNote } from "@/components/PeriodNote";
 import type { ProjectConfig } from "@/lib/projects";
 import { developerCategoryLabel, resolveDeveloperHoldings } from "@/lib/supplyBreakdown";
 import { datedNotes, groupMarkers, markerCollapseGap, markerNotesByRow } from "@/lib/chartMarkers";
@@ -257,6 +258,7 @@ export const TreasuryHistoryChart = ({ period, compact = false }: { period: Page
 
   if (isError) return <div className="min-h-[8rem]"><PanelError>Couldn&apos;t load treasury history.</PanelError></div>;
   if (!data || points.length < 2) return null;
+  const departs = periodChange(data.entries, period, (entry) => dayMsOf(entry.date));
 
   const fmt = (v: number) => (mode === "change" ? formatSignedAmount : formatCompactAmount)(v, copy.ticker);
   const axisFmt = distinctTickFormatter(yScale.ticks, (v, d) => (mode === "change" ? formatSignedAmount : formatCompactAmount)(v, copy.ticker, d));
@@ -268,6 +270,7 @@ export const TreasuryHistoryChart = ({ period, compact = false }: { period: Page
       <div className={`flex flex-wrap items-center gap-2 ${compact ? "mb-2" : "mb-3"}`}>
         <span className="font-medium text-foreground text-sm">Project-held balances over time</span>
         <InfoTooltip text={historyInfo(copy, keys, defaultHidden)} />
+        <PeriodNote period={period} span={departs} />
         <div className="inline-flex rounded-full border border-border/60 bg-card/80 p-0.5 ml-auto">
           {(["balance", "change"] as const).map((m) => (
             <button

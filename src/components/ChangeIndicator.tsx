@@ -4,7 +4,7 @@ import { InfoTooltip } from "@/components/InfoTooltip";
 import { InfoTip } from "@/components/InfoTip";
 import type { ClassificationEvent } from "@/lib/classificationChangelog";
 import { TONE_CLASS, toneFor, type MetricId, type Tone } from "@/lib/metricPolarity";
-import type { DaySpan } from "@/lib/period";
+import { dayMsOf, formatDay, type DaySpan } from "@/lib/period";
 
 const integerFormatter = new Intl.NumberFormat();
 
@@ -59,6 +59,13 @@ const relabelText = (events: ClassificationEvent[]) =>
     .map((e) => `${e.date}: ${e.summary}`)
     .join("\n\n")}`;
 
+/** The visible words beside the "†", dated by the latest event. */
+const relabelWords = (events: ClassificationEvent[]) => {
+  const latest = events.map((e) => e.date).sort()[events.length - 1];
+  const day = formatDay(dayMsOf(latest), Date.now());
+  return `not comparable, ${isMeasurementOnly(events) ? "measurement changed" : "reclassified"} ${day}`;
+};
+
 export const ChangeIndicator = ({
   current,
   previous,
@@ -79,17 +86,20 @@ export const ChangeIndicator = ({
 
   if (variant === "plain" && changelogEvents && changelogEvents.length > 0) {
     return (
-      <InfoTip
-        content={relabelText(changelogEvents)}
-        label={
-          isMeasurementOnly(changelogEvents)
-            ? "Change not shown: no comparable baseline. Details"
-            : "Change not shown: some wallets were reclassified. Details"
-        }
-        className={cn("-my-1 -ml-1 text-sm font-semibold text-muted-foreground", className)}
-      >
-        <span aria-hidden="true">†</span>
-      </InfoTip>
+      <span className="inline-flex items-center gap-0.5 text-xs text-muted-foreground" title={relabelText(changelogEvents)}>
+        <InfoTip
+          content={relabelText(changelogEvents)}
+          label={
+            isMeasurementOnly(changelogEvents)
+              ? "Change not shown: no comparable baseline. Details"
+              : "Change not shown: some wallets were reclassified. Details"
+          }
+          className={cn("-my-1 -ml-1 text-sm font-semibold text-muted-foreground", className)}
+        >
+          <span aria-hidden="true">†</span>
+        </InfoTip>
+        <span>{relabelWords(changelogEvents)}</span>
+      </span>
     );
   }
 

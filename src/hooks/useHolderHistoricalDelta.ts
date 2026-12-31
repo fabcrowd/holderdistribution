@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { ChainView } from "@/lib/chainViews";
 import { useHoldersHistoryData } from "./useHoldersHistoryData";
-import { dayMsOf, periodChange, type PagePeriod } from "@/lib/period";
+import { dayMsOf, periodChangeAfterBreaks, type BreakReason, type PagePeriod } from "@/lib/period";
 import { historyStakingPoint, v3StakedOn } from "@/lib/staking";
 
 export type HistoricalDistributionRow = {
@@ -36,6 +36,9 @@ export type HistoricalDelta = {
   /** Span of the comparison where it departs from the period (lib/period). */
   sinceMs: number | null;
   throughMs: number | null;
+  /** Set when the comparison starts at `breakMs` instead of the baseline. */
+  reason?: BreakReason;
+  breakMs?: number;
 };
 
 const EMPTY_DELTA: HistoricalDelta = {
@@ -59,6 +62,8 @@ type QueryParams = {
   view: ChainView;
   period?: PagePeriod;
   enabled?: boolean;
+  /** Latest day the compared figure changed basis: measure from there on. */
+  breakMs?: number;
 };
 
 /**
@@ -67,7 +72,7 @@ type QueryParams = {
  * network request happens here — pure client-side derivation, memoized
  * per (view, period).
  */
-export const useHolderHistoricalDelta = ({ view, period, enabled = true }: QueryParams) => {
+export const useHolderHistoricalDelta = ({ view, period, enabled = true, breakMs }: QueryParams) => {
   const query = useHoldersHistoryData();
   const { data: payload, isError, isLoading, isFetching } = query;
   const active = enabled && !!period;
@@ -91,7 +96,7 @@ export const useHolderHistoricalDelta = ({ view, period, enabled = true }: Query
 
     // periodChange rejects a baseline too far off target (a gap in the
     // archive) rather than return a comparison that's silently mislabeled.
-    const change = periodChange(sorted, period, (e) => e.ts);
+    const change = periodChangeAfterBreaks(sorted, period, (e) => e.ts, breakMs == null ? [] : [breakMs]);
     if (!change) {
       return {
         ...EMPTY_DELTA,
@@ -100,7 +105,8 @@ export const useHolderHistoricalDelta = ({ view, period, enabled = true }: Query
     }
 
     const closest = change.start;
-    const { sinceMs, throughMs } = change;
+    const { sinceMs, throughMs, reason, breakMs: measuredBreakMs } = change;
+    const spanFields = { sinceMs, throughMs, ...(reason ? { reason, breakMs: measuredBreakMs } : {}) };
     const referenceDate = closest.date ?? null;
     const latestCumulativeHolders = sorted[sorted.length - 1]?.cumulativeHolders ?? null;
 
@@ -124,8 +130,7 @@ export const useHolderHistoricalDelta = ({ view, period, enabled = true }: Query
         cumulativeHolders: closest.cumulativeHolders ?? null,
         latestCumulativeHolders,
         referenceDate,
-        sinceMs,
-        throughMs,
+        ...spanFields,
       };
     }
 
@@ -143,10 +148,9 @@ export const useHolderHistoricalDelta = ({ view, period, enabled = true }: Query
       cumulativeHolders: null,
       latestCumulativeHolders,
       referenceDate,
-      sinceMs,
-      throughMs,
+      ...spanFields,
     };
-  }, [payload, isError, view, period, active]);
+  }, [payload, isError, view, period, active, breakMs]);
 
   return {
     ...query,

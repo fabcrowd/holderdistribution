@@ -44,7 +44,8 @@ describe("holder-count surfaces", () => {
       "src/hooks/useEcosystemHeadlineTiles.ts",
       "src/components/WalletHoldingsWidget.tsx",
       "src/components/terminal/HoldersTerminal.tsx",
-      "src/lib/holderSummary.ts",
+      "src/lib/whatChanged.ts",
+      "src/components/WhatChanged.tsx",
     ];
     for (const f of files) {
       const text = code(f);
@@ -54,7 +55,12 @@ describe("holder-count surfaces", () => {
   });
 
   it("states holder wording once: no 'Retail Holders' label remains on the count surfaces", () => {
-    for (const f of ["src/hooks/useEcosystemHeadlineTiles.ts", "src/components/WalletHoldingsWidget.tsx", "src/lib/holderSummary.ts"]) {
+    for (const f of [
+      "src/hooks/useEcosystemHeadlineTiles.ts",
+      "src/components/WalletHoldingsWidget.tsx",
+      "src/lib/whatChanged.ts",
+      "src/components/WhatChanged.tsx",
+    ]) {
       expect(code(f), f).not.toMatch(/["'`]Retail [Hh]olders?\b/);
     }
   });

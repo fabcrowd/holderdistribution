@@ -11,6 +11,8 @@ import HolderGrowthWidget from "@/components/HolderGrowthWidget";
 import { ExchangeFlowWidget } from "@/components/ExchangeFlowWidget";
 import DistributionAnalysisWidget from "@/components/DistributionAnalysisWidget";
 import { MobileHeadline } from "@/components/MobileHeadline";
+import { WhatChangedForPeriod } from "@/components/WhatChanged";
+import { usePriceHistory } from "@/hooks/usePriceHistory";
 import SupplyBreakdown from "@/components/SupplyBreakdown";
 import { TimeRangeDropdown } from "@/components/TimeRangeDropdown";
 import { ArrowLeft, Coins, PieChart, Users } from "lucide-react";
@@ -192,6 +194,7 @@ const Holders = () => {
   // before the archive is a year old). While history is still loading, the
   // full list shows rather than flickering options in once the fetch resolves.
   const { data: holdersHistory } = useHoldersHistoryData();
+  const hasPriceFeed = (usePriceHistory().data?.entries?.length ?? 0) > 0;
   const visibleRangeOptions = visibleRanges(holdersHistory?.entries, period);
 
   const holdersWidget = (
@@ -358,6 +361,7 @@ const Holders = () => {
             returns the moment the reader leaves focus mode. */}
 
         <MobileHeadline period={period} selectedView={selectedView} />
+        <WhatChangedForPeriod period={period} selectedView={selectedView} className="mb-5" />
 
         <TabsContent value="holders" className="mt-0 focus-visible:outline-none">
           <TabBlurb id="holders" hidden={false} />
@@ -394,7 +398,6 @@ const Holders = () => {
               snapshot={snapshot ?? null}
               selectedView={selectedView}
               period={period}
-              onRangeChange={setRangeId}
               onViewChange={setSelectedView}
             />
           </div>
@@ -409,7 +412,7 @@ const Holders = () => {
       </main>
       </Tabs>
 
-      <div className="max-md:pb-20"><Footer /></div>
+      <div className="max-md:pb-20"><Footer priceCredit={hasPriceFeed} /></div>
     </div>
   );
 };

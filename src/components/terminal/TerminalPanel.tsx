@@ -6,7 +6,7 @@ import { isZeroText } from "@/lib/format";
 import { ChangeIndicator } from "@/components/ChangeIndicator";
 import type { ClassificationEvent } from "@/lib/classificationChangelog";
 import { TONE_CLASS, toneFor, type MetricId } from "@/lib/metricPolarity";
-import type { DaySpan } from "@/lib/period";
+import { dayMsOf, formatDay, type DaySpan } from "@/lib/period";
 import { CHART_HEIGHT_CLASS, type ChartTier } from "@/lib/terminalLayout";
 
 type TerminalPanelProps = {
@@ -117,7 +117,36 @@ export const PanelSkeleton = () => (
   </div>
 );
 
-/** Signed change chip: green up, red down, muted when flat/unknown. */
+/** A change that is not shown because it cannot be compared: the "†" explainer
+ *  with the reason in words beside it (ChangeIndicator prints both, once). */
+export const WithheldChange = ({ events }: { events: ClassificationEvent[] }) => (
+  <span className="inline-flex" data-testid="withheld-change">
+    <ChangeIndicator variant="plain" current={0} previous={0} changelogEvents={events} className="text-xs" />
+  </span>
+);
+
+/** A withheld change inside a table: a muted dash. The table says why once, with WithheldNote. */
+export const WithheldCell = () => (
+  <span className="text-xs text-muted-foreground" data-testid="withheld-cell">
+    <span aria-hidden="true">—</span>
+    <span className="sr-only">not comparable</span>
+  </span>
+);
+
+/** The one line that explains a table's withheld cells, dated by the latest event. Nothing without events. */
+export const WithheldNote = ({ events, className = "" }: { events: ClassificationEvent[]; className?: string }) => {
+  if (events.length === 0) return null;
+  const days = events.map((e) => dayMsOf(e.date)).filter(Number.isFinite);
+  const cause = events.every((e) => e.type === "other") ? "what these figures measure changed" : "wallets were reclassified";
+  return (
+    <p className={`text-left text-xs font-normal text-muted-foreground ${className}`} data-testid="withheld-note">
+      † Changes are not comparable across these days: {cause}
+      {days.length > 0 ? ` on ${formatDay(Math.max(...days), Date.now())}` : ""}.
+    </p>
+  );
+};
+
+/** Signed change chip: colored by the metric's polarity, muted when flat/unknown. */
 export const Delta = ({
   value,
   format,
@@ -125,7 +154,10 @@ export const Delta = ({
   relabel,
   metric,
   span,
+  inTable = false,
 }: {
+  /** A withheld change shows a dash; the table carries the one WithheldNote. */
+  inTable?: boolean;
   value: number | null | undefined;
   format: (n: number) => string;
   suffix?: string;
@@ -140,7 +172,7 @@ export const Delta = ({
   span?: DaySpan | null;
 }) => {
   if (relabel && relabel.length > 0 && value != null) {
-    return <ChangeIndicator variant="plain" current={0} previous={0} changelogEvents={relabel} className="text-xs" />;
+    return inTable ? <WithheldCell /> : <WithheldChange events={relabel} />;
   }
   if (value == null || !Number.isFinite(value)) return <span className="text-xs text-muted-foreground">—</span>;
   const mag = format(Math.abs(value));

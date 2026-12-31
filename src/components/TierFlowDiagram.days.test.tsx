@@ -1,0 +1,101 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { TierFlowDiagram, type TierMetric } from "./TierFlowDiagram";
+import { resolvePeriod } from "@/lib/period";
+
+const feeds = vi.hoisted(() => ({ outflows: null as unknown, transitions: null as unknown }));
+
+vi.mock("@/hooks/useTierOutflows", async (importActual) => {
+  const actual = await importActual<typeof import("@/hooks/useTierOutflows")>();
+  return {
+    ...actual,
+    useTierOutflows: () => ({ data: feeds.outflows, window: actual.outflowsWindow(feeds.outflows as never, "30d"), isPending: false, isError: false }),
+  };
+});
+vi.mock("@/hooks/useHolderTransitions", async (importActual) => {
+  const actual = await importActual<typeof import("@/hooks/useHolderTransitions")>();
+  return {
+    ...actual,
+    useHolderTransitions: () => ({ data: feeds.transitions, window: actual.transitionsWindow(feeds.transitions as never, "30d"), isPending: false, isError: false }),
+  };
+});
+vi.mock("@/hooks/useExchangeFlow", () => ({ useExchangeFlow: () => ({ data: [] }) }));
+vi.mock("@/hooks/useClassificationChangelog", () => ({
+  useClassificationChangelog: () => ({ data: undefined }),
+  getEventsAffecting: () => [],
+}));
+vi.mock("@/hooks/useProject", () => ({ useProject: () => ({ project: { ticker: "ZBCN", chains: [] } }) }));
+vi.mock("@/hooks/useProjectCopy", () => ({ useProjectCopy: () => ({ ticker: "ZBCN", t: (s: string) => s }) }));
+vi.mock("@/components/tierflow/useTierGeometry", async () => {
+  const geometry = await import("@/components/tierflow/geometry");
+  return {
+    useTierGeometry: () => ({ tiers: ["A", "B"], tierIndex: (l: string) => ["A", "B"].indexOf(l), canvasH: geometry.CANVAS_H, sideTop: () => 0, sideCenterY: () => 0 }),
+  };
+});
+vi.mock("@/hooks/useMotion", () => ({ useChartIntro: () => false }));
+vi.mock("@/hooks/useMediaQuery", () => ({ PHONE_QUERY: "(max-width: 639px)", useMediaQuery: () => false }));
+
+const period = resolvePeriod("30d", Date.parse("2026-06-30"));
+// Both the 30D and the 1D keys, so a 1D render still has a window to draw.
+const range = (from: string, to: string) => ({ "30": { from, to, tiers: {}, matrix: {} }, "1": { from: to, to, tiers: {}, matrix: {} } });
+
+const render = (metric: TierMetric, over = period) =>
+  renderToStaticMarkup(
+    <QueryClientProvider client={new QueryClient()}>
+      <TierFlowDiagram period={over} rows={[]} metric={metric} onMetricChange={() => undefined} />
+    </QueryClientProvider>,
+  );
+
+describe("TierFlowDiagram covered days", () => {
+  beforeEach(() => {
+    feeds.outflows = { complete: true, ranges: range("2026-06-01", "2026-06-30") };
+    feeds.transitions = { ranges: range("2026-05-31", "2026-06-30") };
+  });
+
+  it("prints nothing extra when both feeds cover the period", () => {
+    for (const metric of ["wallets", "tel"] as const) {
+      const html = render(metric);
+      expect(html).not.toContain('data-testid="period-note"');
+      expect(html).not.toContain('data-testid="tier-flows-incomplete"');
+      expect(html).toContain("Retail distribution by balance tier, 30D");
+    }
+  });
+
+  it("names each mode's own days, never the picker's label, when they differ", () => {
+    feeds.transitions = { ranges: range("2026-06-10", "2026-06-30") };
+    const wallets = render("wallets");
+    expect(wallets).toContain(">since Jun 10</span>");
+    expect(wallets).toContain("Retail distribution by balance tier, since Jun 10");
+    expect(render("tel")).not.toContain('data-testid="period-note"');
+  });
+
+  it("says once that an incomplete feed is complete through its settled day", () => {
+    feeds.outflows = { complete: false, asOf: { date: "2026-06-18" }, ranges: range("2026-06-01", "2026-06-30") };
+    const html = render("tel");
+    expect(html.split("ZBCN flow figures are complete through Jun 18.")).toHaveLength(2);
+    // The same line in wallets mode, with nothing added about wallet counts.
+    expect(render("wallets").split("ZBCN flow figures are complete through Jun 18.")).toHaveLength(2);
+    expect(html).toContain(">through Jun 18</span>");
+  });
+
+  it("shows the empty state, not figures, for a period after the last complete day", () => {
+    feeds.outflows = { complete: false, asOf: { date: "2026-06-18" }, ranges: range("2026-06-01", "2026-06-30") };
+    const oneDay = resolvePeriod("1d", Date.parse("2026-06-30"));
+    const empty = "No tier flows for these days yet. ZBCN flow figures are complete through Jun 18.";
+
+    const tel = render("tel", oneDay);
+    expect(tel.split(empty)).toHaveLength(2);
+    expect(tel).toContain('data-testid="tier-flows-empty"');
+    expect(tel).not.toContain('data-testid="tier-flow-canvas"');
+    expect(tel).not.toContain('data-testid="panel-tier-detail"');
+    expect(tel).not.toContain("Buy − sell");
+    expect(tel).toContain("Net ZBCN: —.");
+
+    // Wallet crossings come from their own feed and stay; the outflow figures read as missing.
+    const wallets = render("wallets", oneDay);
+    expect(wallets.split(empty)).toHaveLength(2);
+    expect(wallets).toContain('data-testid="tier-flow-canvas"');
+    expect(wallets).toContain("Net ZBCN: —.");
+  });
+});

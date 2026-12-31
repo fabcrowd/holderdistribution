@@ -16,11 +16,22 @@ vi.mock("@/hooks/useProject", () => ({
 vi.mock("@/hooks/useProjectCopy", () => ({
   useProjectCopy: () => ({ ticker: "ZBCN", tiers: [] }),
 }));
-vi.mock("@/hooks/useHolderHistoricalDelta", () => ({ useHolderHistoricalDelta: () => ({ data: undefined }) }));
-vi.mock("@/hooks/useClassificationChangelog", () => ({
-  useClassificationChangelog: () => ({ data: undefined }),
-  getEventsAffecting: () => [],
+const history = vi.hoisted(() => ({
+  baseline: undefined as unknown,
+  afterBreak: undefined as unknown,
+  events: [] as unknown[],
 }));
+vi.mock("@/hooks/useHolderHistoricalDelta", () => ({
+  useHolderHistoricalDelta: ({ breakMs }: { breakMs?: number }) => ({ data: breakMs == null ? history.baseline : history.afterBreak }),
+}));
+vi.mock("@/hooks/useExchangeView", () => ({ useExchangeView: () => ({ history: undefined, view: null }) }));
+vi.mock("@/hooks/useClassificationChangelog", async () => {
+  const lib = await import("@/lib/classificationChangelog");
+  return {
+    getEventsAffecting: lib.getEventsAffecting,
+    useClassificationChangelog: () => ({ data: { schemaVersion: 1, generatedAt: "", events: history.events } }),
+  };
+});
 vi.mock("@/components/TierFlowDiagram", () => ({
   TierFlowDiagram: ({ infoPrefix }: { infoPrefix?: string }) => <div data-testid="tier-flow" data-prefix={infoPrefix} />,
 }));
@@ -92,6 +103,41 @@ describe("DistributionAnalysisWidget layout", () => {
     const html = render("combined");
     expect(html).toContain('data-testid="tier-flow"');
     expect(html).not.toContain(STACKED_CHART);
+  });
+
+  it("measures tier changes from a reclassification day and notes it in the column headers", () => {
+    env.phone = true;
+    history.baseline = { referenceDate: "2026-10-28", distribution };
+    history.afterBreak = {
+      referenceDate: "2026-10-29",
+      holderCount: 1,
+      totalBalance: 1,
+      sinceMs: Date.parse("2026-10-29"),
+      throughMs: null,
+      reason: "reclassified",
+      breakMs: Date.parse("2026-10-29"),
+      distribution: [{ label: "1-10", count: 3, totalBalance: 8 }, { label: "10+", count: 2, totalBalance: 20 }],
+    };
+    history.events = [
+      {
+        id: "r",
+        date: "2026-10-29",
+        type: "cex-relabel",
+        summary: "stub",
+        affects: { artifacts: [], metrics: ["retail.count", "retail.balance"] },
+        backfillStatus: "not-planned",
+      },
+    ];
+    const html = render("combined");
+    history.baseline = undefined;
+    history.afterBreak = undefined;
+    history.events = [];
+    const table = html.slice(html.indexOf("<table"));
+    expect(table).toContain('data-metric="tierWallets" data-value="2"');
+    expect(table.match(/>since Oct 29</g)).toHaveLength(2);
+    expect(table).not.toContain('data-testid="withheld-cell"');
+    expect(html).toContain("(since Oct 29)");
+    expect(html).toContain("Change = end minus start.");
   });
 
   it("phone, All chains with no range: stacked chart plus DEX fallback, no diagram", () => {

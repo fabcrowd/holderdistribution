@@ -4,6 +4,7 @@ import { Users, Database, Layers, Building2, type LucideIcon } from "lucide-reac
 import { useHolderLiteSnapshot, type HolderLiteSnapshot } from "@/hooks/useHolderSnapshot";
 import { useHolderGrowth } from "@/hooks/useHolderGrowth";
 import { useHeadlineTiles } from "@/hooks/useHeadlineTiles";
+import { useExchangeView } from "@/hooks/useExchangeView";
 import type { ClassificationEvent } from "@/hooks/useClassificationChangelog";
 import { v3StakingGapEvents } from "@/lib/staking";
 import { stakedScope, type ChainView } from "@/lib/chainViews";
@@ -59,6 +60,9 @@ export type EcosystemHeadlineTile = {
   /** Where the data departs from the period, for "since ..." / "through ..." copy. */
   sinceMs?: number | null;
   throughMs?: number | null;
+  /** Set when the change is measured from a reclassification day. */
+  reason?: DataSpan["reason"];
+  breakMs?: number;
 };
 
 export type HeadlineView = ChainView;
@@ -81,7 +85,11 @@ export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineVie
   // Shared with WalletHoldingsWidget's Holder Snapshot section, so these
   // four tiles can never show a different delta depending on which
   // component renders them — see useHeadlineTiles' doc comment.
-  const { historicalDelta, cexPrevious, cexSpan, events } = useHeadlineTiles({ view: chain, period });
+  const { historicalDelta, measured, cexPrevious, cexCurrent, cexSpan, events } = useHeadlineTiles({ view: chain, period });
+  // A figure reclassified inside the period is compared from that day instead.
+  const { holders: holdersMeasured, retailHeld: heldMeasured } = measured;
+  // Exchange total as the Supply view counts it (relabelled wallets taken out).
+  const exchangeTotal = useExchangeView().view?.total ?? 0;
   // Primitives for the memo below (cexSpan is a new object every render).
   const cexSinceMs = cexSpan.sinceMs;
   const cexThroughMs = cexSpan.throughMs;
@@ -115,7 +123,7 @@ export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineVie
     if (!view) return null;
     const perChain = chain !== "combined" && !!snap.views[chain];
 
-    const cexHeld = snap.cex?.overall?.currentBalance ?? 0;
+    const cexHeld = exchangeTotal;
     const holders = view.metrics.holderCount;
     // Retail only. This tile used to show retail + cexHeld, which double-counted
     // the CEX tile beside it (so the four tiles didn't add up) and was invariant
@@ -132,7 +140,8 @@ export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineVie
 
     // Retail baseline, not the retail+CEX totalHeld — diffing this value against
     // that baseline would report the entire ~20B CEX book as a change.
-    const prevHeld = historicalDelta?.totalBalance ?? null;
+    const heldDelta = heldMeasured ?? historicalDelta;
+    const prevHeld = heldDelta?.totalBalance ?? null;
     // Staked = legacy + v3 StakingModule, so the baseline must be too. Before
     // the module's deploy v3 was 0 (a valid comparison: the migration out of
     // the legacy contract nets out); after it, v3 wasn't recorded, so the
@@ -168,7 +177,8 @@ export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineVie
     // cumulativeHoldersDelta tooltip below explains why when that happens,
     // instead of silently swapping to a different, larger, unrelated metric
     // (that was tried and reverted — see lessons.md).
-    const prevHolders = historicalDelta?.holderCount ?? null;
+    const holdersDelta = holdersMeasured ?? historicalDelta;
+    const prevHolders = holdersDelta?.holderCount ?? null;
 
     // Secondary, clearly-labeled context only — never the primary badge value.
     // cumulativeHolders ("wallets that have ever held TEL", monotonic,
@@ -177,26 +187,30 @@ export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineVie
     // *why* net change is small/negative even during real adoption, but
     // showing it as the headline number contradicts every other net-change
     // figure on this page.
-    const latestCumulative = historicalDelta?.latestCumulativeHolders ?? null;
-    const prevCumulative = historicalDelta?.cumulativeHolders ?? null;
+    const latestCumulative = holdersDelta?.latestCumulativeHolders ?? null;
+    const prevCumulative = holdersDelta?.cumulativeHolders ?? null;
     const cumulativeHoldersDelta =
       latestCumulative !== null && prevCumulative !== null ? latestCumulative - prevCumulative : null;
     const cumulativeHoldersTooltip =
-      cumulativeHoldersDelta !== null && historicalDelta?.referenceDate
-        ? `${cumulativeHoldersDelta >= 0 ? "+" : ""}${formatInteger(cumulativeHoldersDelta)} wallets have newly appeared since ${historicalDelta.referenceDate}, before accounting for wallets that left or were reclassified (e.g. later identified as an exchange). The net change above reflects the current total's actual movement.`
+      cumulativeHoldersDelta !== null && holdersDelta?.referenceDate
+        ? `${cumulativeHoldersDelta >= 0 ? "+" : ""}${formatInteger(cumulativeHoldersDelta)} wallets have newly appeared since ${holdersDelta.referenceDate}, before accounting for wallets that left or were reclassified (e.g. later identified as an exchange). The net change above reflects the current total's actual movement.`
         : null;
 
-    const holdersSpan = { sinceMs: historicalDelta?.sinceMs ?? null, throughMs: historicalDelta?.throughMs ?? null };
+    const spanOf = (delta: typeof historicalDelta): DataSpan => ({
+      sinceMs: delta?.sinceMs ?? null,
+      throughMs: delta?.throughMs ?? null,
+      ...(delta?.reason ? { reason: delta.reason, breakMs: delta.breakMs } : {}),
+    });
     const stockFields = (span: DataSpan) => ({ span: stockSpan(period, span), ...span });
 
     const tiles: EcosystemHeadlineTile[] = [
       {
         id: "holders",
-        metric: "retailWallets", ...stockFields(holdersSpan),
+        metric: "retailWallets", ...stockFields(spanOf(holdersDelta)),
         icon: Users, label: RETAIL_WALLETS_LABEL, value: formatInteger(holders),
         sub: isAth ? "All-time high" : `Wallets >0 ${ticker}, excl. exchanges`,
         ath: isAth, athNote: isAth ? athNote : null, current: holders, previous: prevHolders, fmt: undefined, scope: perChain ? "chain" : "all",
-        changelogEvents: events.holders,
+        changelogEvents: holdersMeasured ? [] : events.holders,
         // Per-chain wallet count: say so (and give the unique figure) in the combined view.
         infoTooltip: [
           retailWalletsInfo({ ticker, chains, walletCount: holders, uniqueWallets: perChain ? null : uniqueWalletCount(snap) }),
@@ -205,7 +219,7 @@ export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineVie
       },
       {
         id: "retailHeld",
-        metric: "retailHeld", ...stockFields(holdersSpan),
+        metric: "retailHeld", ...stockFields(spanOf(heldDelta)),
         icon: Database, label: "Retail Held", value: formatTokenAmount(retailHeld),
         sub: "Excl. exchanges, treasury & DEX", ath: false,
         current: retailHeld, previous: prevHeld, fmt: formatTokenAmount, scope: perChain ? "chain" : "all",
@@ -213,7 +227,7 @@ export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineVie
         // this number without any TEL moving, whereas the old retail+CEX blend
         // was invariant to it. So it needs the same changelog suppression the
         // holders tile has — retail.balance events, already computed upstream.
-        changelogEvents: events.retailBalance,
+        changelogEvents: heldMeasured ? [] : events.retailBalance,
         // Staked is a subset of this tile once the snapshot has credited it
         // to each staker. The v3/legacy split sentence is the TEL module
         // wording; a program with no legacy stake (ZBCN) says the same fact
@@ -227,6 +241,7 @@ export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineVie
       // Omitted entirely when the project has no staking in config.
       ...(stakingKind === "none" ? [] : [{
         id: "staked" as const,
+        metric: "staked" as const, ...stockFields(spanOf(historicalDelta)),
         icon: Layers, label: `Staked ${ticker}`, value: formatTokenAmount(staked),
         sub: stakedCopy.sub,
         infoTooltip: stakedCopy.tooltip,
@@ -244,9 +259,10 @@ export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineVie
       {
         id: "cex",
         metric: "exchangeBalance", ...stockFields({ sinceMs: cexSinceMs, throughMs: cexThroughMs }),
-        icon: Building2, label: "CEX Balance", value: formatTokenAmount(cexHeld),
+        icon: Building2, label: "Exchange Balance", value: formatTokenAmount(cexHeld),
         sub: perChain ? `All chains · ${pctOfSupply(cexHeld, supply)}` : pctOfSupply(cexHeld, supply),
-        ath: false, current: cexHeld, previous: prevCex, fmt: formatTokenAmount,
+        // Both sides of the change come from the history; `value` is the Supply view's total.
+        ath: false, current: cexCurrent ?? cexHeld, previous: prevCex, fmt: formatTokenAmount,
         // Exchange custody is tracked per exchange wallet list, not per chain.
         scope: "all",
         // Neither direction is inherently good or bad — custody isn't a sale —
@@ -257,5 +273,5 @@ export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineVie
     ];
 
     return { tiles, isAth };
-  }, [snap, historicalDelta, cexPrevious, cexSinceMs, cexThroughMs, period, events, isAth, athNote, chain, ticker, chains, project, stakingKind, stakedWhere]);
+  }, [snap, historicalDelta, holdersMeasured, heldMeasured, cexPrevious, cexCurrent, exchangeTotal, cexSinceMs, cexThroughMs, period, events, isAth, athNote, chain, ticker, chains, project, stakingKind, stakedWhere]);
 };
