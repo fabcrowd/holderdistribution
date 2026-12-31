@@ -27,26 +27,60 @@
     "polygon",
     "base"
   ],
+  "entities": [
+    {
+      "id": "association",
+      "label": "Telcoin Association",
+      "note": "Swiss non-profit that governs TEL and holds the treasury."
+    },
+    {
+      "id": "telcoin-inc",
+      "label": "Telcoin Inc",
+      "note": "Formerly Telcoin Holdings. A separate company that the Association pays for services, partly in TEL."
+    }
+  ],
+  "market": {
+    "priceId": "telcoin-2",
+    "volumeIds": [
+      "telcoin-2",
+      "telcoin"
+    ],
+    "benchmarkId": "bitcoin",
+    "benchmarkLabel": "Bitcoin",
+    "focusEntity": "telcoin-inc",
+    "limit": {
+      "share": 0.1,
+      "maxToken": 50000000,
+      "days": 30,
+      "minDays": 14,
+      "label": "TELIP 20 daily cap, proposed",
+      "appliesTo": "association",
+      "url": "https://forum.telcoin.org/t/telip-20-tel-conversion-execution-policy-and-tel-treasury-diversification-runway-funding-policy/879"
+    }
+  },
   "developerWallets": [
     {
       "address": "0x17fcc1f337fd68ff831017684798d08cbd424143",
       "label": "Telcoin Holdings sell hub",
-      "group": "Telcoin Holdings",
-      "entityClass": "association",
+      "group": "Telcoin Holdings (company)",
+      "entityClass": "holdings",
       "chains": [
+        "ethereum",
         "polygon"
       ],
-      "confidence": "medium"
+      "confidence": "confirmed",
+      "entity": "telcoin-inc"
     },
     {
       "address": "0xe71e5bb31d76be3a4a840e1781a4b49645079105",
-      "label": "Recipient Safe (CoW seller)",
+      "label": "Association CoW Safe",
       "group": "Association operational",
       "entityClass": "association",
       "chains": [
         "polygon"
       ],
-      "confidence": "medium"
+      "confidence": "medium",
+      "entity": "association"
     },
     {
       "address": "0x067173cf1a20e1f7a952d3abd15537d86a239924",
@@ -56,7 +90,8 @@
       "chains": [
         "ethereum"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "telcoin-inc"
     },
     {
       "address": "0xcf6994abe437e67b331cd2513f47773cd91244d2",
@@ -67,7 +102,8 @@
         "ethereum",
         "base"
       ],
-      "confidence": "high"
+      "confidence": "high",
+      "entity": "telcoin-inc"
     },
     {
       "address": "0x11cb903d2f797d4410fd5e65ba9aa641a0741fc3",
@@ -75,10 +111,12 @@
       "group": "Association operational EOA",
       "entityClass": "association",
       "chains": [
+        "ethereum",
         "polygon",
         "base"
       ],
-      "confidence": "high"
+      "confidence": "high",
+      "entity": "association"
     },
     {
       "address": "0xc44784b1ace0830a82ceac529cc98d1b38640413",
@@ -88,7 +126,8 @@
       "chains": [
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "telcoin-inc"
     },
     {
       "address": "0x2580ccb2be946ad98effa7f4b76148bed319011c",
@@ -98,7 +137,8 @@
       "chains": [
         "ethereum"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0xe4ccf475a8ca5c96edbcdcf77a13ef29253d0878",
@@ -109,7 +149,8 @@
         "polygon",
         "base"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0x6e130c92e6f4d71b081c4d5b664cb210e55dbacf",
@@ -119,7 +160,8 @@
       "chains": [
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0xa9d6f0ebe64a931492d23f6782d110a9f25d4a51",
@@ -130,7 +172,8 @@
         "ethereum",
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0x0454d03c2010862277262cb306749e829ee97591",
@@ -141,7 +184,8 @@
         "ethereum",
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0x583d596b0a79c0e83c87851ea9fb1a91e80290b2",
@@ -151,7 +195,8 @@
       "chains": [
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0x8dcf8d134f22ac625a7afb39514695801cd705b5",
@@ -161,7 +206,8 @@
       "chains": [
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0xf4bc288d616c4f57071a57f5a4050b5e516fe7e5",
@@ -171,7 +217,8 @@
       "chains": [
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0xc4fbeeda84f39ea26f21d50d88590a1f7a03d386",
@@ -182,7 +229,8 @@
         "ethereum",
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0x99ef9f86c41d2a5b1c609e910b06c20ca45a984c",
@@ -192,7 +240,8 @@
       "chains": [
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0xada13ef9e48e14ee43840e8049f7e0953dfff373",
@@ -203,7 +252,8 @@
         "ethereum",
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0x7307a12f34fe797dfe11d7f295a3a3770c822396",
@@ -214,7 +264,8 @@
         "ethereum",
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0xaa976f484cfa09852c94828e3570f4b0ec5f758e",
@@ -225,7 +276,8 @@
         "ethereum",
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0x741551aa517ac439237119d39084ab9ac0ab3e68",
@@ -236,7 +288,8 @@
         "ethereum",
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0x90f18755cad5fc696a6dd7418d05c5f5e022774a",
@@ -246,7 +299,8 @@
       "chains": [
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "association"
     },
     {
       "address": "0x84b94024463f01d5cbb3086f14f574d7ed83b794",
@@ -256,7 +310,8 @@
       "chains": [
         "polygon"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "telcoin-inc"
     },
     {
       "address": "0x9756686f71e9a90558c7cfbad89e9fd8007f97e7",
@@ -266,7 +321,8 @@
       "chains": [
         "base"
       ],
-      "confidence": "high"
+      "confidence": "high",
+      "entity": "telcoin-inc"
     },
     {
       "address": "0xa9781d19e5611f65908dd6818fc1c276e2c6ac44",
@@ -276,7 +332,8 @@
       "chains": [
         "base"
       ],
-      "confidence": "high"
+      "confidence": "high",
+      "entity": "telcoin-inc"
     },
     {
       "address": "0x9f45bccdb42871a955e34d9d5ca33be9ccaef1fd",
@@ -286,7 +343,8 @@
       "chains": [
         "ethereum"
       ],
-      "confidence": "confirmed"
+      "confidence": "confirmed",
+      "entity": "telcoin-inc"
     },
     {
       "address": "0xfecee4ab07127fff4ee4a3ba61df5fd7b906f84c",
@@ -297,7 +355,8 @@
         "ethereum",
         "polygon"
       ],
-      "confidence": "high"
+      "confidence": "high",
+      "entity": "telcoin-inc"
     }
   ],
   "stablecoins": {
@@ -310,6 +369,11 @@
       {
         "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
         "symbol": "USDT",
+        "decimals": 6
+      },
+      {
+        "address": "0x14913815bcfde78baead2111f463d038ac9c2949",
+        "symbol": "eUSD",
         "decimals": 6
       }
     ],
@@ -328,12 +392,22 @@
         "address": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
         "symbol": "USDT",
         "decimals": 6
+      },
+      {
+        "address": "0x14913815bcfde78baead2111f463d038ac9c2949",
+        "symbol": "eUSD",
+        "decimals": 6
       }
     ],
     "base": [
       {
         "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
         "symbol": "USDC",
+        "decimals": 6
+      },
+      {
+        "address": "0x14913815bcfde78baead2111f463d038ac9c2949",
+        "symbol": "eUSD",
         "decimals": 6
       }
     ]
@@ -372,7 +446,8 @@
       "0x401f6c983ea34274ec46f84d70b31c151321188b": "Bridge infrastructure",
       "0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf": "Polygon ERC20 predicate",
       "0x707856c0089fd59d9e686a47784d5dad7c0784c4": "Bridge infrastructure",
-      "0xacea3a74e0f7b7935e08646748748852d9845527": "Bridge infrastructure"
+      "0xacea3a74e0f7b7935e08646748748852d9845527": "Bridge infrastructure",
+      "0xb3fa262d0fb521cc93be83d87b322b8a23daf3f0": "Circle CCTP bridge"
     },
     "custody": {
       "0xbd02c51150a4ab6ce97b9de2025644594f3e75b8": "BitGo Custody (Treasury collateral)",
@@ -390,7 +465,8 @@
       "0x8f702676830ddca2801a4a7cdb971cde4df697ae": "TELx TEL/USDC reward contract",
       "0xe533911f00f1c3b58bb8d821131c9b6e2452fc27": "TELx reward contract",
       "0xe3a465e1460e9987c772c36b91020946bc60af52": "TELx rewards (Base)"
-    }
+    },
+    "zeroAddress": "Bridge or v3 upgrade (mint / burn)"
   },
   "relays": {
     "0xb1714f449b85e8ba04ac9e9060928f6fdc0fd533": {
@@ -440,13 +516,26 @@
       "0x005c095178c49a2c3b5eede795ff6ae6eac2cb6e"
     ],
     "attribution": "pro-rata",
+    "entity": "telcoin-inc",
+    "sharePeriods": [
+      {
+        "from": "2026-01-01T00:00:00Z",
+        "devShare": 0,
+        "note": "Inventory came from KuCoin withdrawals and bridge mints, not from the sell hub."
+      },
+      {
+        "from": "2026-10-15T06:06:44Z",
+        "devShare": 1,
+        "note": "First hub transfer. The 10 wallets held 154,832 TEL in total one block earlier (95559385); every TEL transfer into them from then to block 100020000 came from the hub."
+      }
+    ],
     "funding": [
       {
         "source": "developer",
-        "label": "Settlement hub",
+        "label": "Telcoin Holdings sell hub",
         "address": "0x17fcc1f337fd68ff831017684798d08cbd424143",
-        "amount": 611434638,
-        "when": "2026-10-15 ~02:06-02:10 ET (10x30M v3) and 2026-10-16 ~04:56-04:59 ET (9x30M + 41.43M legacy)",
+        "amount": 1388327000,
+        "when": "2026-10-15 to 2026-12-31: 80 transfers in 8 batches of 10",
         "confidence": "high (direct on-chain transfers)",
         "evidenceTxs": [
           "0xe509091c642b47c862533197188cbea3291c1476c0565f19d15c2689aca7fe0f",
@@ -458,13 +547,15 @@
         "label": "KuCoin hot wallets (KuCoin 23/55 Polygon, KuCoin on Ethereum)",
         "amount": 1158380277,
         "confidence": "low",
-        "note": "Bot also withdraws from KuCoin; Settlement hub deposits ~1.58B to KuCoin in same 90d. Same-operator link is circumstantial (exchange breaks trail)."
+        "note": "Bot also withdraws from KuCoin; Settlement hub deposits ~1.58B to KuCoin in same 90d. Same-operator link is circumstantial (exchange breaks trail).",
+        "when": "before 2026-10-15"
       }
     ],
     "evidence": [
-      "Ten wallets funded in the same blocks by the Settlement hub (a developer wallet): 10 x 30M v3 TEL on 2026-10-15 and 9 x 30M + 41.43M legacy on 2026-10-16.",
+      "Ten wallets funded together by the sell hub: 80 transfers, 1,388,327,000 TEL, from 2026-10-15 to 2026-12-31. It is their only TEL source in that period.",
       "About 1,535 ParaSwap sales of 50k-250k TEL each in one 72h window: fixed-size, high-frequency selling typical of an automated seller.",
-      "Also withdraws from KuCoin, where the Settlement hub deposited about 1.58B TEL in the same 90 days. That link is circumstantial (the exchange breaks the trail), so the KuCoin-funded share is NOT counted as developer selling."
+      "On 2026-12-14 all ten wallets sent their USDC proceeds (about 319,794 USDC) back to the hub.",
+      "Before 2026-10-15 they were stocked from KuCoin withdrawals and bridge mints. The exchange breaks that trail, so those sales are not counted."
     ],
     "note": "Funded in the same blocks, ~1,535 ParaSwap sales of 50k-250k TEL each in 72h; fed by KuCoin withdrawals and the Settlement hub."
   },

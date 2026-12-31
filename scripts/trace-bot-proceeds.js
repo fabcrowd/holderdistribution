@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { loadEnv } from "./loadEnv.js";
 import { getAllRpcUrls, rpcCall } from "./lib/rpc.js";
 import { selectPipelineProject } from "./lib/projects.js";
-import { addr, buildLedgerIndex, ledgerOutRelDir, loadLedgerConfig, validateLedgerConfig } from "./lib/ledger/config.js";
+import { addr, botShareAt, buildLedgerIndex, ledgerOutRelDir, loadLedgerConfig, validateLedgerConfig } from "./lib/ledger/config.js";
 import { alchemyOnly } from "./lib/ledger/evmSource.js";
 import { evidenceBlock, summarizeProceeds, traceSale } from "./lib/ledger/proceeds.js";
 import { projectChainsAllVms } from "./lib/projects.js";
@@ -75,7 +75,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     return;
   }
   const ix = buildLedgerIndex(cfg, { project, root });
-  const devShare = ix.botShare;
+  const devShare = botShareAt(cfg.botCluster, Math.floor(Date.now() / 1000));
   const chain = cfg.botCluster.chain;
   const chainCfg = projectChainsAllVms(project, root)[chain];
   const evidence = evidenceBlock(cfg.botCluster, devShare);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { botDevShare, buildLedgerIndex, loadLedgerConfig, loadTxTypes, validateLedgerConfig, walletsForChain } from "./config.js";
+import { botDevShare, botShareAt, buildLedgerIndex, loadLedgerConfig, loadTxTypes, validateLedgerConfig, walletsForChain } from "./config.js";
 import { classifyBotTransfer, classifyTransfer } from "./classify.js";
 import { buildLedgerReport, dailySeries, validateLedgerReport } from "./aggregate.js";
 import { evmAssetMap, fetchWalletTransfers, normalizeAlchemyTransfer, scanEvmChain } from "./evmSource.js";
@@ -64,11 +64,28 @@ describe("ledger config", () => {
     }
   });
 
-  it("TEL dev share is the Settlement hub's funding over all bot funding (~34.5%)", () => {
-    const share = botDevShare(loadLedgerConfig("tel", root).botCluster);
-    expect(share).toBeCloseTo(611_434_638 / (611_434_638 + 1_158_380_277), 6);
-    expect(share).toBeGreaterThan(0.34);
-    expect(share).toBeLessThan(0.35);
+  it("TEL bot sales count fully from the first sell-hub transfer (2026-10-15), and not before", () => {
+    const bot = loadLedgerConfig("tel", root).botCluster;
+    const at = (iso) => botShareAt(bot, Date.parse(iso) / 1000);
+    expect(at("2026-10-15T06:00:00Z")).toBe(0);
+    expect(at("2026-10-15T06:06:44Z")).toBe(1);
+    expect(at("2026-12-31T00:00:00Z")).toBe(1);
+  });
+
+  it("without sharePeriods the share is developer funding over all funding", () => {
+    expect(botShareAt(cfg.botCluster, NOW)).toBe(botDevShare(cfg.botCluster));
+  });
+
+  it("every TEL developer wallet names its organization, and the sell hub is not the Association", () => {
+    const c = loadLedgerConfig("tel", root);
+    const of = (a) => c.developerWallets.find((w) => w.address === a).entity;
+    expect(of("0x17fcc1f337fd68ff831017684798d08cbd424143")).toBe("telcoin-inc");
+    expect(of("0x11cb903d2f797d4410fd5e65ba9aa641a0741fc3")).toBe("association");
+    expect(of("0xe71e5bb31d76be3a4a840e1781a4b49645079105")).toBe("association");
+    expect(c.botCluster.entity).toBe("telcoin-inc");
+    const bad = structuredClone(c);
+    delete bad.developerWallets[0].entity;
+    expect(validateLedgerConfig(bad, { projectSlug: "tel" }).join()).toMatch(/entity must be one of/);
   });
 
   it("keeps BitGo/Anchorage as custody, not developer wallets", () => {
@@ -183,6 +200,46 @@ describe("buildLedgerReport", () => {
 
   it("validator catches missing hashes and unknown types", () => {
     expect(validateLedgerReport({ ...r, events: [{ type: "nope", reason: "x" }] })).toEqual(["event without hash (nope)", "event type nope not in txTypes"]);
+  });
+});
+
+describe("separate organizations (entities)", () => {
+  const H = 3600;
+  const orgCfg = { ...cfg, entities: [{ id: "a", label: "Org A" }, { id: "b", label: "Org B" }], venues: { ...cfg.venues, zeroAddress: "Bridge" }, developerWallets: cfg.developerWallets.map((w) => ({ ...w, entity: w.address === DEV1 ? "a" : "b" })), botCluster: { ...cfg.botCluster, entity: "b", sharePeriods: [{ from: new Date((NOW - 10 * H) * 1000).toISOString(), devShare: 1 }, { from: "2020-01-01T00:00:00Z", devShare: 0 }] } };
+  const ZERO = "0x0000000000000000000000000000000000000000";
+  const evs = [
+    classifyTransfer(tr(DEV1, POOL, 100, 2 * H), ix, types),
+    classifyTransfer(tr(DEV1, DEV2, 5000, 3 * H), ix, types), // stored as internal_shuffle by an earlier run
+    classifyTransfer(tr(DEV1, DEV2, 70, 3 * H, { asset: "stable", symbol: "USDC" }), ix, types),
+    classifyTransfer(tr(DEV1, ZERO, 900, 4 * H), ix, types),
+    classifyTransfer(tr(ZERO, DEV1, 900, 4 * H - 1), ix, types), // the mint on the other chain
+    classifyTransfer(tr(DEV1, ZERO, 40, 4 * H, { asset: "stable", symbol: "USDC" }), ix, types),
+  ];
+  const bots = [classifyBotTransfer(tr(BOT, POOL, 1000, 5 * H), ix), classifyBotTransfer(tr(BOT, POOL, 700, 20 * H), ix)];
+  const r = buildLedgerReport({ cfg: orgCfg, events: evs, botSales: bots, nowSec: NOW, txTypes: { types }, devShare: ix.botShare, project: { ticker: "TEL" } });
+  const day = r.byWindow["24h"];
+
+  it("splits selling by organization and counts bot sales only from the funded period", () => {
+    expect(day.entities.map((e) => [e.id, e.sold.total])).toEqual([["a", 100], ["b", 1000]]);
+    expect(day.devSold.total).toBe(1100);
+    expect(day.botSold).toBe(1700);
+  });
+
+  it("a transfer between organizations is a payment, never a sale or an internal shuffle", () => {
+    expect(day.entityPayments).toEqual([{ from: "a", to: "b", count: 2, token: 5000, stable: 70, usd: null }]); // no price feed: no made-up dollar value
+    const day0 = new Date((NOW - 3 * H) * 1000).toISOString().slice(0, 10);
+    const priced = buildLedgerReport({ cfg: { ...orgCfg, market: { benchmarkLabel: "B", focusEntity: "b" } }, events: evs, botSales: bots, nowSec: NOW, txTypes: { types }, marketDays: [{ date: day0, open: 2, close: 2, change: 0, benchmarkChange: null, volume: null, complete: false }] });
+    expect(priced.byWindow["24h"].entityPayments[0].usd).toBe(10_070);
+    expect(priced.payments.map((p) => [p.asset, p.usd]).sort()).toEqual([["stable", 70], ["token", 10_000]]);
+    expect(day.internal.count).toBe(0);
+    expect(r.headlines["24h"].join(" ")).toMatch(/Org A paid Org B 5\.0k TEL and \$70\. This is a payment, not a sale\./);
+  });
+
+  it("mints and burns are bridging, not payouts or burned supply", () => {
+    expect(day.payments.stableOut).toBe(0);
+    expect(day.byType.burn).toBeUndefined();
+    expect(day.byType.bridge.amount).toBe(900);
+    expect(validateLedgerReport(r)).toEqual([]);
   });
 });
 

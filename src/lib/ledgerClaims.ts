@@ -52,12 +52,24 @@ export function summaryClaims(report: LedgerReport, win: LedgerWindow): Claim[] 
   const devWallets: ClaimSeg = { kind: "section", text: "Developer wallets", target: "pw-wallets", txs: [], count: report.developerWallets.length };
   const out: Claim[] = [];
 
+  // Separate organizations: say who sold and what one paid the other, instead of one combined "they".
+  if (s.entities) {
+    const name = (id: string) => s.entities!.find((e) => e.id === id)?.label ?? id;
+    for (const e of s.entities) out.push({ key: `sold-${e.id}`, segs: [e.sold.total ? `${e.label} sold ${compact(e.sold.total)} ${t} in the last ${win}, on ${e.sellDays} of ${plural(days, "day")}.` : `${e.label} sold no ${t} in the last ${win}.`] });
+    for (const p of s.entityPayments ?? []) {
+      const paid = [p.token && `${compact(p.token)} ${t}`, p.stable && usd(p.stable)].filter(Boolean).join(" and ");
+      out.push({ key: `pay-${p.from}`, segs: [`${name(p.from)} paid ${name(p.to)} ${paid} (`, fil(plural(p.count, "transfer"), { label: `Payments between organizations (${win})`, types: ["entity_payment"] }), "). A payment is not a sale."] });
+    }
+    if (s.internal.count > 0) out.push({ key: "internal", segs: [fil(plural(s.internal.count, "move"), { label: `Moves inside one organization (${win})`, types: ["internal_shuffle"] }), ` between wallets of the same organization (${compact(s.internal.amount)} ${t}), not counted as selling.`] });
+    return out;
+  }
+
   if (s.devSold.total > 0) {
     const segs: ClaimSeg[] = [devWallets, ` sold ${compact(s.devSold.total)} ${t} in the last ${win}: `];
     const parts: ClaimSeg[][] = [];
     if (s.devSold.dex) parts.push([fil(`${compact(s.devSold.dex)} on DEXs`, { label: `DEX sales (${win})`, types: ["dex_sell"] })]);
     if (s.devSold.cex) parts.push([fil(`${compact(s.devSold.cex)} sent to exchanges`, { label: `Exchange deposits (${win})`, types: ["cex_deposit"] })]);
-    if (s.devSold.botDevShare && bot) parts.push([botSeg(`${compact(s.devSold.botDevShare)} via`), " ", botName(), ` (developer-funded ${Math.round(bot.devShare * 100)}% of its ${compact(s.botSold)} sold)`]);
+    if (s.devSold.botDevShare && bot) parts.push([botSeg(`${compact(s.devSold.botDevShare)} via`), " ", botName(), ` (developer-funded ${Math.round((100 * s.devSold.botDevShare) / s.botSold)}% of its ${compact(s.botSold)} sold)`]);
     parts.forEach((p, i) => { if (i) segs.push(", "); segs.push(...p); });
     segs.push(".");
     out.push({ key: "sold", segs });
