@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { assertChainVm } from "../chainVms.js";
 import { decodeBech32 } from "../cosmos/bech32.js";
+import { effectiveExchangeWallets, projectExchangeLabels } from "../exchangeSet.js";
 import { loadProjectClassification, projectRoleAddresses, SLUG_RE } from "../projects.js";
 
 export const LEDGER_WINDOWS = ["24h", "72h", "30d", "90d"];
@@ -133,7 +134,9 @@ export function buildLedgerIndex(cfg, { project = null, root = process.cwd() } =
   if (project) {
     if (cfg.venues?.useProjectCexList) {
       const doc = loadProjectClassification(project, "cexWallets", { wallets: [] }, root);
-      for (const w of doc?.wallets ?? []) if (!cex.has(addr(w.address))) cex.set(addr(w.address), w.walletName ?? w.label ?? "CEX");
+      // classify() tests cex before custody, so a list address labelled custody/escrow must not enter here.
+      const { wallets } = effectiveExchangeWallets(doc?.wallets, projectExchangeLabels(project, { root }));
+      for (const w of wallets) if (!cex.has(addr(w.address))) cex.set(addr(w.address), w.walletName ?? w.label ?? "CEX");
     }
     if (cfg.venues?.useProjectDexList) {
       const doc = loadProjectClassification(project, "dexContracts", { pools: [], routers: [] }, root);

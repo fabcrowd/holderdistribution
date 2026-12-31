@@ -18,6 +18,7 @@ import { normalizeValidAddress } from "./lib/address.js";
 import { inheritAsOf, rowDateOf, shouldEmitRow } from "./lib/asOf.js";
 import { buildCexFlowsFromSnapshots, emptyCexWalletsPayload, summaryCexTotals } from "./lib/cexFlows.js";
 import { readSnapshot } from "./lib/snapshotIo.js";
+import { effectiveExchangeWallets, projectExchangeLabels, removedExchangeNote } from "./lib/exchangeSet.js";
 
 // `--project <slug>` (or HD_PROJECT); defaults to TEL. Ported: reads the
 // project's own `classification.cexWallets` list and writes its data dir
@@ -94,7 +95,7 @@ const main = async () => {
   const generatedAt = new Date().toISOString();
 
   // Write timestamped cex-wallets.json
-  const cexWalletsPayload = {
+  const servedList = {
     generatedAt,
     source: { type: "static", configPath: CONFIG_REL },
     wallets: wallets.map((w) => ({
@@ -106,7 +107,7 @@ const main = async () => {
   };
 
   await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
-  await fs.writeFile(OUTPUT_PATH, `${JSON.stringify(cexWalletsPayload, null, 2)}\n`, "utf8");
+  await fs.writeFile(OUTPUT_PATH, `${JSON.stringify(servedList, null, 2)}\n`, "utf8");
   console.log(`Wrote ${OUTPUT_PATH} (${wallets.length} wallets)`);
 
   // Compute flows against current and previous holder snapshots
@@ -118,8 +119,14 @@ const main = async () => {
 
   const previousSnapshot = await readOptionalSnapshot(PREVIOUS_SNAPSHOT_PATH);
 
+  // Balances count the effective exchange set; the served cex-wallets.json above stays the full list.
+  const { wallets: exchangeWallets, removed } = effectiveExchangeWallets(servedList.wallets, projectExchangeLabels(project, { snapshot }));
+  const note = removedExchangeNote(removed);
+  if (note) console.log(note);
+
   // The previous snapshot is only a baseline when both snapshots are comparable and
   // exactly one day apart (lib/cexFlows.js); otherwise the feed says why it has none.
+  const cexWalletsPayload = { ...servedList, wallets: exchangeWallets };
   const cexFlows = buildCexFlowsFromSnapshots(cexWalletsPayload, snapshot, previousSnapshot);
   if (cexFlows && !cexFlows.comparison.available) {
     console.warn(`CEX flows carry no previous-snapshot comparison (${cexFlows.comparison.reason}); deltas read zero.`);

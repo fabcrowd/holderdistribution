@@ -68,6 +68,7 @@ import {
   projectClassificationPath,
 } from "./lib/projects.js";
 import { exchangeFlowChains } from "./lib/exchangeFlowChains.js";
+import { effectiveExchangeWallets, projectExchangeLabels, removedExchangeNote } from "./lib/exchangeSet.js";
 
 // `--project <slug>` (or HD_PROJECT); defaults to TEL. Ported: the project's
 // data dir, chain map, CEX/DEX lists and transfer caches (TEL: public/data/ +
@@ -264,8 +265,11 @@ const loadFlowSets = async () => {
   const dexPath = projectClassificationPath(project, "dexContracts", ROOT);
   if (!cexPath) throw new Error(`project ${project.slug} declares no classification.cexWallets — no flows to classify.`);
   const cexConfig = JSON.parse(await fs.readFile(cexPath, "utf8"));
+  const { wallets: exchangeWallets, removed } = effectiveExchangeWallets(cexConfig.wallets, projectExchangeLabels(project, { root: ROOT }));
+  const note = removedExchangeNote(removed);
+  if (note) console.log(note);
   const cexSet = new Set(
-    (cexConfig.wallets ?? [])
+    exchangeWallets
       .map((w) => (typeof w.address === "string" ? w.address.trim().toLowerCase() : null))
       .filter(Boolean),
   );

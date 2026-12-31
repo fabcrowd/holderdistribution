@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T07:58:24.563Z",
+  "generatedAt": "2026-12-31T03:09:55.516Z",
   "source": {
     "type": "static",
     "configPath": "config/classification-changelog.json"
@@ -525,6 +525,27 @@
       "backfillStatus": "not-planned",
       "backfillNote": "Display-level only. The supply-reconciliation and treasury-history feeds keep their original category keys (treasury, council, holdings, team, staking, escrow), so no historical row changes and nothing needs a backfill; only how the Supply view groups them changed. Whether developer holdings circulate is not asserted by this grouping; the circulating figure is computed exactly as before.",
       "uiNote": "Four slices (Treasury, Team, Holdings, Escrow) merge into one Developer holdings slice. Hover or tap it for the sub-category breakdown with wallet addresses. Classification display change, not a transfer of tokens."
+    },
+    {
+      "id": "2026-12-31-exchange-set-excludes-other-labels",
+      "date": "2026-12-31",
+      "type": "correction",
+      "summary": "An address on a project's exchange list that the project also labels as another category is no longer counted in exchange balances, or, from now on, in exchange flows, tier flows and developer-ledger exchange deposits; the wallet-flows report already treated it as custody. For TEL this is one BitGo custody wallet (3,834,240,801 TEL), labelled escrow; exchange-balance history from 2026-11-14 was restated. This was a labelling correction, not a transfer.",
+      "addresses": [
+        "0xbd02c51150a4ab6ce97b9de2025644594f3e75b8"
+      ],
+      "affects": {
+        "artifacts": [
+          "cex-balance-history",
+          "holders-history"
+        ],
+        "metrics": [
+          "cexBalance",
+          "totalHeld"
+        ]
+      },
+      "backfillStatus": "complete",
+      "backfillNote": "cex-balance-history rows and holders-history combined.cexBalance and combined.totalHeld from 2026-11-14 are restated by scripts/recompute-history-from-git.js --only cex, which subtracts the wallet's balance on each row's own day and adds no other wallet. Rows before 2026-11-14 never counted it and are unchanged. Exchange-flow and tier-outflow days already scanned are not rescanned."
     }
   ]
 }

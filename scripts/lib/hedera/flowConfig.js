@@ -11,6 +11,7 @@ import { datesFromTo, ensureCutoffs, nextDate } from "../dayBlocks.js";
 import { projectChainEntries, projectClassificationPath } from "../projects.js";
 import { settledBlockFor } from "../asOf.js";
 import { parseHederaAddress } from "./address.js";
+import { effectiveExchangeWallets, projectExchangeLabels } from "../exchangeSet.js";
 
 /** Hedera chains of a project with their native decimals: [{ chain, key, decimals }]. */
 export function hederaFlowChains(config) {
@@ -40,7 +41,7 @@ export function hederaFlowAccounts(project) {
     }
   }
   const byId = new Map();
-  for (const w of wallets) {
+  for (const w of effectiveExchangeWallets(wallets, projectExchangeLabels(project)).wallets) {
     if (typeof w.address !== "string" || !w.address.trim()) continue;
     const id = parseHederaAddress(w.address.trim());
     if (!id) throw new Error(`${project.slug}: cexWallets address ${JSON.stringify(w.address)} is not a Hedera account id (0.0.N)`);
