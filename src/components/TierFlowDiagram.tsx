@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, useEffect, useLayoutEffect, useCallback, typ
 import { useProjectCopy } from "@/hooks/useProjectCopy";
 import { useProject } from "@/hooks/useProject";
 import { isVenueScannedFlows } from "@/lib/venueFlows";
-import { PARTIAL_DAY_LABEL } from "@/lib/flowFeeds";
+import { PARTIAL_DAY_LABEL, settledEntries } from "@/lib/flowFeeds";
 import { flowEmptyMessage } from "@/lib/flowEmptyState";
 import { AsOfBadge } from "@/components/AsOfBadge";
 import { useChartIntro } from "@/hooks/useMotion";
@@ -42,7 +42,10 @@ import {
   retailDemandFor, tierDexActivity,
   type FlowTone, type SideTileSelection, type SideTileKey,
 } from "@/components/tierflow/netFlow";
-import { RANGE_OPTIONS, ytdDays, ytdStartMs } from "@/lib/timeRange";
+import type { PagePeriod } from "@/lib/period";
+import { flowWindow } from "@/lib/flowWindow";
+import { settledEndMs } from "@/lib/settledEnd";
+import { feedAsOf } from "@/hooks/useFeedAsOf";
 import { baselineLabel } from "@/lib/baseline";
 import { useClassificationChangelog, getEventsAffecting, type ClassificationEvent } from "@/hooks/useClassificationChangelog";
 import {
@@ -52,7 +55,7 @@ import {
 export type { TierRow };
 export type TierMetric = "wallets" | "tel";
 type Props = {
-  rangeDays: number;
+  period: PagePeriod;
   rows: TierRow[];
   metric: TierMetric;
   onMetricChange: (m: TierMetric) => void;
@@ -155,7 +158,7 @@ const LEGEND: { color: string; label: string; short: string; explanation: string
 ];
 
 export const TierFlowDiagram = ({
-  rangeDays,
+  period,
   rows,
   metric,
   onMetricChange,
@@ -223,11 +226,11 @@ export const TierFlowDiagram = ({
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
   // 1 until measured, so the first paint is the unshrunken desktop layout.
   const [scale, setScale] = useState(1);
-  const { fields, netInfo, avail, grossExplainer, maxMigrationCount, loading, errored, empty, ready, complete, attributedDays, totalDays, sourceTierSince, outflowsAsOf, crossingsWindow, partialToday } = useFlowField(rows, chain, metric, rangeDays);
+  const { fields, netInfo, avail, grossExplainer, maxMigrationCount, loading, errored, empty, ready, complete, attributedDays, totalDays, sourceTierSince, outflowsAsOf, crossingsWindow, partialToday } = useFlowField(rows, chain, metric, period.id);
   const { data: exchangeFlow } = useExchangeFlow();
   const { project } = useProject();
   const flowsEmptyText = flowEmptyMessage(project, "tier");
-  const rangeLabel = `${RANGE_OPTIONS.find((o) => o.days === rangeDays)?.label ?? `${rangeDays}D`}${partialToday ? ` ${PARTIAL_DAY_LABEL}` : ""}`;
+  const rangeLabel = `${period.label}${partialToday ? ` ${PARTIAL_DAY_LABEL}` : ""}`;
   const isWallets = metric === "wallets";
   // Wallets mode crops the empty side gutters out of the same coordinate space.
   const canvasW = canvasWidthFor(metric);
@@ -245,24 +248,21 @@ export const TierFlowDiagram = ({
   const { data: changelog } = useClassificationChangelog();
 
   // No time-axis chart exists on this diagram to attach a boundary marker to
-  // (it's a snapshot for one selected rangeDays window, not a timeline) — so
+  // (it's a snapshot for one selected period, not a timeline) — so
   // reclassification events get a banner instead, gated on whether one falls
   // inside the currently-visible window. Checks both metrics the KuCoin vault
   // relabel affects (cexBalance, vault-unattributed); extend here if a future
   // event touches a different tier-outflow-relevant metric name.
   const flowChangelogEvents = useMemo(() => {
     const end = Date.now();
-    const start = rangeDays === ytdDays()
-      ? ytdStartMs(new Date(end))
-      : end - rangeDays * 86400000;
     const merged = new Map<string, ClassificationEvent>();
     for (const metricName of ["cexBalance", "vault-unattributed"]) {
-      for (const event of getEventsAffecting(changelog, metricName, start, end)) {
+      for (const event of getEventsAffecting(changelog, metricName, period.baselineMs, end)) {
         merged.set(event.id, event);
       }
     }
     return Array.from(merged.values());
-  }, [changelog, rangeDays]);
+  }, [changelog, period.baselineMs]);
 
   // Land the initial horizontal scroll on the tier COLUMN'S CENTER — bars now
   // grow left/right from a shared center line, so centering the viewport on
@@ -335,7 +335,7 @@ export const TierFlowDiagram = ({
   useEffect(() => {
     dispatch({ type: "reset-mode" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mode change
-  }, [metric, rangeDays]);
+  }, [metric, period.id]);
   // Hover previews belong to the selection they were drawn for.
   useEffect(() => {
     setHoveredFlow(null);
@@ -402,22 +402,18 @@ export const TierFlowDiagram = ({
   // mode only — a DEX trade doesn't have a "wallet count" reading.
   const wholeMarket = useMemo(() => {
     if (!exchangeFlow || exchangeFlow.length === 0) return null;
-    const latestTs = Date.parse(exchangeFlow[exchangeFlow.length - 1].date);
-    // Matches the selected range, not always calendar-YTD — the same window
-    // convention DexSwaps.tsx uses for the non-unified fallback view. Only
-    // the literal YTD option gets the Jan-1 calendar boundary; "1Y" (also
-    // 365 days, but NOT the same option) stays a rolling window like every
-    // other range.
-    const windowStart = rangeDays === ytdDays()
-      ? new Date(new Date(latestTs).getUTCFullYear(), 0, 1).getTime()
-      : latestTs - rangeDays * 86400000;
-    const inRange = exchangeFlow.filter((e) => Date.parse(e.date) >= windowStart);
+    // The page's period over finished days — the same window DexSwaps.tsx sums
+    // for the non-unified fallback view.
+    const settled = settledEntries(exchangeFlow);
+    if (settled.length === 0) return null;
+    const end = settledEndMs({ asOf: feedAsOf(exchangeFlow) }, undefined, Date.parse(settled[settled.length - 1].date));
+    const inRange = flowWindow(settled, period, end).rows;
     if (inRange.length === 0) return null;
     const sold = inRange.reduce((s, e) => s + (e.dexIn ?? 0), 0);
     const bought = inRange.reduce((s, e) => s + (e.dexOut ?? 0), 0);
     const hasDex = inRange.some((e) => e.dexIn != null || e.dexOut != null);
     return hasDex ? { sold, bought, net: bought - sold } : null;
-  }, [exchangeFlow, rangeDays]);
+  }, [exchangeFlow, period]);
 
   // Net DEMAND = buy pressure − sell pressure (DEX + exchange only).
   // Scoped to the selected tier when one is open; otherwise period-wide.

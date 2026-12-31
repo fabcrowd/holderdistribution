@@ -16,9 +16,10 @@ import { PARTIAL_DAY_LABEL, settledEntries } from "@/lib/flowFeeds";
 import { flowEmptyMessage } from "@/lib/flowEmptyState";
 import { flowOutOfRangeMessage, flowWindow, staleFeedNote } from "@/lib/flowWindow";
 import { settledEndMs } from "@/lib/settledEnd";
+import { dayMsOf, type PagePeriod } from "@/lib/period";
 
 type ExchangeNetflowProps = {
-  rangeDays: number;
+  period: PagePeriod;
 };
 
 const formatCompactAmount = (value: number) => formatCompact(value, COMPACT_FLOW_ROW);
@@ -30,7 +31,7 @@ const chartConfig = { net: { label: "Net flow", color: "hsl(var(--primary))" } }
 const INFO_TEMPLATE =
   "Measured directly from {ticker} Transfer logs: coins actually deposited to (inflow) or withdrawn from (outflow) known exchange wallets each day.\n\nA deposit is not a sale — it's {ticker} moving toward the market and available to be sold; a withdrawal is {ticker} leaving the market for self-custody or staking. Trading itself happens off-chain, so this shows supply positioning, not realized buys/sells.";
 
-export const ExchangeNetflow = ({ rangeDays }: ExchangeNetflowProps) => {
+export const ExchangeNetflow = ({ period }: ExchangeNetflowProps) => {
   const { data: entries, isPending, isError } = useExchangeFlow();
   const asOf = feedAsOf(entries);
   const { ticker, t } = useProjectCopy();
@@ -43,16 +44,20 @@ export const ExchangeNetflow = ({ rangeDays }: ExchangeNetflowProps) => {
     const settled = settledEntries(entries);
     const rows = settled.length > 0 ? settled : entries;
     const partialOnly = settled.length === 0;
-    // Window ends today (UTC), not at the feed's last row: a stale feed must
-    // not be summed as if it were the selected range.
-    const { rows: inRange, lastMs, stale } = flowWindow(rows, rangeDays, undefined, partialOnly ? undefined : settledEndMs({ asOf }, undefined, Date.parse(settled[settled.length - 1].date)));
+    // The page's period, not the feed's own last rows: a stale feed must not be
+    // summed as if it were the selected range.
+    const win = flowWindow(rows, period, partialOnly ? undefined : settledEndMs({ asOf }, undefined, Date.parse(settled[settled.length - 1].date)));
+    const { lastMs, stale } = win;
+    // With no finished day at all, the hours-so-far rows are shown (labelled),
+    // although they are dated after the period's last day.
+    const inRange = partialOnly ? rows.filter((r) => dayMsOf(r.date) >= period.startMs) : win.rows;
     if (inRange.length === 0) return { kind: "outOfRange" as const, outOfRangeLastMs: lastMs as number };
     const totalIn = inRange.reduce((s, e) => s + (e.in ?? 0), 0);
     const totalOut = inRange.reduce((s, e) => s + (e.out ?? 0), 0);
     const series = inRange.map((e) => ({ timestamp: Date.parse(e.date), net: (e.in ?? 0) - (e.out ?? 0) }));
     const spansYears = new Date(series[0].timestamp).getUTCFullYear() !== new Date(series[series.length - 1].timestamp).getUTCFullYear();
     return { kind: "ok" as const, totalIn, totalOut, net: totalIn - totalOut, series, partialOnly, excludesToday: !partialOnly && settled.length < entries.length, staleLastMs: stale ? (lastMs as number) : null, spansYears };
-  }, [entries, rangeDays, asOf]);
+  }, [entries, period, asOf]);
 
   const zoom = useChartZoom(view?.kind === "ok" ? view.series : NO_ROWS, (d) => d.timestamp);
   // Signed daily bars: zero baseline fitted to the visible days only.

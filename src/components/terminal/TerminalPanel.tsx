@@ -5,6 +5,8 @@ import { InfoTip } from "@/components/InfoTip";
 import { isZeroText } from "@/lib/format";
 import { ChangeIndicator } from "@/components/ChangeIndicator";
 import type { ClassificationEvent } from "@/lib/classificationChangelog";
+import { TONE_CLASS, toneFor, type MetricId } from "@/lib/metricPolarity";
+import type { DaySpan } from "@/lib/period";
 import { CHART_HEIGHT_CLASS, type ChartTier } from "@/lib/terminalLayout";
 
 type TerminalPanelProps = {
@@ -121,6 +123,8 @@ export const Delta = ({
   format,
   suffix = "",
   relabel,
+  metric,
+  span,
 }: {
   value: number | null | undefined;
   format: (n: number) => string;
@@ -129,6 +133,11 @@ export const Delta = ({
    *  Same rule as the header KPIs: the number is replaced by a "†" that
    *  explains why, since part of the change is relabelling, not movement. */
   relabel?: ClassificationEvent[];
+  /** Colors the change by the metric's polarity (lib/metricPolarity) and puts
+   *  data-metric / data-value / data-tone on the root element. */
+  metric?: MetricId;
+  /** Baseline and end day of the change, as data-from / data-to. */
+  span?: DaySpan | null;
 }) => {
   if (relabel && relabel.length > 0 && value != null) {
     return <ChangeIndicator variant="plain" current={0} previous={0} changelogEvents={relabel} className="text-xs" />;
@@ -137,10 +146,14 @@ export const Delta = ({
   const mag = format(Math.abs(value));
   // A change that rounds to zero reads "0", never "−0" / "+0".
   const v = isZeroText(mag) ? 0 : value;
-  const tone = v > 0 ? "text-positive" : v < 0 ? "text-negative" : "text-muted-foreground";
+  const metricTone = metric ? toneFor(metric, v) : null;
+  const tone = metricTone ? TONE_CLASS[metricTone] : v > 0 ? "text-positive" : v < 0 ? "text-negative" : "text-muted-foreground";
   const sign = v > 0 ? "+" : v < 0 ? "−" : "";
+  const data = metricTone
+    ? { "data-metric": metric, "data-value": String(value), "data-tone": metricTone, "data-from": span?.from, "data-to": span?.to }
+    : {};
   return (
-    <span className={`text-xs font-semibold tabular-nums ${tone}`}>
+    <span {...data} className={`text-xs font-semibold tabular-nums ${tone}`}>
       {sign}
       {mag}
       {suffix}

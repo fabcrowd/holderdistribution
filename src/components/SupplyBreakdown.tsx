@@ -63,6 +63,7 @@ import { coingeckoComparison } from "@/lib/coingeckoComparison";
 import { reconcileStatus } from "@/lib/supplyGuard";
 import { useChartIntro } from "@/hooks/useMotion";
 import { CHART_DRAW_MS } from "@/lib/motion";
+import type { PagePeriod } from "@/lib/period";
 
 const SUPPLY_PANELS = [
   { id: "breakdown", label: "Breakdown" },
@@ -73,7 +74,7 @@ const SUPPLY_PANELS = [
 
 type SupplyBreakdownProps = {
   /** Page-wide range, so the history chart below matches every other widget. */
-  rangeDays: number;
+  period: PagePeriod;
   panel?: string;
   onPanelChange?: (panel: string) => void;
   /** "terminal": the fixed-height desktop dashboard grid (>=1280px). */
@@ -185,7 +186,7 @@ const renderBucketDetail = (
 };
 
 
-const SupplyBreakdown = ({ rangeDays, panel: panelProp, onPanelChange, layout = "stacked" }: SupplyBreakdownProps) => {
+const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "stacked" }: SupplyBreakdownProps) => {
   const pieIntro = useChartIntro();
   const { ticker, entities, text } = useProjectCopy();
   const { project } = useProject();
@@ -688,7 +689,7 @@ const SupplyBreakdown = ({ rangeDays, panel: panelProp, onPanelChange, layout = 
                   primary={layout === "terminal"}
                   description={`${historyScope(project, entities, "Escrow").text} balance history. One password unlocks every protected panel.`}
                 >
-                  <TreasuryHistoryChart rangeDays={rangeDays} compact={layout === "terminal"} />
+                  <TreasuryHistoryChart period={period} compact={layout === "terminal"} />
                   <AssociationFlowAnalysis />
                 </SubscriptionGate>
   );
@@ -702,7 +703,7 @@ const SupplyBreakdown = ({ rangeDays, panel: panelProp, onPanelChange, layout = 
   const showProjectWallets = showsProjectWallets(project);
   const projectWalletsBody = showProjectWallets ? (
                 <Suspense fallback={<p className="text-xs text-muted-foreground">Loading…</p>}>
-                  <ProjectWalletsView rangeDays={rangeDays} />
+                  <ProjectWalletsView period={period} />
                 </Suspense>
   ) : null;
   const supplyPanels = showProjectWallets ? [...SUPPLY_PANELS, { id: "project-wallets", label: "Developer wallets" }] : SUPPLY_PANELS;

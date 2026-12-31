@@ -21,6 +21,7 @@ import { chainViewOptions } from "@/lib/chainViews";
 import { describeFreshness } from "@/lib/format";
 import type { SummaryPoint } from "@/lib/holderSummary";
 import type { ViewId } from "@/lib/viewRoute";
+import type { PagePeriod, RangeId, RANGES } from "@/lib/period";
 
 const VIEWS: Array<{ id: ViewId; label: string; icon: typeof Users }> = [
   { id: "holders", label: "Holders", icon: Users },
@@ -40,9 +41,9 @@ type Props = {
   view: ViewId;
   onViewChange: (v: ViewId) => void;
   explore: boolean;
-  rangeDays: number;
-  onRangeDaysChange: (d: number) => void;
-  rangeOptions: Array<{ label: string; days: number }>;
+  period: PagePeriod;
+  onRangeChange: (id: RangeId) => void;
+  rangeOptions: typeof RANGES;
   selectedView: DisplaySelection;
   onSelectedViewChange: (v: DisplaySelection) => void;
   children: ReactNode;
@@ -63,14 +64,14 @@ export const TerminalDashboard = ({
   view,
   onViewChange,
   explore,
-  rangeDays,
-  onRangeDaysChange,
+  period,
+  onRangeChange,
   rangeOptions,
   selectedView,
   onSelectedViewChange,
   children,
 }: Props) => {
-  const { summary, snapshot, tiles, isError } = useHeadlineSummary(rangeDays, selectedView);
+  const { summary, snapshot, tiles, isError } = useHeadlineSummary(period, selectedView);
   const { project } = useProject();
   const { t } = useProjectCopy();
   // Holders dashboard and Distribution grow past the fold. Supply and the
@@ -178,7 +179,7 @@ export const TerminalDashboard = ({
                 </option>
               ))}
             </select>
-            <TimeRangeDropdown value={rangeDays} onChange={onRangeDaysChange} options={rangeOptions} className="xl:!h-9 xl:!text-[13px]" />
+            <TimeRangeDropdown value={period.id} onChange={onRangeChange} options={rangeOptions} className="xl:!h-9 xl:!text-[13px]" />
             <Popover>
               <Tooltip>
                 <TooltipTrigger asChild>

@@ -17,6 +17,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProjectConfig } from "@/lib/projects";
+import { resolvePeriod } from "@/lib/period";
 import { holderTiersFor } from "@/lib/holderTiers";
 import { addressFor, buildFeeds, EXCHANGES, hasNetworkStake, holderCountOf, NETWORK_STAKE_SHARE, SYNTHETIC_SHAPES, treasuryCategoriesOf, type Feeds } from "./shapeFixtures";
 
@@ -81,7 +82,7 @@ const SECTIONS: Section[] = [
       return createElement(ForensicsUnlockProvider, { singleGate: true, children: createElement(ResidualPanel, { data: recon as never, bridges: bridges as never }) });
     },
   },
-  { id: "component:treasury-chart", hash: "", component: () => createElement(TreasuryHistoryChart, { rangeDays: 90 }) },
+  { id: "component:treasury-chart", hash: "", component: () => createElement(TreasuryHistoryChart, { period: resolvePeriod("90d", Date.now()) }) },
   { id: "holders", hash: "#holders" },
   ...["concentration", "balances", "staking", "growth", "trends", "flows", "exchanges"].map((p): Section => ({
     id: `holders/${p}`,

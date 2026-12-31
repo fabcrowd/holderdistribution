@@ -33,7 +33,7 @@ import { dustFloorText } from "@/lib/holderTiers";
 import { DexSwaps } from "@/components/DexSwaps";
 import { MethodologyInfo } from "@/components/MethodologyInfo";
 import { InfoTooltip } from "@/components/InfoTooltip";
-import { RANGE_OPTIONS } from "@/lib/timeRange";
+import { dayMsOf, type PagePeriod, type RangeId } from "@/lib/period";
 import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid } from "recharts";
 import "@/lib/rechartsMotion";
 import { CHART_HEIGHT_CLASS, CHART_TICK } from "@/lib/terminalLayout";
@@ -42,8 +42,8 @@ import { barSizing, computeYAxisFromRows } from "@/lib/chartAxes";
 type DistributionAnalysisWidgetProps = {
   snapshot: HolderLiteSnapshot | null;
   selectedView: DisplaySelection;
-  rangeDays?: number;
-  onRangeDaysChange?: (days: number) => void;
+  period?: PagePeriod;
+  onRangeChange?: (id: RangeId) => void;
   /** Lets this widget reset the page-wide chain scope back to Combined. See
    *  the "scoped, no way back" note above `hasUnifiedChart`. */
   onViewChange?: (view: DisplaySelection) => void;
@@ -59,8 +59,7 @@ const formatPercentage = (value: number, digits = 2) => `${value.toFixed(digits)
 const DistributionAnalysisWidget = ({
   snapshot,
   selectedView,
-  rangeDays,
-  onRangeDaysChange,
+  period,
   onViewChange,
 }: DistributionAnalysisWidgetProps) => {
   const { ticker, tiers } = useProjectCopy();
@@ -70,8 +69,7 @@ const DistributionAnalysisWidget = ({
   // window (combined view only — chain views keep the snapshot baseline).
   const { data: historicalDelta } = useHolderHistoricalDelta({
     view: selectedView,
-    days: rangeDays ?? 0,
-    enabled: (rangeDays ?? 0) >= 1,
+    period,
   });
   const { data: changelog } = useClassificationChangelog();
 
@@ -82,7 +80,7 @@ const DistributionAnalysisWidget = ({
   // have no meaningful per-tier transition data). All timeframe keys —
   // including 1D — resolve via outflowsKeyFor/transitionsKeyFor to matching
   // "1"/"7"/… buckets in both JSON files.
-  const tierFlowsOnPage = selectedView === "combined" && (rangeDays ?? 0) >= 1;
+  const tierFlowsOnPage = selectedView === "combined" && period != null;
   // Phones use the stacked chart + table for every view (the Ethereum layout);
   // the tier-flow diagram then sits below the table instead of replacing it.
   const isPhone = useMediaQuery(PHONE_QUERY);
@@ -105,7 +103,7 @@ const DistributionAnalysisWidget = ({
   // reclassification between the baseline date and now (e.g. the KuCoin
   // vault relabel) means a tier's count/balance jump is a bookkeeping
   // artifact, not real accumulation. See ChangeIndicator's changelogEvents.
-  const distributionBaselineMs = historicalDelta?.referenceDate ? Date.parse(historicalDelta.referenceDate) : NaN;
+  const distributionBaselineMs = historicalDelta?.referenceDate ? dayMsOf(historicalDelta.referenceDate) : NaN;
   const nowMs = Date.now();
   const distributionCountEvents = Number.isFinite(distributionBaselineMs)
     ? getEventsAffecting(changelog, "retail.count", distributionBaselineMs, nowMs)
@@ -131,7 +129,7 @@ const DistributionAnalysisWidget = ({
 
   // Broad-accumulation signal: how many tiers gained holders over the window.
   const { tiers: tiersWithBaselineCount, grew: tiersGrew, netWallets: netNewHolders } = summarizeTierGrowth(rows);
-  const rangeLabel = RANGE_OPTIONS.find((o) => o.days === rangeDays)?.label;
+  const rangeLabel = period?.label;
   // † rule: the "N of M tiers gained" summary is itself a tier delta.
   const showAccumulation = tiersWithBaselineCount > 0 && rangeLabel && distributionCountEvents.length === 0;
 
@@ -139,10 +137,10 @@ const DistributionAnalysisWidget = ({
   // project's lowest tier; see scripts/lib/holdersView.js reconcileDistributionCounts).
   const scopeNote = `Retail only, excluding exchange & hot wallets.${dustFloor === null ? "" : ` Sub-${dustFloor}-${ticker} dust wallets are counted in the lowest tier.`}`;
 
-  const tierFlow = (
+  const tierFlow = period && (
     <TierFlowDiagram
       infoPrefix={scopeNote}
-      rangeDays={rangeDays ?? 0}
+      period={period}
       metric={metric}
       onMetricChange={setMetric}
       baselineDate={historicalDelta?.referenceDate ?? null}
@@ -329,7 +327,7 @@ const DistributionAnalysisWidget = ({
                 Chain views keep the plain bar chart and need this fallback. */}
             {selectedView === "combined" && !tierFlowsOnPage && (
               <div className="px-4 pb-6 sm:px-6">
-                <DexSwaps rangeDays={rangeDays ?? 0} />
+                <DexSwaps period={period} />
               </div>
             )}
             {/* Phone: the tier-flow diagram follows the stacked chart and table. */}

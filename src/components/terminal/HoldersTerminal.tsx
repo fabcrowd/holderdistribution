@@ -4,7 +4,9 @@ import { shownConcentrationBuckets } from "@/components/WalletHoldingsWidget";
 import { useMemo, useState } from "react";
 import { useIntro } from "@/hooks/useMotion";
 import { useClassificationChangelog, getEventsAffecting } from "@/hooks/useClassificationChangelog";
-import { clampToRange, shortBucketLabel } from "@/lib/chartRange";
+import { shortBucketLabel } from "@/lib/chartRange";
+import { dayMsOf, periodChange, type PagePeriod } from "@/lib/period";
+import { useHolderHistoricalDelta } from "@/hooks/useHolderHistoricalDelta";
 import { useHolderGrowth } from "@/hooks/useHolderGrowth";
 import { useExchangeFlow } from "@/hooks/useExchangeFlow";
 import { feedAsOf } from "@/hooks/useFeedAsOf";
@@ -14,7 +16,7 @@ import { flowEmptyMessage } from "@/lib/flowEmptyState";
 import { flowOutOfRangeMessage, flowWindow, staleFeedNote } from "@/lib/flowWindow";
 import { emptyHistoryMessage } from "@/lib/historyEmpty";
 import { useCexBalanceHistory } from "@/hooks/useCexBalanceHistory";
-import { pickWindowBaseline, settledEndMs, walletSetChangesFor } from "@/lib/settledEnd";
+import { settledEndMs, walletSetChangesFor } from "@/lib/settledEnd";
 import type { DisplaySelection, HolderLiteSnapshot } from "@/hooks/useHolderSnapshot";
 import { formatCompact, formatSignedCompact } from "@/lib/format";
 import { TerminalPanel, PanelMessage, PanelError, PanelSkeleton, Delta } from "./TerminalPanel";
@@ -34,13 +36,9 @@ type Props = {
   snapshot: HolderLiteSnapshot | undefined;
   snapshotError: boolean;
   selectedView: DisplaySelection;
-  rangeDays: number;
+  period: PagePeriod;
   onExplore: (panel: string) => void;
 };
-
-/** Points inside the selected range — YTD from Jan 1, rolling ranges back
- *  from the series' own last date (feeds can lag "now"). */
-const withinRange = <T,>(rows: T[], getT: (r: T) => number, days: number): T[] => clampToRange(rows, getT, days);
 
 /** Unbackfilled reclassifications that touch `metric`, from the chart's first
  *  point to today, as chart markers. An event after the last data point
@@ -94,14 +92,16 @@ const LegendKey = ({
 
 const firstLast = <T,>(rows: T[]) => (rows.length ? { first: rows[0], last: rows[rows.length - 1] } : null);
 
-export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, rangeDays, onExplore }: Props) => {
+export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, period, onExplore }: Props) => {
   const { project } = useProject();
   const noStaking = hasNoStaking(project);
   // A native coin with network-level staking (no staking contract of its own): informational tile, from the feed.
   const networkStake = noStaking ? networkStakeOf(snapshot) : null;
   const tk = project.ticker;
   const pn = project.name;
-  const growth = useHolderGrowth({ view: selectedView, days: rangeDays });
+  const growth = useHolderGrowth({ view: selectedView, period });
+  // Concentration's baseline: the same history row the Explore view compares against.
+  const { data: historicalDelta } = useHolderHistoricalDelta({ view: selectedView, period });
   const intro = useIntro();
   const flow = useExchangeFlow();
   const cexHistory = useCexBalanceHistory();
@@ -118,42 +118,29 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, rangeDa
   const v3DeployDate = stakingDeployDate(v3Staking?.deployDate, project);
   const v3DeployMs = v3DeployDate ? Date.parse(v3DeployDate) : null;
 
+  // useHolderGrowth returns the period's series already.
   const holders = useMemo(
-    () =>
-      withinRange(
-        (growth.data?.series ?? []).map((p) => ({ t: Date.parse(p.timestamp), holders: p.holders })),
-        (r) => r.t,
-        rangeDays,
-      ),
-    [growth.data, rangeDays],
+    () => (growth.data?.series ?? []).map((p) => ({ t: Date.parse(p.timestamp), holders: p.holders })),
+    [growth.data],
   );
   const balance = useMemo(
-    () =>
-      withinRange(
-        (growth.data?.balanceSeries ?? []).map((p) => ({ t: Date.parse(p.timestamp), retail: p.retail, cex: p.cex })),
-        (r) => r.t,
-        rangeDays,
-      ),
-    [growth.data, rangeDays],
+    () => (growth.data?.balanceSeries ?? []).map((p) => ({ t: Date.parse(p.timestamp), retail: p.retail, cex: p.cex })),
+    [growth.data],
   );
   const staking = useMemo(
     () =>
-      withinRange(
-        (growth.data?.stakingSeries ?? []).map((p) => {
-          const t = Date.parse(p.timestamp);
-          return {
-            t,
-            staking: p.staking,
-            // The v3 series starts at the module's deploy; before it, v3 is 0
-            // and the total is just the legacy line.
-            stakingV3: v3ChannelValue(v3DeployMs, t, p.stakingV3),
-            stakingTotal: p.stakingTotal,
-          };
-        }),
-        (r) => r.t,
-        rangeDays,
-      ),
-    [growth.data, rangeDays, v3DeployMs],
+      (growth.data?.stakingSeries ?? []).map((p) => {
+        const t = Date.parse(p.timestamp);
+        return {
+          t,
+          staking: p.staking,
+          // The v3 series starts at the module's deploy; before it, v3 is 0
+          // and the total is just the legacy line.
+          stakingV3: v3ChannelValue(v3DeployMs, t, p.stakingV3),
+          stakingTotal: p.stakingTotal,
+        };
+      }),
+    [growth.data, v3DeployMs],
   );
   const stakingMarkers = useMemo<ChartMarker[]>(
     () =>
@@ -174,23 +161,22 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, rangeDa
   const balanceBreaks = useMemo(() => getSeriesBreaks(changelog, ["retail.balance"], balance[0]?.t), [changelog, balance]);
   const stakingBreaks = useMemo(() => getSeriesBreaks(changelog, ["stakingBalance"], staking[0]?.t), [changelog, staking]);
   const flowAsOf = feedAsOf(flow.data);
-  const cexAsOf = feedAsOf(cexHistory.data);
   const flowWin = useMemo(() => {
     // Finished days only: today's hours-so-far would draw as a false collapse.
     // The window ends today (UTC); a stale feed is not summed as the range.
     const settledFlow = settledEntries(flow.data ?? []);
     const lastFlow = settledFlow[settledFlow.length - 1];
-    const win = flowWindow(settledFlow, rangeDays, undefined, settledEndMs({ asOf: flowAsOf }, undefined, lastFlow ? Date.parse(lastFlow.date) : null));
+    const win = flowWindow(settledFlow, period, settledEndMs({ asOf: flowAsOf }, undefined, lastFlow ? Date.parse(lastFlow.date) : null));
     return { ...win, rows: win.rows.map((e) => ({ t: Date.parse(e.date), value: e.net, in: e.in, out: e.out })) };
-  }, [flow.data, rangeDays, flowAsOf]);
+  }, [flow.data, period, flowAsOf]);
   const netflow = flowWin.rows;
   const flowTotals = netflow.reduce((a, r) => ({ in: a.in + r.in, out: a.out + r.out }), { in: 0, out: 0 });
 
   const exchanges = useMemo(() => {
     const entries = cexHistory.data ?? [];
     if (!entries.length) return [];
-    // Same interval as the netflow panel: [settled end - N days, settled end).
-    const pick = pickWindowBaseline(entries, settledEndMs({ asOf: cexAsOf }, undefined, Date.parse(entries[entries.length - 1].date)), Math.max(rangeDays, 1), (e) => Date.parse(e.date));
+    // Same period as the netflow panel.
+    const pick = periodChange(entries, period, (e) => dayMsOf(e.date));
     const latest = pick?.end ?? entries[entries.length - 1];
     const base = pick?.start ?? null;
     return Object.entries(latest.exchanges)
@@ -198,11 +184,11 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, rangeDa
         name,
         bal,
         delta: base ? bal - (base.exchanges[name] ?? 0) : null,
-        walletSetChanges: pick ? walletSetChangesFor(changelog, name, pick.startTs, pick.endTs) : [],
+        walletSetChanges: pick ? walletSetChangesFor(changelog, name, pick.startDayMs, pick.endDayMs) : [],
       }))
       .filter((r) => r.bal > 0 || (r.delta ?? 0) !== 0)
       .sort((a, b) => b.bal - a.bal);
-  }, [cexHistory.data, rangeDays, changelog, cexAsOf]);
+  }, [cexHistory.data, period, changelog]);
   const cexTotal = exchanges.reduce((s, r) => s + r.bal, 0);
 
   const h = firstLast(holders);
@@ -229,13 +215,17 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, rangeDa
     ) : count > 1 ? (
       content
     ) : (
-      <PanelMessage>{emptyHistoryMessage(count, firstMs ? Date.parse(firstMs) : undefined, rangeDays)}</PanelMessage>
+      <PanelMessage>{emptyHistoryMessage(count, firstMs ? Date.parse(firstMs) : undefined, period)}</PanelMessage>
     );
 
   const stats = view?.balanceStats;
   const buckets = stats?.distributionBuckets ?? [];
   const top = view?.concentration?.top ?? {};
-  const prevTop = view?.concentration?.previousTop ?? {};
+  // Baseline is the history row at the period's start, never the previous snapshot.
+  const prevTop = historicalDelta?.concentrationTop ?? {};
+  const topRelabel = historicalDelta?.referenceDate
+    ? getEventsAffecting(changelog, "retail.balance", dayMsOf(historicalDelta.referenceDate), Date.now())
+    : [];
   // Same bucket selection as the Explore panel (config buckets present in the feed and below the holder count).
   const holderCount = view?.metrics?.holderCount;
   // Unknown stays null: "—" in the table, never a 0% share.
@@ -367,7 +357,7 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, rangeDa
       <TerminalPanel
         fit
         title="Concentration"
-        info={`Share of retail ${tk} held by the largest N retail wallets. Change is against the previous snapshot.`}
+        info={`Share of retail ${tk} held by the largest N retail wallets. Change is over the selected period (${period.label}).`}
         stat={stats && <span className="text-xs text-muted-foreground">Gini <span className="font-semibold text-foreground">{Number.isFinite(stats.gini) ? stats.gini.toFixed(3) : "—"}</span></span>}
         actions={<DetailsButton onClick={() => onExplore("concentration")} label="Concentration" />}
         flush
@@ -404,7 +394,7 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, rangeDa
                       </td>
                       <td className="px-3 py-1 text-right">
                         <span className="mr-1.5">{formatCompact(bal)}</span>
-                        <Delta value={prev != null ? bal - prev : null} format={(x) => formatCompact(x, 1)} />
+                        <Delta value={prev != null ? bal - prev : null} format={(x) => formatCompact(x, 1)} relabel={topRelabel} />
                       </td>
                     </tr>
                   );

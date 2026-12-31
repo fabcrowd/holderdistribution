@@ -22,11 +22,14 @@ vi.mock("@/hooks/useHeadlineSummary", () => ({
 }));
 
 import { MobileHeadline } from "./MobileHeadline";
+import { resolvePeriod } from "@/lib/period";
+
+const month = resolvePeriod("30d", Date.parse("2026-11-04"));
 
 describe("MobileHeadline", () => {
   it("shows the three answer cards and puts staked in the Details accordion", () => {
     state.tiles = [tile("holders"), tile("retailHeld"), tile("staked"), tile("cex")];
-    const html = renderToStaticMarkup(<MobileHeadline rangeDays={30} selectedView="combined" />);
+    const html = renderToStaticMarkup(<MobileHeadline period={month} selectedView="combined" />);
     expect(html.match(/data-testid="answer-(holders|retailHeld|staked|cex)"/g)).toHaveLength(3);
     expect(html).toContain('data-testid="mobile-details"');
     expect(html).toContain("Details: Staked");
@@ -34,11 +37,11 @@ describe("MobileHeadline", () => {
   });
   it("omits the accordion when the project has no extra tiles", () => {
     state.tiles = [tile("holders"), tile("retailHeld"), tile("cex")];
-    const html = renderToStaticMarkup(<MobileHeadline rangeDays={30} selectedView="combined" />);
+    const html = renderToStaticMarkup(<MobileHeadline period={month} selectedView="combined" />);
     expect(html).not.toContain("mobile-details");
   });
   it("stacks the cards on a phone and goes three-across from sm", () => {
     state.tiles = [tile("holders")];
-    expect(renderToStaticMarkup(<MobileHeadline rangeDays={30} selectedView="combined" />)).toContain("grid-cols-1");
+    expect(renderToStaticMarkup(<MobileHeadline period={month} selectedView="combined" />)).toContain("grid-cols-1");
   });
 });

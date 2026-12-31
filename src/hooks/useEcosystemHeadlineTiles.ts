@@ -14,6 +14,8 @@ import { useProject } from "@/hooks/useProject";
 import { RETAIL_WALLETS_LABEL, retailWalletsInfo, uniqueWalletCount } from "@/lib/holderCounts";
 import { athHistoryNote, historyDays } from "@/lib/athNote";
 import { COMPACT_TOKEN_AMOUNT, formatCompact } from "@/lib/format";
+import { stockSpan, type DataSpan, type DaySpan, type PagePeriod } from "@/lib/period";
+import type { MetricId } from "@/lib/metricPolarity";
 
 /** Snapshot-vs-history float noise: a gap of one part per billion of the value (about 1 token at 1B staked). */
 const FLOAT_NOISE_RATIO = 1e-9;
@@ -50,6 +52,13 @@ export type EcosystemHeadlineTile = {
    *  tracked per exchange, not per chain), so it stays the all-chains figure
    *  whichever chain is selected and is labelled that way. */
   scope: "chain" | "all";
+  /** Color and data attributes of the change (lib/metricPolarity). */
+  metric?: MetricId;
+  /** Baseline day and end day of the change; null when it has no comparison days. */
+  span?: DaySpan | null;
+  /** Where the data departs from the period, for "since ..." / "through ..." copy. */
+  sinceMs?: number | null;
+  throughMs?: number | null;
 };
 
 export type HeadlineView = ChainView;
@@ -63,19 +72,19 @@ export type HeadlineView = ChainView;
  * react-query's cache means calling this from two components costs no extra
  * network request.
  */
-export const useEcosystemHeadlineTiles = (rangeDays: number, chain: HeadlineView = "combined") => {
+export const useEcosystemHeadlineTiles = (period: PagePeriod, chain: HeadlineView = "combined") => {
   const { data } = useHolderLiteSnapshot();
   const snap = data as HolderLiteSnapshot | undefined;
-  // Separate, effectively-unbounded fetch for the ATH check — a 365-day
-  // series would only cover "was today higher than any day in the last
-  // year", which happens to equal true all-time today only because history
-  // began under a year ago. Once the archive exceeds 365 days this would
-  // start awarding a false "ATH" badge for a merely-recent local high.
-  const { data: fullHistory } = useHolderGrowth({ view: chain, days: 36500 });
+  // The whole history (no period) for the ATH check — a range-bound series
+  // would award a false "ATH" badge for a merely-recent local high.
+  const { data: fullHistory } = useHolderGrowth({ view: chain });
   // Shared with WalletHoldingsWidget's Holder Snapshot section, so these
   // four tiles can never show a different delta depending on which
   // component renders them — see useHeadlineTiles' doc comment.
-  const { historicalDelta, cexPrevious, events } = useHeadlineTiles({ view: chain, rangeDays });
+  const { historicalDelta, cexPrevious, cexSpan, events } = useHeadlineTiles({ view: chain, period });
+  // Primitives for the memo below (cexSpan is a new object every render).
+  const cexSinceMs = cexSpan.sinceMs;
+  const cexThroughMs = cexSpan.throughMs;
   const { ticker, chains } = useProjectCopy();
   const { project } = useProject();
   // Registry-driven (config staking[]): where the Staked figure is measured on this view.
@@ -177,9 +186,13 @@ export const useEcosystemHeadlineTiles = (rangeDays: number, chain: HeadlineView
         ? `${cumulativeHoldersDelta >= 0 ? "+" : ""}${formatInteger(cumulativeHoldersDelta)} wallets have newly appeared since ${historicalDelta.referenceDate}, before accounting for wallets that left or were reclassified (e.g. later identified as an exchange). The net change above reflects the current total's actual movement.`
         : null;
 
+    const holdersSpan = { sinceMs: historicalDelta?.sinceMs ?? null, throughMs: historicalDelta?.throughMs ?? null };
+    const stockFields = (span: DataSpan) => ({ span: stockSpan(period, span), ...span });
+
     const tiles: EcosystemHeadlineTile[] = [
       {
         id: "holders",
+        metric: "retailWallets", ...stockFields(holdersSpan),
         icon: Users, label: RETAIL_WALLETS_LABEL, value: formatInteger(holders),
         sub: isAth ? "All-time high" : `Wallets >0 ${ticker}, excl. exchanges`,
         ath: isAth, athNote: isAth ? athNote : null, current: holders, previous: prevHolders, fmt: undefined, scope: perChain ? "chain" : "all",
@@ -192,6 +205,7 @@ export const useEcosystemHeadlineTiles = (rangeDays: number, chain: HeadlineView
       },
       {
         id: "retailHeld",
+        metric: "retailHeld", ...stockFields(holdersSpan),
         icon: Database, label: "Retail Held", value: formatTokenAmount(retailHeld),
         sub: "Excl. exchanges, treasury & DEX", ath: false,
         current: retailHeld, previous: prevHeld, fmt: formatTokenAmount, scope: perChain ? "chain" : "all",
@@ -229,6 +243,7 @@ export const useEcosystemHeadlineTiles = (rangeDays: number, chain: HeadlineView
       }] satisfies EcosystemHeadlineTile[]),
       {
         id: "cex",
+        metric: "exchangeBalance", ...stockFields({ sinceMs: cexSinceMs, throughMs: cexThroughMs }),
         icon: Building2, label: "CEX Balance", value: formatTokenAmount(cexHeld),
         sub: perChain ? `All chains · ${pctOfSupply(cexHeld, supply)}` : pctOfSupply(cexHeld, supply),
         ath: false, current: cexHeld, previous: prevCex, fmt: formatTokenAmount,
@@ -242,5 +257,5 @@ export const useEcosystemHeadlineTiles = (rangeDays: number, chain: HeadlineView
     ];
 
     return { tiles, isAth };
-  }, [snap, historicalDelta, cexPrevious, events, isAth, athNote, chain, ticker, chains, project, stakingKind, stakedWhere]);
+  }, [snap, historicalDelta, cexPrevious, cexSinceMs, cexThroughMs, period, events, isAth, athNote, chain, ticker, chains, project, stakingKind, stakedWhere]);
 };

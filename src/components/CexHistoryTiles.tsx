@@ -10,6 +10,7 @@ import { useChartZoom } from "@/hooks/useChartZoom";
 import { useCexBalanceHistory } from "@/hooks/useCexBalanceHistory";
 import { buildCexHistoryTiles, MIN_CEX_TILE_BALANCE } from "@/components/buildCexHistoryTiles";
 import { ChangeIndicator } from "@/components/ChangeIndicator";
+import type { PagePeriod } from "@/lib/period";
 import { COMPACT_CEX_TILE, formatCompact } from "@/lib/format";
 import { useClassificationChangelog, getEventsAffecting } from "@/hooks/useClassificationChangelog";
 
@@ -25,7 +26,7 @@ const tileChartConfig = (ticker: string) => ({
 });
 
 type CexHistoryTilesProps = {
-  rangeDays: number;
+  period: PagePeriod;
 };
 
 /**
@@ -76,15 +77,15 @@ const CexSparkline = ({ series, ticker }: { series: TileRow[]; ticker: string })
   );
 };
 
-export const CexHistoryTiles = ({ rangeDays }: CexHistoryTilesProps) => {
+export const CexHistoryTiles = ({ period }: CexHistoryTilesProps) => {
   const { data: entries } = useCexBalanceHistory();
   const { data: changelog } = useClassificationChangelog();
   const [showAll, setShowAll] = useState(false);
   const { ticker } = useProjectCopy();
 
   const tiles = useMemo(
-    () => buildCexHistoryTiles(entries, rangeDays),
-    [entries, rangeDays],
+    () => buildCexHistoryTiles(entries, period),
+    [entries, period],
   );
 
   // A reclassification (e.g. the 2026-08-08 KuCoin vault relabel) between a

@@ -25,9 +25,9 @@ import { navigate, readSettings, withHash, withSettings, type NavKind } from "@/
 
 import { useHolderLiteSnapshot, type DisplaySelection } from "@/hooks/useHolderSnapshot";
 import { coerceChainView } from "@/lib/chainViews";
-import { RANGE_OPTIONS, ytdDays } from "@/lib/timeRange";
+import { DEFAULT_RANGE, type RangeId } from "@/lib/period";
 import { useHoldersHistoryData } from "@/hooks/useHoldersHistoryData";
-import { pickBaseline } from "@/lib/baseline";
+import { usePagePeriod, visibleRanges } from "@/hooks/usePagePeriod";
 
 type TabCopy = { ticker: string; name: string; supply: string | null };
 const TAB_DEFS = [
@@ -96,7 +96,7 @@ const Holders = () => {
   };
   const [settings0] = useState(() =>
     typeof window !== "undefined"
-      ? readSettings(window.location.search, RANGE_OPTIONS.map((o) => o.days))
+      ? readSettings(window.location.search)
       : { range: null, chain: null },
   );
   useEffect(() => {
@@ -173,34 +173,26 @@ const Holders = () => {
     setExplore(on);
     writeHash("holders", on ? holderPanel : null);
   };
-  const [rangeDays, setRangeDays] = useState<number>(settings0.range ?? ytdDays());
+  const [rangeId, setRangeId] = useState<RangeId>(settings0.range ?? DEFAULT_RANGE);
+  // The one time window of the page: every panel reads this.
+  const period = usePagePeriod(rangeId);
   // Range and chain live in the query string (replaceState: shareable and
   // reload-safe without adding Back steps).
   useEffect(() => {
     navigate(
       window.history,
-      withSettings(window.location, { range: rangeDays, chain: selectedView }, { range: ytdDays(), chain: "combined" }),
+      withSettings(window.location, { range: rangeId, chain: selectedView }, { range: DEFAULT_RANGE, chain: "combined" }),
       "replace",
     );
-  }, [rangeDays, selectedView, activeTab]);
+  }, [rangeId, selectedView, activeTab]);
   const { data, isError: snapshotError } = useHolderLiteSnapshot();
   const snapshot = data as import('@/hooks/useHolderSnapshot').HolderLiteSnapshot | undefined;
 
-  // Hide range options the archive can't actually answer yet (e.g. "1Y"
-  // before the archive is a year old) rather than offering a range whose
-  // comparison would immediately show "no baseline available" — reuses the
-  // exact same pickBaseline gate every downstream delta/comparison already
-  // goes through, so the picker can never promise a range nothing can back.
-  // While history is still loading, show the full list rather than
-  // flickering options in once the fetch resolves.
+  // Hide range options whose baseline the archive doesn't cover yet (e.g. "1Y"
+  // before the archive is a year old). While history is still loading, the
+  // full list shows rather than flickering options in once the fetch resolves.
   const { data: holdersHistory } = useHoldersHistoryData();
-  const visibleRangeOptions = holdersHistory?.entries?.length
-    ? RANGE_OPTIONS.filter(
-        (option) =>
-          option.days <= 1 ||
-          pickBaseline(holdersHistory.entries!, option.days, (e) => Date.parse(e.generatedAt ?? e.date)) !== null,
-      )
-    : RANGE_OPTIONS;
+  const visibleRangeOptions = visibleRanges(holdersHistory?.entries, period);
 
   const holdersWidget = (
     <WalletHoldingsWidget
@@ -213,12 +205,12 @@ const Holders = () => {
       onPanelChange={changeHolderPanel}
       selectedView={selectedView}
       onViewChange={setSelectedView}
-      rangeDays={rangeDays}
-      onRangeDaysChange={setRangeDays}
+      period={period}
+      onRangeChange={setRangeId}
       trendsPanel={
-        <HolderGrowthWidget selectedView={selectedView} rangeDays={rangeDays} onRangeDaysChange={setRangeDays} />
+        <HolderGrowthWidget selectedView={selectedView} period={period} onRangeChange={setRangeId} />
       }
-      flowsPanel={<ExchangeFlowWidget rangeDays={rangeDays} />}
+      flowsPanel={<ExchangeFlowWidget period={period} />}
     />
   );
 
@@ -233,8 +225,8 @@ const Holders = () => {
         view={activeTab}
         onViewChange={selectTab}
         explore={activeTab === "holders" && explore}
-        rangeDays={rangeDays}
-        onRangeDaysChange={setRangeDays}
+        period={period}
+        onRangeChange={setRangeId}
         rangeOptions={visibleRangeOptions}
         selectedView={selectedView}
         onSelectedViewChange={setSelectedView}
@@ -263,7 +255,7 @@ const Holders = () => {
               snapshot={snapshot}
               snapshotError={snapshotError}
               selectedView={selectedView}
-              rangeDays={rangeDays}
+              period={period}
               onExplore={openExplore}
             />
           ))}
@@ -272,11 +264,11 @@ const Holders = () => {
             snapshot={snapshot}
             snapshotError={snapshotError}
             selectedView={selectedView}
-            rangeDays={rangeDays}
+            period={period}
           />
         )}
         {activeTab === "supply" && (
-          <SupplyBreakdown rangeDays={rangeDays} layout="terminal" panel={supplyPanel} onPanelChange={changeSupplyPanel} />
+          <SupplyBreakdown period={period} layout="terminal" panel={supplyPanel} onPanelChange={changeSupplyPanel} />
         )}
       </TerminalDashboard>
     );
@@ -339,7 +331,7 @@ const Holders = () => {
               </TabsTrigger>
             ))}
           </TabsList>
-          <TimeRangeDropdown value={rangeDays} onChange={setRangeDays} options={visibleRangeOptions} className="shrink-0" />
+          <TimeRangeDropdown value={rangeId} onChange={setRangeId} options={visibleRangeOptions} className="shrink-0" />
         </div>
       </nav>
 
@@ -365,7 +357,7 @@ const Holders = () => {
             viewport that the focus view is trying to hand to the chart. It
             returns the moment the reader leaves focus mode. */}
 
-        <MobileHeadline rangeDays={rangeDays} selectedView={selectedView} />
+        <MobileHeadline period={period} selectedView={selectedView} />
 
         <TabsContent value="holders" className="mt-0 focus-visible:outline-none">
           <TabBlurb id="holders" hidden={false} />
@@ -381,16 +373,16 @@ const Holders = () => {
               onPanelChange={changeHolderPanel}
               selectedView={selectedView}
               onViewChange={setSelectedView}
-              rangeDays={rangeDays}
-              onRangeDaysChange={setRangeDays}
+              period={period}
+              onRangeChange={setRangeId}
               trendsPanel={
                 <HolderGrowthWidget
                   selectedView={selectedView}
-                  rangeDays={rangeDays}
-                  onRangeDaysChange={setRangeDays}
+                  period={period}
+                  onRangeChange={setRangeId}
                 />
               }
-              flowsPanel={<ExchangeFlowWidget rangeDays={rangeDays} />}
+              flowsPanel={<ExchangeFlowWidget period={period} />}
             />
           </div>
         </TabsContent>
@@ -401,8 +393,8 @@ const Holders = () => {
             <DistributionAnalysisWidget
               snapshot={snapshot ?? null}
               selectedView={selectedView}
-              rangeDays={rangeDays}
-              onRangeDaysChange={setRangeDays}
+              period={period}
+              onRangeChange={setRangeId}
               onViewChange={setSelectedView}
             />
           </div>
@@ -411,7 +403,7 @@ const Holders = () => {
         <TabsContent value="supply" className="mt-0 focus-visible:outline-none">
           <TabBlurb id="supply" hidden={false} />
           <div className="animate-fade-in" style={{ animationDelay: '0.25s' }}>
-            <SupplyBreakdown rangeDays={rangeDays} panel={supplyPanel} onPanelChange={changeSupplyPanel} />
+            <SupplyBreakdown period={period} panel={supplyPanel} onPanelChange={changeSupplyPanel} />
           </div>
         </TabsContent>
       </main>

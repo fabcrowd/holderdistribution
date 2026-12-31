@@ -8,8 +8,9 @@ import type { DisplaySelection } from "@/hooks/useHolderSnapshot";
 import type { EcosystemHeadlineTile } from "@/hooks/useEcosystemHeadlineTiles";
 import { ANSWER_CARD_IDS } from "@/lib/answerCards";
 import type { MethodologyLink } from "@/lib/methodology";
+import type { PagePeriod } from "@/lib/period";
 
-type Props = { rangeDays: number; selectedView: DisplaySelection };
+type Props = { period: PagePeriod; selectedView: DisplaySelection };
 
 /** Tooltip body for a headline tile: one sentence plus the proof links, nothing longer. */
 const TileInfo = ({ text, links }: { text?: string | null; links: MethodologyLink[] }) => (
@@ -69,8 +70,8 @@ const DetailTile = ({ tile, selectedView }: { tile: EcosystemHeadlineTile; selec
  * accordion. Wallet sizes and exchange balances are panels of the stacked
  * layout already, so they are not repeated here.
  */
-export const MobileHeadline = ({ rangeDays, selectedView }: Props) => {
-  const { tiles, isError } = useHeadlineSummary(rangeDays, selectedView);
+export const MobileHeadline = ({ period, selectedView }: Props) => {
+  const { tiles, isError } = useHeadlineSummary(period, selectedView);
   const extra = tiles.filter((t) => !ANSWER_CARD_IDS.includes(t.id));
   return (
     <section aria-label="Headline numbers" data-testid="mobile-headline" className="mb-5 space-y-3">

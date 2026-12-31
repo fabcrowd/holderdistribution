@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { totalNetTel, type FlowAvailability } from "./net";
 import { useHolderTransitions, transitionsKeyFor } from "@/hooks/useHolderTransitions";
 import { useTierOutflows, outflowsKeyFor, type TierOutflowCell } from "@/hooks/useTierOutflows";
-import { ytdDays } from "@/lib/timeRange";
+import { DEFAULT_RANGE, type RangeId } from "@/lib/period";
 import { isPartialOutflowWindow } from "@/lib/flowFeeds";
 import { useTierGeometry } from "./useTierGeometry";
 
@@ -141,7 +141,7 @@ export const resolveFlowLoad = ({
   return "ready";
 };
 
-export const useFlowField = (rows: TierRow[], chain: ChainKey, metric: "wallets" | "tel" = "wallets", rangeDays: number = ytdDays()) => {
+export const useFlowField = (rows: TierRow[], chain: ChainKey, metric: "wallets" | "tel" = "wallets", rangeId: RangeId = DEFAULT_RANGE) => {
   // isPending, not isLoading: isLoading is false in the gap before a fetch
   // starts, which would flash the empty state. isPending stays true until the
   // feed settles (data or error), so a 404 that returns an empty payload
@@ -155,9 +155,8 @@ export const useFlowField = (rows: TierRow[], chain: ChainKey, metric: "wallets"
   // outflowsKeyFor/transitionsKeyFor exactly is what keeps a "7D" selection
   // from silently pairing a 7-day cause breakdown with a 30-day migration
   // matrix (a real bug this app has shipped before).
-  const ytd = ytdDays();
-  const outflowsKey = outflowsKeyFor(rangeDays, ytd);
-  const transitionsKeyValue = transitionsKeyFor(rangeDays, ytd);
+  const outflowsKey = outflowsKeyFor(rangeId);
+  const transitionsKeyValue = transitionsKeyFor(rangeId);
   const rangeData = transitions?.ranges?.[transitionsKeyValue] ?? null;
   const outflowTiers = outflows?.ranges?.[outflowsKey]?.tiers;
 

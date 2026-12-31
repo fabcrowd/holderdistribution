@@ -66,6 +66,8 @@ export const AnswerCards = ({ tiles, selectedView, isError }: Props) => {
                 formatter={t.fmt}
                 tone={t.tone ?? "auto"}
                 changelogEvents={t.changelogEvents}
+                metric={t.metric}
+                span={t.span}
               />
             )}
           </dd>

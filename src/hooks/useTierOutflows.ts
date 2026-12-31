@@ -3,6 +3,7 @@ import { dataUrl } from "@/lib/dataUrl";
 import { useProject } from "@/hooks/useProject";
 import { FeedError } from "@/lib/fetchJson";
 import type { FeedAsOf } from "@/hooks/useFeedAsOf";
+import type { RangeId } from "@/lib/period";
 
 export type TierOutflowCell = {
   dex: number;
@@ -71,16 +72,11 @@ export type TierOutflows = {
 
 const resolveUrl = (slug: string) => dataUrl(slug, "tier-outflows.json");
 
-// Map a page rangeDays to the generator's window key. Covers the full
-// timeframe selector: 1/7/30/90/365 rolling windows plus calendar YTD.
-export const outflowsKeyFor = (rangeDays: number, ytd: number): string => {
-  if (rangeDays === ytd) return "ytd";
-  if (rangeDays <= 1) return "1";
-  if (rangeDays <= 7) return "7";
-  if (rangeDays <= 30) return "30";
-  if (rangeDays <= 90) return "90";
-  return "365";
-};
+const OUTFLOWS_KEYS: Record<RangeId, string> = { "1d": "1", "7d": "7", "30d": "30", "90d": "90", ytd: "ytd", "1y": "365" };
+
+// Map the page range to the generator's window key: 1/7/30/90/365 rolling
+// windows plus calendar YTD.
+export const outflowsKeyFor = (rangeId: RangeId): string => OUTFLOWS_KEYS[rangeId];
 
 export const useTierOutflows = () => {
   const { slug } = useProject();

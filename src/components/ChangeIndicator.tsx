@@ -3,6 +3,8 @@ import { isZeroText } from "@/lib/format";
 import { InfoTooltip } from "@/components/InfoTooltip";
 import { InfoTip } from "@/components/InfoTip";
 import type { ClassificationEvent } from "@/lib/classificationChangelog";
+import { TONE_CLASS, toneFor, type MetricId, type Tone } from "@/lib/metricPolarity";
+import type { DaySpan } from "@/lib/period";
 
 const integerFormatter = new Intl.NumberFormat();
 
@@ -32,6 +34,17 @@ export type ChangeIndicatorProps = {
    *  dense header form: a coloured signed number, and a "†" marker (with the
    *  same explainer) in place of the "Relabeled" chip. */
   variant?: "pill" | "plain";
+  /** Colors the change by the metric's polarity (lib/metricPolarity) and puts
+   *  data-metric / data-value / data-tone on the root element. */
+  metric?: MetricId;
+  /** Baseline and end day of the change, as data-from / data-to. */
+  span?: DaySpan | null;
+};
+
+const PILL_TONE: Record<Tone, string> = {
+  positive: `border-positive/40 ${TONE_CLASS.positive} bg-positive-tint`,
+  negative: `border-negative/40 ${TONE_CLASS.negative} bg-negative-tint`,
+  neutral: `border-border/60 ${TONE_CLASS.neutral} bg-muted/10`,
 };
 
 // "other" events aren't reclassifications (e.g. the v3 StakingModule's
@@ -57,6 +70,8 @@ export const ChangeIndicator = ({
   tone = "auto",
   changelogEvents,
   variant = "pill",
+  metric,
+  span,
 }: ChangeIndicatorProps) => {
   if (previous === null || previous === undefined) {
     return null;
@@ -128,18 +143,32 @@ export const ChangeIndicator = ({
   const flat = diff === 0 || isZeroText(magnitude);
   if (flat) palette = "border-border/60 text-muted-foreground bg-muted/10";
 
+  // A change that reads as zero is neutral, whatever its raw sign.
+  const metricTone = metric ? toneFor(metric, flat ? 0 : current - previous) : null;
+  if (metricTone) palette = PILL_TONE[metricTone];
+  const data = metricTone
+    ? {
+        "data-metric": metric,
+        "data-value": String(current - previous),
+        "data-tone": metricTone,
+        "data-from": span?.from,
+        "data-to": span?.to,
+      }
+    : {};
+
   if (variant === "plain") {
-    const plainTone =
-      tone === "neutral" || flat ? "text-muted-foreground" : diff > 0 ? "text-positive" : "text-negative";
+    const plainTone = metricTone
+      ? TONE_CLASS[metricTone]
+      : tone === "neutral" || flat ? "text-muted-foreground" : diff > 0 ? "text-positive" : "text-negative";
     return (
-      <span className={cn("text-xs font-semibold tabular-nums", plainTone, className)}>
+      <span {...data} className={cn("text-xs font-semibold tabular-nums", plainTone, className)}>
         {formattedValue.replace(/^-/, "−")}
       </span>
     );
   }
 
   return (
-    <span className={cn(
+    <span {...data} className={cn(
       "inline-flex items-center font-semibold rounded-full border bg-background/50",
       baseClasses,
       palette,

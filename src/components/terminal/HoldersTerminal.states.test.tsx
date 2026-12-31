@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { __resetActiveSlug } from "@/lib/projectStore";
-import { ytdDays } from "@/lib/timeRange";
+import { resolvePeriod, type RangeId } from "@/lib/period";
 import { HoldersTerminal } from "./HoldersTerminal";
 import type { HolderLiteSnapshot } from "@/hooks/useHolderSnapshot";
 
@@ -35,10 +35,10 @@ const snapshot = {
   },
 } as unknown as HolderLiteSnapshot;
 
-const render = (rangeDays: number) =>
+const render = (id: RangeId, lastDay = "2026-11-04") =>
   renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
-      <HoldersTerminal snapshot={snapshot} snapshotError={false} selectedView="combined" rangeDays={rangeDays} onExplore={() => {}} />
+      <HoldersTerminal snapshot={snapshot} snapshotError={false} selectedView="combined" period={resolvePeriod(id, Date.parse(lastDay))} onExplore={() => {}} />
     </QueryClientProvider>,
   );
 
@@ -56,13 +56,13 @@ afterEach(() => {
 
 describe("HoldersTerminal exchange net flow", () => {
   it("does not total a 13-month-old feed under YTD", () => {
-    const html = render(ytdDays());
+    const html = render("ytd");
     expect(html).toContain("No exchange-flow data in this range. Feed has data through Oct 27, 2025.");
     expect(html).not.toContain("2.19B");
   });
 
   it("totals the feed and notes its last date when the range reaches it", () => {
-    const html = render(500);
+    const html = render("1y", "2026-01-31");
     expect(html).toContain("in 2.19B");
     expect(html).toContain("Data through Oct 27, 2025");
   });
@@ -70,7 +70,7 @@ describe("HoldersTerminal exchange net flow", () => {
 
 describe("HoldersTerminal growth chart empty states", () => {
   it("says no history recorded yet for an empty series, never the generic copy", () => {
-    const html = render(30);
+    const html = render("30d");
     expect(html).toContain("No history recorded yet.");
     expect(html).not.toContain("No data for this period.");
   });
@@ -81,14 +81,14 @@ describe("HoldersTerminal growth chart empty states", () => {
       balanceSeries: [{ timestamp: "2026-11-04T00:00:00Z", retail: 1, cex: 1 }],
       stakingSeries: [],
     };
-    const html = render(90);
+    const html = render("90d");
     expect(html).toContain("History is still building: 1 snapshot in this range. History tracked from Nov 4, 2026.");
   });
 });
 
 describe("HoldersTerminal null guards", () => {
   it("shows a dash for a non-finite Gini and an unknown retail total instead of 0%", () => {
-    const html = render(30);
+    const html = render("30d");
     expect(html).not.toContain("NaN");
     expect(html).toMatch(/Gini <span[^>]*>—<\/span>/);
     expect(html).not.toContain("0.0%");

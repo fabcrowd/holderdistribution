@@ -2,11 +2,11 @@ import { useHolderHistoricalDelta } from "./useHolderHistoricalDelta";
 import type { ChainView } from "@/lib/chainViews";
 import { useCexBalanceHistory } from "./useCexBalanceHistory";
 import { useClassificationChangelog, getEventsAffecting, type ClassificationEvent } from "./useClassificationChangelog";
-import { pickBaseline } from "@/lib/baseline";
+import { dayMsOf, periodChange, type PagePeriod } from "@/lib/period";
 
 type Params = {
   view: ChainView;
-  rangeDays: number;
+  period: PagePeriod;
 };
 
 /**
@@ -14,31 +14,25 @@ type Params = {
  * (Retail Holders, Total TEL Held, Staked TEL, CEX Balance) shared by
  * HolderKpiHero and WalletHoldingsWidget's Holder Snapshot section. Both
  * components used to compute these independently — one always resolved a
- * dated baseline via pickBaseline, the other disabled that at 1D and fell
- * back to three different undated sources (holders-lite previousMetrics for
+ * dated baseline, the other disabled that at 1D and fell back to three
+ * different undated sources (holders-lite previousMetrics for
  * holders/balance, a hardcoded null for staking, the live CEX flow
  * snapshot's own previousBalance for CEX) — so the same tile could show two
  * different deltas depending on which component rendered it. This hook
  * makes that impossible by construction: every caller reads the same
- * pickBaseline-derived value, unconditionally (no rangeDays > 1 gate).
+ * periodChange baseline, unconditionally (no 1D special case).
  */
-export const useHeadlineTiles = ({ view, rangeDays }: Params) => {
-  const days = Math.max(1, rangeDays);
-  const { data: historicalDelta } = useHolderHistoricalDelta({ view, days, enabled: true });
+export const useHeadlineTiles = ({ view, period }: Params) => {
+  const { data: historicalDelta } = useHolderHistoricalDelta({ view, period, enabled: true });
   const { data: cexHistory } = useCexBalanceHistory();
   const { data: changelog } = useClassificationChangelog();
 
-  const cexBaseline = (() => {
-    if (!cexHistory || cexHistory.length === 0) return null;
-    // Same drift guard as the holders baseline above — a gap in the CEX
-    // balance history archive shouldn't silently relabel "vs 30 days ago"
-    // onto a point that's actually much further back.
-    return pickBaseline(cexHistory, days, (e) => Date.parse(e.date));
-  })();
+  const cexChange = cexHistory ? periodChange(cexHistory, period, (e) => dayMsOf(e.date)) : null;
+  const cexBaseline = cexChange?.start ?? null;
 
   const nowMs = Date.now();
-  const holdersBaselineTs = historicalDelta?.referenceDate ? Date.parse(historicalDelta.referenceDate) : NaN;
-  const cexBaselineTs = cexBaseline ? Date.parse(cexBaseline.date) : NaN;
+  const holdersBaselineTs = historicalDelta?.referenceDate ? dayMsOf(historicalDelta.referenceDate) : NaN;
+  const cexBaselineTs = cexBaseline ? dayMsOf(cexBaseline.date) : NaN;
 
   // Reclassification events between each tile's baseline date and now, for
   // the metric that tile shows — see ChangeIndicator's changelogEvents doc.
@@ -76,6 +70,7 @@ export const useHeadlineTiles = ({ view, rangeDays }: Params) => {
     historicalDelta,
     cexPrevious: cexBaseline?.total ?? null,
     cexReferenceDate: cexBaseline?.date ?? null,
+    cexSpan: { sinceMs: cexChange?.sinceMs ?? null, throughMs: cexChange?.throughMs ?? null },
     events,
   };
 };

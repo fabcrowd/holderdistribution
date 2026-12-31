@@ -23,7 +23,7 @@ import {
 import { TIER_FLOWS_EXPLAINER } from "@/lib/terminalCopy";
 import { CHART_TICK, TYPE_PX } from "@/lib/terminalLayout";
 import { useTierGeometry } from "@/components/tierflow/useTierGeometry";
-import { RANGE_OPTIONS } from "@/lib/timeRange";
+import { dayMsOf, type PagePeriod } from "@/lib/period";
 import { formatCompact } from "@/lib/format";
 import { barSizing, computeYAxisFromRows, distinctTickFormatter } from "@/lib/chartAxes";
 
@@ -69,7 +69,7 @@ type Props = {
   snapshot: HolderLiteSnapshot | undefined;
   snapshotError: boolean;
   selectedView: DisplaySelection;
-  rangeDays: number;
+  period: PagePeriod;
 };
 
 const chainKeyFor = (v: DisplaySelection): ChainKey => (v === "combined" ? "all" : v);
@@ -82,13 +82,13 @@ const chainKeyFor = (v: DisplaySelection): ChainKey => (v === "combined" ? "all"
  * paint selects a band so the flow lines aren't blank. The chain comes from
  * the header selector.
  */
-export const DistributionTerminal = ({ snapshot, snapshotError, selectedView, rangeDays }: Props) => {
+export const DistributionTerminal = ({ snapshot, snapshotError, selectedView, period }: Props) => {
   const { project } = useProject();
   const { t } = useProjectCopy();
   const { tiers: tierOrder } = useTierGeometry();
   const tk = project.ticker;
   const dustFloor = dustFloorText(holderTiersFor(project));
-  const { data: historicalDelta } = useHolderHistoricalDelta({ view: selectedView, days: rangeDays, enabled: rangeDays >= 1 });
+  const { data: historicalDelta } = useHolderHistoricalDelta({ view: selectedView, period });
   const intro = useIntro();
   const chartIntro = useChartIntro();
   const [metric, setMetric] = useState<TierMetric>("wallets");
@@ -122,7 +122,7 @@ export const DistributionTerminal = ({ snapshot, snapshotError, selectedView, ra
   // reclassification falls after this period's baseline, tier deltas mix
   // relabelling with real movement, so they're replaced by a † that says so.
   const { data: changelog } = useClassificationChangelog();
-  const baselineMs = historicalDelta?.referenceDate ? Date.parse(historicalDelta.referenceDate) : NaN;
+  const baselineMs = historicalDelta?.referenceDate ? dayMsOf(historicalDelta.referenceDate) : NaN;
   const countRelabel = useMemo(
     () => (Number.isFinite(baselineMs) ? getEventsAffecting(changelog, "retail.count", baselineMs, Date.now()) : []),
     [changelog, baselineMs],
@@ -138,8 +138,8 @@ export const DistributionTerminal = ({ snapshot, snapshotError, selectedView, ra
     () => rows.map((r) => ({ label: r.label, count: r.count ?? 0, totalBalance: r.totalBalance ?? 0, previousCount: r.previousCount ?? null, previousTotalBalance: r.previousTotalBalance ?? null })),
     [rows],
   );
-  const { fields: flowFields, ready: flowsReady, avail: flowAvail } = useFlowField(flowRows, chainKeyFor(selectedView), "wallets", rangeDays);
-  const rangeLabel = RANGE_OPTIONS.find((o) => o.days === rangeDays)?.label ?? `${rangeDays}D`;
+  const { fields: flowFields, ready: flowsReady, avail: flowAvail } = useFlowField(flowRows, chainKeyFor(selectedView), "wallets", period.id);
+  const rangeLabel = period.label;
   const selectedTier = selection.tier;
   const selected = hasSelection(selection);
 
@@ -268,14 +268,14 @@ Select a tier here or in the Tiers table to see where its wallets and ${tk} came
       >
         {placeholder ? (
           <div className="min-h-[32rem]">{placeholder}</div>
-        ) : rangeDays >= 1 ? (
+        ) : period.days >= 1 ? (
             <TierFlowDiagram
               layout="terminal"
               chain={chainKeyFor(selectedView)}
               selection={selection}
               onSelectionChange={onSelectionChange}
 
-              rangeDays={rangeDays}
+              period={period}
               metric={metric}
               onMetricChange={setMetric}
               baselineDate={historicalDelta?.referenceDate ?? null}

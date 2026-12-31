@@ -36,11 +36,12 @@ import { AxisBaselineNote } from "@/components/chart/AxisBaselineNote";
 import { ChartDataTable } from "@/components/chart/ChartDataTable";
 import { HistoryStartNote } from "@/components/chart/HistoryStartNote";
 import { breakTooltip, getSeriesBreaks, insertBreakSpacers } from "@/lib/seriesBreaks";
+import type { PagePeriod, RangeId } from "@/lib/period";
 
 type HolderGrowthWidgetProps = {
   selectedView: DisplaySelection;
-  rangeDays: number;
-  onRangeDaysChange: (days: number) => void;
+  period: PagePeriod;
+  onRangeChange: (id: RangeId) => void;
 };
 
 
@@ -114,7 +115,7 @@ const signedAmount = (value: number, unit: string, digits = 2) => {
 
 type BalanceMode = "balance" | "change";
 
-const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: HolderGrowthWidgetProps) => {
+const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowthWidgetProps) => {
   const { data: pageSnapshot } = useHolderLiteSnapshot();
   const { project } = useProject();
   // Label from the project's chains[] (TEL: Combined / Ethereum / Polygon / Base).
@@ -129,26 +130,16 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
 
   const { data, isLoading, error } = useHolderGrowth({
     view: selectedView,
-    days: rangeDays,
+    period,
   });
 
   const { data: changelog } = useClassificationChangelog();
 
-  // Single-baseline resolution shared with HolderKpiHero.tsx and
-  // DistributionAnalysisWidget.tsx — pickBaseline() (src/lib/baseline.ts)
-  // finds the archive entry CLOSEST to the target date, with a tolerance
-  // rejection, instead of useHolderGrowth's cutoff-filter + first-survivor
-  // approach below (which picks the first entry AFTER a target, so a gap in
-  // the archive right after the target date silently skips straight to the
-  // next available snapshot days later). Using two different baseline
-  // algorithms let this widget's delta badges disagree with the hero tile's
-  // for the same range — see lessons.md-style precedent in
-  // useHeadlineTiles.ts's doc comment, which this hook already fixed for
-  // the hero/WalletHoldingsWidget tiles but never reached this widget.
+  // Single-baseline resolution (lib/period) shared with the headline tiles, so
+  // this widget's delta badges cannot disagree with theirs for the same range.
   const { data: historicalDelta } = useHolderHistoricalDelta({
     view: selectedView,
-    days: rangeDays ?? 0,
-    enabled: (rangeDays ?? 0) >= 1,
+    period,
   });
 
   const chartData = useMemo(() => {
@@ -247,7 +238,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
     // (Solana staking on stakingV3Balance, no legacy contract) is one total.
     const hasV3 = (last.staking ?? 0) > 0 && (last.stakingV3 ?? 0) > 0;
     const latest = last.stakingTotal ?? last.staking;
-    // Same pickBaseline-sourced baseline as the hero's Staked TEL tile — see
+    // Same period baseline as the hero's Staked TEL tile — see
     // the Wallets `stats` comment above for why this matters. With v3 in the
     // total, a baseline inside the unmeasured v3 window has no honest delta.
     if (hasV3 && historicalDelta?.referenceDate) {
@@ -439,7 +430,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
       return { latest, change: null, changePct: null };
     }
 
-    // Baseline sourced from useHolderHistoricalDelta/pickBaseline — same
+    // Baseline sourced from useHolderHistoricalDelta (lib/period) — same
     // resolution the hero tile uses — not chartData[0], so the two never
     // disagree due to picking different baseline dates around an archive
     // gap. The delta itself reads NET holderCount change — same metric the
@@ -454,8 +445,8 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
       return { latest, change, changePct };
     }
 
-    // Fallback: pickBaseline rejected every archive entry (nothing within
-    // tolerance for this range) — better to show something than nothing.
+    // Fallback while the baseline is not available: the chart's own first
+    // point — better to show something than nothing.
     const first = chartData[0]?.holders ?? null;
     if (first === null) {
       return { latest, change: null, changePct: null };
@@ -531,7 +522,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
     // All tick math in UTC: the feed's rows sit on UTC midnights, and the
     // axis formatters render in UTC, so a local-midnight tick would land a
     // few hours off its row (and read as the previous day west of UTC).
-    if (rangeDays <= 7) {
+    if (period.days <= 7) {
       // One tick per day
       const ticks: number[] = [];
       for (let t = first; t <= last + 86400000; t += 86400000) {
@@ -541,7 +532,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
       return [...new Set(ticks)];
     }
 
-    if (rangeDays <= 30) {
+    if (period.days <= 30) {
       // Weekly ticks — Sundays
       const ticks: number[] = [];
       const d = new Date(first);
@@ -554,7 +545,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
       return ticks.length ? ticks : [first, last];
     }
 
-    if (rangeDays <= 90) {
+    if (period.days <= 90) {
       // Biweekly ticks — every 14 days from start
       const ticks: number[] = [];
       const d = new Date(first);
@@ -576,13 +567,13 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
       d.setUTCMonth(d.getUTCMonth() + 1);
     }
     return ticks;
-  }, [chartData, rangeDays]);
+  }, [chartData, period.days]);
 
   const tickFormatter = useMemo(() => {
-    if (rangeDays <= 7) return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
-    if (rangeDays <= 90) return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+    if (period.days <= 7) return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+    if (period.days <= 90) return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
     return new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric", timeZone: "UTC" });
-  }, [rangeDays]);
+  }, [period.days]);
 
   const tooltipFormatter = useMemo(() => {
     return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" });
@@ -677,7 +668,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
               )}
 
               {!isLoading && !error && chartData.length > 0 && (<>
-                <ZoomFrame zoom={holdersZoom} className="h-56 w-full sm:h-64" yAxes={{ left: holdersYAuto.domain }} notes={<><HistoryStartNote firstTimestamp={chartData[0]?.timestamp} rangeDays={rangeDays} /><AxisBaselineNote baseline={holdersY.baseline} format={(n) => formatInteger(Math.round(n))} /></>}>
+                <ZoomFrame zoom={holdersZoom} className="h-56 w-full sm:h-64" yAxes={{ left: holdersYAuto.domain }} notes={<><HistoryStartNote firstTimestamp={chartData[0]?.timestamp} period={period} /><AxisBaselineNote baseline={holdersY.baseline} format={(n) => formatInteger(Math.round(n))} /></>}>
                 <div className="h-full w-full" role="group" aria-label={holdersAriaSummary} data-testid="holder-growth-chart">
                   <ChartContainer config={chartConfig} className="h-full w-full aspect-auto">
                     <LineChart data={holdersRows} accessibilityLayer>

@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DistributionTerminal } from "./DistributionTerminal";
 import type { HolderLiteSnapshot } from "@/hooks/useHolderSnapshot";
+import { resolvePeriod } from "@/lib/period";
 
 const proj = vi.hoisted(() => ({ holders: undefined as unknown }));
 vi.mock("@/hooks/useProject", () => ({ useProject: () => ({ project: { ticker: "ZBCN", holders: proj.holders } }) }));
@@ -41,10 +42,12 @@ flow.fields = [
   { label: "10+", index: 1, addedCount: 4, removedCount: 1, cause: noCause },
 ];
 
+const WEEK = resolvePeriod("7d", Date.parse("2026-11-04"));
+
 const render = () =>
   renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
-      <DistributionTerminal snapshot={snapshot} snapshotError={false} selectedView="combined" rangeDays={7} />
+      <DistributionTerminal snapshot={snapshot} snapshotError={false} selectedView="combined" period={WEEK} />
     </QueryClientProvider>,
   );
 
@@ -96,7 +99,7 @@ describe("DistributionTerminal", () => {
     baseline.data = undefined;
     const html = renderToStaticMarkup(
       <QueryClientProvider client={new QueryClient()}>
-        <DistributionTerminal snapshot={bare} snapshotError={false} selectedView="combined" rangeDays={7} />
+        <DistributionTerminal snapshot={bare} snapshotError={false} selectedView="combined" period={WEEK} />
       </QueryClientProvider>,
     );
     expect(html).not.toContain('data-testid="distribution-details"');
@@ -107,7 +110,7 @@ describe("DistributionTerminal", () => {
     const holes = { views: { combined: { distribution: [{ label: "1-10", totalBalance: 10 }] } } } as unknown as HolderLiteSnapshot;
     const html = renderToStaticMarkup(
       <QueryClientProvider client={new QueryClient()}>
-        <DistributionTerminal snapshot={holes} snapshotError={false} selectedView="combined" rangeDays={7} />
+        <DistributionTerminal snapshot={holes} snapshotError={false} selectedView="combined" period={WEEK} />
       </QueryClientProvider>,
     );
     expect(html).not.toContain("NaN");

@@ -4,7 +4,8 @@ import { feedAsOf, type FeedAsOf } from "@/hooks/useFeedAsOf";
 import { useProjectCopy } from "@/hooks/useProjectCopy";
 import { settledEntries } from "@/lib/flowFeeds";
 import { flowWindow, formatFeedDate } from "@/lib/flowWindow";
-import { pickWindowBaseline, settledEndMs } from "@/lib/settledEnd";
+import { settledEndMs } from "@/lib/settledEnd";
+import { dayMsOf, periodChange, type PagePeriod } from "@/lib/period";
 import { formatSignedCompact } from "@/lib/format";
 
 /** "as of 2026-11-05 (block 123)", one block per chain; null without blocks. */
@@ -19,10 +20,10 @@ export const asOfBlockCaption = (asOf: FeedAsOf | null | undefined): string | nu
 
 /**
  * Balance change (stock) beside measured netflow (Transfer logs) for the same
- * [end - N days, end) window, with their difference. Renders nothing unless
- * both feeds cover the window.
+ * page period, with their difference. Renders nothing unless both feeds cover
+ * it.
  */
-export const ExchangeNetDiff = ({ rangeDays }: { rangeDays: number }) => {
+export const ExchangeNetDiff = ({ period }: { period: PagePeriod }) => {
   const flow = useExchangeFlow();
   const cex = useCexBalanceHistory();
   const { ticker } = useProjectCopy();
@@ -32,20 +33,22 @@ export const ExchangeNetDiff = ({ rangeDays }: { rangeDays: number }) => {
   const lastRow = settledFlow[settledFlow.length - 1] ?? cex.data?.[cex.data.length - 1];
   const endMs = settledEndMs({ asOf }, undefined, lastRow ? Date.parse(lastRow.date) : null);
   const blockCaption = asOfBlockCaption(asOf);
-  const pick = cex.data ? pickWindowBaseline(cex.data, endMs, rangeDays, (e) => Date.parse(e.date)) : null;
-  const flowRows = flowWindow(settledFlow, rangeDays, undefined, endMs).rows;
+  const pick = cex.data ? periodChange(cex.data, period, (e) => dayMsOf(e.date)) : null;
+  const flowRows = flowWindow(settledFlow, period, endMs).rows;
   if (!pick || flowRows.length === 0) return null;
 
   const balanceDelta = pick.end.total - pick.start.total;
   const measuredNet = flowRows.reduce((s, e) => s + (e.in ?? 0) - (e.out ?? 0), 0);
   const diff = balanceDelta - measuredNet;
   const fmt = (n: number) => `${formatSignedCompact(n)} ${ticker}`;
+  // Not exactly the period's baseline and last day.
+  const approximate = pick.startDayMs !== period.baselineMs || pick.endDayMs !== period.lastDayMs;
 
   return (
     <div className="premium-surface-card p-3 text-sm" data-testid="exchange-net-diff">
       <div className="text-xs text-muted-foreground font-semibold mb-2">
-        Balance Δ vs measured netflow · {formatFeedDate(pick.startTs)} – {formatFeedDate(pick.endTs)}
-        {pick.approximate ? " (nearest snapshot)" : ""}
+        Balance Δ vs measured netflow · {formatFeedDate(pick.startDayMs)} – {formatFeedDate(pick.endDayMs)}
+        {approximate ? " (nearest snapshot)" : ""}
       </div>
       {blockCaption ? (
         <div className="-mt-1 mb-2 text-xs text-muted-foreground font-mono" data-testid="exchange-net-diff-asof">{blockCaption}</div>

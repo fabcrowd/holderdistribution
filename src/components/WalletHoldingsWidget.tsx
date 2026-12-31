@@ -59,13 +59,12 @@ import {
 import { useUserRole } from "@/hooks/useUserRole";
 import { CexHistoryTiles } from "@/components/CexHistoryTiles";
 import { useCexBalanceHistory, type CexHistoryEntry } from "@/hooks/useCexBalanceHistory";
-import { feedAsOf, type FeedAsOf } from "@/hooks/useFeedAsOf";
 import { useHolderGrowth } from "@/hooks/useHolderGrowth";
-import { RANGE_OPTIONS } from "@/lib/timeRange";
-import { pickBaseline, baselineLabel } from "@/lib/baseline";
+import { dayMsOf, periodChange, type PagePeriod, type RangeId } from "@/lib/period";
+import { baselineLabel } from "@/lib/baseline";
 import { cexFlowsFallbackUsable } from "@/lib/cexComparison";
 import { type ClassificationEvent, useClassificationChangelog } from "@/hooks/useClassificationChangelog";
-import { pickWindowBaseline, settledEndMs, walletSetChangesFor } from "@/lib/settledEnd";
+import { walletSetChangesFor } from "@/lib/settledEnd";
 import type { ClassificationChangelog } from "@/lib/classificationChangelog";
 import { ExchangeNetDiff } from "@/components/ExchangeNetDiff";
 import { useHeadlineTiles } from "@/hooks/useHeadlineTiles";
@@ -375,15 +374,14 @@ const renderConcentration = (
   copy: UseProjectCopy,
   result: DisplayResult,
   ctl: RangeCtl,
-  rangeDays: number,
   historicalTop?: Record<string, number> | null,
   historicalSupply?: number | null,
   referenceDate?: string | null,
   changelogEvents?: ClassificationEvent[],
 ) => {
   const supply = result.metrics.retail.balance;
-  // Baseline: history entry at the selected range start, via the same
-  // pickBaseline-derived historicalDelta every other range/widget uses
+  // Baseline: history entry at the selected period start, via the same
+  // historicalDelta every other range/widget uses
   // (passed in unconditionally now, including 1D — see useHeadlineTiles).
   // result.concentration.previousTop is only a loading-state fallback: it's
   // "whatever tel-holders-previous.json held at the last pipeline run"
@@ -651,7 +649,7 @@ const balanceRangeDisplayLabel = (label: string): string => label;
 
 /** The timeframe control itself lives once in the page's sticky bar; each
  *  section just confirms which period its numbers reflect. */
-type RangeCtl = { rangeDays: number; onRangeDaysChange: (d: number) => void };
+type RangeCtl = { period: PagePeriod; onRangeChange: (id: RangeId) => void };
 
 const renderBalanceInsights = (copy: UseProjectCopy, stats: HolderLiteView["balanceStats"] | null, ctl: RangeCtl) => {
   if (!stats || stats.count === 0) return null;
@@ -985,43 +983,33 @@ const renderCexFlows = (
   selection: DisplaySelection,
   expandedExchange: string | null,
   onToggleExpand: (name: string) => void,
-  rangeDays: number,
-  onRangeDaysChange: (days: number) => void,
+  period: PagePeriod,
   cexHistory?: CexHistoryEntry[],
   changelog?: ClassificationChangelog | null,
-  cexAsOf?: FeedAsOf | null,
   chains: readonly ProjectChain[] = [],
 ) => {
   if (selection !== "combined" || !cex?.overall) return null;
 
   const overall = cex.overall;
 
-  // Range-aware baseline from the per-exchange balance history: the entry
-  // closest to (latest - rangeDays). Falls back to snapshot-over-snapshot
-  // values when no history is available.
-  // A gap in the archive shouldn't silently relabel a far-off point as
-  // "vs {rangeLabel}" — fall back to the snapshot-over-snapshot values
-  // (the existing !rangeStart branch below) instead.
-  // Same window end as Exchange Netflow (settledEndMs): the balance change
-  // brackets exactly [end - rangeDays, end).
-  const lastCexRow = cexHistory?.[cexHistory.length - 1];
-  const windowEndMs = settledEndMs({ asOf: cexAsOf }, undefined, lastCexRow ? Date.parse(lastCexRow.date) : null);
-  const windowPick = cexHistory
-    ? pickWindowBaseline(cexHistory, windowEndMs, rangeDays, (e) => Date.parse(e.date))
-    : null;
+  // The page period over the per-exchange balance history. Falls back to
+  // snapshot-over-snapshot values when no history is available.
+  const windowPick = cexHistory ? periodChange(cexHistory, period, (e) => dayMsOf(e.date)) : null;
   const rangeStart = windowPick?.start ?? null;
   const rangeLatest = windowPick?.end ?? null;
+  // Not exactly the period's baseline and last day.
+  const approximate = windowPick != null && (windowPick.startDayMs !== period.baselineMs || windowPick.endDayMs !== period.lastDayMs);
 
-  const rangeLabel = RANGE_OPTIONS.find((o) => o.days === rangeDays)?.label ?? `${rangeDays}D`;
+  const rangeLabel = period.label;
   const exchangeNet = (name: string, fallback: number): number | null => {
     if (rangeStart && rangeLatest) return (rangeLatest.exchanges[name] ?? 0) - (rangeStart.exchanges[name] ?? 0);
-    return cexFlowsFallbackUsable(cex.comparison, rangeDays) ? fallback : null;
+    return cexFlowsFallbackUsable(cex.comparison, period.days) ? fallback : null;
   };
   const walletSetEvents = (name: string) =>
-    windowPick ? walletSetChangesFor(changelog, name, windowPick.startTs, windowPick.endTs) : [];
+    windowPick ? walletSetChangesFor(changelog, name, windowPick.startDayMs, windowPick.endDayMs) : [];
   const overallRange = (() => {
     if (!rangeStart || !rangeLatest) {
-      if (!cexFlowsFallbackUsable(cex.comparison, rangeDays)) {
+      if (!cexFlowsFallbackUsable(cex.comparison, period.days)) {
         return { previousBalance: null, inflow: null, outflow: null, net: null };
       }
       return { previousBalance: overall.previousBalance, inflow: overall.inflow, outflow: overall.outflow, net: overall.net };
@@ -1121,7 +1109,7 @@ const renderCexFlows = (
             ) : (
               <>
                 <div className="text-2xl font-semibold text-primary">{formatSignedTokenAmount(overallRange.net)}</div>
-                <div className="text-xs text-muted-foreground">Exchanges up {formatTokenAmount(overallRange.inflow)} • down {formatTokenAmount(overallRange.outflow)}{windowPick?.approximate ? " (nearest snapshot)" : ""}</div>
+                <div className="text-xs text-muted-foreground">Exchanges up {formatTokenAmount(overallRange.inflow)} • down {formatTokenAmount(overallRange.outflow)}{approximate ? " (nearest snapshot)" : ""}</div>
               </>
             )}
           </div>
@@ -1284,8 +1272,8 @@ const renderCexFlows = (
 type WalletHoldingsWidgetProps = {
   selectedView: DisplaySelection;
   onViewChange: (view: DisplaySelection) => void;
-  rangeDays: number;
-  onRangeDaysChange: (days: number) => void;
+  period: PagePeriod;
+  onRangeChange: (id: RangeId) => void;
   /** Rendered as the "Trends" panel — the historical charts that used to be a
    *  separate card on the Overview tab. Passed in as a slot rather than
    *  imported here so Holders.tsx keeps owning those widgets and their props;
@@ -1324,7 +1312,7 @@ type WalletHoldingsWidgetProps = {
 // on the same panels. "Momentum" stays: velocity isn't a Dashboard cell.
 const HOLDER_PANELS = HOLDER_EXPLORE_PANELS.map(({ id, label, hint }) => ({ id, label, title: hint }));
 
-const WalletHoldingsWidget = ({ selectedView, onViewChange, rangeDays, onRangeDaysChange, trendsPanel, flowsPanel, panel: panelProp, onPanelChange, compactHeader = false }: WalletHoldingsWidgetProps) => {
+const WalletHoldingsWidget = ({ selectedView, onViewChange, period, onRangeChange, trendsPanel, flowsPanel, panel: panelProp, onPanelChange, compactHeader = false }: WalletHoldingsWidgetProps) => {
   const { project } = useProject();
   // Combined + every chain in the project's chains[] (TEL: Ethereum, Polygon, Base, as before).
   const viewOptions = useMemo(() => chainViewOptions(project), [project]);
@@ -1339,7 +1327,7 @@ const WalletHoldingsWidget = ({ selectedView, onViewChange, rangeDays, onRangeDa
     onPanelChange?.(next);
   };
   // Shared page-wide timeframe control, repeated in every section header.
-  const rangeCtl = { rangeDays, onRangeDaysChange };
+  const rangeCtl = { period, onRangeChange };
 
   const { data, isLoading, error: queryError, refetch } = useHolderLiteSnapshot();
   // A segmented control, not four solid Buttons. Chain scope is a FILTER
@@ -1381,21 +1369,15 @@ const WalletHoldingsWidget = ({ selectedView, onViewChange, rangeDays, onRangeDa
   // Shared with HolderKpiHero, so the Retail Holders/Total TEL Held/Staked
   // TEL/CEX Balance tiles below can never show a different delta depending
   // on which component renders them — see useHeadlineTiles' doc comment.
-  // Unconditionally enabled (no rangeDays > 1 gate): 1D used to fall back to
-  // three different undated sources per tile; now it's the same
-  // pickBaseline-derived value every other range already uses.
-  const { historicalDelta, cexPrevious: cexHistoricalPrevious, events } = useHeadlineTiles({ view: selectedView, rangeDays });
+  // Enabled for every range: 1D used to fall back to three different undated
+  // sources per tile; now it's the same period value as every other range.
+  const { historicalDelta, cexPrevious: cexHistoricalPrevious, events } = useHeadlineTiles({ view: selectedView, period });
   const snapshot = data as import('../hooks/useHolderSnapshot').HolderLiteSnapshot | undefined;
   const { data: cexHistory } = useCexBalanceHistory();
-  const cexAsOf = feedAsOf(cexHistory);
   const { data: changelog } = useClassificationChangelog();
-  const { data: growth } = useHolderGrowth({ view: selectedView, days: 365 });
-  // All-time-high check needs the FULL archive, not the 365-day series above
-  // — that only proves "higher than any day in the last year", which only
-  // equals true all-time today because the history archive itself is under
-  // a year old. Once it exceeds 365 days, reusing `growth` here would start
-  // awarding a false "ATH" badge for a merely-recent local high.
-  const { data: fullHistory } = useHolderGrowth({ view: selectedView, days: 36500 });
+  // The FULL archive (no period): the all-time-high check needs every day, and
+  // momentum needs the period's baseline row, which can sit before it.
+  const { data: fullHistory } = useHolderGrowth({ view: selectedView });
   const holderCountIsAth = useMemo(() => {
     if (selectedView !== "combined" || !fullHistory?.series?.length) return false;
     const holders = fullHistory.series.map((p) => p.holders);
@@ -1410,23 +1392,18 @@ const WalletHoldingsWidget = ({ selectedView, onViewChange, rangeDays, onRangeDa
   // Range-aware holder momentum: net new holders over the selected window,
   // computed within the same history series so both ends are consistent.
   const holderMomentum = useMemo(() => {
-    if (!growth?.series?.length) return null;
-    const pts = growth.series
+    const pts = (fullHistory?.series ?? [])
       .map((p) => ({ ts: Date.parse(p.timestamp), holders: p.holders }))
       .filter((p) => Number.isFinite(p.ts))
       .sort((a, b) => a.ts - b.ts);
-    if (pts.length < 2) return null;
-    const latest = pts[pts.length - 1];
-    // A gap in the snapshot archive can leave `baseline` far from the actual
-    // target (e.g. a missed week turns "vs 7 days ago" into "vs 14 days
-    // ago") — pickBaseline bails rather than silently mislabel the comparison.
-    const baseline = pickBaseline(pts, rangeDays, (p) => p.ts);
-    if (!baseline) return null;
+    const change = periodChange(pts, period, (p) => p.ts);
+    if (!change) return null;
+    const { start: baseline, end: latest } = change;
     const net = latest.holders - baseline.holders;
     const days = Math.max(1, (latest.ts - baseline.ts) / 86400000);
     const pct = baseline.holders > 0 ? (net / baseline.holders) * 100 : 0;
     return { net, perDay: net / days, pct, current: latest.holders, baseline: baseline.holders, days };
-  }, [growth, rangeDays]);
+  }, [fullHistory, period]);
   const { isAdmin } = useUserRole();
   const error = queryError ? (queryError instanceof Error ? queryError.message : "Unable to load holder snapshot.") : null;
 
@@ -1551,7 +1528,7 @@ const WalletHoldingsWidget = ({ selectedView, onViewChange, rangeDays, onRangeDa
                   events.cex,
                   events.retailBalance,
                   holderAthNote,
-                  rangeDays,
+                  period.days,
                 )}
               </TabsContent>
 
@@ -1560,7 +1537,6 @@ const WalletHoldingsWidget = ({ selectedView, onViewChange, rangeDays, onRangeDa
                   copy,
                   display,
                   rangeCtl,
-                  rangeDays,
                   historicalDelta?.concentrationTop ?? null,
                   historicalDelta?.totalBalance ?? null,
                   historicalDelta?.referenceDate ?? null,
@@ -1585,7 +1561,7 @@ const WalletHoldingsWidget = ({ selectedView, onViewChange, rangeDays, onRangeDa
                   copy,
                   holderMomentum,
                   selectionLabel,
-                  RANGE_OPTIONS.find((o) => o.days === rangeDays)?.label ?? `${rangeDays}D`,
+                  period.label,
                   rangeCtl,
                   selectedView === "combined"
                     ? {
@@ -1609,9 +1585,9 @@ const WalletHoldingsWidget = ({ selectedView, onViewChange, rangeDays, onRangeDa
               </TabsContent>
 
               <TabsContent value="exchanges" className={`${compactHeader ? "mt-2 space-y-3" : "mt-4 space-y-6"} focus-visible:outline-none`}>
-                {renderCexFlows(copy, snapshot.cex, selectedView, expandedCexExchange, (name) => setExpandedCexExchange((prev) => (prev === name ? null : name)), rangeDays, onRangeDaysChange, cexHistory, changelog, cexAsOf, project.chains)}
-                {selectedView === "combined" && <ExchangeNetDiff rangeDays={rangeDays} />}
-                <CexHistoryTiles rangeDays={rangeDays} />
+                {renderCexFlows(copy, snapshot.cex, selectedView, expandedCexExchange, (name) => setExpandedCexExchange((prev) => (prev === name ? null : name)), period, cexHistory, changelog, project.chains)}
+                {selectedView === "combined" && <ExchangeNetDiff period={period} />}
+                <CexHistoryTiles period={period} />
               </TabsContent>
               </SubPanelTabs>
             )}

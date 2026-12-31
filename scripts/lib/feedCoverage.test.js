@@ -18,6 +18,7 @@ const SCANNED_DIRS = ["src/hooks", "src/lib"];
 /** Feeds the browser fetches that go-live does not require, with why that is acceptable. */
 const EXEMPT = Object.freeze({
   "chain-status.json": "derived from holders-checkpoint.json by scripts/write-chain-status.js every refresh; go-live requires the checkpoint it is built from",
+  "price-history.json": "optional enrichment; never blocks a snapshot or go-live",
 });
 
 const FEED_NAME = "([\\w.-]+\\.json)";

@@ -20,6 +20,7 @@ import {
   type LedgerReport,
   type LedgerWindow,
 } from "@/lib/projectWallets";
+import type { PagePeriod } from "@/lib/period";
 import { SummaryClaims } from "@/components/projectWallets/SummaryClaims";
 import { matchFilter, summaryClaims, type TxFilter } from "@/lib/ledgerClaims";
 import { AddressLink, TxLink } from "./AddressLink";
@@ -30,7 +31,7 @@ import { TxTypeBadge } from "./TxTypeBadge";
  * the token, how much / how often they sell, where payments go, and repeating
  * patterns. Data: data/<slug>/ledger/{ledger,bot-proceeds}.json via the
  * forensics gate (never public/). Window defaults to 30d, or follows the page
- * range (RANGE_OPTIONS days) when given. See docs/LEDGER.md.
+ * range when given. See docs/LEDGER.md.
  */
 const usd = (v: number) => new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(v);
 const EDGE_COLOR: Record<FlowEdge["kind"], string> = { sell: NEGATIVE, payment: POSITIVE, move: NEUTRAL, internal: MUTED };
@@ -269,7 +270,7 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
   );
 };
 
-export const ProjectWalletsView = ({ rangeDays }: { rangeDays?: number }) => {
+export const ProjectWalletsView = ({ period }: { period?: PagePeriod }) => {
   const { password, status, unlock } = useForensicsUnlock();
   const { isAdmin } = useUserRole();
   const { slug } = useProject();
@@ -298,7 +299,7 @@ export const ProjectWalletsView = ({ rangeDays }: { rangeDays?: number }) => {
       {ledger.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
       {ledger.isError && <p className="text-sm text-muted-foreground">Couldn&apos;t load the developer-wallet ledger.</p>}
       {ledger.data === null && <p className="text-sm text-muted-foreground">No developer-wallet ledger has been generated for this project yet.</p>}
-      {ledger.data && <LedgerBody report={ledger.data} proceeds={proceeds.data} initialWindow={windowForRange(rangeDays)} />}
+      {ledger.data && <LedgerBody report={ledger.data} proceeds={proceeds.data} initialWindow={windowForRange(period?.id)} />}
     </section>
   );
 };

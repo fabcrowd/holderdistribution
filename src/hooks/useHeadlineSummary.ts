@@ -1,16 +1,15 @@
 import { useHolderLiteSnapshot, type HolderLiteSnapshot } from "@/hooks/useHolderSnapshot";
 import { useEcosystemHeadlineTiles, type HeadlineView } from "@/hooks/useEcosystemHeadlineTiles";
 import { buildHolderSummary, type SummaryMetric } from "@/lib/holderSummary";
-import { RANGE_OPTIONS } from "@/lib/timeRange";
+import type { PagePeriod } from "@/lib/period";
 import { useProject } from "@/hooks/useProject";
 
 /** The plain-language headline + trend bullets, from the same tile values the KPIs show. */
-export const useHeadlineSummary = (rangeDays: number, chain: HeadlineView = "combined") => {
+export const useHeadlineSummary = (period: PagePeriod, chain: HeadlineView = "combined") => {
   const { project } = useProject();
   const { data, isError } = useHolderLiteSnapshot();
   const snapshot = data as HolderLiteSnapshot | undefined;
-  const result = useEcosystemHeadlineTiles(rangeDays, chain);
-  const rangeLabel = RANGE_OPTIONS.find((o) => o.days === rangeDays)?.label ?? `${rangeDays}D`;
+  const result = useEcosystemHeadlineTiles(period, chain);
   const metric = (id: string): SummaryMetric => {
     const t = result?.tiles.find((x) => x.id === id);
     return {
@@ -27,7 +26,7 @@ export const useHeadlineSummary = (rangeDays: number, chain: HeadlineView = "com
           staked: metric("staked"),
           cex: metric("cex"),
           totalSupply: snapshot.totals.totalSupply,
-          rangeLabel,
+          rangeLabel: period.label,
           ticker: project.ticker,
         })
       : null;
