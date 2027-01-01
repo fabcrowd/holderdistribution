@@ -64,6 +64,7 @@ describe("live server", () => {
     expect(readableChains(project, {})[0]).toMatchObject({ key: "ethereum", tokens: [{ decimals: 2 }, { decimals: 18 }] });
     expect(readableChains(project, { HD_RPC_ETHEREUM: "https://mine" })[0].urls[0]).toBe("https://mine");
     expect(readableChains({ chains: [...project.chains, { key: "solana", vm: "svm", tokens: [] }] }, {})).toBeNull();
+    expect(readableChains({ chains: [{ key: "ethereum", tokens: [...project.chains[0].tokens, { address: "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU", decimals: 6 }] }] }, {})).toBeNull();
     expect(readableChains({ chains: [{ key: "unknown-chain", tokens: project.chains[0].tokens }] }, {})).toBeNull();
   });
 

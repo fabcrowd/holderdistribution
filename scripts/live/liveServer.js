@@ -89,9 +89,10 @@ export const toAmount = (raw, decimals) => {
 export function readableChains(config, env = process.env) {
   const chains = [];
   for (const c of config?.chains ?? []) {
-    const tokens = (c.tokens ?? (c.tokenAddress ? [{ address: c.tokenAddress, decimals: c.decimals }] : [])).filter((t) => /^0x[0-9a-f]{40}$/i.test(t.address ?? ""));
+    const tokens = c.tokens ?? (c.tokenAddress ? [{ address: c.tokenAddress, decimals: c.decimals }] : []);
     const urls = [...String(env[`HD_RPC_${c.key.toUpperCase().replace(/[^A-Z0-9]/g, "_")}`] ?? "").split(",").filter(Boolean), ...(c.rpc?.publicUrls ?? []), ...(PUBLIC_RPC[c.key] ?? [])];
-    if ((c.vm ?? "evm") !== "evm" || !tokens.length || !urls.length || tokens.some((t) => !Number.isInteger(t.decimals))) return null;
+    // Readable means: every token is a 20-byte address with whole decimals, and there is a node to ask.
+    if (!tokens.length || !urls.length || tokens.some((t) => !/^0x[0-9a-f]{40}$/i.test(t.address ?? "") || !Number.isInteger(t.decimals))) return null;
     chains.push({ key: c.key, urls, tokens });
   }
   return chains.length ? chains : null;
