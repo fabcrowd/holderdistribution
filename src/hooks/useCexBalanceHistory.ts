@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { dataUrl } from "@/lib/dataUrl";
 import { useProject } from "@/hooks/useProject";
-import { FeedError } from "@/lib/fetchJson";
+import { FeedError, fetchFeed } from "@/lib/fetchJson";
 import { withFeedAsOf, type FeedAsOf, type WithAsOf } from "@/hooks/useFeedAsOf";
 
 export type CexHistoryEntry = {
@@ -24,7 +24,7 @@ export const useCexBalanceHistory = () => {
   return useQuery({
     queryKey: ["cex-balance-history", slug],
     queryFn: async (): Promise<WithAsOf<CexHistoryEntry>> => {
-      const res = await fetch(resolveUrl(slug));
+      const res = await fetchFeed(resolveUrl(slug));
       if (!res.ok) throw new FeedError(res.url || "feed", res.status);
       const payload = (await res.json()) as CexHistoryPayload;
       const rows = (payload.entries ?? [])

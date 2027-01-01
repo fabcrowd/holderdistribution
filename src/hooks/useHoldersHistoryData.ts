@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { dataUrl } from "@/lib/dataUrl";
+import { fetchFeed } from "@/lib/fetchJson";
 import { useProject } from "@/hooks/useProject";
 import type { FeedAsOf } from "@/hooks/useFeedAsOf";
 
@@ -69,7 +70,7 @@ export const resolveHolderHistoryUrl = (slug: string) => {
 
 /** Fetch + 404-tolerance shared by the terminal hook and the landing cards. */
 export const fetchHolderHistoryPayload = async (slug: string): Promise<HolderHistoryPayload> => {
-  const response = await fetch(resolveHolderHistoryUrl(slug));
+  const response = await fetchFeed(resolveHolderHistoryUrl(slug));
   if (!response.ok) {
     if (response.status === 404) {
       return {} as HolderHistoryPayload;

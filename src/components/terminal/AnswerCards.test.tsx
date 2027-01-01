@@ -71,6 +71,16 @@ describe("AnswerCards price figure and period labels", () => {
     expect(host.querySelectorAll('[data-testid^="answer-"]:not([data-testid="answer-cards"])')).toHaveLength(3);
     expect(host.firstElementChild?.className).toContain("sm:grid-cols-4");
   });
+  it("adds a live line under the exchange balance and the price, and nowhere else", () => {
+    const at = "2026-11-10T16:22:00Z";
+    const host = render({ price, live: { price: { usd: 3.5, at }, exchange: { total: 12, at } } });
+    const lines = [...host.querySelectorAll('[data-role="live"]')];
+    expect(lines.map((l) => l.parentElement?.getAttribute("data-testid"))).toEqual(["answer-cex", "price-figure"]);
+    expect(lines[0].textContent).toMatch(/^Live .+: 12$/);
+    expect(lines[1].textContent).toMatch(/^Live .+: \$3\.50$/);
+    expect(render({ price, live: { price: null, exchange: null } }).querySelector('[data-role="live"]')).toBeNull();
+    expect(render({ price }).querySelector('[data-role="live"]')).toBeNull();
+  });
   it("keeps three columns without a price feed", () => {
     const host = render({ price: null });
     expect(host.querySelector('[data-testid="price-figure"]')).toBeNull();

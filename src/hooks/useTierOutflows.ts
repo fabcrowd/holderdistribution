@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { dataUrl } from "@/lib/dataUrl";
 import { useProject } from "@/hooks/useProject";
-import { FeedError } from "@/lib/fetchJson";
+import { FeedError, fetchFeed } from "@/lib/fetchJson";
 import type { FeedAsOf } from "@/hooks/useFeedAsOf";
 import { dayMsOf, type RangeId } from "@/lib/period";
 
@@ -147,7 +147,7 @@ export const useTierOutflows = (rangeId?: RangeId) => {
       // full-size origin fetch on every single page view. `no-store` still
       // stops the BROWSER's own disk cache from serving something stale
       // across visits — the edge cache is what's meant to absorb repeat load.
-      const res = await fetch(resolveUrl(slug), { cache: "no-store" });
+      const res = await fetchFeed(resolveUrl(slug), { cache: "no-store" });
       // Not published yet (Solana projects have no EVM transfer scan). An empty
       // document settles the query so the panel can show an empty state, or
       // the wallet diagram from holder-transitions, instead of retrying the

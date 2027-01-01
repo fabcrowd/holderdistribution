@@ -120,6 +120,7 @@ const ALLOWED_LEGACY_ROOT = new Map([
   ["scripts/lib/nightlyPlan.js", ENTRY(1, "path helpers read the default coin's layout flag themselves instead of asking projects.js (audit 1.2, legacyRoot list); removed by PLAN F")],
   ["scripts/lib/onboardRun.js", ENTRY(3, "path helpers read the default coin's layout flag themselves instead of asking projects.js (audit 1.2, legacyRoot list); removed by PLAN F")],
   ["scripts/lib/walletFlowsProject.js", ENTRY(1, "path helpers read the default coin's layout flag themselves instead of asking projects.js (audit 1.2, legacyRoot list); removed by PLAN F")],
+  ["scripts/live/liveServer.js", ENTRY(1, "one file without imports that runs outside the repository (docs/LIVE-HOST.md), so it cannot ask projects.js; it reads the flag from the registry it mirrors, as netlify/functions/live-data.mjs does")],
   ["scripts/onboard-run.js", ENTRY(10, "path helpers read the default coin's layout flag themselves instead of asking projects.js (audit 1.2, legacyRoot list); removed by PLAN F")],
   ["scripts/prune-dist-data.js", ENTRY(2, "path helpers read the default coin's layout flag themselves instead of asking projects.js (audit 1.2, legacyRoot list); removed by PLAN F")],
   ["scripts/workflow-paths.js", ENTRY(2, "path helpers read the default coin's layout flag themselves instead of asking projects.js (audit 1.2, legacyRoot list); removed by PLAN F")],

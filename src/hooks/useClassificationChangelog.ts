@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ClassificationChangelog } from "@/lib/classificationChangelog";
 import { dataUrl } from "@/lib/dataUrl";
 import { useProject } from "@/hooks/useProject";
-import { FeedError } from "@/lib/fetchJson";
+import { FeedError, fetchFeed } from "@/lib/fetchJson";
 
 export type { ClassificationChangelog, ClassificationEvent } from "@/lib/classificationChangelog";
 export { getEventsAffecting } from "@/lib/classificationChangelog";
@@ -18,7 +18,7 @@ const resolveUrl = (slug: string) => dataUrl(slug, "classification-changelog.jso
  */
 /** Shared by the terminal hook and the landing cards (one cache entry per slug). */
 export const fetchClassificationChangelog = async (slug: string): Promise<ClassificationChangelog | null> => {
-  const res = await fetch(resolveUrl(slug));
+  const res = await fetchFeed(resolveUrl(slug));
   if (!res.ok) throw new FeedError(res.url || "feed", res.status);
   return (await res.json()) as ClassificationChangelog;
 };
