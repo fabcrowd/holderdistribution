@@ -21,7 +21,7 @@ const network = ({ failRpc = false, price = 0.5 } = {}) => {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
     calls.push(url);
-    if (url.includes("raw.githubusercontent.com")) {
+    if (new URL(url).hostname === "raw.githubusercontent.com") {
       if (init.headers?.["if-none-match"]) return response(null, { status: 304 });
       if (url.endsWith("config/projects.json")) return response({ projects: [{ slug: "tkn", legacyRoot: true }, { slug: "Bad Slug" }] });
       if (url.endsWith("config/projects/tkn.json")) return response(project);
@@ -29,7 +29,7 @@ const network = ({ failRpc = false, price = 0.5 } = {}) => {
       if (url.endsWith("public/data/holders-lite.json")) return response({ holders: 3 });
       return response(null, { status: 404 });
     }
-    if (url.includes("coingecko")) return response({ tkn: { usd: price, last_updated_at: 1_798_800_000 } });
+    if (new URL(url).hostname === "api.coingecko.com") return response({ tkn: { usd: price, last_updated_at: 1_798_800_000 } });
     const { method, params } = JSON.parse(init.body);
     if (failRpc) return response({ error: { message: "down" } });
     if (method === "eth_blockNumber") return response({ result: "0x10" });
