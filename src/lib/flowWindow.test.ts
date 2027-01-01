@@ -56,7 +56,7 @@ describe("flowWindow with a shared settled end", () => {
     const endMs = settledEndMs({ asOf: { date: "2026-11-05" } }, now);
     for (const n of [1, 3, 7]) {
       const flowDays = flowWindow(daily, n, now, endMs).rows.map((r) => r.date);
-      const b = pickWindowBaseline(daily, endMs, n, (p) => Date.parse(p.date));
+      const b = pickWindowBaseline(daily, endMs, n, (p) => Date.parse(p.date), now);
       expect(b?.approximate).toBe(false);
       // Balance delta = end-of-end minus end-of-start, i.e. days (start, end].
       const balanceDays = daily.filter((r) => Date.parse(r.date) > b!.startTs && Date.parse(r.date) <= b!.endTs).map((r) => r.date);

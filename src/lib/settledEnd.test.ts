@@ -58,38 +58,38 @@ describe("pickWindowBaseline", () => {
   const END_1107 = Date.parse("2026-11-07"); // asOf 2026-11-06
 
   it("end = last row before the exclusive end, start = row dated end - (N + 1) days", () => {
-    const r = pickWindowBaseline(pts, END_1107, 7, ts);
+    const r = pickWindowBaseline(pts, END_1107, 7, ts, NOW);
     expect(r?.start.date).toBe("2026-10-30");
     expect(r?.end.date).toBe("2026-11-06");
     expect(r?.approximate).toBe(false);
   });
   it("falls back to the tolerant pick and flags it approximate", () => {
-    const r = pickWindowBaseline(pts, END_1107, 10, ts); // target 10-27, nearest 10-28
+    const r = pickWindowBaseline(pts, END_1107, 10, ts, NOW); // target 10-27, nearest 10-28
     expect(r?.start.date).toBe("2026-10-28");
     expect(r?.approximate).toBe(true);
   });
   it("excludes the row dated at the exclusive end (partial day)", () => {
-    const r = pickWindowBaseline(pts, TODAY, 6, ts);
+    const r = pickWindowBaseline(pts, TODAY, 6, ts, NOW);
     expect(r?.end.date).toBe("2026-11-05");
     expect(r?.start.date).toBe("2026-10-30");
     expect(r?.approximate).toBe(false);
   });
   it("asOf 2026-11-05, 1 day: end is the 11-05 row", () => {
     const dense = ["2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06"].map((date) => ({ date }));
-    const r = pickWindowBaseline(dense, settledEndMs({ asOf: { date: "2026-11-05" } }, NOW), 1, ts);
+    const r = pickWindowBaseline(dense, settledEndMs({ asOf: { date: "2026-11-05" } }, NOW), 1, ts, NOW);
     expect(r?.end.date).toBe("2026-11-05");
     expect(r?.start.date).toBe("2026-11-04");
     expect(r?.approximate).toBe(false);
   });
   it("returns null when nothing is in tolerance or no end point exists", () => {
-    expect(pickWindowBaseline(pts, END_1107, 1, ts)?.start.date).toBe("2026-11-05");
-    expect(pickWindowBaseline(pts, Date.parse("2026-10-01"), 7, ts)).toBeNull();
-    expect(pickWindowBaseline([], END_1107, 7, ts)).toBeNull();
-    expect(pickWindowBaseline(pts, END_1107, 60, ts)).toBeNull();
+    expect(pickWindowBaseline(pts, END_1107, 1, ts, NOW)?.start.date).toBe("2026-11-05");
+    expect(pickWindowBaseline(pts, Date.parse("2026-10-01"), 7, ts, NOW)).toBeNull();
+    expect(pickWindowBaseline([], END_1107, 7, ts, NOW)).toBeNull();
+    expect(pickWindowBaseline(pts, END_1107, 60, ts, NOW)).toBeNull();
   });
   it("flags approximate when the settled day D row is missing (does not silently end at D-1)", () => {
     const noD = ["2026-10-29", "2026-10-30", "2026-11-04"].map((date) => ({ date }));
-    const r = pickWindowBaseline(noD, Date.parse("2026-11-06"), 6, ts); // D = 11-05 missing
+    const r = pickWindowBaseline(noD, Date.parse("2026-11-06"), 6, ts, NOW); // D = 11-05 missing
     expect(r?.end.date).toBe("2026-11-04");
     expect(r?.approximate).toBe(true);
   });
