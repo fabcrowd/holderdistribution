@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { projectChainMeta } from "@/lib/projects";
 import { dataUrl } from "@/lib/dataUrl";
 import { useProject } from "@/hooks/useProject";
-import { FeedError } from "@/lib/fetchJson";
+import { FeedError, fetchFeed } from "@/lib/fetchJson";
 
 export type ChainStatus = {
   key: string;
@@ -51,7 +51,7 @@ export const useChainStatus = () => {
     queryKey: ["chain-status", slug],
     queryFn: async (): Promise<{ chains: ChainStatus[]; generatedAt: string | null }> => {
       const url = resolveChainStatusUrl(slug);
-      const res = await fetch(url);
+      const res = await fetchFeed(url);
       if (!res.ok) throw new FeedError(res.url || "feed", res.status);
       const data: Checkpoint = await res.json();
       const chains = Object.entries(data.chains ?? {})

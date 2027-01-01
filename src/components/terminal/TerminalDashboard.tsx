@@ -15,6 +15,7 @@ import { WhatChanged } from "@/components/WhatChanged";
 import { TimeRangeDropdown } from "@/components/TimeRangeDropdown";
 import { DisclaimerLink, Footer } from "@/components/Footer";
 import { useHeadlineSummary } from "@/hooks/useHeadlineSummary";
+import { useLiveNumbers } from "@/hooks/useLiveNumbers";
 import { useIntro } from "@/hooks/useMotion";
 import type { DisplaySelection } from "@/hooks/useHolderSnapshot";
 import { chainViewOptions } from "@/lib/chainViews";
@@ -64,6 +65,7 @@ export const TerminalDashboard = ({
   children,
 }: Props) => {
   const { summary, snapshot, tiles, isError, price, hasPriceFeed } = useHeadlineSummary(period, selectedView);
+  const live = useLiveNumbers(selectedView);
   const { project } = useProject();
   const { t } = useProjectCopy();
   // Holders dashboard and Distribution grow past the fold. Supply and the
@@ -179,7 +181,7 @@ export const TerminalDashboard = ({
 
         {!explore && !mainScrolls && (
           <div data-testid="terminal-headline" className="shrink-0 border-b border-border bg-background px-3 py-2.5">
-            <AnswerCards tiles={tiles} selectedView={selectedView} isError={isError} period={period} price={price} />
+            <AnswerCards tiles={tiles} selectedView={selectedView} isError={isError} period={period} price={price} live={live} />
             <WhatChanged summary={summary} className="mt-2.5" />
           </div>
         )}
@@ -191,7 +193,7 @@ export const TerminalDashboard = ({
         >
           {!explore && mainScrolls && (
             <div data-testid="terminal-headline" className="-mx-3 -mt-3 mb-3 border-b border-border bg-background px-3 py-2.5">
-              <AnswerCards tiles={tiles} selectedView={selectedView} isError={isError} period={period} price={price} />
+              <AnswerCards tiles={tiles} selectedView={selectedView} isError={isError} period={period} price={price} live={live} />
               <WhatChanged summary={summary} className="mt-2.5" />
             </div>
           )}

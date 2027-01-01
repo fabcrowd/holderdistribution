@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { dataUrl } from "@/lib/dataUrl";
 import { useProject } from "@/hooks/useProject";
-import { FeedError } from "@/lib/fetchJson";
+import { FeedError, fetchFeed } from "@/lib/fetchJson";
 
 export type SupplyReconciliationItem = {
   address: string;
@@ -73,7 +73,7 @@ export const useSupplyReconciliation = () => {
   return useQuery({
     queryKey: ["supply-reconciliation", slug],
     queryFn: async (): Promise<SupplyReconciliation | null> => {
-      const res = await fetch(resolveUrl(slug));
+      const res = await fetchFeed(resolveUrl(slug));
       // The feed is optional: a missing file is "no such feed", not an error to retry.
       if (res.status === 404) return null;
       if (!res.ok) throw new FeedError(res.url || "feed", res.status);

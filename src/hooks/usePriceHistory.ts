@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { dataUrl } from "@/lib/dataUrl";
 import { useProject } from "@/hooks/useProject";
-import { FeedError } from "@/lib/fetchJson";
+import { FeedError, fetchFeed } from "@/lib/fetchJson";
 
 /** USD close of one finished UTC day. */
 export type PriceHistoryEntry = { date: string; usd: number };
@@ -27,7 +27,7 @@ export const usePriceHistory = () => {
   return useQuery({
     queryKey: ["price-history", slug],
     queryFn: async (): Promise<PriceHistory> => {
-      const res = await fetch(resolveUrl(slug));
+      const res = await fetchFeed(resolveUrl(slug));
       if (res.status === 404) return { entries: [] };
       if (!res.ok) throw new FeedError(res.url || "feed", res.status);
       return (await res.json()) as PriceHistory;

@@ -5,6 +5,7 @@ import { InfoTip } from "@/components/InfoTip";
 import { PeriodNote } from "@/components/PeriodNote";
 import { AnswerCards } from "@/components/terminal/AnswerCards";
 import { useHeadlineSummary } from "@/hooks/useHeadlineSummary";
+import { useLiveNumbers } from "@/hooks/useLiveNumbers";
 import type { DisplaySelection } from "@/hooks/useHolderSnapshot";
 import type { EcosystemHeadlineTile } from "@/hooks/useEcosystemHeadlineTiles";
 import { ANSWER_CARD_IDS } from "@/lib/answerCards";
@@ -78,10 +79,11 @@ const DetailTile = ({ tile, selectedView, period }: DetailTileProps) => (
  */
 export const MobileHeadline = ({ period, selectedView }: Props) => {
   const { tiles, isError, price } = useHeadlineSummary(period, selectedView);
+  const live = useLiveNumbers(selectedView);
   const extra = tiles.filter((t) => !ANSWER_CARD_IDS.includes(t.id));
   return (
     <section aria-label="Headline numbers" data-testid="mobile-headline" className="mb-5 space-y-3">
-      <AnswerCards tiles={tiles} selectedView={selectedView} isError={isError} period={period} price={price} />
+      <AnswerCards tiles={tiles} selectedView={selectedView} isError={isError} period={period} price={price} live={live} />
       {extra.length > 0 && (
         <Accordion type="single" collapsible data-testid="mobile-details">
           <AccordionItem value="details" className="rounded-lg border border-border bg-card px-4">
