@@ -1,3 +1,5 @@
+import { dayMsOf } from "@/lib/period";
+
 export type ClassificationEvent = {
   id: string;
   date: string; // ISO date, e.g. "2026-08-08"
@@ -31,17 +33,23 @@ export type ClassificationChangelog = {
   events: ClassificationEvent[];
 };
 
+/** First day on the new basis: the event's date, or its later `breaksSeries.at`. */
+export const basisDay = (e: ClassificationEvent): number => {
+  const at = dayMsOf(e.breaksSeries?.at ?? "");
+  const date = dayMsOf(e.date);
+  return at > date ? at : date;
+};
+
 /**
- * Events from `changelog` whose `date` falls strictly inside (fromMs, toMs]
- * and whose `affects.metrics` includes `metric` — i.e. a reclassification
- * that happened between the two dates a delta is comparing, for a metric
- * that reclassification actually touches. Events already fully backfilled
- * (`backfillStatus: "complete"`) are excluded — their history no longer
- * embeds the old classification, so there's nothing left to explain.
+ * Events from `changelog` whose `basisDay` falls inside (fromMs, toMs] and
+ * whose `affects.metrics` includes `metric` — i.e. a reclassification between
+ * the two rows a change compares, for a metric it actually touches. Events
+ * already fully backfilled (`backfillStatus: "complete"`) are excluded — their
+ * history no longer embeds the old classification.
  *
- * `fromMs` is exclusive so an event ON the earlier snapshot's own date
- * doesn't flag every delta computed FROM that date forward; `toMs` is
- * inclusive so an event on today's date still flags today's delta.
+ * `fromMs` is the start row's day, exclusive: that row is already on the new
+ * basis. `toMs` is the END row's day, inclusive: that row is on the new basis
+ * too. Never the wall clock: an event after the newest data changes no figure.
  */
 export const getEventsAffecting = (
   changelog: ClassificationChangelog | null | undefined,
@@ -55,8 +63,7 @@ export const getEventsAffecting = (
   return changelog.events.filter((event) => {
     if (event.backfillStatus === "complete") return false;
     if (!event.affects?.metrics?.includes(metric)) return false;
-    const eventMs = Date.parse(event.date);
-    if (!Number.isFinite(eventMs)) return false;
-    return eventMs > fromMs && eventMs <= toMs;
+    const basisMs = basisDay(event);
+    return basisMs > fromMs && basisMs <= toMs;
   });
 };

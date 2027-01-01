@@ -22,7 +22,7 @@ export const WATCH_HISTORY_DAYS = 3650;
 /**
  * One row per watched wallet: what went to `entity`, what came back, and what was sold or moved on since the first
  * dealing, or since `from` (unix seconds: where reading started) when that is later; `soldSince` says which day.
- * `sent` (config) is a transfer to the organization from before the ledger's history.
+ * `sent` (config) lists transfers to the organization from before the ledger's history.
  */
 export function watchReport(cfg, events, { entity, holdings, from = 0 }) {
   return {
@@ -35,7 +35,7 @@ export function watchReport(cfg, events, { entity, holdings, from = 0 }) {
       const sum = (list) => Math.round(list.reduce((s, e) => s + e.amount, 0));
       const withOrg = mine.filter((e) => e.counterpartyEntity === entity);
       const back = withOrg.filter((e) => e.direction === "in");
-      const since = Math.max(from, w.sent ? Date.parse(w.sent.date) / 1000 : withOrg[0]?.time ?? 0);
+      const since = Math.max(from, w.sent ? Date.parse(w.sent[0].date) / 1000 : withOrg[0]?.time ?? 0);
       // What came back in the same transaction was not sold or moved (a swap of token versions, a refund).
       const returned = new Map();
       for (const e of mine) if (e.direction === "in") returned.set(e.hash, (returned.get(e.hash) ?? 0) + e.amount);
@@ -48,7 +48,7 @@ export function watchReport(cfg, events, { entity, holdings, from = 0 }) {
       return {
         address: a,
         chain: (withOrg.at(-1) ?? mine.at(-1))?.chain ?? w.chains[0],
-        sent: sum(withOrg.filter((e) => e.direction === "out")) + (w.sent?.amount ?? 0),
+        sent: sum(withOrg.filter((e) => e.direction === "out")) + sum(w.sent ?? []),
         back: sum(back),
         backDate: biggest ? new Date(biggest.time * 1000).toISOString().slice(0, 10) : null,
         soldSince: new Date(since * 1000).toISOString().slice(0, 10),

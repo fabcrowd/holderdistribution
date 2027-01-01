@@ -61,6 +61,12 @@ describe("feed hooks surface HTTP failures as query errors", () => {
     await expect(flows.queryFn()).resolves.toEqual([]);
   });
 
+  it("a missing supply-reconciliation feed is null, not an error", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("missing", { status: 404 })));
+    const { queryFn } = useSupplyReconciliation() as unknown as Opts;
+    await expect(queryFn()).resolves.toBeNull();
+  });
+
   it("chain-status reads the small chain-status.json, never the 5 MB checkpoint", async () => {
     const f = vi.fn(async () =>
       new Response(JSON.stringify({ generatedAt: "2026-10-23T00:00:00Z", chains: { ethereum: { lastBlock: 1 }, polygon: { lastBlock: 2 }, base: { lastBlock: 3 } } }), { status: 200 }),

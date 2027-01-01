@@ -16,6 +16,8 @@ import {
   YAxis,
 } from "recharts";
 import { formatCompact } from "@/lib/format";
+import { formatDay } from "@/lib/period";
+import { TONE_CLASS, toneFor, type MetricId, type Tone } from "@/lib/metricPolarity";
 import { useChartIntro } from "@/hooks/useMotion";
 import { CHART_DRAW_MS } from "@/lib/motion";
 import { computeBreakAwareDomain, maskExcludedSegments } from "@/lib/chartDomain";
@@ -44,6 +46,8 @@ import { ChartDataTable, type ChartTableColumn } from "@/components/chart/ChartD
 import { CHART_FOCUS_RING } from "@/components/ui/chart";
 import { defaultTableTitle, rowsWithValues } from "@/lib/chartTable";
 
+const isoDayOf = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+
 /** Dense defaults: shared 12px ticks, hairline grid. */
 const TICK = CHART_TICK;
 const MARGIN = { top: 6, right: 8, bottom: 0, left: 0 };
@@ -67,7 +71,91 @@ export type SeriesDef = {
   axis?: AxisSide;
   /** Unit label ("wallets", "TEL"). Series in different units never share an axis. */
   unit?: string;
+  /** The `sinceMs` of the change printed for this series. When it is later than
+   *  the series' first point, that day is marked and the line before it muted. */
+  measuredFromMs?: number | null;
 };
+
+const MUTED_STROKE = "hsl(var(--muted-foreground))";
+/** Data key of the muted overlay drawn over the unmeasured part of `key`. */
+export const beforeKeyOf = (key: string): string => `${key}__before`;
+
+/** The day to mark: `sinceMs` when the change starts after the first point of `key`, else null. */
+export const measuredFromDay = (
+  sinceMs: number | null | undefined,
+  rows: readonly object[],
+  key: string,
+  timeKey = "t",
+): number | null => {
+  if (sinceMs == null) return null;
+  const first = (rows as readonly Record<string, unknown>[]).find((r) => r[key] != null);
+  return first && sinceMs > Number(first[timeKey]) ? sinceMs : null;
+};
+
+/**
+ * The value a rebased series counts from: its value on the measured-from day,
+ * or its first value when there is no such day. Null when it has none.
+ */
+export const baseValueFrom = (rows: readonly object[], key: string, fromMs: number | null, timeKey = "t"): number | null => {
+  const hit = (rows as readonly Record<string, unknown>[]).find(
+    (r) => r[key] != null && (fromMs == null || Number(r[timeKey]) >= fromMs),
+  );
+  return hit ? Number(hit[key]) : null;
+};
+
+/** The row a series' stated change starts from, on the chart's basis. */
+export type StartRow = { ms: number; value: number };
+
+/**
+ * `rows` with a point for the day the stated change of `key` starts from, so the
+ * line contains it and can be rebased there. A value already plotted on that day
+ * is kept. A new point carries only `key`, and no other day is filled in.
+ */
+export const withStartRow = <T extends object>(rows: T[], key: string, start: StartRow | null, timeKey = "t"): T[] => {
+  if (!start || rows.length === 0) return rows;
+  const field = (r: T, k: string) => (r as Record<string, unknown>)[k];
+  const i = rows.findIndex((r) => Number(field(r, timeKey)) === start.ms);
+  if (i >= 0) return field(rows[i], key) != null ? rows : rows.map((r, j) => (j === i ? { ...r, [key]: start.value } : r));
+  const blank = Object.fromEntries(Object.keys(rows[0]).map((k) => [k, null]));
+  const added = { ...blank, [timeKey]: start.ms, [key]: start.value } as unknown as T;
+  return [...rows, added].sort((a, b) => Number(field(a, timeKey)) - Number(field(b, timeKey)));
+};
+
+/** Rows with `key`'s values up to the measured-from day copied for the muted overlay. */
+export const withMeasuredBefore = <T extends object>(rows: T[], key: string, fromMs: number | null, timeKey = "t"): T[] =>
+  fromMs == null
+    ? rows
+    : rows.map((r) => {
+        const row = r as Record<string, unknown>;
+        return { ...r, [beforeKeyOf(key)]: Number(row[timeKey]) <= fromMs ? (row[key] ?? null) : null };
+      });
+
+export const measuredFromLabel = (fromMs: number, lastMs?: number): string => `measured from ${formatDay(fromMs, lastMs)}`;
+
+/** The same fact for chart descriptions and table captions. */
+export const measuredFromSentence = (fromMs: number, series?: string): string =>
+  `The ${series ? `${series} ` : ""}change shown is measured from ${fmtDate(fromMs, dateFull)}; the line before that day is muted.`;
+
+/** Dashed rule at the measured-from day, styled as the other chart markers, with its label shown. */
+// Returns an element, not a component: recharts matches ReferenceLine children by type.
+export const measuredFromLine = (fromMs: number, lastMs?: number, yAxisId?: string) => (
+  <ReferenceLine
+    key={`measured-from-${fromMs}`}
+    x={fromMs}
+    {...(yAxisId ? { yAxisId } : {})}
+    stroke={MUTED_STROKE}
+    strokeDasharray="3 3"
+    strokeWidth={1}
+    label={{ value: measuredFromLabel(fromMs, lastMs), position: "insideTopLeft", fill: MUTED_STROKE, fontSize: TICK.fontSize }}
+  />
+);
+
+/** Each series' measured-from day, only for those that have one. */
+const measuredDays = (rows: readonly Row[], series: readonly SeriesDef[]): Array<{ series: SeriesDef; fromMs: number }> =>
+  series.flatMap((s) => {
+    const fromMs = measuredFromDay(s.measuredFromMs, rows, s.key);
+    return fromMs == null ? [] : [{ series: s, fromMs }];
+  });
 
 /** With connectNulls off, a value with no measured neighbour draws no line
  *  at all; give those isolated points a dot so they stay visible. */
@@ -108,7 +196,9 @@ const TooltipBox = ({
   series,
   format,
   notes,
+  metric,
 }: {
+  metric?: MetricId;
   active?: boolean;
   payload?: Array<{ dataKey?: string | number; value?: number }>;
   label?: unknown;
@@ -128,7 +218,7 @@ const TooltipBox = ({
           <div key={s.key} className="flex items-center gap-1 tabular-nums">
             <span className="h-1.5 w-1.5 shrink-0 rounded-sm" style={{ background: s.color }} aria-hidden="true" />
             <span className="truncate text-muted-foreground">{s.label}</span>
-            <span className="ml-auto pl-2 font-semibold">{format(p.value)}</span>
+            <span className={`ml-auto pl-2 font-semibold ${metric ? TONE_CLASS[toneFor(metric, p.value)] : ""}`}>{format(p.value)}</span>
           </div>
         );
       })}
@@ -248,10 +338,12 @@ type PlotProps = {
   syncId?: string;
   /** False on all but one plot of a stack, so the stack is a single Tab stop. */
   tabStop?: boolean;
+  /** Series whose printed change starts after their first point (see measuredDays). */
+  measured: ReadonlyArray<{ series: SeriesDef; fromMs: number }>;
 };
 
 /** The Recharts plot for one zoom window. Reads the axis scales it is given; it does not compute them. */
-const TimeChartPlot = ({ model, series, scales, yRanges, format, kind, highlight, limited, xTicks, syncId, tabStop = true }: PlotProps) => {
+const TimeChartPlot = ({ model, series, scales, yRanges, format, kind, highlight, limited, xTicks, syncId, tabStop = true, measured }: PlotProps) => {
   const Chart = kind === "area" ? AreaChart : LineChart;
   // Draw in on first mount only; range/chain changes then update instantly.
   const anim = useChartIntro();
@@ -262,8 +354,10 @@ const TimeChartPlot = ({ model, series, scales, yRanges, format, kind, highlight
   // Size each gutter from its longest label: tight domains print 3 decimals ("46.026B").
   const leftWidth = yAxisWidthFor(scales.left.ticks.map(leftFmt), TICK.fontSize);
   const rightWidth = yAxisWidthFor(scales.right && rightFmt ? scales.right.ticks.map(rightFmt) : [], TICK.fontSize);
-  const { chartData, split } = model;
-  const curve = limited != null ? "linear" : "monotone";
+  const { split } = model;
+  const chartData = measured.reduce((rows, m) => withMeasuredBefore(rows, m.series.key, m.fromMs), model.chartData);
+  const lastMs = model.chartData.length ? Number(model.chartData[model.chartData.length - 1].t) : undefined;
+  const curve: "linear" | "monotone" = limited != null ? "linear" : "monotone";
   const pointDot = (key: string, color: string) =>
     limited != null
       ? { r: 2.5, fill: color, stroke: "hsl(var(--background))", strokeWidth: 1 }
@@ -348,6 +442,23 @@ const TimeChartPlot = ({ model, series, scales, yRanges, format, kind, highlight
             />
           ),
         )}
+        {/* Drawn over the series: the part before the measured-from day, muted. */}
+        {measured.map(({ series: s }) => {
+          const overlay = {
+            dataKey: beforeKeyOf(s.key),
+            yAxisId: axes[s.key],
+            type: curve,
+            stroke: MUTED_STROKE,
+            strokeWidth: highlight === s.key ? 2.75 : 2,
+            strokeDasharray: s.dashed ? "4 3" : undefined,
+            dot: false as const,
+            activeDot: false as const,
+            isAnimationActive: false,
+            connectNulls: split ? false : (s.connectNulls ?? true),
+          };
+          return kind === "area" ? <Area key={overlay.dataKey} {...overlay} fill="none" /> : <Line key={overlay.dataKey} {...overlay} />;
+        })}
+        {[...new Set(measured.map((m) => m.fromMs))].map((fromMs) => measuredFromLine(fromMs, lastMs, "left"))}
       </Chart>
     </ResponsiveContainer>
   );
@@ -377,7 +488,8 @@ export const TimeChart = ({
   const { auto, scales } = sideScales(data, series, model.breakTs, zoom);
   // Too few points to call a curve: straight segments, visible dots, a note.
   const limited = limitedHistoryCount(allData, keys);
-  const fullLabel = summarizeLabel(label, allMarkers, allBreaks, limited);
+  const measured = measuredDays(allData, series);
+  const fullLabel = [summarizeLabel(label, allMarkers, allBreaks, limited), ...measured.map((m) => measuredFromSentence(m.fromMs))].join(" ");
   const dualAxes = assignAxes(allSeries);
   const dualAll = hasRightAxis(allSeries);
   const legendItems: LegendItem[] = allSeries.map((s) => ({
@@ -388,7 +500,7 @@ export const TimeChart = ({
     note: dualAll ? (dualAxes[s.key] === "right" ? "right axis" : "left axis") : undefined,
   }));
   return (
-    <div className="relative flex h-full w-full flex-col" data-markers={allMarkers.length || undefined} data-breaks={allBreaks.length || undefined}>
+    <div className="relative flex h-full w-full flex-col" data-markers={allMarkers.length || undefined} data-breaks={allBreaks.length || undefined} data-measured-from={measured.length ? isoDayOf(measured[0].fromMs) : undefined}>
       {limited != null && (
         <p className="pointer-events-none absolute bottom-7 right-3 z-10 text-xs text-muted-foreground" data-testid="limited-history">
           Limited history ({limited} {limited === 1 ? "day" : "days"})
@@ -425,6 +537,7 @@ export const TimeChart = ({
             highlight={highlight}
             limited={limited}
             xTicks
+            measured={measured}
           />
         </div>
       </ZoomFrame>
@@ -487,9 +600,10 @@ export const StackedTimeCharts = ({
   const model = useMemo(() => buildTimeModel(rows, keys, markers, breaks), [rows, keys, markers, breaks]);
   const tableRows = useMemo(() => tableRowsFor(allData, keys, allBreaks), [allData, keys, allBreaks]);
   const limited = limitedHistoryCount(allData, keys);
-  const fullLabel = summarizeLabel(label, allMarkers, allBreaks, limited);
+  const measured = measuredDays(allData, series);
+  const fullLabel = [summarizeLabel(label, allMarkers, allBreaks, limited), ...measured.map((m) => measuredFromSentence(m.fromMs, m.series.label))].join(" ");
   return (
-    <div className="relative flex h-full w-full flex-col" data-markers={allMarkers.length || undefined} data-breaks={allBreaks.length || undefined}>
+    <div className="relative flex h-full w-full flex-col" data-markers={allMarkers.length || undefined} data-breaks={allBreaks.length || undefined} data-measured-from={measured.length ? measured.map((m) => `${m.series.key}:${isoDayOf(m.fromMs)}`).join(" ") : undefined}>
       {limited != null && (
         <p className="pointer-events-none absolute bottom-7 right-3 z-10 text-xs text-muted-foreground" data-testid="limited-history">
           Limited history ({limited} {limited === 1 ? "day" : "days"})
@@ -522,6 +636,7 @@ export const StackedTimeCharts = ({
                     xTicks={i === series.length - 1}
                     syncId={syncId}
                     tabStop={i === 0}
+                    measured={measured.filter((m) => m.series.key === s.key)}
                   />
                 </div>
               </div>
@@ -547,10 +662,25 @@ type SignedBarsProps = {
   format?: (n: number) => string;
   label: string;
   seriesLabel: string;
+  /** Decides which sign is good (lib/metricPolarity). */
+  metric: MetricId;
 };
 
-/** Daily signed bars (green = positive, red = negative). */
-export const SignedBars = ({ data: allData, format = (n) => formatCompact(n), label, seriesLabel }: SignedBarsProps) => {
+const TONE_FILL: Record<Tone, string> = {
+  positive: "hsl(var(--ha-positive))",
+  negative: "hsl(var(--ha-negative))",
+  neutral: "hsl(var(--muted-foreground))",
+};
+
+/** What the colors of an exchange net-flow figure mean, in words. */
+export const FlowColorLegend = ({ className = "" }: { className?: string }) => (
+  <p className={`text-xs text-muted-foreground ${className}`} data-testid="flow-color-legend">
+    Green: left exchanges. Red: moved to exchanges.
+  </p>
+);
+
+/** Daily signed bars, colored by the metric's polarity. */
+export const SignedBars = ({ data: allData, format = (n) => formatCompact(n), label, seriesLabel, metric }: SignedBarsProps) => {
   const anim = useChartIntro();
   // Bars sit on a category axis, so the zoom window is in row-index units.
   const zoom = useChartZoom(allData, (_, i) => i);
@@ -569,11 +699,11 @@ export const SignedBars = ({ data: allData, format = (n) => formatCompact(n), la
           <ReferenceLine y={0} stroke="hsl(var(--border))" />
           <Tooltip
             cursor={{ fill: "hsl(var(--muted))" }}
-            content={<TooltipBox series={[{ key: "value", label: seriesLabel, color: "hsl(var(--primary))" }]} format={format} />}
+            content={<TooltipBox series={[{ key: "value", label: seriesLabel, color: "hsl(var(--primary))" }]} format={format} metric={metric} />}
           />
           <Bar dataKey="value" maxBarSize={sizing.maxBarSize} minPointSize={sizing.minPointSize} isAnimationActive={anim} animationDuration={CHART_DRAW_MS} animationEasing="ease-out">
             {data.map((d) => (
-              <Cell key={d.t} fill={d.value >= 0 ? "hsl(var(--ha-positive))" : "hsl(var(--ha-negative))"} />
+              <Cell key={d.t} fill={TONE_FILL[toneFor(metric, d.value)]} />
             ))}
           </Bar>
         </BarChart>

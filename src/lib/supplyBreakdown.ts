@@ -5,7 +5,7 @@ import { DEFAULT_CIRCULATING_SUBTRACT, subtractTerms } from "@/lib/circulatingSu
  * holders-page SupplyBreakdown chart.
  *
  * One fixed set for every project: Retail, DEX, CEX, Developer holdings,
- * Private escrow, Other, Supply gap. Empty buckets are omitted. Buckets partition totalSupply:
+ * Privately held, Other, Supply gap. Empty buckets are omitted. Buckets partition totalSupply:
  * counted categories + the supply gap (residual).
  *
  * Slice colours are theme tokens: retail `--primary`, DEX/CEX/Developer/Supply
@@ -78,41 +78,36 @@ export const isDeveloperCategory = (cfg: DeveloperHoldingsConfig, category: stri
 export const developerCategoryLabel = (cfg: DeveloperHoldingsConfig, category: string): string =>
   cfg.subcategories.find((s) => s.category === category)?.label ?? category;
 
-/** Display category for escrowed tokens that belong to a private person, not the project. */
-export const PRIVATE_ESCROW_CATEGORY = "private-escrow";
-export const PRIVATE_ESCROW_LABEL = "Private escrow";
+/** Display category for labelled wallets and escrow that belong to a private holder, not the project. */
+export const PRIVATE_CATEGORY = "private";
+export const PRIVATE_LABEL = "Privately held";
 
-export type PrivateEscrowConfig = { addresses: string[]; projectEscrowLabel: string };
+export type PrivateHoldingsConfig = { addresses: string[]; projectEscrowLabel: string };
 
-type EscrowItem = { address: string; category: string; balance: number; nonCirculatingOverride?: number };
+type SplitItem = { address: string; category: string; balance: number; nonCirculatingOverride?: number };
 
 /**
- * Display-only split of the feed's `escrow` category. For each configured
- * address, everything above `nonCirculatingOverride` (the part committed back to
- * the treasury) is private. The feed keeps one `escrow` total, so history is
- * unaffected and the two parts always add up to it.
+ * Display-only: moves each configured address out of its feed category. For
+ * escrow, the part under `nonCirculatingOverride` (committed back to the
+ * treasury) stays. The feed keeps its categories, so history is unaffected.
  */
-export const splitPrivateEscrow = <T extends EscrowItem>(
+export const splitPrivateHoldings = <T extends SplitItem>(
   categories: Record<string, number>,
   items: readonly T[],
-  cfg: PrivateEscrowConfig | undefined | null,
-): { categories: Record<string, number>; items: T[]; privateTotal: number } => {
+  cfg: PrivateHoldingsConfig | undefined | null,
+): { categories: Record<string, number>; items: T[] } => {
   const owned = new Set((cfg?.addresses ?? []).map((a) => a.toLowerCase()));
-  let privateTotal = 0;
+  const totals = { ...categories };
   const split = items.flatMap((item) => {
-    if (item.category !== "escrow" || !owned.has(item.address.toLowerCase())) return [item];
+    if (!owned.has(item.address.toLowerCase())) return [item];
     const committed = Math.min(item.nonCirculatingOverride ?? 0, item.balance);
     const amount = item.balance - committed;
-    privateTotal += amount;
-    const own = { ...item, category: PRIVATE_ESCROW_CATEGORY, balance: amount, nonCirculatingOverride: undefined };
+    totals[item.category] -= amount;
+    totals[PRIVATE_CATEGORY] = (totals[PRIVATE_CATEGORY] ?? 0) + amount;
+    const own = { ...item, category: PRIVATE_CATEGORY, balance: amount, nonCirculatingOverride: undefined };
     return committed > 0 ? [{ ...item, balance: committed }, own] : [own];
   });
-  if (privateTotal === 0) return { categories, items: [...items], privateTotal };
-  return {
-    categories: { ...categories, escrow: categories.escrow - privateTotal, [PRIVATE_ESCROW_CATEGORY]: privateTotal },
-    items: split,
-    privateTotal,
-  };
+  return { categories: totals, items: split };
 };
 
 /** Non-empty sub-category totals in config order. */
@@ -169,7 +164,7 @@ export const CANONICAL_SUPPLY_BUCKETS = [
   "dex",
   "cex",
   "developer",
-  "privateEscrow",
+  "privatelyHeld",
   "other",
   "supplyGap",
 ] as const;
@@ -229,11 +224,11 @@ export const groupSupplyCategories = (
       subcategories,
     },
     {
-      key: "privateEscrow",
-      label: PRIVATE_ESCROW_LABEL,
-      amount: c[PRIVATE_ESCROW_CATEGORY] ?? 0,
+      key: "privatelyHeld",
+      label: PRIVATE_LABEL,
+      amount: c[PRIVATE_CATEGORY] ?? 0,
       alignment: "institutional",
-      color: "hsl(var(--supply-private-escrow))",
+      color: "hsl(var(--supply-private))",
     },
     {
       key: "other",

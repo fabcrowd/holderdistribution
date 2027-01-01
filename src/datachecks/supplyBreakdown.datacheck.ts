@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { getProject } from "@/lib/projects";
-import { CANONICAL_SUPPLY_BUCKETS, SUPPLY_GAP_LABEL, groupSupplyCategories, PRIVATE_ESCROW_CATEGORY, splitPrivateEscrow, resolveDeveloperHoldings } from "@/lib/supplyBreakdown";
+import { CANONICAL_SUPPLY_BUCKETS, SUPPLY_GAP_LABEL, groupSupplyCategories, PRIVATE_CATEGORY, splitPrivateHoldings, resolveDeveloperHoldings } from "@/lib/supplyBreakdown";
 
 // check:data scope: HD_PROJECT is set by vitest.datacheck.config.ts ("" = every project).
 const inScope = (...slugs: string[]) => !process.env.HD_PROJECT || slugs.includes(process.env.HD_PROJECT);
@@ -42,13 +42,14 @@ describe("groupSupplyCategories — fixed bucket set", () => {
   });
 });
 
-describe("TEL private escrow", () => {
-  it.runIf(inScope("tel"))("total escrow is unchanged and every configured address is an escrow wallet", () => {
+describe("TEL private holdings", () => {
+  it.runIf(inScope("tel"))("the total is unchanged and every configured address is in the feed", () => {
     const tel = readJson("public/data/supply-reconciliation.json");
-    const cfg = getProject("tel").supply?.privateEscrow;
-    const split = splitPrivateEscrow(tel.categories, tel.items, cfg);
-    expect(split.categories.escrow + split.privateTotal).toBeCloseTo(tel.categories.escrow, 3);
-    expect(split.items.filter((i) => i.category === PRIVATE_ESCROW_CATEGORY)).toHaveLength(cfg!.addresses.length);
+    const cfg = getProject("tel").supply?.privateHoldings;
+    const split = splitPrivateHoldings(tel.categories, tel.items, cfg);
+    const sum = (c: Record<string, number>) => Object.values(c).reduce((x, y) => x + y, 0);
+    expect(sum(split.categories)).toBeCloseTo(sum(tel.categories), 3);
+    expect(split.items.filter((i) => i.category === PRIVATE_CATEGORY)).toHaveLength(cfg!.addresses.length);
   });
 });
 

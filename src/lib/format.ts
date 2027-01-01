@@ -130,6 +130,17 @@ export const formatSignedCompact = (value: number, digits = 2): string => {
   return value === 0 || isZeroText(mag) ? mag : `${value > 0 ? "+" : "−"}${mag}`;
 };
 
+/** A USD price: 4 significant digits below $1 ("$0.001193"), 2 decimals from $1 ("$1,234.50"). */
+export const formatPrice = (usd: number | null | undefined): string => {
+  if (usd == null || !Number.isFinite(usd)) return "—";
+  const abs = Math.abs(usd);
+  let places = abs > 0 && abs < 1 ? Math.min(MAX_SMALL_DIGITS, 3 - Math.floor(Math.log10(abs))) : 2;
+  // 0.99999 rounds up into the dollar range.
+  if (abs < 1 && Number(abs.toFixed(places)) >= 1) places = 2;
+  const text = new Intl.NumberFormat("en-US", { minimumFractionDigits: places, maximumFractionDigits: places }).format(abs);
+  return `${usd < 0 ? "−" : ""}$${text}`;
+};
+
 /** "just now", "12 min ago", "5 hours ago", "1 day ago", "21 days ago". */
 export const formatRelativeAge = (iso: string | null | undefined, now: number = Date.now()): string | null => {
   if (!iso) return null;

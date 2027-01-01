@@ -5,6 +5,8 @@ import { InfoTip } from "@/components/InfoTip";
 import { isZeroText } from "@/lib/format";
 import { ChangeIndicator } from "@/components/ChangeIndicator";
 import type { ClassificationEvent } from "@/lib/classificationChangelog";
+import { TONE_CLASS, toneFor, type MetricId } from "@/lib/metricPolarity";
+import { dayMsOf, formatDay, type DaySpan } from "@/lib/period";
 import { CHART_HEIGHT_CLASS, type ChartTier } from "@/lib/terminalLayout";
 
 type TerminalPanelProps = {
@@ -115,13 +117,50 @@ export const PanelSkeleton = () => (
   </div>
 );
 
-/** Signed change chip: green up, red down, muted when flat/unknown. */
+/** A change that is not shown because it cannot be compared: the "†" explainer
+ *  with the reason in words beside it (ChangeIndicator prints both, once). */
+export const WithheldChange = ({ events }: { events: ClassificationEvent[] }) => (
+  <span className="inline-flex" data-testid="withheld-change">
+    <ChangeIndicator variant="plain" current={0} previous={0} changelogEvents={events} className="text-xs" />
+  </span>
+);
+
+/** A withheld change inside a table: a muted dash. The table says why once, with WithheldNote. */
+export const WithheldCell = ({ reason }: { reason?: string }) => (
+  <span className="text-xs text-muted-foreground" data-testid="withheld-cell" title={reason}>
+    <span aria-hidden="true">—</span>
+    <span className="sr-only">{reason ?? "not comparable"}</span>
+  </span>
+);
+
+/** The one line that explains a table's withheld cells, dated by the latest event. Nothing without events. */
+export const WithheldNote = ({ events, className = "" }: { events: ClassificationEvent[]; className?: string }) => {
+  if (events.length === 0) return null;
+  const days = events.map((e) => dayMsOf(e.date)).filter(Number.isFinite);
+  const cause = events.every((e) => e.type === "other") ? "what these figures measure changed" : "wallets were reclassified";
+  return (
+    <p className={`text-left text-xs font-normal text-muted-foreground ${className}`} data-testid="withheld-note">
+      † Changes are not comparable across these days: {cause}
+      {days.length > 0 ? ` on ${formatDay(Math.max(...days), Date.now())}` : ""}.
+    </p>
+  );
+};
+
+/** Signed change chip: colored by the metric's polarity, muted when flat/unknown. */
 export const Delta = ({
   value,
   format,
   suffix = "",
   relabel,
+  metric,
+  span,
+  inTable = false,
+  row,
 }: {
+  /** Names the row of a change that is one row's and not a total, as data-row. */
+  row?: string;
+  /** A withheld change shows a dash; the table carries the one WithheldNote. */
+  inTable?: boolean;
   value: number | null | undefined;
   format: (n: number) => string;
   suffix?: string;
@@ -129,18 +168,27 @@ export const Delta = ({
    *  Same rule as the header KPIs: the number is replaced by a "†" that
    *  explains why, since part of the change is relabelling, not movement. */
   relabel?: ClassificationEvent[];
+  /** Colors the change by the metric's polarity (lib/metricPolarity) and puts
+   *  data-metric / data-value / data-tone on the root element. */
+  metric?: MetricId;
+  /** Baseline and end day of the change, as data-from / data-to. */
+  span?: DaySpan | null;
 }) => {
   if (relabel && relabel.length > 0 && value != null) {
-    return <ChangeIndicator variant="plain" current={0} previous={0} changelogEvents={relabel} className="text-xs" />;
+    return inTable ? <WithheldCell /> : <WithheldChange events={relabel} />;
   }
   if (value == null || !Number.isFinite(value)) return <span className="text-xs text-muted-foreground">—</span>;
   const mag = format(Math.abs(value));
   // A change that rounds to zero reads "0", never "−0" / "+0".
   const v = isZeroText(mag) ? 0 : value;
-  const tone = v > 0 ? "text-positive" : v < 0 ? "text-negative" : "text-muted-foreground";
+  const metricTone = metric ? toneFor(metric, v) : null;
+  const tone = metricTone ? TONE_CLASS[metricTone] : v > 0 ? "text-positive" : v < 0 ? "text-negative" : "text-muted-foreground";
   const sign = v > 0 ? "+" : v < 0 ? "−" : "";
+  const data = metricTone
+    ? { "data-metric": metric, "data-value": String(value), "data-tone": metricTone, "data-from": span?.from, "data-to": span?.to, "data-row": row }
+    : {};
   return (
-    <span className={`text-xs font-semibold tabular-nums ${tone}`}>
+    <span {...data} className={`text-xs font-semibold tabular-nums ${tone}`}>
       {sign}
       {mag}
       {suffix}

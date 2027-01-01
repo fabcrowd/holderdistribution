@@ -42,7 +42,8 @@ export const DisclaimerLink = ({ className = "" }: { className?: string }) => (
   </Popover>
 );
 
-export const Footer = () => {
+/** `priceCredit`: false on a page that shows no price (its price feed has no rows). */
+export const Footer = ({ priceCredit = true }: { priceCredit?: boolean }) => {
   const [copied, setCopied] = useState(false);
   const donationAddress = TIP_ADDRESS;
 
@@ -86,8 +87,12 @@ export const Footer = () => {
         <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center">
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
             <span>© {new Date().getFullYear()} Holder Distribution</span>
-            <span aria-hidden="true">·</span>
-            <span>Price data by CoinGecko</span>
+            {priceCredit && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>Price data by CoinGecko</span>
+              </>
+            )}
           </span>
           <span aria-hidden="true" className="hidden sm:inline">·</span>
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">

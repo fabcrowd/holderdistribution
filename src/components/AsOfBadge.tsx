@@ -12,18 +12,25 @@ export const AsOfBadge = ({
   label = "As of",
   className = "",
   testId,
+  utcDay = false,
 }: {
   iso: string | null | undefined;
   label?: string;
   className?: string;
   testId?: string;
+  /** `iso` names a data day, so it prints in UTC, not the viewer's time zone. */
+  utcDay?: boolean;
 }) => {
   const f = describeFreshness(iso);
   if (f.status === "unknown" || !f.monthDay) return null;
   const late = f.status !== "fresh";
+  const inUtc = (options: Intl.DateTimeFormatOptions) =>
+    new Date(iso!).toLocaleDateString(undefined, { ...options, timeZone: "UTC" });
+  const monthDay = utcDay ? inUtc({ month: "short", day: "numeric" }) : f.monthDay;
+  const date = utcDay ? inUtc({ month: "short", day: "numeric", year: "numeric" }) : f.date;
   const title = late
-    ? `${label} ${f.date} (${f.relative}). This feed refreshes separately and is behind the daily update.`
-    : `${label} ${f.date}`;
+    ? `${label} ${date} (${f.relative}). This feed refreshes separately and is behind the daily update.`
+    : `${label} ${date}`;
   return (
     <span
       title={title}
@@ -42,7 +49,7 @@ export const AsOfBadge = ({
       {late && <Clock className="h-3 w-3" aria-hidden="true" />}
       <span className="sr-only">{title}</span>
       <span aria-hidden="true">
-        {label} {f.monthDay}
+        {label} {monthDay}
       </span>
     </span>
   );

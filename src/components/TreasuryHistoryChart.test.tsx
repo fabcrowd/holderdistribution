@@ -2,6 +2,7 @@ import { JSDOM } from "jsdom";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ProjectConfig } from "@/lib/projects";
+import { resolvePeriod } from "@/lib/period";
 
 const state = vi.hoisted(() => ({ project: {} as unknown, entries: [] as unknown[] }));
 
@@ -41,7 +42,7 @@ const feed = (categories: (i: number) => Record<string, number>) =>
 const chips = (project: ProjectConfig, entries: unknown[]) => {
   state.project = project;
   state.entries = entries;
-  const html = renderToStaticMarkup(<TreasuryHistoryChart rangeDays={90} />);
+  const html = renderToStaticMarkup(<TreasuryHistoryChart period={resolvePeriod("90d", Date.parse("2026-11-03"))} />);
   const doc = new JSDOM(html).window.document;
   return [...doc.querySelectorAll("button[aria-pressed]")].map((b) => ({
     label: b.textContent?.trim() ?? "",

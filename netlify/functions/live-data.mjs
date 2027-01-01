@@ -91,6 +91,7 @@ export const LIVE_DATA_FILES = new Set([
   "exchange-flow-history.json",
   "cex-balance-history.json",
   "classification-changelog.json",
+  "price-history.json",
 ]);
 
 const BROWSER_CACHE = "public, max-age=300";

@@ -7,6 +7,7 @@
 import type { MarketDay } from "@/lib/sellingImpact";
 import type { LimitLog } from "@/lib/sellingLimit";
 import type { TxTypeInfo } from "@/lib/txTypes";
+import type { RangeId } from "@/lib/period";
 
 export const LEDGER_WINDOWS = ["24h", "72h", "30d", "90d"] as const;
 export type LedgerWindow = (typeof LEDGER_WINDOWS)[number];
@@ -131,11 +132,11 @@ export type BotProceedsReport = {
 
 const WINDOW_DAYS: Record<LedgerWindow, number> = { "24h": 1, "72h": 3, "30d": 30, "90d": 90 };
 
-/** Page range (RANGE_OPTIONS days) -> the ledger window that covers it best; anything over 90 days -> 90d. */
-export function windowForRange(rangeDays: number | null | undefined): LedgerWindow {
-  if (!rangeDays || !Number.isFinite(rangeDays)) return DEFAULT_LEDGER_WINDOW;
-  for (const w of LEDGER_WINDOWS) if (rangeDays <= WINDOW_DAYS[w]) return w;
-  return "90d";
+const WINDOW_FOR_RANGE: Record<RangeId, LedgerWindow> = { "1d": "24h", "7d": "30d", "30d": "30d", "90d": "90d", ytd: "90d", "1y": "90d" };
+
+/** Page range -> the ledger window that covers it best; anything over 90 days -> 90d. */
+export function windowForRange(rangeId: RangeId | null | undefined): LedgerWindow {
+  return rangeId ? WINDOW_FOR_RANGE[rangeId] : DEFAULT_LEDGER_WINDOW;
 }
 
 export const windowDays = (w: LedgerWindow) => WINDOW_DAYS[w];

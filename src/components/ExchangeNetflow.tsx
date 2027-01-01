@@ -16,9 +16,13 @@ import { PARTIAL_DAY_LABEL, settledEntries } from "@/lib/flowFeeds";
 import { flowEmptyMessage } from "@/lib/flowEmptyState";
 import { flowOutOfRangeMessage, flowWindow, staleFeedNote } from "@/lib/flowWindow";
 import { settledEndMs } from "@/lib/settledEnd";
+import { dayMsOf, flowSpan, type PagePeriod } from "@/lib/period";
+import { PeriodNote } from "@/components/PeriodNote";
+import { FlowColorLegend } from "@/components/terminal/MiniCharts";
+import { formatSigned, TONE_CLASS, toneFor, type Tone } from "@/lib/metricPolarity";
 
 type ExchangeNetflowProps = {
-  rangeDays: number;
+  period: PagePeriod;
 };
 
 const formatCompactAmount = (value: number) => formatCompact(value, COMPACT_FLOW_ROW);
@@ -27,10 +31,16 @@ const NO_ROWS: Array<{ timestamp: number; net: number }> = [];
 
 const chartConfig = { net: { label: "Net flow", color: "hsl(var(--primary))" } };
 
+const TONE_FILL: Record<Tone, string> = {
+  positive: "hsl(var(--ha-positive))",
+  negative: "hsl(var(--ha-negative))",
+  neutral: "hsl(var(--muted-foreground))",
+};
+
 const INFO_TEMPLATE =
   "Measured directly from {ticker} Transfer logs: coins actually deposited to (inflow) or withdrawn from (outflow) known exchange wallets each day.\n\nA deposit is not a sale — it's {ticker} moving toward the market and available to be sold; a withdrawal is {ticker} leaving the market for self-custody or staking. Trading itself happens off-chain, so this shows supply positioning, not realized buys/sells.";
 
-export const ExchangeNetflow = ({ rangeDays }: ExchangeNetflowProps) => {
+export const ExchangeNetflow = ({ period }: ExchangeNetflowProps) => {
   const { data: entries, isPending, isError } = useExchangeFlow();
   const asOf = feedAsOf(entries);
   const { ticker, t } = useProjectCopy();
@@ -43,16 +53,20 @@ export const ExchangeNetflow = ({ rangeDays }: ExchangeNetflowProps) => {
     const settled = settledEntries(entries);
     const rows = settled.length > 0 ? settled : entries;
     const partialOnly = settled.length === 0;
-    // Window ends today (UTC), not at the feed's last row: a stale feed must
-    // not be summed as if it were the selected range.
-    const { rows: inRange, lastMs, stale } = flowWindow(rows, rangeDays, undefined, partialOnly ? undefined : settledEndMs({ asOf }, undefined, Date.parse(settled[settled.length - 1].date)));
+    // The page's period, not the feed's own last rows: a stale feed must not be
+    // summed as if it were the selected range.
+    const win = flowWindow(rows, period, partialOnly ? undefined : settledEndMs({ asOf }, undefined, Date.parse(settled[settled.length - 1].date)));
+    const { lastMs, stale } = win;
+    // With no finished day at all, the hours-so-far rows are shown (labelled),
+    // although they are dated after the period's last day.
+    const inRange = partialOnly ? rows.filter((r) => dayMsOf(r.date) >= period.startMs) : win.rows;
     if (inRange.length === 0) return { kind: "outOfRange" as const, outOfRangeLastMs: lastMs as number };
     const totalIn = inRange.reduce((s, e) => s + (e.in ?? 0), 0);
     const totalOut = inRange.reduce((s, e) => s + (e.out ?? 0), 0);
     const series = inRange.map((e) => ({ timestamp: Date.parse(e.date), net: (e.in ?? 0) - (e.out ?? 0) }));
     const spansYears = new Date(series[0].timestamp).getUTCFullYear() !== new Date(series[series.length - 1].timestamp).getUTCFullYear();
-    return { kind: "ok" as const, totalIn, totalOut, net: totalIn - totalOut, series, partialOnly, excludesToday: !partialOnly && settled.length < entries.length, staleLastMs: stale ? (lastMs as number) : null, spansYears };
-  }, [entries, rangeDays, asOf]);
+    return { kind: "ok" as const, totalIn, totalOut, net: totalIn - totalOut, sinceMs: win.sinceMs, throughMs: win.throughMs, series,partialOnly, excludesToday: !partialOnly && settled.length < entries.length, staleLastMs: stale ? (lastMs as number) : null, spansYears };
+  }, [entries, period, asOf]);
 
   const zoom = useChartZoom(view?.kind === "ok" ? view.series : NO_ROWS, (d) => d.timestamp);
   // Signed daily bars: zero baseline fitted to the visible days only.
@@ -71,9 +85,12 @@ export const ExchangeNetflow = ({ rangeDays }: ExchangeNetflowProps) => {
     );
   }
 
+  const span = flowSpan(period, view);
+  const netTone = toneFor("exchangeNetFlow", view.net);
+
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 flex-wrap">
         <div className="text-xs text-muted-foreground font-semibold">
           Exchange Netflow — measured deposits &amp; withdrawals
         </div>
@@ -88,29 +105,38 @@ export const ExchangeNetflow = ({ rangeDays }: ExchangeNetflowProps) => {
             {view.partialOnly ? `(${PARTIAL_DAY_LABEL})` : "(finished days only; today is still in progress)"}
           </span>
         )}
+        <PeriodNote period={period} span={{ sinceMs: view.sinceMs, throughMs: view.staleLastMs != null ? null : view.throughMs }} />
       </div>
+      <FlowColorLegend />
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="premium-surface-card p-4 text-center">
-          <div className="text-xs text-muted-foreground font-semibold mb-1">Deposits (in)</div>
+          <div className="text-xs text-muted-foreground font-semibold mb-1">To exchanges (deposits)</div>
           <div className="text-xl font-bold text-foreground">{formatCompactAmount(view.totalIn)} {ticker}</div>
         </div>
         <div className="premium-surface-card p-4 text-center">
-          <div className="text-xs text-muted-foreground font-semibold mb-1">Withdrawals (out)</div>
+          <div className="text-xs text-muted-foreground font-semibold mb-1">From exchanges (withdrawals)</div>
           <div className="text-xl font-bold text-foreground">{formatCompactAmount(view.totalOut)} {ticker}</div>
         </div>
         <div className="premium-surface-card p-4 text-center">
           <div className="text-xs text-muted-foreground font-semibold mb-1">Net</div>
-          <div className="text-xl font-bold text-foreground">
-            {view.net >= 0 ? "+" : "−"}{formatCompactAmount(Math.abs(view.net))} {ticker}
+          <div
+            className={`text-xl font-bold ${TONE_CLASS[netTone]}`}
+            data-metric="exchangeNetFlow"
+            data-value={String(view.net)}
+            data-tone={netTone}
+            data-from={span?.from}
+            data-to={span?.to}
+          >
+            {formatSigned(view.net, formatCompactAmount)} {ticker}
           </div>
           <div className="text-xs text-muted-foreground mt-0.5">
-            {view.net >= 0 ? "toward exchanges" : "leaving exchanges"}
+            {view.net > 0 ? "moved to exchanges" : view.net < 0 ? "left exchanges" : "no net movement"}
           </div>
         </div>
       </div>
       <div className="premium-surface-card p-4">
         <p className="text-xs text-muted-foreground font-semibold mb-3 text-center">
-          Daily net flow (▲ toward exchanges · ▼ leaving)
+          Daily net flow (▲ to exchanges · ▼ from exchanges)
         </p>
         <ZoomFrame zoom={zoom} className="h-[220px] w-full">
         <ChartContainer config={chartConfig} className="h-full w-full aspect-auto">
@@ -134,13 +160,18 @@ export const ExchangeNetflow = ({ rangeDays }: ExchangeNetflowProps) => {
                     const ts = p?.[0]?.payload?.timestamp;
                     return ts ? new Date(ts).toLocaleDateString(undefined, { timeZone: "UTC" }) : "";
                   }}
-                  formatter={(value) => [`${Number(value) >= 0 ? "+" : "−"}${formatCompactAmount(Math.abs(Number(value)))} ${ticker}`, "Net flow"]}
+                  formatter={(value) => [
+                    <span key="value" className={`mr-1 font-semibold ${TONE_CLASS[toneFor("exchangeNetFlow", Number(value))]}`}>
+                      {formatSigned(Number(value), formatCompactAmount)} {ticker}
+                    </span>,
+                    "Net flow",
+                  ]}
                 />
               }
             />
             <Bar dataKey="net" radius={[2, 2, 0, 0]} maxBarSize={sizing.maxBarSize} minPointSize={sizing.minPointSize} isAnimationActive={false}>
               {zoom.rows.map((d) => (
-                <Cell key={d.timestamp} fill={d.net >= 0 ? "hsl(0 72% 55%)" : "hsl(142 71% 45%)"} />
+                <Cell key={d.timestamp} fill={TONE_FILL[toneFor("exchangeNetFlow", d.net)]} />
               ))}
             </Bar>
           </BarChart>

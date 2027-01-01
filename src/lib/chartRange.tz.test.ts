@@ -1,8 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { rangeStartMs } from "./chartRange";
-import { ytdDays, ytdStartMs } from "./timeRange";
+import { dayMsOf, resolvePeriod } from "./period";
 
-const DAY = 86_400_000;
 const ORIGINAL_TZ = process.env.TZ;
 
 // Node re-reads process.env.TZ on assignment, so each case runs the same
@@ -22,15 +20,12 @@ describe("range starts are UTC in every timezone", () => {
       process.env.TZ = zone;
       for (const now of cases) {
         const jan1 = Date.UTC(now.getUTCFullYear(), 0, 1);
-        expect(ytdStartMs(now)).toBe(jan1);
-        expect(rangeStartMs(ytdDays(now), now.getTime(), now)).toBe(jan1);
-        expect(ytdDays(now)).toBe(Math.max(1, Math.ceil((now.getTime() - jan1) / DAY)));
+        expect(resolvePeriod("ytd", now.getTime()).startMs).toBe(jan1);
       }
     });
     it(`rolling ranges ignore the local offset in ${zone}`, () => {
       process.env.TZ = zone;
-      const last = Date.UTC(2026, 9, 22);
-      expect(rangeStartMs(30, last)).toBe(Date.UTC(2026, 8, 22));
+      expect(resolvePeriod("30d", dayMsOf("2026-10-22")).baselineMs).toBe(Date.UTC(2026, 8, 22));
     });
   }
 });

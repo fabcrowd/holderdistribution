@@ -63,7 +63,7 @@ export const GENERIC_METHODOLOGY: Record<MethodologyKey, GenericMethodology> = {
     links: ["tokens"],
   },
   holderMomentum: {
-    how: "Holder counts and first-time wallets are derived from weekly on-chain snapshots of every wallet holding >0 {ticker}.",
+    how: "Holder counts and first-time wallets are derived from daily on-chain snapshots (one per day, dated by the UTC day it covers) of every wallet holding >0 {ticker}.",
     verify: "The Holders count on the token contract page reflects the same on-chain set.",
     links: ["tokens"],
   },
@@ -83,7 +83,7 @@ export const GENERIC_METHODOLOGY: Record<MethodologyKey, GenericMethodology> = {
     links: ["tokens"],
   },
   distribution: {
-    how: "Retail wallets are bucketed by balance range (exchange & hot wallets excluded). Tier movement tracks the SAME wallet across weekly snapshots, and each outgoing transfer is classified from the Transfer logs: into a DEX pool as a swap = sold, into a pool as liquidity provision = added to LP (not a sale), to an exchange wallet = deposit, to another wallet = moved/split. Incoming transfers reverse those labels (bought / unstaked from LP / from exchange / from wallet).",
+    how: "Retail wallets are bucketed by balance range (exchange & hot wallets excluded). Tier movement tracks the SAME wallet across daily snapshots, and each outgoing transfer is classified from the Transfer logs: into a DEX pool as a swap = sold, into a pool as liquidity provision = added to LP (not a sale), to an exchange wallet = deposit, to another wallet = moved/split. Incoming transfers reverse those labels (bought / unstaked from LP / from exchange / from wallet).",
     verify: "Balances and every transfer are public on the {ticker} token contract; the DEX pool and exchange addresses used are themselves on-chain and linkable.",
     links: ["tokens"],
   },
@@ -93,7 +93,7 @@ export const GENERIC_METHODOLOGY: Record<MethodologyKey, GenericMethodology> = {
     links: ["tokens"],
   },
   supplyBreakdown: {
-    how: "Total supply is {supply}. We split it into one fixed set — Retail, DEX, CEX, Developer holdings, Private escrow, Other, and Supply gap — and hide any bucket that is empty, so the pieces add to the total. Developer holdings is everything held by the project creators and not in public hands (treasury, team, reward vaults, escrow and similar); hover or tap it for the sub-category breakdown. {stakedInRetail}Each bucket is built from on-chain balances of labelled addresses; click a bucket for address-level drill-down.",
+    how: "Total supply is {supply}. We split it into one fixed set — Retail, DEX, CEX, Developer holdings, Privately held, Other, and Supply gap — and hide any bucket that is empty, so the pieces add to the total. Developer holdings is everything held by the project creators and not in public hands (treasury, team, reward vaults, escrow and similar); hover or tap it for the sub-category breakdown. {stakedInRetail}Each bucket is built from on-chain balances of labelled addresses; click a bucket for address-level drill-down.",
     verify: "Base layer: the chart and bucket list. Click a bucket for its address list and explorer links.",
     links: ["tokens", "staking"],
   },
