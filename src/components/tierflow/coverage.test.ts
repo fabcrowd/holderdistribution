@@ -26,20 +26,29 @@ describe("outflowsWindow", () => {
     expect(window).toMatchObject({ toMs: day("2026-06-30"), completeThroughMs: day("2026-06-19") });
     expect(hasSpan(windowSpan(month, window, "flow"))).toBe(false);
     expect(noFlowDays(month, window)).toBe(false);
-    expect(completeThroughText(month, window!.completeThroughMs!, "ZBCN", window!.toMs)).toBe(
+    expect(completeThroughText(month, window!.completeThroughMs!, "ZBCN", window)).toBe(
       "ZBCN flow figures are complete through Jun 19; Jun 20 to Jun 30 are partial.",
     );
     expect(flowsThroughLabel(window, window!.completeThroughMs)).toBe("Flows complete through");
   });
 
   it("names one partial day on its own, and none for a range that ends on the settled day", () => {
-    expect(completeThroughText(month, day("2026-06-29"), undefined, day("2026-06-30"))).toBe(
-      "Tier flows are complete through Jun 29; Jun 30 is partial.",
-    );
-    expect(completeThroughText(month, day("2026-06-30"), undefined, day("2026-06-30"))).toBe("Tier flows are complete through Jun 30.");
+    const june = outflowsWindow(outflows("2026-06-01", "2026-06-30"), "30d");
+    expect(completeThroughText(month, day("2026-06-29"), undefined, june)).toBe("Tier flows are complete through Jun 29; Jun 30 is partial.");
+    expect(completeThroughText(month, day("2026-06-30"), undefined, june)).toBe("Tier flows are complete through Jun 30.");
     const ends = outflowsWindow(outflows("2026-06-01", "2026-06-30", { complete: true }), "30d");
     expect(flowsThroughLabel(ends, day("2026-06-30"))).toBe("Flows through");
     expect(flowsThroughLabel(null, null)).toBe("Flows through");
+  });
+
+  it("names as partial only the figure's own days after the settled one", () => {
+    const partial = (from: string) => {
+      const window = outflowsWindow(outflows(from, "2026-06-30"), "30d");
+      return completeThroughText(month, day("2026-06-20"), undefined, window).split("; ")[1];
+    };
+    expect(partial("2026-06-30")).toBe("Jun 30 is partial."); // one day
+    expect(partial("2026-06-24")).toBe("Jun 24 to Jun 30 are partial."); // starts after the settled day
+    expect(partial("2026-06-01")).toBe("Jun 21 to Jun 30 are partial."); // starts before it
   });
 
   it("sums nothing for a published range that counts no day", () => {

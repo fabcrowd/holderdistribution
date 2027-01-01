@@ -134,7 +134,7 @@ const comparableRows = (
   const dayOf = (e: CexHistoryEntry) => dayMsOf(e.date);
   const whole = periodChange(history, period, dayOf);
   if (!whole) return null;
-  const { events, breakMs } = seriesBreakIn(changelog, "cexBalance", whole.startDayMs);
+  const { events, breakMs } = seriesBreakIn(changelog, "cexBalance", whole.startDayMs, whole.endDayMs);
   if (breakMs == null) return whole;
   const after = periodChangeAfterBreaks(history, period, dayOf, [breakMs]);
   if (!after?.reason) return whole;

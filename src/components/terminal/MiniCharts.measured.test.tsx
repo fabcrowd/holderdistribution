@@ -2,8 +2,9 @@
 import { act, cloneElement, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { exchangeBalanceChange } from "@/lib/exchangeView";
 import { resolvePeriod, stockSpan } from "@/lib/period";
-import { StackedTimeCharts, TimeChart, baseValueFrom, measuredFromDay } from "./MiniCharts";
+import { StackedTimeCharts, TimeChart, baseValueFrom, measuredFromDay, withStartRow } from "./MiniCharts";
 
 vi.mock("recharts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("recharts")>();
@@ -63,6 +64,32 @@ describe("measured-from marker", () => {
     expect(baseValueFrom(rows, "v", null)).toBe(rows[0].v);
     expect(baseValueFrom([{ t: 1, v: null }, { t: 2, v: 7 }], "v", null)).toBe(7);
     expect(baseValueFrom(rows, "missing", later)).toBeNull();
+  });
+
+  it("keeps the change's start row on the line when the history has a hole right after it", () => {
+    const day = (i: number) => Date.UTC(2026, 5, 1) + i * 86_400_000;
+    const iso = (i: number) => new Date(day(i)).toISOString().slice(0, 10);
+    // The baseline is day 5 of 35; the history has day 4, then nothing until day 8.
+    const history = Array.from({ length: 36 }, (_, i) => i)
+      .filter((i) => i < 5 || i > 7)
+      .map((i) => ({ date: iso(i), exchanges: { A: 900 - i * 10 + (i > 7 ? 300 : 0) }, total: 900 - i * 10 + (i > 7 ? 300 : 0) }));
+    const change = exchangeBalanceChange(history, resolvePeriod("30d", day(35)))!;
+    expect(change.startDayMs).toBe(day(4));
+    const total = new Map(history.map((e) => [e.date, e.total]));
+    const chart = Array.from({ length: 31 }, (_, i) => ({ t: day(5 + i), cex: total.get(iso(5 + i)) ?? null, other: 1 as number | null }));
+
+    const line = withStartRow(chart, "cex", { ms: change.startDayMs, value: change.start.total });
+    const base = baseValueFrom(line, "cex", change.startDayMs)!;
+    const plotted = line.filter((r) => r.cex != null);
+    expect(plotted[0].t).toBe(change.startDayMs);
+    expect(plotted[plotted.length - 1].cex! - base).toBe(change.change);
+    // One point added, the hole left as a hole, and nothing set for the other series there.
+    expect(line).toHaveLength(chart.length + 1);
+    expect(line.slice(1, 4).map((r) => r.cex)).toEqual([null, null, null]);
+    expect(line[0].other).toBeNull();
+    // A value already plotted on the start day stays; a missing one there is filled.
+    expect(withStartRow(chart, "cex", { ms: day(8), value: -1 })).toBe(chart);
+    expect(withStartRow(chart, "cex", { ms: day(5), value: 7 })[0].cex).toBe(7);
   });
 
   it("draws the marker on the change's data-from day, mutes the line before it and says so", async () => {

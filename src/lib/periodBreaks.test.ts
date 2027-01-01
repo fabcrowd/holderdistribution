@@ -27,6 +27,20 @@ describe("seriesBreakIn", () => {
     expect(found.breakMs).toBe(day("2026-11-09"));
   });
 
+  it("ends the window on the end row's day, that day included", () => {
+    const start = day("2026-11-01");
+    const end = day("2026-11-10");
+    const found = (date: string, at?: string) =>
+      seriesBreakIn(log([event(date, ["a"], at ? { breaksSeries: { metrics: ["a"], at } } : {})]), "a", start, end).breakMs;
+    expect(found("2026-11-11")).toBeUndefined();
+    expect(found("2026-11-10")).toBe(end);
+    expect(found("2026-11-05")).toBe(day("2026-11-05"));
+    // The first day on the new basis decides, at both ends.
+    expect(found("2026-11-05", "2026-11-11")).toBeUndefined();
+    expect(found("2026-10-30", "2026-11-02")).toBe(day("2026-11-02"));
+    expect(seriesBreakIn(log([event("2026-11-05", ["a"])]), "a", start, NaN).events).toEqual([]);
+  });
+
   it("ignores backfilled events, events up to the reference day and an unknown reference", () => {
     const changelog = log([event("2026-11-05", ["a"]), event("2026-11-07", ["a"], { backfillStatus: "complete" })]);
     expect(seriesBreakIn(changelog, "a", day("2026-11-05"), NOW)).toEqual({ events: [], breakMs: undefined });

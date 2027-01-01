@@ -241,7 +241,7 @@ export const TierFlowDiagram = ({
   );
   const avail = noFlows ? { ...feedAvail, hasOutflows: false } : feedAvail;
   // Wallets mode reads the crossings feed, TEL mode the outflows feed; each has its own days.
-  const outflowSpan = windowSpan(period, outflowDays, "flow");
+  const outflowSpan = windowSpan(period, noFlows ? null : outflowDays, "flow"); // no days beside the empty state
   const activeSpan = isWallets ? windowSpan(period, crossingsDays, "stock") : outflowSpan;
   const coveredLabel = spanLabel(period, activeSpan);
   const rangeLabel = `${coveredLabel}${partialToday ? ` ${PARTIAL_DAY_LABEL}` : ""}`;
@@ -273,15 +273,14 @@ export const TierFlowDiagram = ({
   // relabel affects (cexBalance, vault-unattributed); extend here if a future
   // event touches a different tier-outflow-relevant metric name.
   const flowChangelogEvents = useMemo(() => {
-    const end = Date.now();
     const merged = new Map<string, ClassificationEvent>();
     for (const metricName of ["cexBalance", "vault-unattributed"]) {
-      for (const event of getEventsAffecting(changelog, metricName, period.baselineMs, end)) {
+      for (const event of getEventsAffecting(changelog, metricName, period.baselineMs, period.lastDayMs)) {
         merged.set(event.id, event);
       }
     }
     return Array.from(merged.values());
-  }, [changelog, period.baselineMs]);
+  }, [changelog, period.baselineMs, period.lastDayMs]);
 
   // Land the initial horizontal scroll on the tier COLUMN'S CENTER — bars now
   // grow left/right from a shared center line, so centering the viewport on
@@ -853,7 +852,7 @@ export const TierFlowDiagram = ({
           {noFlows
             ? noTierFlowsText(period, outflowDays, ticker)
             : outflowDays?.completeThroughMs != null
-            ? completeThroughText(period, outflowDays.completeThroughMs, ticker, outflowDays.toMs)
+            ? completeThroughText(period, outflowDays.completeThroughMs, ticker, outflowDays)
             : "On-chain classification is still backfilling for some chains — figures below may under-represent recent activity."}
         </p>
       )}

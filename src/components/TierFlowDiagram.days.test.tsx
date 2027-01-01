@@ -102,6 +102,7 @@ describe("TierFlowDiagram covered days", () => {
 
   it("labels ranges that run past the settled day with their own days and says which are partial", () => {
     feeds.outflows = { complete: false, asOf: { date: "2026-06-18" }, ranges: range("2026-06-01", "2026-06-30") };
+    // The mocked window is always the 30D range, whose own days start on Jun 1.
     const sentence = "ZBCN flow figures are complete through Jun 18; Jun 19 to Jun 30 are partial.";
     for (const over of [period, resolvePeriod("1d", Date.parse("2026-06-30"))]) {
       const html = render("tel", over);
@@ -127,6 +128,22 @@ describe("TierFlowDiagram covered days", () => {
     const html = render("tel");
     expect(html).toContain('data-testid="tier-flows-empty"');
     expect(html).not.toContain('data-testid="tier-flow-canvas"');
+  });
+
+  it("prints no token days beside the empty state, and keeps the wallet days", () => {
+    feeds.outflows = { complete: false, asOf: { date: null }, ranges: { "30": { from: "2026-06-18", to: "2026-06-18", tiers: {}, totalDays: 1 } } };
+    feeds.transitions = { ranges: range("2026-06-10", "2026-06-30") };
+    const oneDay = resolvePeriod("1d", Date.parse("2026-06-30"));
+
+    const tel = render("tel", oneDay);
+    expect(tel).toContain('data-testid="tier-flows-empty"');
+    expect(tel).not.toContain('data-testid="period-note"');
+    expect(tel).not.toContain("Jun 18 to Jun 18");
+    expect(tel).toContain("Retail distribution by balance tier, 1D");
+
+    const wallets = render("wallets", oneDay);
+    expect(wallets).toContain(">since Jun 10</span>");
+    expect(wallets).not.toContain("Jun 18 to Jun 18");
   });
 
   it("shows the empty state, not figures, for a period after the range ends", () => {

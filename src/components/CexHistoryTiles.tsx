@@ -128,11 +128,10 @@ export const CexHistoryTiles = ({ period }: CexHistoryTilesProps) => {
   }, [view, entries, period, changelog]);
 
   // A reclassification (e.g. the 2026-08-08 KuCoin vault relabel) between a
-  // tile's baseline point and now means its change conflates real inflow
+  // tile's baseline point and end point means its change conflates real inflow
   // with a bookkeeping move — see ChangeIndicator's changelogEvents doc.
   // Per-tile because each exchange's own series' baseline date can differ
   // (shorter series near the archive's start).
-  const nowMs = Date.now();
   const cexEventsByTile = useMemo(() => {
     const map = new Map<string, ReturnType<typeof getEventsAffecting>>();
     for (const tile of tiles) {
@@ -140,11 +139,12 @@ export const CexHistoryTiles = ({ period }: CexHistoryTilesProps) => {
       const baselineTs = tile.sinceMs ?? tile.series[0]?.timestamp;
       map.set(
         tile.name,
-        Number.isFinite(baselineTs) ? getEventsAffecting(changelog, "cexBalance", baselineTs, nowMs) : [],
+        // The change ends on `throughMs`, or on the period's last day.
+        Number.isFinite(baselineTs) ? getEventsAffecting(changelog, "cexBalance", baselineTs, tile.throughMs ?? period.lastDayMs) : [],
       );
     }
     return map;
-  }, [tiles, changelog, nowMs]);
+  }, [tiles, changelog, period.lastDayMs]);
 
   if (tiles.length === 0) return null;
 

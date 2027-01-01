@@ -96,8 +96,11 @@ export const cexReclassifiedFeeds = (project: ProjectConfig, ageDays: number = E
   },
 });
 
-/** One reclassification inside the period that touches retail wallets and retail held. */
-export const reclassifiedFeeds = (project: ProjectConfig): Feeds => ({
+/**
+ * One reclassification that touches retail wallets and retail held, `ageDays`
+ * before the newest history row (negative: after it).
+ */
+export const reclassifiedFeeds = (project: ProjectConfig, ageDays: number = EVENT_AGE_DAYS): Feeds => ({
   ...consistentFeeds(project),
   "classification-changelog.json": {
     schemaVersion: 1,
@@ -105,7 +108,7 @@ export const reclassifiedFeeds = (project: ProjectConfig): Feeds => ({
     events: [
       {
         id: "parity-relabel",
-        date: eventDay(),
+        date: daysAgo(ageDays),
         type: "exclusion-add",
         summary: "A wallet was moved out of retail.",
         affects: { artifacts: ["holders-history.json"], metrics: ["retail.count", "retail.balance"] },
@@ -115,7 +118,19 @@ export const reclassifiedFeeds = (project: ProjectConfig): Feeds => ({
   },
 });
 
-export const ADDED_EXCHANGE = "Gamma Exchange";
+/**
+ * Drops the exchange-history rows for the first `days` days of a period of
+ * `periodDays`, so the change starts on the day before the period's baseline.
+ */
+export const withHistoryHole = (feeds: Feeds, periodDays: number, days = 3): Feeds => {
+  const history = feeds["cex-balance-history.json"] as CexHistory;
+  const day = (date: string) => Date.parse(date.slice(0, 10)) / 86_400_000;
+  const baseline = day(history.entries[history.entries.length - 1].date) - periodDays;
+  const entries = history.entries.filter((e) => day(e.date) < baseline || day(e.date) >= baseline + days);
+  return { ...feeds, "cex-balance-history.json": { ...history, entries } };
+};
+
+export const ADDED_EXCHANGE ="Gamma Exchange";
 export const DROPPED_EXCHANGE = "Delta Exchange";
 
 /**

@@ -32,13 +32,14 @@ export const noFlowDays = (period: PagePeriod, window: FeedWindow | null | undef
 
 /**
  * The line that names what stops short: the flow figures, not the wallet counts.
- * `toMs` is the last day the figures sum; days after the last complete one are
- * named as partial.
+ * `window` holds the days the figures sum; those of them after the last complete
+ * day are named as partial.
  */
-export const completeThroughText = (period: PagePeriod, completeThroughMs: number, ticker?: string, toMs = completeThroughMs): string => {
+export const completeThroughText = (period: PagePeriod, completeThroughMs: number, ticker?: string, window?: FeedWindow | null): string => {
   const day = (ms: number) => formatDay(ms, period.lastDayMs);
-  const first = completeThroughMs + DAY_MS;
-  const partial = toMs < first ? "" : toMs === first ? `; ${day(toMs)} is partial` : `; ${day(first)} to ${day(toMs)} are partial`;
+  const first = window ? Math.max(window.fromMs, completeThroughMs + DAY_MS) : NaN;
+  const partial = !window || window.toMs < first ? ""
+    : window.toMs === first ? `; ${day(first)} is partial` : `; ${day(first)} to ${day(window.toMs)} are partial`;
   return `${ticker ? `${ticker} flow figures` : "Tier flows"} are complete through ${day(completeThroughMs)}${partial}.`;
 };
 

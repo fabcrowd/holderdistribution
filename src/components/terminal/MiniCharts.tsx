@@ -103,6 +103,24 @@ export const baseValueFrom = (rows: readonly object[], key: string, fromMs: numb
   return hit ? Number(hit[key]) : null;
 };
 
+/** The row a series' stated change starts from, on the chart's basis. */
+export type StartRow = { ms: number; value: number };
+
+/**
+ * `rows` with a point for the day the stated change of `key` starts from, so the
+ * line contains it and can be rebased there. A value already plotted on that day
+ * is kept. A new point carries only `key`, and no other day is filled in.
+ */
+export const withStartRow = <T extends object>(rows: T[], key: string, start: StartRow | null, timeKey = "t"): T[] => {
+  if (!start || rows.length === 0) return rows;
+  const field = (r: T, k: string) => (r as Record<string, unknown>)[k];
+  const i = rows.findIndex((r) => Number(field(r, timeKey)) === start.ms);
+  if (i >= 0) return field(rows[i], key) != null ? rows : rows.map((r, j) => (j === i ? { ...r, [key]: start.value } : r));
+  const blank = Object.fromEntries(Object.keys(rows[0]).map((k) => [k, null]));
+  const added = { ...blank, [timeKey]: start.ms, [key]: start.value } as unknown as T;
+  return [...rows, added].sort((a, b) => Number(field(a, timeKey)) - Number(field(b, timeKey)));
+};
+
 /** Rows with `key`'s values up to the measured-from day copied for the muted overlay. */
 export const withMeasuredBefore = <T extends object>(rows: T[], key: string, fromMs: number | null, timeKey = "t"): T[] =>
   fromMs == null

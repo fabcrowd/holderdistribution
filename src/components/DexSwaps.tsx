@@ -100,14 +100,14 @@ export const DexSwaps = ({ period }: DexSwapsProps) => {
         <div className="space-y-3">
           <div className="flex items-center gap-1.5">
             <div className="text-xs text-muted-foreground font-semibold">LP Activity</div>
-            {period && <PeriodNote period={period} span={windowSpan(period, lpDays, "flow")} />}
+            {period && !noFlowDays(period, lpDays) && <PeriodNote period={period} span={windowSpan(period, lpDays, "flow")} />}
           </div>
           {period && noFlowDays(period, lpDays) ? (
             <p className="text-xs text-muted-foreground">{noTierFlowsText(period, lpDays, ticker)}</p>
           ) : (
           <>
           {period && lpDays?.completeThroughMs != null && (
-            <p className="text-xs text-muted-foreground">{completeThroughText(period, lpDays.completeThroughMs, ticker, lpDays.toMs)}</p>
+            <p className="text-xs text-muted-foreground">{completeThroughText(period, lpDays.completeThroughMs, ticker, lpDays)}</p>
           )}
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="premium-surface-card p-4 text-center">

@@ -47,11 +47,13 @@ export const useHeadlineTiles = ({ view, period }: Params) => {
   const cexChange = period ? exchangeBalanceChange(cexHistory, period, exchangeView?.total, changelog) : null;
   const cexBaseline = cexChange?.start ?? null;
 
-  const nowMs = Date.now();
+  // The day each change ends on: the history's last row in the period.
+  const holdersEndMs = historicalDelta?.throughMs ?? period?.lastDayMs ?? NaN;
+  const cexEndMs = cexChange?.endDayMs ?? NaN;
   const holdersBaselineTs = historicalDelta?.referenceDate ? dayMsOf(historicalDelta.referenceDate) : NaN;
   const cexBaselineTs = cexBaseline ? dayMsOf(cexBaseline.date) : NaN;
 
-  // Reclassification events between each tile's baseline date and now, for
+  // Reclassification events between each tile's baseline date and end date, for
   // the metric that tile shows — see ChangeIndicator's changelogEvents doc.
   //
   // The headline balance tile USED to be "Total TEL Held" (retail + CEX) and
@@ -64,8 +66,8 @@ export const useHeadlineTiles = ({ view, period }: Params) => {
   //
   // "Staked TEL" is still excluded: the staking contract is untouched by these
   // reclassifications.
-  const holdersBreak = seriesBreakIn(changelog, "retail.count", holdersBaselineTs, nowMs);
-  const balanceBreak = seriesBreakIn(changelog, "retail.balance", holdersBaselineTs, nowMs);
+  const holdersBreak = seriesBreakIn(changelog, "retail.count", holdersBaselineTs, holdersEndMs);
+  const balanceBreak = seriesBreakIn(changelog, "retail.balance", holdersBaselineTs, holdersEndMs);
   const events: {
     holders: ClassificationEvent[];
     concentration: ClassificationEvent[];
@@ -75,7 +77,7 @@ export const useHeadlineTiles = ({ view, period }: Params) => {
     holders: holdersBreak.events,
     concentration: balanceBreak.events,
     retailBalance: balanceBreak.events,
-    cex: seriesBreakIn(changelog, "cexBalance", cexBaselineTs, nowMs).events,
+    cex: seriesBreakIn(changelog, "cexBalance", cexBaselineTs, cexEndMs).events,
   };
 
   const { data: holdersAfterBreak } = useHolderHistoricalDelta({ view, period, breakMs: holdersBreak.breakMs });

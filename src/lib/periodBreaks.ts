@@ -3,31 +3,29 @@
  * row a change is then measured from. The header and every panel read it from
  * here (through useHeadlineTiles), so they print the same change.
  */
-import { getEventsAffecting, type ClassificationChangelog, type ClassificationEvent } from "@/lib/classificationChangelog";
-import { dayMsOf, type BreakReason } from "@/lib/period";
+import { basisDay, getEventsAffecting, type ClassificationChangelog, type ClassificationEvent } from "@/lib/classificationChangelog";
+import type { BreakReason } from "@/lib/period";
 
-/** First day on the new basis: the event's date, or its later `breaksSeries.at`. */
-export const basisDay = (e: ClassificationEvent): number => {
-  const at = dayMsOf(e.breaksSeries?.at ?? "");
-  const date = dayMsOf(e.date);
-  return at > date ? at : date;
-};
+export { basisDay };
 
 export type SeriesBreakIn = {
-  /** Events after the reference day that touch the metric. */
+  /** Events between the two rows' days that touch the metric. */
   events: ClassificationEvent[];
   /** Latest day the series changed basis; undefined without an event. */
   breakMs: number | undefined;
 };
 
-/** `referenceMs` is the day of the row the change would otherwise compare from. */
+/**
+ * `referenceMs` is the day of the row the change would otherwise compare from,
+ * `endMs` the day of the row it ends on.
+ */
 export const seriesBreakIn = (
   changelog: ClassificationChangelog | null | undefined,
   metric: string,
   referenceMs: number,
-  nowMs: number = Date.now(),
+  endMs: number,
 ): SeriesBreakIn => {
-  const events = Number.isFinite(referenceMs) ? getEventsAffecting(changelog, metric, referenceMs, nowMs) : [];
+  const events = getEventsAffecting(changelog, metric, referenceMs, endMs);
   return { events, breakMs: events.length ? Math.max(...events.map(basisDay)) : undefined };
 };
 

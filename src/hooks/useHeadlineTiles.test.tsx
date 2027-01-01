@@ -62,6 +62,16 @@ describe("useHeadlineTiles after a reclassification", () => {
     expect(read().measured.holders).toMatchObject({ holderCount: 800, reason: "remeasured" });
   });
 
+  it("ignores an event dated after the last history row", () => {
+    state.events = [];
+    const plain = read();
+    state.events = [event("2026-11-11", ["retail.count", "retail.balance", "cexBalance"])];
+    const { measured, events, compared } = read();
+    expect(events).toEqual({ holders: [], concentration: [], retailBalance: [], cex: [] });
+    expect(measured).toEqual(plain.measured);
+    expect(compared).toEqual(plain.compared);
+  });
+
   it("stays withheld when no later row can be compared", () => {
     state.events = [event("2026-11-10", ["retail.count"])];
     const { measured, events, compared } = read();

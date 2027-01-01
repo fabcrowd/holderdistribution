@@ -60,7 +60,7 @@ export const ExchangeNetDiff = ({ period }: { period: PagePeriod }) => {
   const day = (ms: number) => formatDay(ms, period.lastDayMs);
   const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
   const diff = balanceDelta - measuredNet;
-  const events = getEventsAffecting(changelog, "cexBalance", pick.startDayMs, Date.now());
+  const events = getEventsAffecting(changelog, "cexBalance", pick.startDayMs, pick.endDayMs);
   const fmt = (n: number) => `${formatSignedCompact(n)} ${ticker}`;
   const figure = (metric: MetricId, value: number, span: ReturnType<typeof stockSpan>) => (
     <div

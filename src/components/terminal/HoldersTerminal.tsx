@@ -46,17 +46,18 @@ type Props = {
 };
 
 /** Unbackfilled reclassifications that touch `metric`, from the chart's first
- *  point to today, as chart markers. An event after the last data point
- *  (feed lag) still shows: the axis extends to it. */
+ *  point to its last, as chart markers. An event after the last data point
+ *  changes nothing drawn, so it shows once the data reaches its day. */
 const reclassMarkers = (
   changelog: Parameters<typeof getEventsAffecting>[0],
   metric: string,
   firstMs: number | undefined,
+  lastMs: number | undefined,
 ): ChartMarker[] => {
-  if (firstMs == null) return [];
+  if (firstMs == null || lastMs == null) return [];
   const seen = new Set<string>();
   // Events that declare a series break are drawn as the break marker instead.
-  return getEventsAffecting(changelog, metric, firstMs, Date.now())
+  return getEventsAffecting(changelog, metric, firstMs, lastMs)
     .filter((e) => !e.breaksSeries)
     .filter((e) => (seen.has(e.date) ? false : (seen.add(e.date), true)))
     .map((e) => ({ t: Date.parse(e.date), label: "† Reclassified", description: "Wallets were reclassified" }));
@@ -156,11 +157,11 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, period,
         : [],
     [staking, splitStaking, v3DeployMs, wording],
   );
-  const holderMarkers = useMemo(() => reclassMarkers(changelog, "retail.count", holders[0]?.t), [changelog, holders]);
-  const balanceMarkers = useMemo(() => reclassMarkers(changelog, "retail.balance", balance[0]?.t), [changelog, balance]);
-  const holderBreaks = useMemo(() => getSeriesBreaks(changelog, ["retail.count", "holderCount"], holders[0]?.t), [changelog, holders]);
-  const balanceBreaks = useMemo(() => getSeriesBreaks(changelog, ["retail.balance"], balance[0]?.t), [changelog, balance]);
-  const stakingBreaks = useMemo(() => getSeriesBreaks(changelog, ["stakingBalance"], staking[0]?.t), [changelog, staking]);
+  const holderMarkers = useMemo(() => reclassMarkers(changelog, "retail.count", holders[0]?.t, holders[holders.length - 1]?.t), [changelog, holders]);
+  const balanceMarkers = useMemo(() => reclassMarkers(changelog, "retail.balance", balance[0]?.t, balance[balance.length - 1]?.t), [changelog, balance]);
+  const holderBreaks = useMemo(() => getSeriesBreaks(changelog, ["retail.count", "holderCount"], holders[0]?.t, holders[holders.length - 1]?.t), [changelog, holders]);
+  const balanceBreaks = useMemo(() => getSeriesBreaks(changelog, ["retail.balance"], balance[0]?.t, balance[balance.length - 1]?.t), [changelog, balance]);
+  const stakingBreaks = useMemo(() => getSeriesBreaks(changelog, ["stakingBalance"], staking[0]?.t, staking[staking.length - 1]?.t), [changelog, staking]);
   const flowAsOf = feedAsOf(flow.data);
   const flowWin = useMemo(() => {
     // Finished days only: today's hours-so-far would draw as a false collapse.
@@ -263,7 +264,7 @@ export const HoldersTerminal = ({ snapshot, snapshotError, selectedView, period,
     Object.keys(prevTop).some((n) => n in top) &&
     (concentrationSpan?.sinceMs != null || concentrationSpan?.throughMs != null);
   // The same change as the header's exchange card.
-  const cexRelabel = cexPick ? getEventsAffecting(changelog, "cexBalance", cexPick.startDayMs, Date.now()) : [];
+  const cexRelabel = cexPick ? getEventsAffecting(changelog, "cexBalance", cexPick.startDayMs, cexPick.endDayMs) : [];
   const cexChange = cexPick && cexTotal != null ? cexPick.change : null;
   // Said only beside a change that is shown.
   const lineNote = isCombined && cexRelabel.length === 0 && cexChange != null ? exchangeLineNote(cexPick) : null;

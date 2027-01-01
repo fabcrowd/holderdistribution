@@ -21,7 +21,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ProjectConfig } from "@/lib/projects";
 import type { RangeId } from "@/lib/period";
 import { HOLDER_EXPLORE_PANELS } from "@/lib/terminalCopy";
-import { ADDED_EXCHANGE, cexReclassifiedFeeds, consistentFeeds, eventDay, exchangeSetFeeds, reclassifiedFeeds, relabelledFeeds } from "./parityFixtures";
+import { ADDED_EXCHANGE, cexReclassifiedFeeds, consistentFeeds, eventDay, exchangeSetFeeds, reclassifiedFeeds, relabelledFeeds, withHistoryHole } from "./parityFixtures";
 import { buildFeeds, EXCHANGES, SYNTHETIC_SHAPES, type Feeds } from "./shapeFixtures";
 
 const state = vi.hoisted(() => ({ project: null as unknown as { slug: string }, listed: [] as unknown[] }));
@@ -453,6 +453,49 @@ it("says under the growth Balance chart that the line is the feed's total", asyn
   });
 }, 90_000);
 
+// --- a reclassification after the newest data ------------------------------------
+
+/** What each view says and shows; style rules carry per-mount chart ids. */
+const pageContents = async (project: ProjectConfig, feeds: Feeds) => {
+  const out: Array<{ view: string; text: string; figures: Figure[] }> = [];
+  for (const view of VIEWS) {
+    await withPage(project, feeds, "30d", view, (el) => {
+      const figures = figuresOf(el, view);
+      el.querySelectorAll("style").forEach((s) => s.remove());
+      out.push({ view: viewName(view), text: el.textContent ?? "", figures });
+    });
+  }
+  return out;
+};
+
+describe("a reclassification dated around the newest data", () => {
+  const project = getProject("tel");
+
+  it("changes nothing on any view when it is dated the day after the last history row", async () => {
+    const plain = consistentFeeds(project);
+    const dated = reclassifiedFeeds(project, -1);
+    // The clock moves past the event; the data does not.
+    vi.setSystemTime(NOW + 2 * 86_400_000);
+    try {
+      const without = await pageContents(project, plain);
+      const after = await pageContents(project, dated);
+      expect(without.some((p) => p.figures.length > 0)).toBe(true);
+      expect(after).toEqual(without);
+    } finally {
+      vi.setSystemTime(NOW);
+    }
+  }, 300_000);
+
+  it("withholds the header, the panel and the summary when it is dated on that row's day", async () => {
+    await withPage(project, reclassifiedFeeds(project, 0), "30d", VIEWS[0], (el) => {
+      const panel = [...el.querySelectorAll('[data-testid="holders-primary"] > section')].find((s) => s.querySelector("h2")?.textContent === "Retail wallets");
+      expect(el.querySelector('[data-testid="answer-holders"]')?.textContent).toContain("not comparable, reclassified");
+      expect(panel?.querySelector("header")?.textContent).toContain("†");
+      expect(el.querySelector('[data-testid="what-changed-line"][data-metric="retailWallets"]')?.textContent).toContain("not comparable across");
+    });
+  }, 90_000);
+});
+
 // --- every view, under the two fixtures that move a figure ------------------------
 
 const RETAIL_METRICS = ["retailWallets", "retailHeld"];
@@ -513,6 +556,18 @@ describe.each(SHAPES)("exchange total with a relabelled wallet: $id", ({ project
   }, 90_000);
 });
 
+// With a wallet relabelled, the growth chart's exchange line reads the exchange history.
+describe.each(SHAPES)("a hole in the exchange history at the start of the period: $id", ({ project }) => {
+  it("starts the growth chart's exchange line on the day the stated change starts", async () => {
+    await withPage(project, withHistoryHole(relabelledFeeds(project), 30), "30d", GROWTH_BALANCE, (el) => {
+      const chart = el.querySelector('[aria-label^="Balance by holder type"]')!;
+      const shown = figuresOf(chart.closest<HTMLElement>('[role="tabpanel"]')!, GROWTH_BALANCE).filter((f) => f.metric === "exchangeBalance");
+      expect(shown).toHaveLength(1);
+      expect(chart.getAttribute("data-exchange-from")).toBe(shown[0].from);
+    });
+  }, 90_000);
+});
+
 // --- history and snapshot that end on different totals ----------------------------
 
 // buildFeeds draws the history and the snapshot apart, so their last totals differ.
@@ -532,10 +587,9 @@ const WINDOW_FROM_CLOCK = [
   new RegExp(String.raw`\b(?:const|let)\s+(?:start|end|from|since|until|cutoff|baseline|lastDay|windowStart|windowEnd|periodStart|periodEnd)\w*\s*=[^;\n]*${NOW_CALL}`),
   new RegExp(String.raw`(?:Date\.now\(\)|new Date\(\)\.getTime\(\))\s*-`),
 ];
-const OWNERS = ["lib/period.ts", "lib/periodBreaks.ts"];
+const OWNERS = ["lib/period.ts"];
 /** [file, the one line allowed there, why it is not a period window]. */
 const ALLOWED: ReadonlyArray<readonly [string, string, string]> = [
-  ["components/TierFlowDiagram.tsx", "const end = Date.now();", "upper bound for classification events up to today; the window starts at period.baselineMs"],
   ["hooks/usePagePeriod.ts", "export const lastDayOf = (entries: readonly HolderHistoryEntry[] | undefined, now: number = Date.now()): number => {", "yesterday as the period's last day only while the history is loading or empty"],
   ["hooks/useHolderGrowth.ts","Date.now() - latestEntryDate > 2 * 24 * 60 * 60 * 1000;", "staleness test on the newest row, not a window"],
 ];

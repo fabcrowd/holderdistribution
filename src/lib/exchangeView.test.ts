@@ -173,6 +173,8 @@ describe("exchangeBalanceChange", () => {
     const plain = exchangeBalanceChange(daily, period, 540);
     expect(exchangeBalanceChange(daily, period, 540, { schemaVersion: 1, generatedAt: "", events: [] })).toStrictEqual(plain);
     expect(exchangeBalanceChange(daily, period, 540, reclassified("2026-03-01"))).toStrictEqual(plain);
+    // After the end row's day: both rows are on the old basis.
+    expect(exchangeBalanceChange(daily, period, 540, reclassified("2026-03-11"))).toStrictEqual(plain);
   });
 
   const named = (date: string, exchanges: Record<string, number>): CexHistoryEntry => ({
