@@ -237,6 +237,16 @@ describe("cutoff scan window (flow feeds)", () => {
     expect(b.end).toBeLessThan(180);
   });
 
+  it("skipBackfill resolves only the last days, not a cutoff per day since `from`", async () => {
+    const hourly = async (b) => midnightSeconds("2026-10-01") + b * 3600;
+    const latest = 24 * 37; // 2026-11-07 00:00Z
+    const full = await cutoffScanWindow({ project: proj, chain: "base", from: 0, latest, today: "2026-11-06", getBlockTimestamp: hourly, io: memIo(), root: "/r" });
+    expect(Object.keys(full.cutoffs.base).length).toBe(37);
+    const skip = await cutoffScanWindow({ project: proj, chain: "base", from: 0, latest, today: "2026-11-06", getBlockTimestamp: hourly, skipBackfill: true, io: memIo(), root: "/r" });
+    expect(Object.keys(skip.cutoffs.base)).toEqual(["2026-11-04", "2026-11-05", "2026-11-06"]);
+    expect(skip.end).toBe(full.end);
+  });
+
   it("solana resolves the first produced slot", async () => {
     const io = memIo();
     const times = { 0: 100, 1: null, 2: null, 3: 300, 4: 400 };

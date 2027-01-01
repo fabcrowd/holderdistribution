@@ -39,7 +39,12 @@ import process from "node:process";
 import { pathToFileURL } from "node:url";
 import { SLUG_RE, validateProjectConfig } from "./lib/projects.js";
 import { canonicalAddressForVm } from "./lib/address.js";
-import { isEvmAddress, isSolanaAddress, LEDGER_WINDOWS, validateLedgerConfig, walletAddressVm } from "./lib/ledger/config.js";
+import { isEvmAddress, isSolanaAddress, LEDGER_WINDOW_SECONDS, validateLedgerConfig, walletAddressVm } from "./lib/ledger/config.js";
+
+// A new coin's ledger covers 30 days. 90 days is 17.8M blocks on a sub-second chain such as Cronos, which a keyless
+// first scan cannot finish in a nightly job (VVS, 2026-12-20); widen historyDays by hand once a coin is live.
+export const LEDGER_SCAFFOLD_HISTORY_DAYS = 30;
+export const ledgerScaffoldWindows = (historyDays = LEDGER_SCAFFOLD_HISTORY_DAYS) => Object.keys(LEDGER_WINDOW_SECONDS).filter((w) => LEDGER_WINDOW_SECONDS[w] <= historyDays * 86400);
 import { isNativeChain, nativeChainEntry } from "./lib/nativeChains.js";
 import { nightlyPlan } from "./lib/nightlyPlan.js";
 import { inventoryRelPath, validateInventory } from "./lib/chainInventory.js";
@@ -239,8 +244,8 @@ export function scaffold(args, registry) {
     $comment: `Developer-wallet ledger config for ${project.ticker}, scaffolded by scripts/add-project.js. Add relays, extra venues and a botCluster (with funding split) by hand; see docs/LEDGER.md.`,
     version: 1,
     slug,
-    windows: LEDGER_WINDOWS,
-    historyDays: 90,
+    windows: ledgerScaffoldWindows(),
+    historyDays: LEDGER_SCAFFOLD_HISTORY_DAYS,
     providers: { evm: { primary: "alchemy", method: "alchemy_getAssetTransfers", crossCheck: "etherscan" }, solana: { envKeys: ["SOLANA_RPC_0", "SOLANA_RPC_1"] } },
     chains: chains.map((c) => c.key),
     developerWallets: [],

@@ -3,7 +3,7 @@
  "slug": "ondo",
  "name": "Ondo",
  "ticker": "ONDO",
- "generated": "2026-12-14T18:33:39.000Z",
+ "generated": "2026-12-24T10:33:44.000Z",
  "windows": [
   "24h",
   "72h",
@@ -119,21 +119,21 @@
   "ethereum": {
    "status": "ok",
    "provider": "public-rpc",
-   "fromBlock": 26622636,
-   "head": 26630337,
+   "fromBlock": 26692416,
+   "head": 26699667,
    "wallets": 13,
    "transfers": 0,
    "botTransfers": 0,
    "receipts": 0,
-   "headTime": "2026-12-14T18:33:39.000Z"
+   "headTime": "2026-12-24T10:33:44.000Z"
   }
  },
  "crossCheck": null,
  "botCluster": null,
  "byWindow": {
   "24h": {
-   "from": "2026-12-13T18:33:39.000Z",
-   "to": "2026-12-14T18:33:39.000Z",
+   "from": "2026-12-23T10:33:44.000Z",
+   "to": "2026-12-24T10:33:44.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -161,8 +161,8 @@
    "byType": {}
   },
   "72h": {
-   "from": "2026-12-11T18:33:39.000Z",
-   "to": "2026-12-14T18:33:39.000Z",
+   "from": "2026-12-21T10:33:44.000Z",
+   "to": "2026-12-24T10:33:44.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -190,8 +190,8 @@
    "byType": {}
   },
   "30d": {
-   "from": "2026-11-14T18:33:39.000Z",
-   "to": "2026-12-14T18:33:39.000Z",
+   "from": "2026-11-24T10:33:44.000Z",
+   "to": "2026-12-24T10:33:44.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -214,13 +214,30 @@
     "stableInCount": 0,
     "bySymbol": {},
     "topStableRecipients": [],
-    "topTokenDestinations": []
+    "topTokenDestinations": [
+     {
+      "address": "0xd927a6f129608d9848dd02ee57edd0b7445d8624",
+      "label": null,
+      "asset": "token",
+      "symbol": "ONDO",
+      "type": "transfer_out",
+      "count": 1,
+      "amount": 20000000,
+      "lastHash": "0x7cc100d9ad7cbefa2eba35a4272f9f8c411c207a59eb9b8c4f9198517ba8d0d2",
+      "lastTime": 1797642803
+     }
+    ]
    },
-   "byType": {}
+   "byType": {
+    "transfer_out": {
+     "count": 1,
+     "amount": 20000000
+    }
+   }
   },
   "90d": {
-   "from": "2026-09-15T18:33:39.000Z",
-   "to": "2026-12-14T18:33:39.000Z",
+   "from": "2026-09-25T10:33:44.000Z",
+   "to": "2026-12-24T10:33:44.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -232,8 +249,8 @@
    "botSold": 0,
    "sellDays": 0,
    "internal": {
-    "count": 1,
-    "amount": 150000000
+    "count": 0,
+    "amount": 0
    },
    "received": 0,
    "payments": {
@@ -278,17 +295,6 @@
       "lastTime": 1790780783
      },
      {
-      "address": "0xd92baa8607b612f3a9181de12b8a75ac1c4e4050",
-      "label": null,
-      "asset": "token",
-      "symbol": "ONDO",
-      "type": "transfer_out",
-      "count": 1,
-      "amount": 22838344,
-      "lastHash": "0xa8771d7343a24f2534a552d767f9309c238cdff04472afe922e60e240fd1dfbf",
-      "lastTime": 1789674011
-     },
-     {
       "address": "0x2b47bca4fa2e744231727ad9b8245f285ab760f9",
       "label": null,
       "asset": "token",
@@ -300,6 +306,17 @@
       "lastTime": 1791904883
      },
      {
+      "address": "0xd927a6f129608d9848dd02ee57edd0b7445d8624",
+      "label": null,
+      "asset": "token",
+      "symbol": "ONDO",
+      "type": "transfer_out",
+      "count": 1,
+      "amount": 20000000,
+      "lastHash": "0x7cc100d9ad7cbefa2eba35a4272f9f8c411c207a59eb9b8c4f9198517ba8d0d2",
+      "lastTime": 1797642803
+     },
+     {
       "address": "0xe9381738e91ae77780505f715361fc21436aad92",
       "label": null,
       "asset": "token",
@@ -309,17 +326,6 @@
       "amount": 18504839,
       "lastHash": "0x52d792b55dfcda195b4c897e33dd6f7bcd4d3bd3312b2afafacf8badeee7cb7d",
       "lastTime": 1791568871
-     },
-     {
-      "address": "0x8119e9ffc2aca20b8a121792fe21149c1b7d1f46",
-      "label": null,
-      "asset": "token",
-      "symbol": "ONDO",
-      "type": "transfer_out",
-      "count": 1,
-      "amount": 18196018,
-      "lastHash": "0x13df98ebcd46cb359d06022a5ae2631780a5e532e36fef7dd35c8546d3fb13f7",
-      "lastTime": 1789999403
      },
      {
       "address": "0x8290eaf0765e3a02d245f265be1a5268e503c68f",
@@ -336,12 +342,8 @@
    },
    "byType": {
     "transfer_out": {
-     "count": 8,
-     "amount": 155159793
-    },
-    "internal_shuffle": {
-     "count": 1,
-     "amount": 150000000
+     "count": 7,
+     "amount": 134125431
     }
    }
   }
@@ -354,12 +356,12 @@
    "No developer selling found in the last 72h."
   ],
   "30d": [
-   "No developer selling found in the last 30d."
+   "No developer selling found in the last 30d.",
+   "Largest ONDO destination: 0xd927a6f129608d9848dd02ee57edd0b7445d8624 (20.0M ONDO, 1 transfer)."
   ],
   "90d": [
    "No developer selling found in the last 90d.",
-   "Largest ONDO destination: 0x2f971b902101c8ab8c2a8703a9f43cd8b773571c (26.1M ONDO, 1 transfer).",
-   "1 internal shuffle between developer wallets (150.0M ONDO) are noted but not counted as selling."
+   "Largest ONDO destination: 0x2f971b902101c8ab8c2a8703a9f43cd8b773571c (26.1M ONDO, 1 transfer)."
   ]
  },
  "developerWallets": [
@@ -394,11 +396,11 @@
     "90d": {
      "sold": 0,
      "stableOut": 0,
-     "internal": 1,
-     "txs": 1
+     "internal": 0,
+     "txs": 0
     }
    },
-   "lastActivity": "2026-09-23T15:27:23.000Z"
+   "lastActivity": null
   },
   {
    "address": "0x524083970c7a1e62fbaa61d38781f87a4f191fd0",
@@ -463,16 +465,16 @@
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 0
+     "txs": 1
     },
     "90d": {
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 7
+     "txs": 6
     }
    },
-   "lastActivity": "2026-10-13T15:21:23.000Z"
+   "lastActivity": "2026-12-19T01:13:23.000Z"
   },
   {
    "address": "0xaed4caf2e535d964165b4392342f71bac77e8367",
@@ -846,196 +848,6 @@
   }
  ],
  "daily": [
-  {
-   "date": "2026-09-16",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 0,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
-  {
-   "date": "2026-09-17",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 22838344,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
-  {
-   "date": "2026-09-18",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 0,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
-  {
-   "date": "2026-09-19",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 0,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
-  {
-   "date": "2026-09-20",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 0,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
-  {
-   "date": "2026-09-21",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 18196018,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
-  {
-   "date": "2026-09-22",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 0,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
-  {
-   "date": "2026-09-23",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 150000000,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 0,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
-  {
-   "date": "2026-09-24",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 0,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
-  {
-   "date": "2026-09-25",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 25000000,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
   {
    "date": "2026-09-26",
    "devSold": 0,
@@ -2555,10 +2367,220 @@
    "stableIn": 0,
    "stableOut": 0,
    "stableInternal": 0
+  },
+  {
+   "date": "2026-12-15",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
+  },
+  {
+   "date": "2026-12-16",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
+  },
+  {
+   "date": "2026-12-17",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
+  },
+  {
+   "date": "2026-12-18",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
+  },
+  {
+   "date": "2026-12-19",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 20000000,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
+  },
+  {
+   "date": "2026-12-20",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
+  },
+  {
+   "date": "2026-12-21",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
+  },
+  {
+   "date": "2026-12-22",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
+  },
+  {
+   "date": "2026-12-23",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
+  },
+  {
+   "date": "2026-12-24",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
   }
  ],
  "patterns": [],
  "events": [
+  {
+   "chain": "ethereum",
+   "hash": "0x7cc100d9ad7cbefa2eba35a4272f9f8c411c207a59eb9b8c4f9198517ba8d0d2",
+   "time": 1797642803,
+   "date": "2026-12-19",
+   "type": "transfer_out",
+   "direction": "out",
+   "wallet": "0xea5785e1727de2ba2cefd102cb2dd91e018675e1",
+   "walletLabel": "Ondo distribution Safe B (funded by Multisig 2)",
+   "counterparty": "0xd927a6f129608d9848dd02ee57edd0b7445d8624",
+   "counterpartyLabel": null,
+   "asset": "token",
+   "symbol": "ONDO",
+   "amount": 20000000,
+   "reason": "Recipient 0xd927…8624 has no label, is not a developer wallet and the receipt has no Swap event.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0x7cc100d9ad7cbefa2eba35a4272f9f8c411c207a59eb9b8c4f9198517ba8d0d2:log:470",
+   "blockNumber": 26661049
+  },
   {
    "chain": "ethereum",
    "hash": "0x6dea78c9ec23bfbed8e8c2c6e6c53a617e61196f7a0858bb40736e5b3f42151b",
@@ -2678,66 +2700,6 @@
    "headline": false,
    "uniqueId": "0x7f7e1cab7c0767cf7d0c63067e9ff17166c4a6856109e006736447dbfd0d6999:log:561",
    "blockNumber": 26055883
-  },
-  {
-   "chain": "ethereum",
-   "hash": "0xaf248808b0611bc75d73db9d36f9c48be12144610aee61026471a7d732491256",
-   "time": 1790177243,
-   "date": "2026-09-23",
-   "type": "internal_shuffle",
-   "direction": "internal",
-   "wallet": "0x677fd4ed8ae623f2f625deb2d64f2070e46ca1a1",
-   "walletLabel": "Ondo Foundation Group - Multisig 2",
-   "counterparty": "0xea5785e1727de2ba2cefd102cb2dd91e018675e1",
-   "counterpartyLabel": "Ondo distribution Safe B (funded by Multisig 2)",
-   "asset": "token",
-   "symbol": "ONDO",
-   "amount": 150000000,
-   "reason": "Sender Ondo Foundation Group - Multisig 2 and recipient Ondo distribution Safe B (funded by Multisig 2) are both developer wallets (ledger developerWallets).",
-   "internal": true,
-   "headline": false,
-   "uniqueId": "0xaf248808b0611bc75d73db9d36f9c48be12144610aee61026471a7d732491256:log:308",
-   "blockNumber": 26041069
-  },
-  {
-   "chain": "ethereum",
-   "hash": "0x13df98ebcd46cb359d06022a5ae2631780a5e532e36fef7dd35c8546d3fb13f7",
-   "time": 1789999403,
-   "date": "2026-09-21",
-   "type": "transfer_out",
-   "direction": "out",
-   "wallet": "0xea5785e1727de2ba2cefd102cb2dd91e018675e1",
-   "walletLabel": "Ondo distribution Safe B (funded by Multisig 2)",
-   "counterparty": "0x8119e9ffc2aca20b8a121792fe21149c1b7d1f46",
-   "counterpartyLabel": null,
-   "asset": "token",
-   "symbol": "ONDO",
-   "amount": 18196018,
-   "reason": "Recipient 0x8119…1f46 has no label, is not a developer wallet and the receipt has no Swap event.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "0x13df98ebcd46cb359d06022a5ae2631780a5e532e36fef7dd35c8546d3fb13f7:log:184",
-   "blockNumber": 26026357
-  },
-  {
-   "chain": "ethereum",
-   "hash": "0xa8771d7343a24f2534a552d767f9309c238cdff04472afe922e60e240fd1dfbf",
-   "time": 1789674011,
-   "date": "2026-09-17",
-   "type": "transfer_out",
-   "direction": "out",
-   "wallet": "0xea5785e1727de2ba2cefd102cb2dd91e018675e1",
-   "walletLabel": "Ondo distribution Safe B (funded by Multisig 2)",
-   "counterparty": "0xd92baa8607b612f3a9181de12b8a75ac1c4e4050",
-   "counterpartyLabel": null,
-   "asset": "token",
-   "symbol": "ONDO",
-   "amount": 22838344.000000004,
-   "reason": "Recipient 0xd92b…4050 has no label, is not a developer wallet and the receipt has no Swap event.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "0xa8771d7343a24f2534a552d767f9309c238cdff04472afe922e60e240fd1dfbf:log:654",
-   "blockNumber": 25999362
   }
  ],
  "eventsTruncated": false
