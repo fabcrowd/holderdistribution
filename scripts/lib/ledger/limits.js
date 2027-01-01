@@ -52,8 +52,8 @@ export function updateLimitLog(prev, days, { rule, marketDays, since, readThroug
   return { version: 1, rule, days: [...log.values()].sort((a, b) => (a.date < b.date ? -1 : 1)) };
 }
 
-/** Epoch seconds every chain in `chains` has been read to; null when one was never read. */
+/** Epoch seconds every chain in `chains` has been read to, for every wallet; null when one was never read or an added wallet's history is still open. */
 export function readThroughSec(chains, cursors) {
-  const heads = chains.map((c) => Date.parse(cursors?.[c]?.headTime ?? ""));
+  const heads = chains.map((c) => (cursors?.[c]?.backfill ? NaN : Date.parse(cursors?.[c]?.headTime ?? "")));
   return heads.some(Number.isNaN) ? null : Math.floor(Math.min(...heads) / 1000);
 }

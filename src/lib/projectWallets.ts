@@ -83,6 +83,8 @@ export type LedgerReport = {
   limits?: LimitLog | null;
   /** Tokens each organization's tracked wallets hold (scripts/lib/ledger/holdings.js). */
   holdings?: { asOf: string; entities: { id: string; total: number; wallets: { label: string; amount: number }[] }[] } | null;
+  /** Outside wallets followed next to the organizations (scripts/lib/ledger/watch.js); never part of any selling total. */
+  watch?: { title: string; note: string; entity: string; wallets: { address: string; chain: string; sent: number; back: number; backDate: string | null; sold: number; moved: number; holds: number | null }[] };
   /** One-off agreements between the organizations, entered by hand in the ledger config. */
   deals?: { date: string; from: string; to: string; amount: number; symbol: string; usd?: number; title: string; note?: string; url?: string }[];
   txTypes: Record<string, TxTypeInfo>;

@@ -199,8 +199,9 @@ export async function scanEvmChain({
   concurrency = 4,
   deadlineMs = Infinity,
   now = Date.now,
+  toBlock = null,
 }) {
-  const head = parseInt(await rpc(url, "eth_blockNumber", []), 16);
+  const head = toBlock ?? parseInt(await rpc(url, "eth_blockNumber", []), 16);
   const fromBlock = Number.isInteger(checkpoint?.lastBlock)
     ? checkpoint.lastBlock + 1
     : await blockAtOrAfter(rpc, url, nowSec - historyDays * 86400, head);

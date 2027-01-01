@@ -84,6 +84,11 @@ export function validateLedgerConfig(cfg, { projectSlug } = {}) {
     seen.add(a);
     if (cfg.entities && !entityIds.has(w?.entity)) errors.push(`developer wallet ${a}: entity must be one of ${[...entityIds].join(" | ")}`);
   }
+  for (const w of cfg.watch?.wallets ?? []) {
+    if (!walletAddressVm(w?.address) || !w.chains?.length) errors.push(`watch wallet needs an address and chains: ${w?.address}`);
+    if (w?.sent && (!Number.isFinite(Date.parse(w.sent.date)) || !(w.sent.amount > 0) || !w.sent.tx)) errors.push(`watch wallet ${w.address}: sent needs date, amount and tx`);
+    if (seen.has(addr(w?.address))) errors.push(`watch wallet ${w.address} is already a developer wallet`);
+  }
   for (const [chain, list] of Object.entries(cfg.stablecoins ?? {})) {
     if (!Array.isArray(list)) errors.push(`stablecoins.${chain} must be an array`);
     for (const s of list ?? []) {

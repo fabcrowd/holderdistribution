@@ -41,9 +41,11 @@ import {
   walletsForChain,
 } from "./lib/ledger/config.js";
 import { classifyBotTransfer, classifyTransfer } from "./lib/ledger/classify.js";
+import { cursorWithHistory, missingHistory } from "./lib/ledger/backfill.js";
 import { readHoldings } from "./lib/ledger/holdings.js";
 import { readThroughSec } from "./lib/ledger/limits.js";
 import { fetchMarketDays } from "./lib/ledger/market.js";
+import { WATCH_HISTORY_DAYS, watchClassifier } from "./lib/ledger/watch.js";
 import { buildLedgerReport, validateLedgerReport } from "./lib/ledger/aggregate.js";
 import { alchemyOnly, evmAssetMap, ledgerEvmProviderOrder, logsAssetTransfers, scanEvmChain } from "./lib/ledger/evmSource.js";
 import { scanSolanaChain } from "./lib/ledger/solanaSource.js";
@@ -60,6 +62,8 @@ const opt = (argv, name) => {
 // Public eth_getLogs ledger scan (batched, ascending chunks): stops at this budget, saves its cursor, resumes next run.
 const DEFAULT_EVM_LEDGER_MS = 20 * 60 * 1000;
 const EVM_CHUNK_BLOCKS = 2000;
+// Added wallets are few and quiet next to the bots, so their history is read in longer steps.
+const EVM_BACKFILL_BLOCKS = 10_000;
 const DEFAULT_HEDERA_LEDGER_MS = 40 * 60 * 1000;
 const DEFAULT_COSMOS_LEDGER_MS = 40 * 60 * 1000;
 
@@ -118,7 +122,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const outFile = path.join(outDir, "ledger.json");
   const limitFile = path.join(outDir, "limit-log.json");
   const ck = flag(argv, "--rebuild") ? emptyCheckpoint(project.slug) : readJson(ckFile, emptyCheckpoint(project.slug));
-  // --rescan: read these chains again over the whole history window (a wallet was added there). Stored rows stay; repeats merge by uniqueId.
+  // --rescan: read these chains again over the whole history window. Added wallets do not need it (backfill.js). Stored rows stay; repeats merge by uniqueId.
   for (const c of (opt(argv, "--rescan") ?? "").split(",").map((s) => s.trim()).filter(Boolean)) delete ck.chains[c];
   const chainMap = projectChainsAllVms(project, root);
   const only = opt(argv, "--chains")?.split(",").map((s) => s.trim());
@@ -130,7 +134,16 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const crossCheck = [];
   const newEvents = [];
   const newBot = [];
+  const newWatch = [];
+  const watched = new Set((cfg.watch?.wallets ?? []).map((w) => addr(w.address)));
+  const classifyWatched = cfg.watch ? watchClassifier(cfg, { project, root, types }) : null;
   const isLabelled = (a) => !!a && (ix.dev.has(a) || ix.cex.has(a) || ix.dex.has(a) || ix.bridges.has(a) || ix.custody.has(a) || ix.staking.has(a) || ix.relays.has(a) || ix.bot.has(a));
+
+  // Past of wallets added since a chain was last read: runs after every chain has its new activity.
+  const backfills = [];
+  const lastReport = readJson(outFile, null);
+  // One budget for all EVM chains together, so a night with a long backfill still ends inside the job's time limit.
+  const evmDeadline = Date.now() + (Number(process.env.LEDGER_EVM_MAX_MS) || DEFAULT_EVM_LEDGER_MS);
 
   for (const chain of cfg.chains) {
     if (only && !only.includes(chain)) {
@@ -236,42 +249,71 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
           if (p === "alchemy") for (const u of alchemyOnly(getAllRpcUrls(chain)).slice(0, 1)) attempts.push({ provider: "alchemy", url: u });
         }
         if (!attempts.length) throw new Error(`no ledger provider for ${chain}: no public RPC listed and no Alchemy key in ${chain} RPC env (alchemy_getAssetTransfers needs an alchemy.com <PREFIX>_RPC_n URL)`);
-        let res;
-        let provider;
-        let lastErr;
         // A chunked scan that stopped on a failing chunk (not on its budget) hands its progress to the next endpoint.
-        const evmDeadline = Date.now() + (Number(process.env.LEDGER_EVM_MAX_MS) || DEFAULT_EVM_LEDGER_MS);
-        let carry = null;
-        let cursorIn = ck.chains[chain];
-        for (let ai = 0; ai < attempts.length; ai++) {
-          const a = attempts[ai];
-          try {
-            const r = await scanEvmChain({ chain, url: a.url, rpc: rpcCall, assets, wallets, botAddresses: botAddrs, checkpoint: cursorIn, nowSec, historyDays, isLabelled, logger, ...(a.assetTransfers ? { assetTransfers: a.assetTransfers } : {}), ...(a.chunked ? { chunkSpan: capLogSpan(chain, EVM_CHUNK_BLOCKS), deadlineMs: evmDeadline } : {}) });
-            res = carry ? { ...r, transfers: [...carry.transfers, ...r.transfers], botTransfers: [...carry.botTransfers, ...r.botTransfers], stats: { ...r.stats, fromBlock: carry.fromBlock } } : r;
-            provider = a.provider;
-            if (r.stats.chunkFailed && ai < attempts.length - 1) {
-              logger.warn?.(`${chain}: ${a.provider} stopped on a failing chunk at block ${r.cursor.lastBlock} — continuing on the next endpoint`);
-              carry = { transfers: res.transfers, botTransfers: res.botTransfers, fromBlock: res.stats.fromBlock };
-              cursorIn = { lastBlock: r.cursor.lastBlock };
-              continue;
+        const scanWithFailover = async ({ checkpoint, span, ...range }) => {
+          let res;
+          let provider;
+          let lastErr;
+          let carry = null;
+          let cursorIn = checkpoint;
+          for (let ai = 0; ai < attempts.length; ai++) {
+            const a = attempts[ai];
+            try {
+              const r = await scanEvmChain({ chain, url: a.url, rpc: rpcCall, assets, checkpoint: cursorIn, nowSec, historyDays, isLabelled, logger, ...range, ...(a.assetTransfers ? { assetTransfers: a.assetTransfers } : {}), ...(a.chunked ? { chunkSpan: capLogSpan(chain, span), deadlineMs: evmDeadline } : {}) });
+              res = carry ? { ...r, transfers: [...carry.transfers, ...r.transfers], botTransfers: [...carry.botTransfers, ...r.botTransfers], stats: { ...r.stats, fromBlock: carry.fromBlock } } : r;
+              provider = a.provider;
+              if (r.stats.chunkFailed && ai < attempts.length - 1) {
+                logger.warn?.(`${chain}: ${a.provider} stopped on a failing chunk at block ${r.cursor.lastBlock} — continuing on the next endpoint`);
+                carry = { transfers: res.transfers, botTransfers: res.botTransfers, fromBlock: res.stats.fromBlock };
+                cursorIn = { lastBlock: r.cursor.lastBlock };
+                continue;
+              }
+              break;
+            } catch (err) {
+              lastErr = err;
+              logger.warn?.(`${chain}: ledger scan via ${a.provider} failed (${String(err?.message ?? err).slice(0, 120)}) — trying the next provider`);
             }
-            break;
-          } catch (err) {
-            lastErr = err;
-            logger.warn?.(`${chain}: ledger scan via ${a.provider} failed (${String(err?.message ?? err).slice(0, 120)}) — trying the next provider`);
           }
-        }
-        if (!res) throw lastErr;
-        for (const t of res.transfers) {
-          const ev = classifyTransfer(t, ix, types);
-          if (ev) newEvents.push({ ...ev, uniqueId: t.uniqueId, blockNumber: t.blockNumber });
-        }
-        for (const t of res.botTransfers) {
-          const b = classifyBotTransfer(t, ix);
-          if (b) newBot.push({ ...b, uniqueId: t.uniqueId, blockNumber: t.blockNumber });
-        }
-        ck.chains[chain] = res.cursor;
-        coverage[chain] = { status: res.stats.chunksLeft ? `partial (${res.stats.chunksLeft} block chunks left; resumes next run)` : "ok", provider, ...res.stats, headTime: res.cursor.headTime };
+          if (!res) throw lastErr;
+          return { res, provider };
+        };
+        const keep = (rows) => {
+          for (const t of rows.transfers) {
+            const ev = classifyTransfer(t, ix, types);
+            if (ev) newEvents.push({ ...ev, uniqueId: t.uniqueId, blockNumber: t.blockNumber });
+            const seen = classifyWatched?.(t);
+            if (seen) newWatch.push({ ...seen, uniqueId: t.uniqueId });
+          }
+          for (const t of rows.botTransfers) {
+            const b = classifyBotTransfer(t, ix);
+            if (b) newBot.push({ ...b, uniqueId: t.uniqueId, blockNumber: t.blockNumber });
+          }
+        };
+        // Watched outside wallets share the developer wallets' queries, so they cost no extra calls.
+        const scanWallets = [...wallets, ...walletsForChain({ developerWallets: cfg.watch?.wallets }, chain, vm)];
+        const owners = { wallets: scanWallets.map((w) => w.address), bots: botAddrs };
+        const lastWallets = lastReport?.developerWallets?.filter((w) => !watched.has(addr(w.address)) && ( !w.chains?.length || w.chains.includes(chain))).map((w) => w.address);
+        const missing = missingHistory(ck.chains[chain], { ...owners, lastWallets });
+        const { res, provider } = await scanWithFailover({ checkpoint: ck.chains[chain], span: EVM_CHUNK_BLOCKS, wallets: scanWallets, botAddresses: botAddrs });
+        keep(res);
+        const store = (reached) => {
+          const cursor = cursorWithHistory(res.cursor, { ...owners, missing, reached });
+          const waiting = cursor.backfill?.wallets.length;
+          const left = [res.stats.chunksLeft ? `${res.stats.chunksLeft} block chunks left` : null, waiting ? `history of ${waiting} added wallets still being read` : null].filter(Boolean);
+          ck.chains[chain] = cursor;
+          coverage[chain] = { status: left.length ? `partial (${left.join("; ")}; resumes next run)` : "ok", provider, ...res.stats, headTime: res.cursor.headTime };
+        };
+        store(null);
+        if (missing) backfills.push(async () => {
+          const isMissing = (a) => missing.wallets.includes(a.toLowerCase());
+          try {
+            const past = await scanWithFailover({ checkpoint: missing.lastBlock === null ? null : { lastBlock: missing.lastBlock }, span: EVM_BACKFILL_BLOCKS, wallets: scanWallets.filter((w) => isMissing(w.address)), botAddresses: botAddrs.filter(isMissing), toBlock: missing.toBlock });
+            keep(past.res);
+            store(past.res.cursor.lastBlock);
+          } catch (err) {
+            logger.warn(`[build-ledger] ${chain}: history of ${missing.wallets.length} added wallets: ${String(err?.message ?? err).slice(0, 120)}; continues next run`);
+          }
+        });
         if (!flag(argv, "--skip-cross-check") && res.transfers.length) {
           crossCheck.push(await crossCheckEtherscan({ chain, chainCfg, wallets, transfers: res.transfers, fromBlock: res.stats.fromBlock, toBlock: res.cursor.lastBlock, assets, logger }));
         }
@@ -283,13 +325,18 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     }
   }
 
+  for (const run of backfills) await run();
+
   const scanned = Object.values(coverage).some((c) => c.status === "ok" || String(c.status).startsWith("partial"));
   if (!scanned && !ck.updated) {
     throw new Error("no chain could be scanned and there is no previous checkpoint; refusing to write an empty ledger (see coverage above)");
   }
 
-  ck.events = mergeRows(ck.events ?? [], newEvents, { nowSec, historyDays });
+  // A wallet taken out of the config takes its old rows with it.
+  const listed = new Set(cfg.developerWallets.map((w) => addr(w.address)));
+  ck.events = mergeRows((ck.events ?? []).filter((e) => listed.has(addr(e.wallet))), newEvents, { nowSec, historyDays });
   ck.botSales = mergeRows(ck.botSales ?? [], newBot, { nowSec, historyDays });
+  if (cfg.watch) ck.watchEvents = mergeRows(ck.watchEvents ?? [], newWatch, { nowSec, historyDays: WATCH_HISTORY_DAYS });
   ck.updated = new Date(nowSec * 1000).toISOString();
 
   // Price and volume context. A failed fetch keeps the last known days, so selling still shows.
@@ -322,6 +369,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     devShare: ix.botShare,
     marketDays: ck.marketDays ?? null,
     holdings: ck.holdings ?? null,
+    watchEvents: ck.watchEvents ?? [],
     limitLog: readJson(limitFile, null),
     readThrough: readThroughSec(cfg.chains, ck.chains),
   });

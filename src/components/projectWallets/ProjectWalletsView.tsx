@@ -22,7 +22,7 @@ import {
   type LedgerReport,
   type LedgerWindow,
 } from "@/lib/projectWallets";
-import { OrgPayments, SellingImpact } from "@/components/projectWallets/SellingImpact";
+import { OrgPayments, SellingImpact, WatchedWallets } from "@/components/projectWallets/SellingImpact";
 import { SellingLimit } from "@/components/projectWallets/SellingLimit";
 import { SummaryClaims } from "@/components/projectWallets/SummaryClaims";
 import { matchFilter, summaryClaims, type TxFilter } from "@/lib/ledgerClaims";
@@ -312,7 +312,7 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
       <SubPanelTabs panels={LEDGER_TABS} value={tab} onValueChange={setTab} variant="filter">
         <TabsContent value="limit" className="mt-4"><SellingLimit report={report} /></TabsContent>
         <TabsContent value="price" className="mt-4"><SellingImpact report={report} /></TabsContent>
-        <TabsContent value="payments" className="mt-4"><OrgPayments report={report} /></TabsContent>
+        <TabsContent value="payments" className="mt-4 space-y-6"><OrgPayments report={report} />{report.watch && <WatchedWallets report={report} />}</TabsContent>
         <TabsContent value="activity" className="mt-4">{activity}</TabsContent>
       </SubPanelTabs>
       {partial}
