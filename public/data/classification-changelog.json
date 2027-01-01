@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T00:34:23.902Z",
+  "generatedAt": "2027-01-01T01:02:00.841Z",
   "source": {
     "type": "static",
     "configPath": "config/classification-changelog.json"
@@ -548,37 +548,8 @@
       },
       "evidence": "Owner-directed label. On-chain: on 2026-12-31 it sent 458,821,918 TEL to 0xcf6994ab, 345,123,288 to 0xc44784b1 and 455,589,041 to 0x9f45bccd on Polygon, all three already labelled Telcoin Holdings.",
       "limitation": "TEL on Telcoin Network is not scanned by this pipeline, so the wallet's balance there (1,933,848,464 TEL at 2026-12-31 20:57 UTC) is not shown.",
-      "backfillStatus": "not-planned",
-      "backfillNote": "The wallet's first TEL on a tracked chain arrived on 2026-12-31, so earlier rows are unaffected."
-    },
-    {
-      "id": "2026-12-31-lender-group-not-holdings",
-      "date": "2026-12-31",
-      "type": "reclassification",
-      "summary": "Three wallets (0xc44784b1…640413, 0x9f45bccd…aef1fd and 0x84b94024…83b794) are no longer counted as Telcoin Holdings. They belong to one private group that lent TEL to the company, and now count as holders.",
-      "addresses": [
-        "0xc44784b1ace0830a82ceac529cc98d1b38640413",
-        "0x9f45bccdb42871a955e34d9d5ca33be9ccaef1fd",
-        "0x84b94024463f01d5cbb3086f14f574d7ed83b794"
-      ],
-      "affects": {
-        "artifacts": [
-          "supply-reconciliation",
-          "holders-history",
-          "holders-lite",
-          "tel-holders",
-          "treasury-history"
-        ],
-        "metrics": [
-          "retail.count",
-          "retail.balance",
-          "categories.holdings"
-        ]
-      },
-      "evidence": "On-chain. The group received 2B TEL from Telcoin's 2021 treasury wallet 0x4ef3c56e on 2021-06-30. It shares no Safe signer with the other Holdings or Association Safes. It sent the sell hub 700M TEL (2026-07-02, 2026-09-08, 2026-12-09), and the wallet that received the 5B returned 800,712,329 TEL on 2026-12-31. The earlier label rested only on the wallets co-owning 0x84b94024.",
-      "limitation": "The chain does not show who owns the wallets.",
-      "backfillStatus": "not-planned",
-      "backfillNote": "Earlier history rows keep the old classification, so the Holdings series steps down on the next refresh."
+      "backfillStatus": "complete",
+      "backfillNote": "Nothing to backfill: the wallet's first TEL on a tracked chain arrived on 2026-12-31, so no earlier history row includes it."
     }
   ]
 }

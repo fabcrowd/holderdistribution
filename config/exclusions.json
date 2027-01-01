@@ -95,6 +95,7 @@
     "0x7f101fe45e6649a6e50f8ac8f847e0a1fa4c5325",
     "0x7feb8febddb66189417f732b4221a52e23b926c4",
     "0x802b65b5d9016621e66003aed0b16615093f328b",
+    "0x84b94024463f01d5cbb3086f14f574d7ed83b794",
     "0x85b931a32a0725be14285b66f1a22178c672d69b",
     "0x899b5d52671830f567bf43a14684eb14e1f945fe",
     "0x8b99f3660622e21f2910ecca7fbe51d654a1517d",
@@ -112,6 +113,7 @@
     "0x98ec059dc3adfbdd63429454aeb0c990fba4a128",
     "0x99ef9f86c41d2a5b1c609e910b06c20ca45a984c",
     "0x9b5c71936670e9f1f36e63f03384de7e06e60d2a",
+    "0x9f45bccdb42871a955e34d9d5ca33be9ccaef1fd",
     "0xa090e606e30bd747d4e6245a1517ebe430f0057e",
     "0xa0c68c638235ee32657e8f720a23cec1bfc77c77",
     "0xa1d8d972560c2f8144af871db508f0b0b10a3fbf",
@@ -140,6 +142,7 @@
     "0xc2edad668740f1aa35e4d8f227fb8e17dca888cd",
     "0xc365c3315cf926351ccaf13fa7d19c8c4058c8e1",
     "0xc3f311dcd6732ea8816a4b5214b275863ad57d45",
+    "0xc44784b1ace0830a82ceac529cc98d1b38640413",
     "0xc4fbe4cfba8f39ea26f2105db885901af7a03d36",
     "0xc4fbeeda84f39ea26f21d50d88590a1f7a03d386",
     "0xca6efa5704f1ae445e0ee24d9c3ddde34c5be1c2",
@@ -668,6 +671,13 @@
       "confidence": "confirmed",
       "note": "Reward pool paid out by Telcoin, so team held. Category staking is shown in the Team bucket (was council/Treasury)."
     },
+    "0x84b94024463f01d5cbb3086f14f574d7ed83b794": {
+      "category": "holdings",
+      "name": "TEL lender group shared Safe",
+      "evidenceTier": "funding-trace",
+      "confidence": "medium",
+      "note": "Audit 2026-12-31: a private group that lent TEL to the company, not Telcoin Holdings (owner unconfirmed). It lent the sell hub 700M TEL in Jul-Dec 2026 and got 800,712,329 TEL back on 2026-12-31. Its sales are not counted as Telcoin's. Still in the holdings supply bucket until the move to holders ships with its history backfill."
+    },
     "0x85b931a32a0725be14285b66f1a22178c672d69b": {
       "category": "cex",
       "name": "Binance",
@@ -774,6 +784,13 @@
       "name": "QuickSwap TEL/WPOL",
       "evidenceTier": "contract-analysis",
       "confidence": "confirmed"
+    },
+    "0x9f45bccdb42871a955e34d9d5ca33be9ccaef1fd": {
+      "category": "holdings",
+      "name": "TEL lender group wallet 2",
+      "evidenceTier": "funding-trace",
+      "confidence": "medium",
+      "note": "Audit 2026-12-31: a private group that lent TEL to the company, not Telcoin Holdings (owner unconfirmed). It lent the sell hub 700M TEL in Jul-Dec 2026 and got 800,712,329 TEL back on 2026-12-31. Its sales are not counted as Telcoin's. Still in the holdings supply bucket until the move to holders ships with its history backfill."
     },
     "0xa090e606e30bd747d4e6245a1517ebe430f0057e": {
       "category": "cex",
@@ -914,6 +931,13 @@
       "evidenceTier": "owner-supplied",
       "confidence": "confirmed",
       "note": "One of the 10 bot wallets funded by the hub (ledger botCluster). Funding trace 2026-11-07 (scratchpad funding-trace.md, paid-key Polygon/Ethereum getLogs): the sell hub's inflow includes 300M legacy from the TEL lender wallet 0x9f45bccd (via the Polygon bridge) and 100M from the TEL lender Safe 0x84b94024 (via 0x78945f73); the hub funded 10 bot wallets (611.4M TEL), which sold one-way (zero buys) through ParaSwap executors for USDC, collected at 0x7c3d90b3 and forwarded on; hub and relays also deposit to KuCoin. Owner decision 2026-11-07: the selling operation is Telcoin Holdings, counted as holdings (circulating), not retail."
+    },
+    "0xc44784b1ace0830a82ceac529cc98d1b38640413": {
+      "category": "holdings",
+      "name": "TEL lender group wallet 1",
+      "evidenceTier": "funding-trace",
+      "confidence": "medium",
+      "note": "Audit 2026-12-31: a private group that lent TEL to the company, not Telcoin Holdings (owner unconfirmed). It lent the sell hub 700M TEL in Jul-Dec 2026 and got 800,712,329 TEL back on 2026-12-31. Its sales are not counted as Telcoin's. Still in the holdings supply bucket until the move to holders ships with its history backfill."
     },
     "0xc4fbeeda84f39ea26f21d50d88590a1f7a03d386": {
       "category": "council",
