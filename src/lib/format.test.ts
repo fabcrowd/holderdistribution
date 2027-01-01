@@ -11,6 +11,7 @@ import {
   COMPACT_WALLET_FLOWS,
   describeFreshness,
   formatCompact,
+  formatPrice,
   formatRelativeAge,
   formatSignedCompact,
   formatSourceLabel,
@@ -195,6 +196,26 @@ describe("formatCompact", () => {
     expect(formatSignedCompact(1_500_000)).toBe("+1.50M");
     expect(formatSignedCompact(-1_500_000)).toBe("−1.50M");
     expect(formatSignedCompact(0)).toBe("0");
+  });
+});
+
+describe("formatPrice", () => {
+  it("keeps four significant digits below a dollar", () => {
+    expect(formatPrice(0.001193)).toBe("$0.001193");
+    expect(formatPrice(0.0011934567)).toBe("$0.001193");
+    expect(formatPrice(0.5)).toBe("$0.5000");
+    expect(formatPrice(0.00000042)).toBe("$0.0000004200");
+  });
+  it("uses two decimals from a dollar, with thousands separators", () => {
+    expect(formatPrice(1)).toBe("$1.00");
+    expect(formatPrice(12.3456)).toBe("$12.35");
+    expect(formatPrice(64250.5)).toBe("$64,250.50");
+    expect(formatPrice(0.999999)).toBe("$1.00");
+    expect(formatPrice(0)).toBe("$0.00");
+  });
+  it("prints a dash for a missing value", () => {
+    expect(formatPrice(null)).toBe("—");
+    expect(formatPrice(Number.NaN)).toBe("—");
   });
 });
 

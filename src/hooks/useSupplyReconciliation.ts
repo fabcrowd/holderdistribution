@@ -74,6 +74,8 @@ export const useSupplyReconciliation = () => {
     queryKey: ["supply-reconciliation", slug],
     queryFn: async (): Promise<SupplyReconciliation | null> => {
       const res = await fetch(resolveUrl(slug));
+      // The feed is optional: a missing file is "no such feed", not an error to retry.
+      if (res.status === 404) return null;
       if (!res.ok) throw new FeedError(res.url || "feed", res.status);
       return (await res.json()) as SupplyReconciliation;
     },

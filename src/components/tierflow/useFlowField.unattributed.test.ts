@@ -40,7 +40,7 @@ describe("useFlowField with an unattributed tier key", () => {
   it("ignores the key: only configured tiers appear and totals exclude it", () => {
     let out: ReturnType<typeof useFlowField> | undefined;
     const Probe = () => {
-      out = useFlowField([], "all", "tel", 7);
+      out = useFlowField([], "all", "tel", "7d");
       return null;
     };
     renderToStaticMarkup(createElement(Probe));

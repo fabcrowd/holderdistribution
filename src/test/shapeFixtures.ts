@@ -541,6 +541,16 @@ const buildCexHistory = (p: ProjectConfig, now: number) => {
   };
 };
 
+const buildPriceHistory = (now: number) => ({
+  schema: "price-history/1",
+  generatedAt: new Date(now).toISOString(),
+  currency: "usd",
+  entries: Array.from({ length: HISTORY_DAYS }, (_, i) => ({
+    date: isoDay(HISTORY_DAYS - 1 - i, now),
+    usd: roundTo(0.02 * (1 - i * 0.005), 8),
+  })),
+});
+
 /** Category balances that partition `supply.target` exactly (parts summing to supply, bridge legs netted out). */
 export const reconCategories = (p: ProjectConfig): { categories: Record<string, number>; devKeys: string[] } => {
   const supply = p.supply?.target ?? 1e9;
@@ -643,4 +653,5 @@ export const buildFeeds = (project: ProjectConfig, { now = Date.now(), cexBalanc
   "treasury-history.json": buildTreasury(project, now),
   "chain-status.json": buildChainStatus(project, now),
   "classification-changelog.json": buildChangelog(now),
+  "price-history.json": buildPriceHistory(now),
 });

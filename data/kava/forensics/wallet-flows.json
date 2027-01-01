@@ -1,17 +1,17 @@
 {
  "version": 1,
- "generated": "2026-12-30T20:50:34.211Z",
+ "generated": "2026-12-31T21:06:16.900Z",
  "generator": "scripts/generate-wallet-flows-cosmos.js",
  "project": "kava",
- "priceUsd": 0.02591788,
+ "priceUsd": 0.02485475,
  "priceSource": "CoinGecko simple/price (kava)",
  "chains": [
   "kava"
  ],
  "asOf": {
-  "date": "2026-12-29",
-  "through": 24176675,
-  "anchor": "2026-12-29T23:59:58.002Z",
+  "date": "2026-12-30",
+  "through": 24191833,
+  "anchor": "2026-12-30T23:59:59.984Z",
   "settled": true
  },
  "notes": [
@@ -19,7 +19,7 @@
   "Reaching a sell venue is not proof of a market sale: it can be market making, OTC settlement or treasury operations.",
   "Labels marked medium/low confidence come from this repo's own forensics, not from Kava.",
   "USD values use the price above and are rough.",
-  "KAVA outflows are first-hop bank transfers sent by the project-controlled accounts, classified by recipient (exchange list, DEX, staking pool, another project account, or unlabelled). Windows end at the settled day end 2026-12-29T23:59:58.002Z.",
+  "KAVA outflows are first-hop bank transfers sent by the project-controlled accounts, classified by recipient (exchange list, DEX, staking pool, another project account, or unlabelled). Windows end at the settled day end 2026-12-30T23:59:59.984Z.",
   "Onward hops from unlabelled recipients are not traced. Fees, staking-reward legs and minted coins are not flows. Moves with no transaction (an unbonding payout or commission credited by the chain at a block boundary) are not outflows."
  ],
  "notTraced": [],
@@ -31,8 +31,8 @@
     "key": "treasury",
     "label": "Treasury",
     "group": "telcoin",
-    "tel": 94291212,
-    "share": 0.08707715396155252
+    "tel": 94242684,
+    "share": 0.0870323388858328
    },
    {
     "key": "association",
@@ -53,7 +53,7 @@
     "label": "Escrow & custody",
     "group": "locked",
     "tel": 4613028,
-    "share": 0.004260093633492401
+    "share": 0.00426009363349795
    },
    {
     "key": "staking",
@@ -66,15 +66,15 @@
     "key": "cex",
     "label": "Centralised exchanges",
     "group": "market",
-    "tel": 66855296,
-    "share": 0.061740312682698396
+    "tel": 66665641,
+    "share": 0.06156516819904297
    },
    {
     "key": "dex",
     "label": "DEX pools",
     "group": "market",
-    "tel": 9071396,
-    "share": 0.008377358901640776
+    "tel": 9085905,
+    "share": 0.008390757995707765
    },
    {
     "key": "bots",
@@ -94,8 +94,8 @@
     "key": "retail",
     "label": "Retail & unlabelled holders",
     "group": "retail",
-    "tel": 908015804,
-    "share": 0.838545080820616
+    "tel": 908239477,
+    "share": 0.8387516412859184
    }
   ],
   "movedFromRetail": [],
@@ -138,11 +138,9 @@
    "balanceDetail": {
     "kava": 7629975
    },
-   "balanceUsd": 197753,
+   "balanceUsd": 189641,
    "outflows": {
-    "24h": {
-     "unlabelled": 30000000
-    },
+    "24h": {},
     "72h": {
      "unlabelled": 30000000
     },
@@ -177,7 +175,7 @@
    "balanceDetail": {
     "kava": 131627
    },
-   "balanceUsd": 3411,
+   "balanceUsd": 3272,
    "outflows": {
     "24h": {},
     "72h": {},

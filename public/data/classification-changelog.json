@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-31T03:09:55.516Z",
+  "generatedAt": "2027-01-01T04:31:12.334Z",
   "source": {
     "type": "static",
     "configPath": "config/classification-changelog.json"
@@ -525,6 +525,31 @@
       "backfillStatus": "not-planned",
       "backfillNote": "Display-level only. The supply-reconciliation and treasury-history feeds keep their original category keys (treasury, council, holdings, team, staking, escrow), so no historical row changes and nothing needs a backfill; only how the Supply view groups them changed. Whether developer holdings circulate is not asserted by this grouping; the circulating figure is computed exactly as before.",
       "uiNote": "Four slices (Treasury, Team, Holdings, Escrow) merge into one Developer holdings slice. Hover or tap it for the sub-category breakdown with wallet addresses. Classification display change, not a transfer of tokens."
+    },
+    {
+      "id": "2026-12-31-holdings-bridge-investment-wallet",
+      "date": "2026-12-31",
+      "type": "reclassification",
+      "summary": "Wallet 0x51fbbf15…da7af2, previously unlabelled, is now labelled Telcoin Holdings. It received 5B TEL on Telcoin Network on 2026-12-30 and bridged 3.066B of it to Polygon on 2026-12-31.",
+      "addresses": [
+        "0x51fbbf15bad8928591e2244ee6c32476c8da7af2"
+      ],
+      "affects": {
+        "artifacts": [
+          "supply-reconciliation",
+          "holders-history",
+          "holders-lite",
+          "tel-holders"
+        ],
+        "metrics": [
+          "retail.count",
+          "retail.balance"
+        ]
+      },
+      "evidence": "Owner-directed label. On-chain: on 2026-12-31 it sent 458,821,918 TEL to 0xcf6994ab, 345,123,288 to 0xc44784b1 and 455,589,041 to 0x9f45bccd on Polygon, all three already labelled Telcoin Holdings.",
+      "limitation": "TEL on Telcoin Network is not scanned by this pipeline, so the wallet's balance there (1,933,848,464 TEL at 2026-12-31 20:57 UTC) is not shown.",
+      "backfillStatus": "not-planned",
+      "backfillNote": "The wallet's first TEL on a tracked chain arrived on 2026-12-31, so earlier rows are unaffected."
     },
     {
       "id": "2026-12-31-exchange-set-excludes-other-labels",

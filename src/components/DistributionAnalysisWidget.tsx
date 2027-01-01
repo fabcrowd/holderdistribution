@@ -22,9 +22,10 @@ import { cn } from "@/lib/utils";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { BarChart3 } from "lucide-react";
 import { ChangeIndicator } from "@/components/ChangeIndicator";
+import { WithheldCell, WithheldNote } from "@/components/terminal/TerminalPanel";
 import { type HolderLiteSnapshot, type DisplaySelection } from "@/hooks/useHolderSnapshot";
-import { useHolderHistoricalDelta } from "@/hooks/useHolderHistoricalDelta";
-import { useClassificationChangelog, getEventsAffecting } from "@/hooks/useClassificationChangelog";
+import { useHeadlineTiles } from "@/hooks/useHeadlineTiles";
+import { PeriodNote } from "@/components/PeriodNote";
 import { mergeDistributionBaseline, summarizeTierGrowth } from "@/lib/distributionRows";
 import { TierFlowDiagram, type TierMetric } from "@/components/TierFlowDiagram";
 import { useMediaQuery, PHONE_QUERY } from "@/hooks/useMediaQuery";
@@ -33,7 +34,7 @@ import { dustFloorText } from "@/lib/holderTiers";
 import { DexSwaps } from "@/components/DexSwaps";
 import { MethodologyInfo } from "@/components/MethodologyInfo";
 import { InfoTooltip } from "@/components/InfoTooltip";
-import { RANGE_OPTIONS } from "@/lib/timeRange";
+import { spanLabel, stockSpan, type DataSpan, type PagePeriod } from "@/lib/period";
 import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid } from "recharts";
 import "@/lib/rechartsMotion";
 import { CHART_HEIGHT_CLASS, CHART_TICK } from "@/lib/terminalLayout";
@@ -42,8 +43,7 @@ import { barSizing, computeYAxisFromRows } from "@/lib/chartAxes";
 type DistributionAnalysisWidgetProps = {
   snapshot: HolderLiteSnapshot | null;
   selectedView: DisplaySelection;
-  rangeDays?: number;
-  onRangeDaysChange?: (days: number) => void;
+  period?: PagePeriod;
   /** Lets this widget reset the page-wide chain scope back to Combined. See
    *  the "scoped, no way back" note above `hasUnifiedChart`. */
   onViewChange?: (view: DisplaySelection) => void;
@@ -59,8 +59,7 @@ const formatPercentage = (value: number, digits = 2) => `${value.toFixed(digits)
 const DistributionAnalysisWidget = ({
   snapshot,
   selectedView,
-  rangeDays,
-  onRangeDaysChange,
+  period,
   onViewChange,
 }: DistributionAnalysisWidgetProps) => {
   const { ticker, tiers } = useProjectCopy();
@@ -68,12 +67,10 @@ const DistributionAnalysisWidget = ({
   const dustFloor = dustFloorText(tiers);
   // Range-aware baseline: history distribution at the start of the selected
   // window (combined view only — chain views keep the snapshot baseline).
-  const { data: historicalDelta } = useHolderHistoricalDelta({
+  const { historicalDelta, events, compared } = useHeadlineTiles({
     view: selectedView,
-    days: rangeDays ?? 0,
-    enabled: (rangeDays ?? 0) >= 1,
+    period,
   });
-  const { data: changelog } = useClassificationChangelog();
 
   // Which metric the chart bars show. Driven by the toggle *and* by clicking
   // the Holders / Total Balance column headers in the table below.
@@ -82,7 +79,7 @@ const DistributionAnalysisWidget = ({
   // have no meaningful per-tier transition data). All timeframe keys —
   // including 1D — resolve via outflowsKeyFor/transitionsKeyFor to matching
   // "1"/"7"/… buckets in both JSON files.
-  const tierFlowsOnPage = selectedView === "combined" && (rangeDays ?? 0) >= 1;
+  const tierFlowsOnPage = selectedView === "combined" && period != null;
   // Phones use the stacked chart + table for every view (the Ethereum layout);
   // the tier-flow diagram then sits below the table instead of replacing it.
   const isPhone = useMediaQuery(PHONE_QUERY);
@@ -101,20 +98,16 @@ const DistributionAnalysisWidget = ({
   if (rows.length === 0) return null;
 
   // Per-tier holder/balance deltas come from the same reclassifiable retail
-  // set as the headline retail.count/retail.balance figures — a
-  // reclassification between the baseline date and now (e.g. the KuCoin
-  // vault relabel) means a tier's count/balance jump is a bookkeeping
-  // artifact, not real accumulation. See ChangeIndicator's changelogEvents.
-  const distributionBaselineMs = historicalDelta?.referenceDate ? Date.parse(historicalDelta.referenceDate) : NaN;
-  const nowMs = Date.now();
-  const distributionCountEvents = Number.isFinite(distributionBaselineMs)
-    ? getEventsAffecting(changelog, "retail.count", distributionBaselineMs, nowMs)
-    : [];
-  const distributionBalanceEvents = Number.isFinite(distributionBaselineMs)
-    ? getEventsAffecting(changelog, "retail.balance", distributionBaselineMs, nowMs)
-    : [];
+  // set as the headline retail.count/retail.balance figures, so they are
+  // compared as the header is: from a reclassification day when a later row
+  // carries tiers, else withheld.
+  const { tierWallets, tierBalances } = compared;
+  const distributionCountEvents = tierWallets.withheld;
+  const distributionBalanceEvents = tierBalances.withheld;
+  const countRows = mergeDistributionBaseline(baseRows, tierWallets.row?.distribution ?? []);
+  const balanceRows = mergeDistributionBaseline(baseRows, tierBalances.row?.distribution ?? []);
 
-  const chartData = rows.map((row) => ({
+  const chartData = countRows.map((row) => ({
     range: tierDisplayLabel(row.label),
     percent: row.percent ?? 0,
     count: row.count ?? 0,
@@ -130,19 +123,37 @@ const DistributionAnalysisWidget = ({
   };
 
   // Broad-accumulation signal: how many tiers gained holders over the window.
-  const { tiers: tiersWithBaselineCount, grew: tiersGrew, netWallets: netNewHolders } = summarizeTierGrowth(rows);
-  const rangeLabel = RANGE_OPTIONS.find((o) => o.days === rangeDays)?.label;
+  const { tiers: tiersWithBaselineCount, grew: tiersGrew, netWallets: netNewHolders } = summarizeTierGrowth(countRows);
+  // The days the tier changes really cover; the period's label when they match.
+  const changeLabel = period ? spanLabel(period, tierWallets.row) : undefined;
+  const countSpan = period ? stockSpan(period, tierWallets.row) : null;
+  const balanceSpan = period ? stockSpan(period, tierBalances.row) : null;
   // † rule: the "N of M tiers gained" summary is itself a tier delta.
-  const showAccumulation = tiersWithBaselineCount > 0 && rangeLabel && distributionCountEvents.length === 0;
+  const showAccumulation = tiersWithBaselineCount > 0 && changeLabel && distributionCountEvents.length === 0;
+
+  // A column that departs from the period says so once, in its header.
+  const noted = (span: DataSpan | undefined, shown: boolean) =>
+    shown && span && (span.sinceMs != null || span.throughMs != null) ? span : null;
+  const countNote = noted(tierWallets.row, distributionCountEvents.length === 0 && tiersWithBaselineCount > 0);
+  const balanceNote = noted(
+    tierBalances.row,
+    distributionBalanceEvents.length === 0 && balanceRows.some((r) => r.previousTotalBalance != null),
+  );
+  const changeHeading = (span: DataSpan | null) =>
+    period && span ? (
+      <span className="block font-normal text-muted-foreground text-xs">
+        Change · <PeriodNote period={period} span={span} />
+      </span>
+    ) : null;
 
   // Scope + dust note: lives in the (i) beside the chart title (floors at the
   // project's lowest tier; see scripts/lib/holdersView.js reconcileDistributionCounts).
   const scopeNote = `Retail only, excluding exchange & hot wallets.${dustFloor === null ? "" : ` Sub-${dustFloor}-${ticker} dust wallets are counted in the lowest tier.`}`;
 
-  const tierFlow = (
+  const tierFlow = period && (
     <TierFlowDiagram
       infoPrefix={scopeNote}
-      rangeDays={rangeDays ?? 0}
+      period={period}
       metric={metric}
       onMetricChange={setMetric}
       baselineDate={historicalDelta?.referenceDate ?? null}
@@ -150,8 +161,9 @@ const DistributionAnalysisWidget = ({
         label: r.label,
         count: r.count ?? 0,
         totalBalance: r.totalBalance ?? 0,
-        previousCount: distributionCountEvents.length ? null : r.previousCount ?? null,
-        previousTotalBalance: distributionBalanceEvents.length ? null : r.previousTotalBalance ?? null,
+        // The diagram compares with the period's baseline, so any event blanks it.
+        previousCount: events.holders.length ? null : r.previousCount ?? null,
+        previousTotalBalance: events.retailBalance.length ? null : r.previousTotalBalance ?? null,
       }))}
     />
   );
@@ -196,7 +208,7 @@ const DistributionAnalysisWidget = ({
                   {tiersGrew} of {tiersWithBaselineCount} tiers gained holders
                 </div>
                 <div className="text-sm text-muted-foreground mt-1">
-                  {netNewHolders >= 0 ? "+" : ""}{formatInteger(netNewHolders)} net retail wallets across all tiers over {rangeLabel}
+                  {netNewHolders >= 0 ? "+" : ""}{formatInteger(netNewHolders)} retail wallets across all tiers, end minus start ({changeLabel})
                 </div>
               </div>
             )}
@@ -258,45 +270,69 @@ const DistributionAnalysisWidget = ({
                     <TableHead className="text-center font-semibold text-muted-foreground text-xs sm:text-sm px-2 sm:px-4">Range ({ticker})</TableHead>
                     <TableHead className="text-center px-2 sm:px-4">
                       <span className="font-semibold text-muted-foreground text-xs sm:text-sm">Holders</span>
+                      {changeHeading(countNote)}
                     </TableHead>
                     <TableHead className="text-center px-2 sm:px-4">
                       <span className="font-semibold text-muted-foreground text-xs sm:text-sm">Total Balance</span>
+                      {changeHeading(balanceNote)}
                     </TableHead>
                     <TableHead className="text-center font-semibold text-muted-foreground text-xs sm:text-sm px-2 sm:px-4">% of Retail</TableHead>
                   </TableRow>
+                  {(distributionCountEvents.length > 0 || distributionBalanceEvents.length > 0) && (
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell colSpan={4} className="px-2 py-1 sm:px-4">
+                        <WithheldNote events={[...distributionCountEvents, ...distributionBalanceEvents]} />
+                      </TableCell>
+                    </TableRow>
+                  )}
                 </TableHeader>
                 <TableBody>
-                  {rows.map((row) => (
+                  {countRows.map((row, i) => {
+                    const balance = balanceRows[i];
+                    return (
                     <TableRow key={row.label} className="hover:bg-muted/20 transition-colors">
                       <TableCell className="font-medium text-center text-xs sm:text-sm px-2 sm:px-4 whitespace-nowrap">{tierDisplayLabel(row.label)}</TableCell>
                       <TableCell className="text-center text-xs sm:text-sm px-2 sm:px-4">
                         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
                           {formatInteger(row.count)}
-                          <ChangeIndicator current={row.count} previous={row.previousCount ?? null} changelogEvents={distributionCountEvents} variant={distributionCountEvents.length ? "plain" : "pill"} />
+                          {distributionCountEvents.length ? (
+                            row.previousCount != null && <WithheldCell />
+                          ) : (
+                            <ChangeIndicator current={row.count} previous={row.previousCount ?? null} metric="tierWallets" row={row.label} span={countSpan} />
+                          )}
                         </div>
                       </TableCell>
                       <TableCell className="text-center text-xs sm:text-sm px-2 sm:px-4">
-                        <div className={`flex items-center justify-center gap-x-2 gap-y-0.5 ${distributionBalanceEvents.length ? "flex-nowrap" : "flex-wrap"}`}>
+                        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
                           <span className="whitespace-nowrap">{formatTokenAmount(row.totalBalance)}</span>
-                          <ChangeIndicator
-                            current={row.totalBalance}
-                            previous={row.previousTotalBalance ?? null}
-                            formatter={formatTokenAmount}
-                            changelogEvents={distributionBalanceEvents}
-                            variant={distributionBalanceEvents.length ? "plain" : "pill"}
-                          />
-                          {/* percentage change repeats the same delta as the
-                              amount chip — keep it for larger screens only,
-                              it was crowding this cell off narrow viewports */}
-                          <span className={distributionBalanceEvents.length ? "hidden" : "hidden sm:inline-flex"}>
-                            <ChangeIndicator
-                              current={row.totalBalance}
-                              previous={row.previousTotalBalance ?? null}
-                              mode="percentage"
-                              precision={2}
-                              changelogEvents={distributionBalanceEvents}
-                            />
-                          </span>
+                          {distributionBalanceEvents.length ? (
+                            balance.previousTotalBalance != null && <WithheldCell />
+                          ) : (
+                            <>
+                              <ChangeIndicator
+                                current={row.totalBalance}
+                                previous={balance.previousTotalBalance ?? null}
+                                formatter={formatTokenAmount}
+                                metric="tierBalance"
+                                row={row.label}
+                                span={balanceSpan}
+                              />
+                              {/* percentage change repeats the same delta as the
+                                  amount chip — keep it for larger screens only,
+                                  it was crowding this cell off narrow viewports */}
+                              <span className="hidden sm:inline-flex">
+                                <ChangeIndicator
+                                  current={row.totalBalance}
+                                  previous={balance.previousTotalBalance ?? null}
+                                  mode="percentage"
+                                  precision={2}
+                                  metric="tierBalance"
+                                  row={row.label}
+                                  span={balanceSpan}
+                                />
+                              </span>
+                            </>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell className="text-center text-xs sm:text-sm px-2 sm:px-4 whitespace-nowrap">
@@ -308,19 +344,22 @@ const DistributionAnalysisWidget = ({
                               if other tiers grew faster. Plain "was X%"
                               instead of a "pp" delta, which isn't an
                               abbreviation most readers would recognize. */}
-                          {row.previousPercent != null && (
-                            <span className="text-muted-foreground">(was {row.previousPercent.toFixed(2)}%)</span>
+                          {balance.previousPercent != null && (
+                            <span className="text-muted-foreground">(was {balance.previousPercent.toFixed(2)}%)</span>
                           )}
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))}
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>
             )}
-            {!hasUnifiedChart && (distributionCountEvents.length > 0 || distributionBalanceEvents.length > 0) && (
-              <p className="px-4 text-xs text-muted-foreground sm:px-6">† Change vs. baseline not shown: wallets were reclassified.</p>
+            {!hasUnifiedChart && changeLabel && (
+              <p className="px-4 text-xs text-muted-foreground sm:px-6">
+                Change = end minus start{countNote || balanceNote ? "" : ` (${changeLabel})`}.
+              </p>
             )}
             {/* TierFlowDiagram's own header already shows the whole-market DEX
                 figure (sourced the same way, from useExchangeFlow, matching
@@ -329,7 +368,7 @@ const DistributionAnalysisWidget = ({
                 Chain views keep the plain bar chart and need this fallback. */}
             {selectedView === "combined" && !tierFlowsOnPage && (
               <div className="px-4 pb-6 sm:px-6">
-                <DexSwaps rangeDays={rangeDays ?? 0} />
+                <DexSwaps period={period} />
               </div>
             )}
             {/* Phone: the tier-flow diagram follows the stacked chart and table. */}

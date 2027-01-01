@@ -57,11 +57,14 @@ const SecondaryStat = ({
   fullLabel,
   value,
   fillClass,
+  valueSuffix,
 }: {
   label: string;
   fullLabel: string;
   value: string | null;
   fillClass: string;
+  /** What the percent is a share of, printed beside it when the label alone would not say. */
+  valueSuffix?: string;
 }) => (
   <div className="flex min-w-0 flex-col">
     <dt title={fullLabel} className="truncate text-xs text-muted-foreground">
@@ -71,7 +74,10 @@ const SecondaryStat = ({
     {value === null ? (
       <SkeletonValue className="mt-1 h-4 w-12" />
     ) : (
-      <dd className="ha-num mt-1 text-sm font-medium text-foreground">{value}</dd>
+      <dd className="ha-num mt-1 text-sm font-medium text-foreground">
+        {value}
+        {valueSuffix && value !== "—" && <span className="ml-1 text-xs font-normal text-muted-foreground">{valueSuffix}</span>}
+      </dd>
     )}
     <Meter value={value} fillClass={fillClass} />
   </div>
@@ -101,13 +107,15 @@ export const TokenCard = ({ slug, name, ticker, image, stats, concentration = nu
         <SecondaryStat label="Retail share" fullLabel="Retail share of supply" value={stats ? stats.retailShare : null} fillClass="bg-primary" />
         <SecondaryStat
           label="Top 10"
-          fullLabel="Top 10 holders"
+          fullLabel="Top 10 wallets, share of retail holdings"
+          valueSuffix="of retail"
           value={concentration ? concentration.top10 : null}
           fillClass="bg-foreground/60"
         />
         <SecondaryStat
           label="Top 100"
-          fullLabel="Top 100 holders"
+          fullLabel="Top 100 wallets, share of retail holdings"
+          valueSuffix="of retail"
           value={concentration ? concentration.top100 : null}
           fillClass="bg-foreground/60"
         />

@@ -14,6 +14,7 @@ import type { DisplaySelection } from "@/hooks/useHolderSnapshot";
 import { chainViewKeys } from "@/lib/chainViews";
 import { getProject } from "@/lib/projects";
 import { getActiveSlug } from "@/lib/projectStore";
+import { parseRangeParam, type RangeId } from "@/lib/period";
 
 export type NavKind = "push" | "replace";
 
@@ -31,23 +32,24 @@ export const withHash = (loc: LocLike, hash: string): string | null => {
   return `${loc.pathname}${loc.search}${next}`;
 };
 
-export type UrlSettings = { range: number | null; chain: DisplaySelection | null };
+export type UrlSettings = { range: RangeId | null; chain: DisplaySelection | null };
 
 /**
- * Reads ?range=<days>&chain=<chain>. Unknown values read as null (default).
- * Valid chains are "combined" plus the active project's chain keys (TEL:
- * ethereum, polygon, base), unless the caller passes its own list.
+ * Reads ?range=<id>&chain=<chain>. An absent range reads as null; anything
+ * else goes through parseRangeParam (old links carried a day count). Unknown
+ * chains read as null. Valid chains are "combined" plus the active project's
+ * chain keys (TEL: ethereum, polygon, base), unless the caller passes its own
+ * list.
  */
 export const readSettings = (
   search: string,
-  validRanges: readonly number[],
   validChains: readonly string[] = chainViewKeys(getProject(getActiveSlug())),
 ): UrlSettings => {
   const q = new URLSearchParams(search);
-  const r = Number(q.get("range"));
+  const r = q.get("range");
   const c = q.get("chain") as DisplaySelection | null;
   return {
-    range: Number.isFinite(r) && validRanges.includes(r) ? r : null,
+    range: r ? parseRangeParam(r) : null,
     chain: c && validChains.includes(c) ? c : null,
   };
 };
@@ -58,12 +60,12 @@ export const readSettings = (
  */
 export const withSettings = (
   loc: LocLike,
-  settings: { range: number; chain: DisplaySelection },
-  defaults: { range: number; chain: DisplaySelection },
+  settings: { range: RangeId; chain: DisplaySelection },
+  defaults: { range: RangeId; chain: DisplaySelection },
 ): string | null => {
   const q = new URLSearchParams(loc.search);
   if (settings.range === defaults.range) q.delete("range");
-  else q.set("range", String(settings.range));
+  else q.set("range", settings.range);
   if (settings.chain === defaults.chain) q.delete("chain");
   else q.set("chain", settings.chain);
   const search = q.toString() ? `?${q.toString()}` : "";
