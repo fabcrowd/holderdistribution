@@ -286,7 +286,7 @@ jobs:
         # Hedera state resumes only while it is close to the snapshot a fresh run would
         # use (the same night); an older one is rescanned.
         # Same steps for every project (paths come from workflow-paths.js).
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ env.HD_WORK_DIR }}/holders-partial-*.json
           key: holders-partial-${{ matrix.slug }}-${{ github.run_id }}
@@ -339,7 +339,7 @@ jobs:
         # ~89 MiB per run under a new key (the Hedera partial scan state); GitHub evicts cache entries unused for
         # 7 days, so it stays far under the 10 GB limit.
         if: ${{ always() && hashFiles(format('{0}/holders-partial-*.json', env.HD_WORK_DIR)) != '' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ env.HD_WORK_DIR }}/holders-partial-*.json
           key: holders-partial-${{ matrix.slug }}-${{ github.run_id }}-${{ github.run_attempt }}
