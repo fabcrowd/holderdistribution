@@ -3,20 +3,36 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DistributionTerminal } from "./DistributionTerminal";
 import type { HolderLiteSnapshot } from "@/hooks/useHolderSnapshot";
+import { resolvePeriod } from "@/lib/period";
 
 const proj = vi.hoisted(() => ({ holders: undefined as unknown }));
 vi.mock("@/hooks/useProject", () => ({ useProject: () => ({ project: { ticker: "ZBCN", holders: proj.holders } }) }));
 vi.mock("@/hooks/useProjectCopy", () => ({ useProjectCopy: () => ({ t: (s: string) => s.replace(/\{ticker\}/g, "ZBCN") }) }));
-const baseline = vi.hoisted(() => ({ data: undefined as unknown }));
-vi.mock("@/hooks/useHolderHistoricalDelta", () => ({ useHolderHistoricalDelta: () => ({ data: baseline.data }) }));
-vi.mock("@/hooks/useClassificationChangelog", () => ({
-  useClassificationChangelog: () => ({ data: undefined }),
-  getEventsAffecting: () => [],
+const baseline = vi.hoisted(() => ({ data: undefined as unknown, afterBreak: undefined as unknown }));
+vi.mock("@/hooks/useHolderHistoricalDelta", () => ({
+  useHolderHistoricalDelta: ({ breakMs }: { breakMs?: number }) => ({ data: breakMs == null ? baseline.data : baseline.afterBreak }),
 }));
+vi.mock("@/hooks/useExchangeView", () => ({ useExchangeView: () => ({ history: undefined, view: null }) }));
+const changes = vi.hoisted(() => ({ events: [] as unknown[] }));
+vi.mock("@/hooks/useClassificationChangelog", async () => {
+  const lib = await import("@/lib/classificationChangelog");
+  return {
+    getEventsAffecting: lib.getEventsAffecting,
+    useClassificationChangelog: () => ({ data: { schemaVersion: 1, generatedAt: "", events: changes.events } }),
+  };
+});
+const RELABEL = {
+  id: "r",
+  date: "2026-10-29",
+  type: "cex-relabel",
+  summary: "stub",
+  affects: { artifacts: [], metrics: ["retail.count", "retail.balance"] },
+  backfillStatus: "not-planned",
+};
 vi.mock("@/components/tierflow/useTierGeometry", () => ({ useTierGeometry: () => ({ tiers: ["1-10", "10+"] }) }));
 vi.mock("@/hooks/useMotion", () => ({ useIntro: () => false, useChartIntro: () => false }));
-const flow = vi.hoisted(() => ({ ready: true, fields: [] as unknown[], avail: { hasTransitions: true, hasOutflows: true } }));
-vi.mock("@/components/tierflow/useFlowField", () => ({ useFlowField: () => ({ fields: flow.fields, ready: flow.ready, avail: flow.avail }) }));
+const flow = vi.hoisted(() => ({ ready: true, fields: [] as unknown[], avail: { hasTransitions: true, hasOutflows: true }, days: null as unknown }));
+vi.mock("@/components/tierflow/useFlowField", () => ({ useFlowField: () => ({ fields: flow.fields, ready: flow.ready, avail: flow.avail, crossingsDays: flow.days }) }));
 vi.mock("@/components/InfoTip", () => ({
   InfoTip: ({ content, label }: { content: unknown; label: string }) => <span data-info={label}>{typeof content === "string" ? content : null}</span>,
 }));
@@ -41,10 +57,12 @@ flow.fields = [
   { label: "10+", index: 1, addedCount: 4, removedCount: 1, cause: noCause },
 ];
 
+const WEEK = resolvePeriod("7d", Date.parse("2026-11-04"));
+
 const render = () =>
   renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
-      <DistributionTerminal snapshot={snapshot} snapshotError={false} selectedView="combined" rangeDays={7} />
+      <DistributionTerminal snapshot={snapshot} snapshotError={false} selectedView="combined" period={WEEK} />
     </QueryClientProvider>,
   );
 
@@ -74,7 +92,7 @@ describe("DistributionTerminal", () => {
   it("keeps the net-change chart behind a collapsed Details accordion", () => {
     const html = render();
     expect(html).toContain('data-testid="distribution-details"');
-    expect(html).toContain("Details: net wallet change by tier");
+    expect(html).toContain("Details: net wallets by tier");
     expect(html).not.toContain('data-testid="panel-net-change"');
   });
   it("drops the always-visible explainer paragraph and uses the project ticker", () => {
@@ -90,13 +108,64 @@ describe("DistributionTerminal", () => {
     expect(html).not.toContain("net over");
     expect(html).not.toContain("†");
   });
+  it("labels the flows panel with the feed's days, not the picker, when they differ", () => {
+    const panel = (html: string) => html.slice(html.indexOf('data-testid="panel-tier-flows"'), html.indexOf('data-testid="tier-flow"'));
+    expect(panel(render())).toContain(">7D</span>");
+    flow.days = { fromMs: Date.parse("2026-10-30"), toMs: Date.parse("2026-11-02") };
+    const html = panel(render());
+    flow.days = null;
+    expect(html).toContain(">Oct 30 to Nov 2</span>");
+    expect(html).not.toContain(">7D</span>");
+  });
+  it("explains withheld tier changes once, with a dash in each cell", () => {
+    const before = baseline.data;
+    baseline.data = { ...(before as object), referenceDate: "2026-10-28" };
+    changes.events = [RELABEL];
+    const html = render();
+    baseline.data = before;
+    changes.events = [];
+    const text = html.replace(/<[^>]*>/g, " ");
+    expect(text.match(/Changes are not comparable across these days: wallets were reclassified on Oct 29/g)).toHaveLength(1);
+    expect(text).not.toContain("not comparable, reclassified");
+    expect(html.match(/data-testid="withheld-cell"/g)).toHaveLength(4);
+  });
+  it("measures tier changes from the reclassification day, noted in the column headers only", () => {
+    const before = baseline.data;
+    baseline.data = { ...(before as object), referenceDate: "2026-10-28" };
+    baseline.afterBreak = {
+      referenceDate: "2026-10-29",
+      holderCount: 1,
+      totalBalance: 1,
+      sinceMs: Date.parse("2026-10-29"),
+      throughMs: null,
+      reason: "reclassified",
+      breakMs: Date.parse("2026-10-29"),
+      distribution: [{ label: "1-10", count: 4, totalBalance: 9 }, { label: "10+", count: 2, totalBalance: 20 }],
+    };
+    changes.events = [RELABEL];
+    const html = render();
+    baseline.data = before;
+    baseline.afterBreak = undefined;
+    changes.events = [];
+    const table = html.slice(html.indexOf('data-testid="panel-tiers"'));
+    expect(table).toContain('data-metric="tierWallets" data-value="1"');
+    expect(table).not.toContain('data-testid="withheld-cell"');
+    expect(table.match(/>since Oct 29</g)).toHaveLength(2);
+    expect(table.slice(table.indexOf("<tbody"))).not.toContain("since Oct 29");
+  });
+  it("says what Change and Net each measure", () => {
+    const html = render();
+    expect(html).toContain("Change = end minus start");
+    expect(html).toContain("Net = in minus out");
+    expect(html).toContain('data-metric="tierWallets"');
+  });
   it("omits the Details accordion until the flows are ready", () => {
     flow.ready = false;
     const bare = { views: { combined: { distribution: [{ label: "1-10", count: 5, totalBalance: 10, percent: 100 }] } } } as unknown as HolderLiteSnapshot;
     baseline.data = undefined;
     const html = renderToStaticMarkup(
       <QueryClientProvider client={new QueryClient()}>
-        <DistributionTerminal snapshot={bare} snapshotError={false} selectedView="combined" rangeDays={7} />
+        <DistributionTerminal snapshot={bare} snapshotError={false} selectedView="combined" period={WEEK} />
       </QueryClientProvider>,
     );
     expect(html).not.toContain('data-testid="distribution-details"');
@@ -107,7 +176,7 @@ describe("DistributionTerminal", () => {
     const holes = { views: { combined: { distribution: [{ label: "1-10", totalBalance: 10 }] } } } as unknown as HolderLiteSnapshot;
     const html = renderToStaticMarkup(
       <QueryClientProvider client={new QueryClient()}>
-        <DistributionTerminal snapshot={holes} snapshotError={false} selectedView="combined" rangeDays={7} />
+        <DistributionTerminal snapshot={holes} snapshotError={false} selectedView="combined" period={WEEK} />
       </QueryClientProvider>,
     );
     expect(html).not.toContain("NaN");

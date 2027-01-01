@@ -30,15 +30,18 @@ describe("historyNav", () => {
 
   it("replaces (never pushes) range/chain and omits defaults", () => {
     const h = fakeHistory();
-    const d = { range: 296, chain: "combined" as const };
-    navigate(h, withSettings(loc("#distribution"), { range: 30, chain: "base" }, d), "replace");
-    expect(h.calls).toEqual([["replace", "/?range=30&chain=base#distribution"]]);
-    expect(withSettings(loc("#x", "?range=30&chain=base"), d, d)).toBe("/#x");
+    const d = { range: "ytd" as const, chain: "combined" as const };
+    navigate(h, withSettings(loc("#distribution"), { range: "30d", chain: "base" }, d), "replace");
+    expect(h.calls).toEqual([["replace", "/?range=30d&chain=base#distribution"]]);
+    expect(withSettings(loc("#x", "?range=30d&chain=base"), d, d)).toBe("/#x");
     expect(withSettings(loc("#x"), d, d)).toBeNull();
   });
 
-  it("reads only known range and chain values", () => {
-    expect(readSettings("?range=30&chain=polygon", [7, 30])).toEqual({ range: 30, chain: "polygon" });
-    expect(readSettings("?range=31&chain=solana", [7, 30])).toEqual({ range: null, chain: null });
+  it("reads range ids, old numeric links and only known chains", () => {
+    expect(readSettings("?range=30d&chain=polygon")).toEqual({ range: "30d", chain: "polygon" });
+    expect(readSettings("?range=30&chain=polygon")).toEqual({ range: "30d", chain: "polygon" });
+    // An old day count that was not a fixed option was YTD.
+    expect(readSettings("?range=296&chain=solana")).toEqual({ range: "ytd", chain: null });
+    expect(readSettings("")).toEqual({ range: null, chain: null });
   });
 });

@@ -7,16 +7,23 @@ import { useMemo, useState } from "react";
 import { useProjectCopy } from "@/hooks/useProjectCopy";
 import { SubPanelTabs } from "@/components/SubPanelTabs";
 import { TabsContent } from "@/components/ui/tabs";
-import { ChangeIndicator } from "@/components/ChangeIndicator";
+import { WithheldChange } from "@/components/terminal/TerminalPanel";
+import { PeriodNote, SameExchangesNote } from "@/components/PeriodNote";
+import { useExchangeView } from "@/hooks/useExchangeView";
+import { useCexBalanceHistory } from "@/hooks/useCexBalanceHistory";
+import { withExchangeHistory } from "@/components/buildCexHistoryTiles";
+import { exchangeBalanceChange, exchangeLineNote } from "@/lib/exchangeView";
+import { TONE_CLASS, toneFor, type MetricId } from "@/lib/metricPolarity";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Callout } from "@/components/ui/callout";
 import { NotedTooltip, markerLines } from "@/components/chart/ChartMarkers";
+import { baseValueFrom, beforeKeyOf, measuredFromDay, measuredFromLine, measuredFromSentence, withMeasuredBefore, withStartRow } from "@/components/terminal/MiniCharts";
 import { groupMarkers, markerCollapseGap, markerNotesByRow, reclassMarkers } from "@/lib/chartMarkers";
 import { useHolderGrowth } from "@/hooks/useHolderGrowth";
-import { useHolderHistoricalDelta } from "@/hooks/useHolderHistoricalDelta";
+import { useHeadlineTiles } from "@/hooks/useHeadlineTiles";
 import { useHolderLiteSnapshot, type DisplaySelection } from "@/hooks/useHolderSnapshot";
 import { chartLagsPage } from "@/lib/chartFreshness";
 import { useProject } from "@/hooks/useProject";
@@ -36,11 +43,12 @@ import { AxisBaselineNote } from "@/components/chart/AxisBaselineNote";
 import { ChartDataTable } from "@/components/chart/ChartDataTable";
 import { HistoryStartNote } from "@/components/chart/HistoryStartNote";
 import { breakTooltip, getSeriesBreaks, insertBreakSpacers } from "@/lib/seriesBreaks";
+import { dayMsOf, periodChange, stockSpan, type DataSpan, type PagePeriod, type RangeId } from "@/lib/period";
 
 type HolderGrowthWidgetProps = {
   selectedView: DisplaySelection;
-  rangeDays: number;
-  onRangeDaysChange: (days: number) => void;
+  period: PagePeriod;
+  onRangeChange: (id: RangeId) => void;
 };
 
 
@@ -63,7 +71,7 @@ const balanceChartConfig = {
     color: "hsl(217 91% 60%)",
   },
   cex: {
-    label: "CEX Balance",
+    label: "Exchange Balance",
     color: "hsl(28 90% 55%)",
   },
   dex: {
@@ -98,6 +106,18 @@ const isolatedDot = (rows: Array<Record<string, number | null>>, key: string, co
 
 const formatInteger = (value: number) => new Intl.NumberFormat().format(value);
 
+const isoDay = (ms: number | null): string | undefined => (ms == null ? undefined : new Date(ms).toISOString().slice(0, 10));
+
+/** NotedTooltip without the muted overlay lines, which repeat their series' value. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const DrawnTooltip = ({ payload, ...props }: any) => (
+  <NotedTooltip
+    {...props}
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    payload={payload?.filter((p: any) => !String(p.dataKey).endsWith(beforeKeyOf("")))}
+  />
+);
+
 // Tier is picked from the MAGNITUDE while the printed number keeps its sign, so
 // a negative delta renders "-1.23B <ticker>". Testing `value >= 1e9` directly (as this
 // did before the Change view existed) sends every negative straight to the
@@ -114,7 +134,7 @@ const signedAmount = (value: number, unit: string, digits = 2) => {
 
 type BalanceMode = "balance" | "change";
 
-const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: HolderGrowthWidgetProps) => {
+const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowthWidgetProps) => {
   const { data: pageSnapshot } = useHolderLiteSnapshot();
   const { project } = useProject();
   // Label from the project's chains[] (TEL: Combined / Ethereum / Polygon / Base).
@@ -129,27 +149,24 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
 
   const { data, isLoading, error } = useHolderGrowth({
     view: selectedView,
-    days: rangeDays,
+    period,
   });
 
   const { data: changelog } = useClassificationChangelog();
 
-  // Single-baseline resolution shared with HolderKpiHero.tsx and
-  // DistributionAnalysisWidget.tsx — pickBaseline() (src/lib/baseline.ts)
-  // finds the archive entry CLOSEST to the target date, with a tolerance
-  // rejection, instead of useHolderGrowth's cutoff-filter + first-survivor
-  // approach below (which picks the first entry AFTER a target, so a gap in
-  // the archive right after the target date silently skips straight to the
-  // next available snapshot days later). Using two different baseline
-  // algorithms let this widget's delta badges disagree with the hero tile's
-  // for the same range — see lessons.md-style precedent in
-  // useHeadlineTiles.ts's doc comment, which this hook already fixed for
-  // the hero/WalletHoldingsWidget tiles but never reached this widget.
-  const { data: historicalDelta } = useHolderHistoricalDelta({
+  // The headline tiles' baselines, so this widget's delta badges cannot
+  // disagree with theirs for the same range.
+  const { historicalDelta, compared } = useHeadlineTiles({
     view: selectedView,
-    days: rangeDays ?? 0,
-    enabled: (rangeDays ?? 0) >= 1,
+    period,
   });
+  const walletsBase = compared.retailWallets.row;
+  const heldBase = compared.retailHeld.row;
+  const pageMetrics = pageSnapshot?.views?.[selectedView]?.metrics;
+
+  // The exchange line and its note follow the adjusted exchange history, as every exchange figure does.
+  const { view: exchangeView, history: exchangeHistory, movedNote } = useExchangeView();
+  const { isError: exchangeHistoryFailed } = useCexBalanceHistory();
 
   const chartData = useMemo(() => {
     const series = data?.series ?? [];
@@ -205,11 +222,17 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
     [chartData, holdersBreaks],
   );
 
+  // The printed wallets change can start after the chart's first point: mark that day.
+  const holdersSince =
+    compared.retailWallets.withheld.length === 0 && walletsBase?.holderCount != null
+      ? measuredFromDay(walletsBase.sinceMs, chartData, "holders", "timestamp")
+      : null;
+
   const holdersZoom = useChartZoom(holdersLineData, (p) => p.timestamp);
   // Segments the domain rule excludes are not drawn (see maskExcludedSegments).
   const holdersRows = useMemo(
-    () => maskExcludedSegments(holdersZoom.rows, ["holders"], holdersBreaks.map((b) => b.t), "timestamp"),
-    [holdersZoom.rows, holdersBreaks],
+    () => withMeasuredBefore(maskExcludedSegments(holdersZoom.rows, ["holders"], holdersBreaks.map((b) => b.t), "timestamp"), "holders", holdersSince, "timestamp"),
+    [holdersZoom.rows, holdersBreaks, holdersSince],
   );
   // Text alternative: the full observed series, not the zoom window.
   const holdersTableRows = useMemo(() => chartData.map((p) => ({ date: p.timestamp, wallets: p.holders })), [chartData]);
@@ -247,7 +270,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
     // (Solana staking on stakingV3Balance, no legacy contract) is one total.
     const hasV3 = (last.staking ?? 0) > 0 && (last.stakingV3 ?? 0) > 0;
     const latest = last.stakingTotal ?? last.staking;
-    // Same pickBaseline-sourced baseline as the hero's Staked TEL tile — see
+    // Same period baseline as the hero's Staked TEL tile — see
     // the Wallets `stats` comment above for why this matters. With v3 in the
     // total, a baseline inside the unmeasured v3 window has no honest delta.
     if (hasV3 && historicalDelta?.referenceDate) {
@@ -288,9 +311,21 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
   const stakingY = stakingZoom.yScale("left", stakingYAuto);
   const stakingFmt = useMemo(() => distinctTickFormatter(stakingY.ticks, (v, d) => compactAmount(v, ticker, Math.max(2, d))), [stakingY, ticker]);
 
+  // The exchange line draws the feed's total; the change above may count fewer exchanges.
+  const exchangeChange = exchangeBalanceChange(exchangeHistory, period, exchangeView?.total, changelog);
+  const exchangeRelabel = exchangeChange == null ? [] : getEventsAffecting(changelog, "cexBalance", exchangeChange.startDayMs, exchangeChange.endDayMs);
+  const exchangeChangeShown = exchangeChange != null && exchangeRelabel.length === 0;
+
+  // The rows the two stated changes start from: each line must contain its own.
+  // Primitives, so the chart data keeps its identity (and zoom) across renders.
+  const retailStartValue = compared.retailHeld.withheld.length === 0 ? (heldBase?.totalBalance ?? null) : null;
+  const retailStartMs = retailStartValue != null && heldBase?.referenceDate ? dayMsOf(heldBase.referenceDate) : null;
+  const exchangeStartMs = exchangeChangeShown ? exchangeChange.startDayMs : null;
+  const exchangeStartValue = exchangeChangeShown ? exchangeChange.start.total : null;
+
   const balanceChartData = useMemo(() => {
-    const series = data?.balanceSeries ?? [];
-    return series
+    const series = withExchangeHistory(data?.balanceSeries ?? [], exchangeHistory, exchangeView?.fullyMovedExchanges);
+    const rows = series
       .map((point) => {
         const timestamp = Date.parse(point.timestamp);
         if (!Number.isFinite(timestamp)) return null;
@@ -298,11 +333,18 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
         // Number.isFinite and would turn "unmeasured on this date" into
         // "was zero" — the exact cliff the null is there to prevent.
         const num = (v: number | null | undefined) => (v !== null && v !== undefined && Number.isFinite(v) ? v : null);
-        return { timestamp, retail: point.retail, cex: num(point.cex), dex: num(point.dex) };
+        return { timestamp, retail: point.retail as number | null, cex: num(point.cex), dex: num(point.dex) };
       })
-      .filter((entry): entry is { timestamp: number; retail: number; cex: number | null; dex: number | null } => !!entry)
+      .filter((entry): entry is { timestamp: number; retail: number | null; cex: number | null; dex: number | null } => !!entry)
       .sort((a, b) => a.timestamp - b.timestamp);
-  }, [data?.balanceSeries]);
+    const start = (ms: number | null, value: number | null) => (ms != null && value != null ? { ms, value } : null);
+    return withStartRow(
+      withStartRow(rows, "retail", start(retailStartMs, retailStartValue), "timestamp"),
+      "cex",
+      start(exchangeStartMs, exchangeStartValue),
+      "timestamp",
+    );
+  }, [data?.balanceSeries, exchangeHistory, exchangeView, retailStartMs, retailStartValue, exchangeStartMs, exchangeStartValue]);
 
   // Toggleable series — all default-on. Total is derived client-side from
   // the other three (see useHolderGrowth.ts), never stored, so it can't
@@ -361,27 +403,28 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
   // silently producing a wrong picture.
   const [logScale, setLogScale] = useState(false);
 
-  // In "change" mode each series is rebased to its own first in-range value, so
-  // every line starts at 0 and the axis spans actual movement (~±3B) rather than
-  // absolute levels (17-93B). That's ~25x more resolution, and it's what makes
-  // Retail/CEX/Total comparable despite differing ~4x in size. Rebasing lives
-  // here rather than in useHolderGrowth because the baseline depends on the
+  // Each series' change has its own measured-from day.
+  const balanceSince =
+    retailStartValue != null ? measuredFromDay(heldBase?.sinceMs, balanceChartData, "retail", "timestamp") : null;
+  const exchangeSince = exchangeChangeShown
+    ? measuredFromDay(exchangeChange.sinceMs, balanceChartData, "cex", "timestamp")
+    : null;
+
+  // In "change" mode each series is rebased to its value on the row its stated
+  // change starts from (else its first in-range value), so that point is 0, the
+  // line ends on the stated change, and the axis spans actual movement (~±3B)
+  // rather than absolute levels (17-93B). That's ~25x more resolution, and it's
+  // what makes Retail/CEX/Total comparable despite differing ~4x in size.
+  // Rebasing lives here rather than in useHolderGrowth because the baseline depends on the
   // selected range, which that hook has already filtered by this point.
   const balanceDisplayData = useMemo(() => {
     if (balanceMode === "balance") return balanceChartData;
-    // Each series gets its OWN baseline — the first point where that series has
-    // a value. CEX and DEX can start later than Retail (sparse backfills), and
-    // rebasing them to a date they don't cover would offset the whole line.
-    const firstOf = (pick: (p: (typeof balanceChartData)[number]) => number | null) => {
-      const hit = balanceChartData.find((p) => {
-        const v = pick(p);
-        return v !== null && Number.isFinite(v);
-      });
-      return hit ? pick(hit) : null;
-    };
-    const baseRetail = firstOf((p) => p.retail);
-    const baseCex = firstOf((p) => p.cex);
-    const baseDex = firstOf((p) => p.dex);
+    // Each series gets its OWN baseline. CEX and DEX can start later than Retail
+    // (sparse backfills), and rebasing them to a date they don't cover would
+    // offset the whole line.
+    const baseRetail = baseValueFrom(balanceChartData, "retail", retailStartMs, "timestamp");
+    const baseCex = baseValueFrom(balanceChartData, "cex", exchangeStartMs, "timestamp");
+    const baseDex = baseValueFrom(balanceChartData, "dex", null, "timestamp");
     return balanceChartData.map((p) => ({
       timestamp: p.timestamp,
       // Null must survive rebasing: in JS `null - 5` is -5, not NaN, so a bare
@@ -390,9 +433,25 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
       cex: p.cex !== null && baseCex !== null ? p.cex - baseCex : null,
       dex: p.dex !== null && baseDex !== null ? p.dex - baseDex : null,
     }));
-  }, [balanceChartData, balanceMode]);
+  }, [balanceChartData, balanceMode, retailStartMs, exchangeStartMs]);
+
+  const exchangeLineFrom = renderedBalanceSeries.cex ? balanceChartData.find((p) => p.cex !== null)?.timestamp : undefined;
+
+  const lineNote = renderedBalanceSeries.cex && exchangeChangeShown ? exchangeLineNote(exchangeChange, "the exchange change above") : null;
+
+  const balanceMeasured = (
+    [
+      ["retail", balanceSince],
+      ["cex", exchangeSince],
+    ] as const
+  ).flatMap(([key, fromMs]) => (fromMs != null && renderedBalanceSeries[key] ? [{ key, fromMs }] : []));
+  const balanceMeasuredNote = balanceMeasured.map((m) => `. ${measuredFromSentence(m.fromMs, balanceChartConfig[m.key].label)}`).join("");
 
   const balanceZoom = useChartZoom(balanceDisplayData, (p) => p.timestamp);
+  const balanceRows = useMemo(
+    () => withMeasuredBefore(withMeasuredBefore(balanceZoom.rows, "retail", balanceSince, "timestamp"), "cex", exchangeSince, "timestamp"),
+    [balanceZoom.rows, balanceSince, exchangeSince],
+  );
   const balanceInView = useMemo(() => sliceWindow(balanceDisplayData, (p) => p.timestamp, balanceZoom.window), [balanceDisplayData, balanceZoom.window]);
 
   const holdersChangelogEvents = useMemo(() => {
@@ -434,13 +493,14 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
       };
     }
 
-    const latest = chartData[chartData.length - 1]?.holders ?? null;
+    // The header's current figure, so the change matches it too.
+    const latest = pageMetrics?.holderCount ?? chartData[chartData.length - 1]?.holders ?? null;
     if (latest === null) {
       return { latest, change: null, changePct: null };
     }
 
-    // Baseline sourced from useHolderHistoricalDelta/pickBaseline — same
-    // resolution the hero tile uses — not chartData[0], so the two never
+    // Baseline sourced from useHeadlineTiles — the row the hero tile
+    // uses — not chartData[0], so the two never
     // disagree due to picking different baseline dates around an archive
     // gap. The delta itself reads NET holderCount change — same metric the
     // hero tile and TierFlowDiagram's "Retail Wallets, net change" panel
@@ -448,49 +508,45 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
     // gross new-ever-retail wallets, ignoring churn — is surfaced separately
     // as a tooltip below, not as this primary badge; see HolderKpiHero.tsx
     // for why showing it here instead was tried and reverted.)
-    if (historicalDelta?.holderCount !== null && historicalDelta?.holderCount !== undefined) {
-      const change = latest - historicalDelta.holderCount;
-      const changePct = historicalDelta.holderCount > 0 ? (change / historicalDelta.holderCount) * 100 : null;
+    if (walletsBase?.holderCount !== null && walletsBase?.holderCount !== undefined) {
+      const change = latest - walletsBase.holderCount;
+      const changePct = walletsBase.holderCount > 0 ? (change / walletsBase.holderCount) * 100 : null;
       return { latest, change, changePct };
     }
 
-    // Fallback: pickBaseline rejected every archive entry (nothing within
-    // tolerance for this range) — better to show something than nothing.
-    const first = chartData[0]?.holders ?? null;
-    if (first === null) {
-      return { latest, change: null, changePct: null };
-    }
-    const change = latest - first;
-    const changePct = first > 0 ? (change / first) * 100 : null;
-    return { latest, change, changePct };
-  }, [chartData, historicalDelta]);
+    // No baseline, no change: the same rule as the headline tiles.
+    return { latest, change: null, changePct: null };
+  }, [chartData, walletsBase, pageMetrics]);
+
+  // Withheld and measured exactly as in the header.
+  const holdersRelabel = compared.retailWallets.withheld;
+  const holdersSpan = walletsBase?.referenceDate ? walletsBase : null;
 
   // Secondary, clearly-labeled context only — see HolderKpiHero.tsx's
   // identical comment for why this isn't the primary badge.
   const cumulativeHoldersTooltip = useMemo(() => {
     if (selectedView !== "combined") return null;
-    const latestCumulative = historicalDelta?.latestCumulativeHolders ?? null;
-    const baselineCumulative = historicalDelta?.cumulativeHolders ?? null;
-    if (latestCumulative === null || baselineCumulative === null || !historicalDelta?.referenceDate) return null;
+    const latestCumulative = walletsBase?.latestCumulativeHolders ?? null;
+    const baselineCumulative = walletsBase?.cumulativeHolders ?? null;
+    if (latestCumulative === null || baselineCumulative === null || !walletsBase?.referenceDate) return null;
     const delta = latestCumulative - baselineCumulative;
-    return `${delta >= 0 ? "+" : ""}${formatInteger(delta)} wallets have newly appeared since ${historicalDelta.referenceDate}, before accounting for wallets that left or were reclassified (e.g. later identified as an exchange). The net change above reflects the current total's actual movement.`;
-  }, [historicalDelta, selectedView]);
+    return `${delta >= 0 ? "+" : ""}${formatInteger(delta)} wallets have newly appeared since ${walletsBase.referenceDate}, before accounting for wallets that left or were reclassified (e.g. later identified as an exchange). The net change above reflects the current total's actual movement.`;
+  }, [walletsBase, selectedView]);
 
   const balanceStats = useMemo(() => {
     // Retail, not a blended total — this header sits above a chart that no
-    // longer draws one. It also can't use historicalDelta.totalHeld as its
-    // baseline any more: that field is retail + CEX, so diffing it against a
-    // retail-only latest would report the entire ~20B CEX book as a change.
-    // First/last MEASURED points, since strictNullChecks is off here and in JS
-    // `null - 5` silently evaluates to -5 rather than throwing.
+    // longer draws one. It also can't use totalHeld as its baseline: that
+    // field is retail + CEX. The header's current figure and baseline row.
     const measured = balanceChartData.filter((p): p is typeof p & { retail: number } => p.retail !== null);
     if (measured.length === 0) return { latest: null, change: null, changePct: null };
-    const latest = measured[measured.length - 1].retail;
-    const first = measured[0].retail;
+    const latest = pageMetrics?.totalBalance ?? measured[measured.length - 1].retail;
+    // strictNullChecks is off here, and in JS `5 - null` is 5.
+    const first = heldBase?.totalBalance ?? null;
+    if (first === null) return { latest, change: null, changePct: null };
     const change = latest - first;
     const changePct = first > 0 ? (change / first) * 100 : null;
     return { latest, change, changePct };
-  }, [balanceChartData]);
+  }, [balanceChartData, heldBase, pageMetrics]);
 
   // renderedBalanceSeries, NOT visibleBalanceSeries — a series toggled on but
   // suppressed for sparseness draws no line, so it must not set a bound either.
@@ -531,7 +587,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
     // All tick math in UTC: the feed's rows sit on UTC midnights, and the
     // axis formatters render in UTC, so a local-midnight tick would land a
     // few hours off its row (and read as the previous day west of UTC).
-    if (rangeDays <= 7) {
+    if (period.days <= 7) {
       // One tick per day
       const ticks: number[] = [];
       for (let t = first; t <= last + 86400000; t += 86400000) {
@@ -541,7 +597,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
       return [...new Set(ticks)];
     }
 
-    if (rangeDays <= 30) {
+    if (period.days <= 30) {
       // Weekly ticks — Sundays
       const ticks: number[] = [];
       const d = new Date(first);
@@ -554,7 +610,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
       return ticks.length ? ticks : [first, last];
     }
 
-    if (rangeDays <= 90) {
+    if (period.days <= 90) {
       // Biweekly ticks — every 14 days from start
       const ticks: number[] = [];
       const d = new Date(first);
@@ -576,13 +632,13 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
       d.setUTCMonth(d.getUTCMonth() + 1);
     }
     return ticks;
-  }, [chartData, rangeDays]);
+  }, [chartData, period.days]);
 
   const tickFormatter = useMemo(() => {
-    if (rangeDays <= 7) return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
-    if (rangeDays <= 90) return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+    if (period.days <= 7) return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+    if (period.days <= 90) return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
     return new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric", timeZone: "UTC" });
-  }, [rangeDays]);
+  }, [period.days]);
 
   const tooltipFormatter = useMemo(() => {
     return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" });
@@ -601,7 +657,29 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
     return "";
   };
 
-  const changeTone = stats.change !== null && stats.change >= 0 ? "text-positive" : "text-negative";
+  // Where the balance and staked changes depart from the period.
+  const balanceSpan = heldBase?.referenceDate ? heldBase : null;
+  const balanceRelabel = compared.retailHeld.withheld;
+  const stakingSpan = periodChange(stakingChartData, period, (p) => p.timestamp);
+  const stakingSince =
+    stakingStats.change != null ? measuredFromDay(stakingSpan?.sinceMs, stakingChartData, "stakingTotal", "timestamp") : null;
+  const stakingRows = withMeasuredBefore(stakingZoom.rows, "stakingTotal", stakingSince, "timestamp");
+  const lastOf = (rows: ReadonlyArray<{ timestamp: number }>) => rows[rows.length - 1]?.timestamp;
+  const measuredNote = (fromMs: number | null) => (fromMs == null ? "" : `. ${measuredFromSentence(fromMs)}`);
+  // Colored by the metric's polarity, with the data attributes every change carries.
+  const changeProps = (metric: MetricId, value: number, departs: DataSpan | null) => {
+    const tone = toneFor(metric, value);
+    const span = stockSpan(period, departs ?? undefined);
+    return {
+      "data-metric": metric,
+      "data-value": String(value),
+      "data-tone": tone,
+      "data-from": span?.from,
+      "data-to": span?.to,
+      className: `inline-flex items-center gap-1 ${TONE_CLASS[tone]}`,
+    };
+  };
+
   const ChangeIcon = stats.change !== null && stats.change >= 0 ? TrendingUp : TrendingDown;
 
   return (
@@ -626,13 +704,18 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                   <span>Wallets: {formatInteger(stats.latest)}</span>
                 )}
                 {stats.change !== null && stats.changePct !== null && (
-                  <span className={`inline-flex items-center gap-1 ${changeTone}`}>
-                    <ChangeIcon className="h-4 w-4" />
-                    {stats.change >= 0 ? "+" : ""}
-                    {formatInteger(stats.change)} ({stats.changePct.toFixed(2)}%)
-                    {cumulativeHoldersTooltip && <InfoTooltip text={cumulativeHoldersTooltip} />}
-                  </span>
+                  holdersRelabel.length > 0 ? (
+                    <WithheldChange events={holdersRelabel} />
+                  ) : (
+                    <span {...changeProps("retailWallets", stats.change, holdersSpan)}>
+                      <ChangeIcon className="h-4 w-4" />
+                      {stats.change >= 0 ? "+" : ""}
+                      {formatInteger(stats.change)} ({stats.changePct.toFixed(2)}%)
+                      {cumulativeHoldersTooltip && <InfoTooltip text={cumulativeHoldersTooltip} />}
+                    </span>
+                  )
                 )}
+                {stats.changePct !== null && holdersRelabel.length === 0 && <PeriodNote period={period} span={holdersSpan} />}
                 {holdersChangelogEvents.length > 0 && (
                   <InfoTooltip
                     label="Classification changed in this range"
@@ -677,8 +760,8 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
               )}
 
               {!isLoading && !error && chartData.length > 0 && (<>
-                <ZoomFrame zoom={holdersZoom} className="h-56 w-full sm:h-64" yAxes={{ left: holdersYAuto.domain }} notes={<><HistoryStartNote firstTimestamp={chartData[0]?.timestamp} rangeDays={rangeDays} /><AxisBaselineNote baseline={holdersY.baseline} format={(n) => formatInteger(Math.round(n))} /></>}>
-                <div className="h-full w-full" role="group" aria-label={holdersAriaSummary} data-testid="holder-growth-chart">
+                <ZoomFrame zoom={holdersZoom} className="h-56 w-full sm:h-64" yAxes={{ left: holdersYAuto.domain }} notes={<><HistoryStartNote firstTimestamp={chartData[0]?.timestamp} period={period} /><AxisBaselineNote baseline={holdersY.baseline} format={(n) => formatInteger(Math.round(n))} /></>}>
+                <div className="h-full w-full" role="group" aria-label={holdersSince == null ? holdersAriaSummary : `${holdersAriaSummary} ${measuredFromSentence(holdersSince)}`} data-testid="holder-growth-chart" data-measured-from={isoDay(holdersSince)}>
                   <ChartContainer config={chartConfig} className="h-full w-full aspect-auto">
                     <LineChart data={holdersRows} accessibilityLayer>
                       <CartesianGrid vertical={false} />
@@ -705,7 +788,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                       <ChartTooltip
                         position={{ y: 0 }}
                         content={
-                          <NotedTooltip notes={holdersNotes} base={
+                          <DrawnTooltip notes={holdersNotes} base={
                             <ChartTooltipContent
                               className="min-w-0 px-2 py-1 text-xs"
                             labelFormatter={(value) => formatDateValue(value, tooltipFormatter)}
@@ -720,6 +803,10 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                         strokeWidth={2}
                         dot={false}
                       />
+                      {holdersSince != null && (
+                        <Line dataKey={beforeKeyOf("holders")} type="monotone" stroke="hsl(var(--muted-foreground))" strokeWidth={2.5} dot={false} activeDot={false} isAnimationActive={false} />
+                      )}
+                      {holdersSince != null && measuredFromLine(holdersSince, lastOf(chartData))}
                       {markerLines(holdersMarkers, "holders")}
                     </LineChart>
                   </ChartContainer>
@@ -731,7 +818,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                   </p>
                 )}
                 <ChartDataTable
-                  caption={`Retail wallets by date, ${config.label}`}
+                  caption={`Retail wallets by date, ${config.label}${measuredNote(holdersSince)}`}
                   title={`Retail wallets by date, ${config.label}`}
                   columns={[
                     { key: "date", label: "Date", format: (v) => formatDateValue(v, tooltipFormatter) },
@@ -761,10 +848,29 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                         <span>Retail {formatCompactAmount(balanceStats.latest)}</span>
                       )}
                       {balanceStats.change !== null && balanceStats.changePct !== null && (
-                        <span className={`inline-flex items-center gap-1 ${balanceStats.change >= 0 ? "text-positive" : "text-negative"}`}>
-                          {balanceStats.change >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
-                          {balanceStats.change >= 0 ? "+" : ""}
-                          {formatCompactAmount(Math.abs(balanceStats.change))}
+                        balanceRelabel.length > 0 ? (
+                          <WithheldChange events={balanceRelabel} />
+                        ) : (
+                          <span {...changeProps("retailHeld", balanceStats.change, balanceSpan)}>
+                            {balanceStats.change >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+                            {formatSignedAmount(balanceStats.change)}
+                          </span>
+                        )
+                      )}
+                      {balanceStats.changePct !== null && balanceRelabel.length === 0 && <PeriodNote period={period} span={balanceSpan} />}
+                      {exchangeChange != null && (
+                        <span className="inline-flex flex-wrap items-center gap-2">
+                          <span>Exchanges</span>
+                          {exchangeRelabel.length > 0 ? (
+                            <WithheldChange events={exchangeRelabel} />
+                          ) : (
+                            <>
+                              <span {...changeProps("exchangeBalance", exchangeChange.change, exchangeChange)}>
+                                {formatSignedAmount(exchangeChange.change)}
+                              </span>
+                              <PeriodNote period={period} span={exchangeChange} />
+                            </>
+                          )}
                         </span>
                       )}
                       {balanceChangelogEvents.length > 0 && (
@@ -865,9 +971,9 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                   </div>
                 ) : (
                   <ZoomFrame zoom={balanceZoom} className="h-56 w-full sm:h-64" yAxes={balanceLog ? undefined : { left: balanceYAuto.domain }} notes={<AxisBaselineNote baseline={balanceLog ? null : balanceY.baseline} format={(n) => (balanceMode === "change" ? formatSignedAmount(n) : formatCompactAmount(n))} />}>
-                    <div className="h-full w-full" role="group" aria-label="Balance by holder type over time">
+                    <div className="h-full w-full" role="group" aria-label={`Balance by holder type over time${balanceMeasuredNote}${lineNote ? `. ${lineNote}` : ""}`} data-measured-from={balanceMeasured.map((m) => `${m.key}:${isoDay(m.fromMs)}`).join(" ") || undefined} data-exchange-from={isoDay(exchangeLineFrom ?? null)}>
                     <ChartContainer config={balanceChartConfig} className="h-full w-full aspect-auto">
-                      <LineChart data={balanceZoom.rows} accessibilityLayer>
+                      <LineChart data={balanceRows} accessibilityLayer>
                         <CartesianGrid vertical={false} />
                         <XAxis
                           dataKey="timestamp"
@@ -891,7 +997,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                         <ChartTooltip
                         position={{ y: 0 }}
                           content={
-                            <NotedTooltip notes={balanceNotes} base={
+                            <DrawnTooltip notes={balanceNotes} base={
                               <ChartTooltipContent
                                 className="min-w-0 px-2 py-1 text-xs"
                               labelFormatter={(value) => formatDateValue(value, tooltipFormatter)}
@@ -936,6 +1042,10 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                             connectNulls
                           />
                         )}
+                        {balanceMeasured.map(({ key }) => (
+                          <Line key={beforeKeyOf(key)} dataKey={beforeKeyOf(key)} type="monotone" stroke="hsl(var(--muted-foreground))" strokeWidth={2.5} dot={false} activeDot={false} isAnimationActive={false} connectNulls />
+                        ))}
+                        {[...new Set(balanceMeasured.map((m) => m.fromMs))].map((fromMs) => measuredFromLine(fromMs, lastOf(balanceChartData)))}
                         {markerLines(balanceMarkers, "balance")}
                       </LineChart>
                     </ChartContainer>
@@ -943,6 +1053,13 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                   </ZoomFrame>
                 )}
               </div>
+              {selectedView === "combined" && exchangeHistoryFailed && (exchangeView?.total ?? 0) > 0 && (
+                <p className="mt-2 text-xs text-muted-foreground">Couldn&apos;t load exchange balances.</p>
+              )}
+              {selectedView === "combined" && <SameExchangesNote note={lineNote} className="mt-2" />}
+              {selectedView === "combined" && movedNote && (
+                <p className="mt-2 text-xs text-muted-foreground" data-testid="moved-note">{movedNote}</p>
+              )}
             </div>
 
             </TabsContent>
@@ -969,15 +1086,15 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                         ) : null;
                       })()}
                       {stakingStats.gap.length > 0 && (
-                        <ChangeIndicator variant="plain" current={0} previous={0} changelogEvents={stakingStats.gap} className="text-xs" />
+                        <WithheldChange events={stakingStats.gap} />
                       )}
                       {stakingStats.change !== null && stakingStats.changePct !== null && (
-                        <span className={`inline-flex items-center gap-1 ${stakingStats.change >= 0 ? "text-positive" : "text-negative"}`}>
+                        <span {...changeProps("staked", stakingStats.change, stakingSpan)}>
                           {stakingStats.change >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
-                          {stakingStats.change >= 0 ? "+" : ""}
-                          {formatCompactAmount(Math.abs(stakingStats.change))} ({stakingStats.changePct.toFixed(2)}%)
+                          {formatSignedAmount(stakingStats.change)} ({stakingStats.changePct.toFixed(2)}%)
                         </span>
                       )}
+                      {stakingStats.changePct !== null && <PeriodNote period={period} span={stakingSpan} />}
                     </>
                   )}
                 </div>
@@ -1013,9 +1130,9 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                     />
                   )}
                   <ZoomFrame zoom={stakingZoom} className="h-56 w-full sm:h-64" yAxes={{ left: stakingYAuto.domain }} notes={<AxisBaselineNote baseline={stakingY.baseline} format={(n) => formatCompactAmount(n)} />}>
-                    <div className="h-full w-full" role="group" aria-label="Staked supply over time">
+                    <div className="h-full w-full" role="group" aria-label={`Staked supply over time${measuredNote(stakingSince)}`} data-measured-from={isoDay(stakingSince)}>
                     <ChartContainer config={stakingChartConfig} className="h-full w-full aspect-auto">
-                      <LineChart data={stakingZoom.rows} accessibilityLayer>
+                      <LineChart data={stakingRows} accessibilityLayer>
                         <CartesianGrid vertical={false} />
                         <XAxis
                           dataKey="timestamp"
@@ -1036,7 +1153,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                         <ChartTooltip
                         position={{ y: 0 }}
                           content={
-                            <NotedTooltip notes={stakingNotes} base={
+                            <DrawnTooltip notes={stakingNotes} base={
                               <ChartTooltipContent
                                 className="min-w-0 px-2 py-1 text-xs"
                               labelFormatter={(value) => formatDateValue(value, tooltipFormatter)}
@@ -1048,6 +1165,7 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                             } />
                             }
                         />
+                        {stakingSince != null && measuredFromLine(stakingSince, lastOf(stakingChartData))}
                         {markerLines(stakingMarkers, "staking")}
                         {stakingToggle.isVisible("stakingTotal") && <Line
                           dataKey="stakingTotal"
@@ -1075,6 +1193,10 @@ const HolderGrowthWidget = ({ selectedView, rangeDays, onRangeDaysChange }: Hold
                             strokeWidth={2}
                             dot={isolatedDot(stakingChartData, "stakingV3", "hsl(var(--ha-accent))")}
                           />
+                        )}
+                        {/* Last, so it covers the total: the part before the measured-from day, muted. */}
+                        {stakingSince != null && stakingToggle.isVisible("stakingTotal") && (
+                          <Line dataKey={beforeKeyOf("stakingTotal")} type="monotone" stroke="hsl(var(--muted-foreground))" strokeWidth={2.5} dot={false} activeDot={false} isAnimationActive={false} />
                         )}
                       </LineChart>
                     </ChartContainer>

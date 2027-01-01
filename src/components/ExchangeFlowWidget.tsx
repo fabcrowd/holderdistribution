@@ -2,9 +2,10 @@ import { MethodologyInfo } from "@/components/MethodologyInfo";
 import { useProjectCopy } from "@/hooks/useProjectCopy";
 import { ExchangeNetflow } from "@/components/ExchangeNetflow";
 import { ArrowLeftRight } from "lucide-react";
+import type { PagePeriod } from "@/lib/period";
 
 type ExchangeFlowWidgetProps = {
-  rangeDays: number;
+  period: PagePeriod;
 };
 
 /**
@@ -24,7 +25,7 @@ type ExchangeFlowWidgetProps = {
  * a control that already selects it is duplicated navigation — the same call
  * already made for the three tab-level widgets.
  */
-export const ExchangeFlowWidget = ({ rangeDays }: ExchangeFlowWidgetProps) => {
+export const ExchangeFlowWidget = ({ period }: ExchangeFlowWidgetProps) => {
   const { ticker } = useProjectCopy();
   return (
   <div>
@@ -40,7 +41,7 @@ export const ExchangeFlowWidget = ({ rangeDays }: ExchangeFlowWidgetProps) => {
       balance charts, this is unaffected by how a wallet is categorised.
     </p>
     <div className="pt-4">
-      <ExchangeNetflow rangeDays={rangeDays} />
+      <ExchangeNetflow period={period} />
     </div>
   </div>
   );
