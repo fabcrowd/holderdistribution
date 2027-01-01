@@ -41,6 +41,9 @@ import { buildViewHash } from "@/lib/viewRoute";
 import { circulatingDefinition, resolveCirculatingSubtract } from "@/lib/circulatingSubtract";
 import {
   circulatingFormula,
+  PRIVATE_ESCROW_CATEGORY,
+  PRIVATE_ESCROW_LABEL,
+  splitPrivateEscrow,
   developerCategoryLabel,
   groupSupplyCategories,
   isDeveloperCategory,
@@ -155,6 +158,7 @@ const renderBucketDetail = (
     otherItems: SupplyReconciliationItem[];
     developerItems: SupplyReconciliationItem[];
     developer: DeveloperHoldingsConfig;
+    privateEscrowItems: SupplyReconciliationItem[];
     dexItems: SupplyReconciliationItem[];
     cexItems: SupplyReconciliationItem[];
     retailAmount: number;
@@ -173,6 +177,8 @@ const renderBucketDetail = (
           committed={ctx.data?.circulatingExclusions?.total ?? null}
         />
       );
+    case "privateEscrow":
+      return <PrivateEscrowPanel items={ctx.privateEscrowItems} totalEscrow={ctx.data?.categories.escrow ?? 0} />;
     case "dex":
       return <DexLiquidityPanel items={ctx.dexItems} />;
     case "cex":
@@ -210,7 +216,14 @@ const SupplyBreakdown = ({ rangeDays, panel: panelProp, onPanelChange, layout = 
   };
   const { data, isLoading, error } = useSupplyReconciliation();
   // Which feed categories make up Developer holdings, and their sub-category labels.
-  const developer = useMemo(() => resolveDeveloperHoldings(project.supply?.developerHoldings), [project.supply]);
+  // Escrow that is privately owned is split out below, so what stays here is the project's own.
+  const developer = useMemo(() => {
+    const cfg = resolveDeveloperHoldings(project.supply?.developerHoldings);
+    const escrowLabel = project.supply?.privateEscrow?.projectEscrowLabel;
+    return escrowLabel
+      ? { subcategories: cfg.subcategories.map((s) => (s.category === "escrow" ? { ...s, label: escrowLabel } : s)) }
+      : cfg;
+  }, [project.supply]);
   // Hovered slice — highlights the wedge and its list row together, in
   // either direction.
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -262,15 +275,16 @@ const SupplyBreakdown = ({ rangeDays, panel: panelProp, onPanelChange, layout = 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickedBucketKey, layout]);
 
-  const { buckets, totalSupply, circulating, residualItems, otherItems, developerItems, dexItems, cexItems } =
+  const { buckets, totalSupply, circulating, residualItems, otherItems, developerItems, privateEscrowItems, dexItems, cexItems } =
     useMemo(() => {
       const total = data?.totalSupply ?? supplyTarget;
       const residual = data?.residual ?? Math.max(0, total - (data?.counted ?? 0));
       // No reconciliation (loading / failed) → no buckets. Grouping an empty
       // payload used to put the whole 100B into "In transit".
-      const all = data ? groupSupplyCategories(data.categories, residual, developer) : [];
+      const split = splitPrivateEscrow(data?.categories ?? {}, data?.items ?? [], project.supply?.privateEscrow);
+      const all = data ? groupSupplyCategories(split.categories, residual, developer) : [];
       const parts = partitionBuckets(all);
-      const items = data?.items ?? [];
+      const items = split.items;
       return {
         buckets: parts,
         totalSupply: total,
@@ -288,6 +302,9 @@ const SupplyBreakdown = ({ rangeDays, panel: panelProp, onPanelChange, layout = 
               developer.subcategories.findIndex((x) => x.category === a.category) -
                 developer.subcategories.findIndex((x) => x.category === b.category) || b.balance - a.balance,
           ),
+        privateEscrowItems: items
+          .filter((i) => i.category === PRIVATE_ESCROW_CATEGORY)
+          .sort((a, b) => b.balance - a.balance),
         dexItems: items
           .filter((i) => i.category === "dex")
           .slice()
@@ -297,7 +314,7 @@ const SupplyBreakdown = ({ rangeDays, panel: panelProp, onPanelChange, layout = 
           .slice()
           .sort((a, b) => b.balance - a.balance),
       };
-    }, [data, developer, supplyTarget]);
+    }, [data, developer, project.supply, supplyTarget]);
 
   // Largest category that has something to drill into. Retail is usually
   // bigger, but its "detail" is one sentence (there is no address list),
@@ -346,6 +363,7 @@ const SupplyBreakdown = ({ rangeDays, panel: panelProp, onPanelChange, layout = 
       residualItems,
       otherItems,
       developerItems,
+      privateEscrowItems,
       developer,
       dexItems,
       cexItems,
@@ -1220,6 +1238,19 @@ export const DeveloperPanel = ({
         </div>
       ) : null}
     </div>
+  );
+};
+
+const PrivateEscrowPanel = ({ items, totalEscrow }: { items: SupplyReconciliationItem[]; totalEscrow: number }) => {
+  const own = sumBalances(items);
+  return (
+    <AddressListPanel
+      title={PRIVATE_ESCROW_LABEL}
+      description={`{ticker} in escrow that is privately owned, not held by the project. Total escrow is ${formatCompactAmount(totalEscrow)}: ${formatCompactAmount(own)} private and ${formatCompactAmount(totalEscrow - own)} shown under ${DEVELOPER_BUCKET_LABEL}.`}
+      items={items}
+      subcategoryFor={(item) => item.name ?? PRIVATE_ESCROW_LABEL}
+      emptyLabel="No private escrow addresses itemised."
+    />
   );
 };
 
