@@ -24,6 +24,7 @@ import {
 } from "@/lib/projectWallets";
 import type { PagePeriod } from "@/lib/period";
 import { OrgPayments, SellingImpact, WatchedWallets } from "@/components/projectWallets/SellingImpact";
+import { NetworkSupply } from "@/components/projectWallets/NetworkSupply";
 import { SellingLimit } from "@/components/projectWallets/SellingLimit";
 import { SummaryClaims } from "@/components/projectWallets/SummaryClaims";
 import { matchFilter, summaryClaims, type TxFilter } from "@/lib/ledgerClaims";
@@ -154,7 +155,7 @@ export const BotCandidatesSection = ({ proceeds, ticker }: { proceeds?: BotProce
   );
 };
 
-const LEDGER_TABS = [{ id: "limit", label: "Limit" }, { id: "price", label: "Price" }, { id: "payments", label: "Payments" }, { id: "activity", label: "Activity" }];
+const LEDGER_TABS = [{ id: "limit", label: "Limit" }, { id: "price", label: "Price" }, { id: "payments", label: "Payments" }, { id: "network", label: "Network" }, { id: "activity", label: "Activity" }];
 
 export const LedgerBody = ({ report, proceeds, initialWindow }: { report: LedgerReport; proceeds?: BotProceedsReport | null; initialWindow: LedgerWindow }) => {
   const windows = LEDGER_WINDOWS.filter((w) => report.windows.includes(w));
@@ -310,10 +311,11 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
   if (!tabbed) return activity;
   return (
     <div className="space-y-4">
-      <SubPanelTabs panels={LEDGER_TABS} value={tab} onValueChange={setTab} variant="filter">
+      <SubPanelTabs panels={LEDGER_TABS.filter((x) => x.id !== "network" || report.network)} value={tab} onValueChange={setTab} variant="filter">
         <TabsContent value="limit" className="mt-4"><SellingLimit report={report} /></TabsContent>
         <TabsContent value="price" className="mt-4"><SellingImpact report={report} /></TabsContent>
         <TabsContent value="payments" className="mt-4 space-y-6"><OrgPayments report={report} />{report.watch && <WatchedWallets report={report} />}</TabsContent>
+        {report.network && <TabsContent value="network" className="mt-4"><NetworkSupply network={report.network} ticker={t} /></TabsContent>}
         <TabsContent value="activity" className="mt-4">{activity}</TabsContent>
       </SubPanelTabs>
       {partial}

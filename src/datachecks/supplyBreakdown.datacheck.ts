@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { getProject } from "@/lib/projects";
-import { CANONICAL_SUPPLY_BUCKETS, SUPPLY_GAP_LABEL, groupSupplyCategories, PRIVATE_CATEGORY, splitPrivateHoldings, resolveDeveloperHoldings } from "@/lib/supplyBreakdown";
+import { CANONICAL_SUPPLY_BUCKETS, SUPPLY_GAP_LABEL, groupSupplyCategories, PRIVATE_CATEGORY, splitPrivateHoldings, resolveDeveloperHoldings, supplyBasis } from "@/lib/supplyBreakdown";
 
 // check:data scope: HD_PROJECT is set by vitest.datacheck.config.ts ("" = every project).
 const inScope = (...slugs: string[]) => !process.env.HD_PROJECT || slugs.includes(process.env.HD_PROJECT);
@@ -29,7 +29,8 @@ describe("groupSupplyCategories — fixed bucket set", () => {
 
   it.runIf(inScope("tel"))("partitions the real TEL feed: escrow and Holdings sit inside Developer holdings", () => {
     const tel = readJson("public/data/supply-reconciliation.json");
-    const buckets = groupSupplyCategories(tel.categories, tel.residual, telDeveloper());
+    const { basis, gap } = supplyBasis(tel.totalSupply, tel.residual, tel.residualParts.upgradeUnbacked);
+    const buckets = groupSupplyCategories(tel.categories, gap, telDeveloper());
     const dev = buckets.find((b) => b.key === "developer");
     const expected = ["treasury", "council", "holdings", "team", "staking", "escrow", "staking-contract"].reduce(
       (s, k) => s + (tel.categories[k] ?? 0),
@@ -38,7 +39,7 @@ describe("groupSupplyCategories — fixed bucket set", () => {
     expect(dev?.amount).toBeCloseTo(expected, 3);
     expect(buckets.map((b) => b.key).every((key) => CANONICAL.has(key))).toBe(true);
     expect(buckets.find((b) => b.key === "supplyGap")?.label).toBe(SUPPLY_GAP_LABEL);
-    expect(Math.abs(buckets.reduce((s, b) => s + b.amount, 0) - tel.totalSupply)).toBeLessThan(1);
+    expect(Math.abs(buckets.reduce((s, b) => s + b.amount, 0) - basis)).toBeLessThan(1);
   });
 });
 

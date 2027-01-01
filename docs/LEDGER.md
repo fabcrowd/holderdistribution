@@ -36,6 +36,9 @@ with `LIVE_DATA_GITHUB_TOKEN` after the password / admin check.
   plus `nativeChains` where the token is the native coin (TEL on Telcoin Network). Balances only: transfers and sales on a
   native chain are not read yet. A failed read keeps the last snapshot.
   The view shows it for `focusEntity` only: the Association's TEL on Telcoin Network sits in the issuance safe with bridge backing.
+- **Network** (`network`, optional; `scripts/lib/ledger/network.js`): checks and balances for the network where the token is the
+  native coin. Reads what left the governance reserve and every bridge transfer (LayerZero OFT events) from the network's RPC,
+  and compares three records: transfer log, bridge balance, and the extra supply on the counted chains. Gated Network tab.
 - **Watched wallets** (`watch`, optional; `scripts/lib/ledger/watch.js`): outside wallets followed next to the organizations, for example
   ones an organization borrowed from. Shown on the Payments tab, never part of any selling total or the limit.
 - **Deals** (`deals`, optional): one-off agreements between the organizations, entered by hand and never added to payments.

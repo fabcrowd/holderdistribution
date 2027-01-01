@@ -110,6 +110,20 @@ export const splitPrivateHoldings = <T extends SplitItem>(
   return { categories: totals, items: split };
 };
 
+/**
+ * What the slices are shares of. Tokens bridged in from a network the feed does not count show up as new-token supply
+ * with no old token behind it (negative `upgradeUnbacked`). They are in the slices, so the shares are taken over total
+ * supply plus that amount; the total supply shown stays the token's own. `gap` is what is left unexplained.
+ */
+export const supplyBasis = (
+  totalSupply: number,
+  residual: number,
+  upgradeUnbacked = 0,
+): { bridgedIn: number; basis: number; gap: number } => {
+  const bridgedIn = Math.max(0, -upgradeUnbacked);
+  return { bridgedIn, basis: totalSupply + bridgedIn, gap: residual + bridgedIn };
+};
+
 /** Non-empty sub-category totals in config order. */
 export const developerGroups = (
   categories: Record<string, number> | undefined | null,

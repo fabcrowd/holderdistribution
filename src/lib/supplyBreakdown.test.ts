@@ -19,6 +19,7 @@ import {
   isOtherCategory,
   resolveDeveloperHoldings,
   splitPrivateHoldings,
+  supplyBasis,
 } from "./supplyBreakdown";
 
 const CANONICAL = new Set<string>(CANONICAL_SUPPLY_BUCKETS);
@@ -317,5 +318,14 @@ describe("splitPrivateHoldings", () => {
   });
   it("changes nothing for a project without private holdings", () => {
     expect(splitPrivateHoldings({ escrow: 80 }, items, undefined)).toEqual({ categories: { escrow: 80 }, items });
+  });
+});
+
+describe("supplyBasis", () => {
+  it("takes shares over the bridged-in tokens too, and leaves only the unexplained gap", () => {
+    expect(supplyBasis(100, -3, -3.5)).toEqual({ bridgedIn: 3.5, basis: 103.5, gap: 0.5 });
+  });
+  it("is the plain total when nothing was bridged in", () => {
+    expect(supplyBasis(100, 2, 1.5)).toEqual({ bridgedIn: 0, basis: 100, gap: 2 });
   });
 });

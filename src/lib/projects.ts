@@ -99,6 +99,8 @@ export type ProjectConfig = ProjectEntry & {
      * about circulating supply.
      */
     developerHoldings?: { subcategories: Array<{ category: string; label: string }> };
+    /** Network outside the counted chains that tokens can be bridged in from; named under the supply chart. */
+    bridgedInFrom?: string;
     /** Supply view: labelled addresses whose tokens (above any nonCirculatingOverride) belong to a private holder. Display-only. */
     privateHoldings?: { addresses: string[]; projectEscrowLabel: string };
   };

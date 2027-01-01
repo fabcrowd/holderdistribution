@@ -44,6 +44,7 @@ import {
 import { classifyBotTransfer, classifyTransfer } from "./lib/ledger/classify.js";
 import { cursorWithHistory, missingHistory } from "./lib/ledger/backfill.js";
 import { readHoldings } from "./lib/ledger/holdings.js";
+import { networkReport, readNetwork } from "./lib/ledger/network.js";
 import { readThroughSec } from "./lib/ledger/limits.js";
 import { fetchMarketDays } from "./lib/ledger/market.js";
 import { WATCH_HISTORY_DAYS, watchClassifier } from "./lib/ledger/watch.js";
@@ -356,6 +357,20 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     }
   }
 
+  // Supply and bridge of the token's own network. Same rule: a failed read keeps the previous state.
+  if (cfg.network) {
+    try {
+      ck.network = await readNetwork({ network: cfg.network, state: ck.network, rpc: rpcCall });
+    } catch (err) {
+      logger.warn(`[build-ledger] ${cfg.network.label}: ${String(err?.message ?? err).slice(0, 120)}; keeping the previous state`);
+    }
+  }
+  const supply = cfg.network ? readJson(path.resolve(root, project.dataDir, "supply-reconciliation.json"), null) : null;
+  const network = ck.network ? networkReport(cfg.network, ck.network, {
+    elsewhere: supply?.upgrade ? { time: Date.parse(supply.generatedAt) / 1000, amount: -supply.residualParts.upgradeUnbacked } : null,
+    labels: new Map(cfg.developerWallets.map((w) => [addr(w.address), w.label])),
+  }) : null;
+
   const report = buildLedgerReport({
     cfg,
     events: ck.events,
@@ -368,6 +383,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     devShare: ix.botShare,
     marketDays: ck.marketDays ?? null,
     holdings: ck.holdings ?? null,
+    network,
     watchEvents: ck.watchEvents ?? [],
     watchFrom: ck.watchFrom,
     limitLog: readJson(limitFile, null),
