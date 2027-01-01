@@ -79,7 +79,7 @@ export const NetworkSupply = ({ network: n, ticker }: { network: Network; ticker
               ) : null;
             }} />
             <Bar dataKey="up" stackId="a" fill="var(--net-out)" maxBarSize={28} isAnimationActive={false}>
-              <LabelList dataKey="cut" position="top" className="fill-foreground text-[11px] font-semibold" formatter={(v: unknown) => (typeof v === "number" && v > 0 ? fmtTel(v) : "")} />
+              <LabelList dataKey="cut" position="top" className="fill-foreground text-xs font-semibold" formatter={(v: unknown) => (typeof v === "number" && v > 0 ? fmtTel(v) : "")} />
             </Bar>
             <Bar dataKey="down" stackId="a" fill="var(--net-in)" maxBarSize={28} isAnimationActive={false} />
           </BarChart>
