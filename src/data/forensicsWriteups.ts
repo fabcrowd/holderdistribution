@@ -39,8 +39,8 @@ export type FlowReport = {
 export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
   "0x067173cf1a20e1f7a952d3abd15537d86a239924": {
     address: "0x067173cf1a20e1f7a952d3abd15537d86a239924",
-    title: "Telcoin Holdings bridge-hub Safe",
-    classification: "holdings",
+    title: "Private holder Safe 1",
+    classification: "independent",
     summary:
       "Ethereum bridge-hub Safe funded from the tagged Telcoin Liquidity Wallet; routes TEL across L2 bridges.",
     fundingChain: [
@@ -57,7 +57,7 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
       { address: "0xa3a7b6f88361f48403514059f1f16c8e78d60eec", role: "Arbitrum gateway path", amountTel: null },
     ],
     controllers: ["3-of-6 including 0x735f779f"],
-    evidence: "Funding trace 2026-12-31: Telcoin-linked, owner unconfirmed.",
+    evidence: "Funding trace: treated as privately held, not Telcoin Inc; legal owner not confirmed.",
   },
   "0x5dad2cd9195c4954ec13af1f39f9725643d85a05": {
     address: "0x5dad2cd9195c4954ec13af1f39f9725643d85a05",
@@ -106,8 +106,8 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
   },
   "0x9756686f71e9a90558c7cfbad89e9fd8007f97e7": {
     address: "0x9756686f71e9a90558c7cfbad89e9fd8007f97e7",
-    title: "Telcoin Holdings cold Safe (Base)",
-    classification: "holdings",
+    title: "Private holder Safe 4",
+    classification: "independent",
     summary: "Sibling Base cold Safe — one ~95.9M deposit, zero outflows since Apr 2025.",
     fundingChain: [
       {
@@ -119,7 +119,7 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
     ],
     counterparties: [{ address: "0xab26e45f", role: "owner / funder", amountTel: 95874029 }],
     controllers: ["3-of-6"],
-    evidence: "Funding trace 2026-12-31: Telcoin-linked, owner unconfirmed.",
+    evidence: "Funding trace: treated as privately held, not Telcoin Inc; legal owner not confirmed.",
   },
   "0x9f45bccdb42871a955e34d9d5ca33be9ccaef1fd": {
     address: "0x9f45bccdb42871a955e34d9d5ca33be9ccaef1fd",
@@ -148,8 +148,8 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
   },
   "0xa9781d19e5611f65908dd6818fc1c276e2c6ac44": {
     address: "0xa9781d19e5611f65908dd6818fc1c276e2c6ac44",
-    title: "Telcoin Holdings cold Safe (Base)",
-    classification: "holdings",
+    title: "Private holder Safe 3",
+    classification: "independent",
     summary: "Dormant Base cold Safe — one ~98.1M deposit, zero outflows since Apr 2025.",
     fundingChain: [
       {
@@ -161,7 +161,7 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
     ],
     counterparties: [{ address: "0x4562b9d6", role: "owner / funder", amountTel: 98142782 }],
     controllers: ["3-of-6"],
-    evidence: "Funding trace 2026-12-31: Telcoin-linked, owner unconfirmed.",
+    evidence: "Funding trace: treated as privately held, not Telcoin Inc; legal owner not confirmed.",
   },
   "0xbc0e35ee613940bf54dc24934376cc04dda1bc6b": {
     address: "0xbc0e35ee613940bf54dc24934376cc04dda1bc6b",
@@ -206,8 +206,8 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
   },
   "0xcf6994abe437e67b331cd2513f47773cd91244d2": {
     address: "0xcf6994abe437e67b331cd2513f47773cd91244d2",
-    title: "Telcoin Holdings ops Safe (Base)",
-    classification: "holdings",
+    title: "Private holder Safe 2",
+    classification: "independent",
     summary: "Active Base ops Safe (~200M after 100M bridge-out). Funds Base cold Safes network.",
     fundingChain: [
       {
@@ -223,7 +223,7 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
       { address: "0x9756686f71e9a90558c7cfbad89e9fd8007f97e7", role: "related Base cold Safe", amountTel: 95874029 },
     ],
     controllers: ["3-of-6 including 0xac2016cc"],
-    evidence: "Funding trace 2026-12-31: Telcoin-linked, owner unconfirmed.",
+    evidence: "Funding trace: treated as privately held, not Telcoin Inc; legal owner not confirmed.",
   },
   "0xe482aed4c5faec57084762b22a09ac0156c582b6": {
     address: "0xe482aed4c5faec57084762b22a09ac0156c582b6",

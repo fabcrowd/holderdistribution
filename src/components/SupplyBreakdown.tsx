@@ -41,9 +41,9 @@ import { buildViewHash } from "@/lib/viewRoute";
 import { circulatingDefinition, resolveCirculatingSubtract } from "@/lib/circulatingSubtract";
 import {
   circulatingFormula,
-  PRIVATE_ESCROW_CATEGORY,
-  PRIVATE_ESCROW_LABEL,
-  splitPrivateEscrow,
+  PRIVATE_CATEGORY,
+  PRIVATE_LABEL,
+  splitPrivateHoldings,
   developerCategoryLabel,
   groupSupplyCategories,
   isDeveloperCategory,
@@ -158,7 +158,7 @@ const renderBucketDetail = (
     otherItems: SupplyReconciliationItem[];
     developerItems: SupplyReconciliationItem[];
     developer: DeveloperHoldingsConfig;
-    privateEscrowItems: SupplyReconciliationItem[];
+    privateItems: SupplyReconciliationItem[];
     dexItems: SupplyReconciliationItem[];
     cexItems: SupplyReconciliationItem[];
     retailAmount: number;
@@ -177,8 +177,8 @@ const renderBucketDetail = (
           committed={ctx.data?.circulatingExclusions?.total ?? null}
         />
       );
-    case "privateEscrow":
-      return <PrivateEscrowPanel items={ctx.privateEscrowItems} totalEscrow={ctx.data?.categories.escrow ?? 0} />;
+    case "privatelyHeld":
+      return <PrivatePanel items={ctx.privateItems} data={ctx.data} />;
     case "dex":
       return <DexLiquidityPanel items={ctx.dexItems} />;
     case "cex":
@@ -216,10 +216,10 @@ const SupplyBreakdown = ({ rangeDays, panel: panelProp, onPanelChange, layout = 
   };
   const { data, isLoading, error } = useSupplyReconciliation();
   // Which feed categories make up Developer holdings, and their sub-category labels.
-  // Escrow that is privately owned is split out below, so what stays here is the project's own.
+  // Privately owned escrow is split out below, so what stays here is the project's own.
   const developer = useMemo(() => {
     const cfg = resolveDeveloperHoldings(project.supply?.developerHoldings);
-    const escrowLabel = project.supply?.privateEscrow?.projectEscrowLabel;
+    const escrowLabel = project.supply?.privateHoldings?.projectEscrowLabel;
     return escrowLabel
       ? { subcategories: cfg.subcategories.map((s) => (s.category === "escrow" ? { ...s, label: escrowLabel } : s)) }
       : cfg;
@@ -275,13 +275,13 @@ const SupplyBreakdown = ({ rangeDays, panel: panelProp, onPanelChange, layout = 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickedBucketKey, layout]);
 
-  const { buckets, totalSupply, circulating, residualItems, otherItems, developerItems, privateEscrowItems, dexItems, cexItems } =
+  const { buckets, totalSupply, circulating, residualItems, otherItems, developerItems, privateItems, dexItems, cexItems } =
     useMemo(() => {
       const total = data?.totalSupply ?? supplyTarget;
       const residual = data?.residual ?? Math.max(0, total - (data?.counted ?? 0));
       // No reconciliation (loading / failed) → no buckets. Grouping an empty
       // payload used to put the whole 100B into "In transit".
-      const split = splitPrivateEscrow(data?.categories ?? {}, data?.items ?? [], project.supply?.privateEscrow);
+      const split = splitPrivateHoldings(data?.categories ?? {}, data?.items ?? [], project.supply?.privateHoldings);
       const all = data ? groupSupplyCategories(split.categories, residual, developer) : [];
       const parts = partitionBuckets(all);
       const items = split.items;
@@ -302,8 +302,8 @@ const SupplyBreakdown = ({ rangeDays, panel: panelProp, onPanelChange, layout = 
               developer.subcategories.findIndex((x) => x.category === a.category) -
                 developer.subcategories.findIndex((x) => x.category === b.category) || b.balance - a.balance,
           ),
-        privateEscrowItems: items
-          .filter((i) => i.category === PRIVATE_ESCROW_CATEGORY)
+        privateItems: items
+          .filter((i) => i.category === PRIVATE_CATEGORY)
           .sort((a, b) => b.balance - a.balance),
         dexItems: items
           .filter((i) => i.category === "dex")
@@ -363,7 +363,7 @@ const SupplyBreakdown = ({ rangeDays, panel: panelProp, onPanelChange, layout = 
       residualItems,
       otherItems,
       developerItems,
-      privateEscrowItems,
+      privateItems,
       developer,
       dexItems,
       cexItems,
@@ -1241,15 +1241,17 @@ export const DeveloperPanel = ({
   );
 };
 
-const PrivateEscrowPanel = ({ items, totalEscrow }: { items: SupplyReconciliationItem[]; totalEscrow: number }) => {
-  const own = sumBalances(items);
+const PrivatePanel = ({ items, data }: { items: SupplyReconciliationItem[]; data: SupplyReconciliation | undefined }) => {
+  const escrowAddresses = new Set((data?.items ?? []).filter((i) => i.category === "escrow").map((i) => i.address));
+  const totalEscrow = data?.categories.escrow ?? 0;
+  const ownEscrow = sumBalances(items.filter((i) => escrowAddresses.has(i.address)));
   return (
     <AddressListPanel
-      title={PRIVATE_ESCROW_LABEL}
-      description={`{ticker} in escrow that is privately owned, not held by the project. Total escrow is ${formatCompactAmount(totalEscrow)}: ${formatCompactAmount(own)} private and ${formatCompactAmount(totalEscrow - own)} shown under ${DEVELOPER_BUCKET_LABEL}.`}
+      title={PRIVATE_LABEL}
+      description={`{ticker} that belongs to a private holder, not to the project. ${formatCompactAmount(ownEscrow)} of it is in escrow. Total escrow is ${formatCompactAmount(totalEscrow)}; the other ${formatCompactAmount(totalEscrow - ownEscrow)} is under ${DEVELOPER_BUCKET_LABEL}.`}
       items={items}
-      subcategoryFor={(item) => item.name ?? PRIVATE_ESCROW_LABEL}
-      emptyLabel="No private escrow addresses itemised."
+      subcategoryFor={(item) => item.name ?? PRIVATE_LABEL}
+      emptyLabel="No privately held addresses itemised."
     />
   );
 };

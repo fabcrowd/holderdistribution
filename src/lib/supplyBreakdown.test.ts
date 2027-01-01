@@ -18,7 +18,7 @@ import {
   isDeveloperCategory,
   isOtherCategory,
   resolveDeveloperHoldings,
-  splitPrivateEscrow,
+  splitPrivateHoldings,
 } from "./supplyBreakdown";
 
 const CANONICAL = new Set<string>(CANONICAL_SUPPLY_BUCKETS);
@@ -27,13 +27,13 @@ const telDeveloper = () => resolveDeveloperHoldings(getProject("tel").supply?.de
 const zbcnDeveloper = () => resolveDeveloperHoldings(getProject("zebec-network").supply?.developerHoldings);
 
 describe("groupSupplyCategories — fixed bucket set", () => {
-  it("is Retail, DEX, CEX, Developer holdings, Private escrow, Other, Supply gap", () => {
-    expect([...CANONICAL_SUPPLY_BUCKETS]).toEqual(["retail", "dex", "cex", "developer", "privateEscrow", "other", "supplyGap"]);
+  it("is Retail, DEX, CEX, Developer holdings, Privately held, Other, Supply gap", () => {
+    expect([...CANONICAL_SUPPLY_BUCKETS]).toEqual(["retail", "dex", "cex", "developer", "privatelyHeld", "other", "supplyGap"]);
   });
 
   it("orders the fixed set and hides empty slices", () => {
     const keys = groupSupplyCategories(
-      { retail: 1, dex: 1, cex: 1, staking: 1, burn: 1, treasury: 1, team: 1, holdings: 1, escrow: 1, "private-escrow": 1 },
+      { retail: 1, dex: 1, cex: 1, staking: 1, burn: 1, treasury: 1, team: 1, holdings: 1, escrow: 1, private: 1 },
       1,
     ).map((b) => b.key);
     expect(keys).toEqual([...CANONICAL_SUPPLY_BUCKETS]);
@@ -256,7 +256,7 @@ describe("Supply donut palette — >= 3:1 against --card in both themes", () => 
   const restingOpacity = (alignment: string): number =>
     alignment === "retail" ? 1 : alignment === "residual" ? RESIDUAL_SLICE_OPACITY : DEFAULT_SLICE_OPACITY;
   const sampleBuckets = groupSupplyCategories(
-    { retail: 1, dex: 1, cex: 1, staking: 1, burn: 1, treasury: 1, team: 1, holdings: 1, escrow: 1, "private-escrow": 1 },
+    { retail: 1, dex: 1, cex: 1, staking: 1, burn: 1, treasury: 1, team: 1, holdings: 1, escrow: 1, private: 1 },
     1,
   );
 
@@ -298,23 +298,24 @@ describe("Supply donut palette — >= 3:1 against --card in both themes", () => 
   }
 });
 
-describe("splitPrivateEscrow", () => {
+describe("splitPrivateHoldings", () => {
   const items = [
     { address: "0xA", category: "escrow", balance: 38, nonCirculatingOverride: 25 },
     { address: "0xB", category: "escrow", balance: 17 },
     { address: "0xC", category: "escrow", balance: 25, nonCirculatingOverride: 25 },
+    { address: "0xD", category: "holdings", balance: 4 },
   ];
-  const cfg = { addresses: ["0xa", "0xb"], projectEscrowLabel: "Escrow (project)" };
+  const cfg = { addresses: ["0xa", "0xb", "0xd"], projectEscrowLabel: "Escrow (project)" };
 
-  it("takes the private part out of Developer holdings and keeps the committed part in", () => {
-    const split = splitPrivateEscrow({ escrow: 80, retail: 20 }, items, cfg);
+  it("takes the private part out of Developer holdings and keeps the committed escrow in", () => {
+    const split = splitPrivateHoldings({ escrow: 80, holdings: 10, retail: 10 }, items, cfg);
     const buckets = groupSupplyCategories(split.categories);
-    expect(split.privateTotal).toBe(30);
-    expect(buckets.find((b) => b.key === "developer")?.amount).toBe(50);
-    expect(buckets.find((b) => b.key === "privateEscrow")?.amount).toBe(30);
-    expect(split.items.reduce((s, i) => s + i.balance, 0)).toBe(80);
+    expect(split.categories).toEqual({ escrow: 50, holdings: 6, retail: 10, private: 34 });
+    expect(buckets.find((b) => b.key === "developer")?.amount).toBe(56);
+    expect(buckets.find((b) => b.key === "privatelyHeld")?.amount).toBe(34);
+    expect(split.items.reduce((s, i) => s + i.balance, 0)).toBe(84);
   });
-  it("changes nothing for a project without private escrow", () => {
-    expect(splitPrivateEscrow({ escrow: 80 }, items, undefined)).toMatchObject({ categories: { escrow: 80 }, privateTotal: 0 });
+  it("changes nothing for a project without private holdings", () => {
+    expect(splitPrivateHoldings({ escrow: 80 }, items, undefined)).toEqual({ categories: { escrow: 80 }, items });
   });
 });
