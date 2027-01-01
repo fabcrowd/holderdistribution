@@ -99,6 +99,8 @@ export type ProjectConfig = ProjectEntry & {
      * about circulating supply.
      */
     developerHoldings?: { subcategories: Array<{ category: string; label: string }> };
+    /** Supply view: escrow addresses whose tokens (above any nonCirculatingOverride) are privately owned. Display-only. */
+    privateEscrow?: { addresses: string[]; projectEscrowLabel: string };
   };
   /**
    * Holder-tier settings (src/lib/holderTiers.ts / scripts/lib/holderTiers.js):
