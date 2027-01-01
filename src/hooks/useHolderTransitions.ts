@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { dataUrl } from "@/lib/dataUrl";
 import { useProject } from "@/hooks/useProject";
-import { FeedError } from "@/lib/fetchJson";
+import { FeedError, fetchFeed } from "@/lib/fetchJson";
 import type { FeedAsOf } from "@/hooks/useFeedAsOf";
 import { dayMsOf, type RangeId } from "@/lib/period";
 import type { FeedWindow } from "@/hooks/useTierOutflows";
@@ -42,7 +42,7 @@ export const useHolderTransitions = (rangeId?: RangeId) => {
   const query = useQuery({
     queryKey: ["holder-transitions", slug],
     queryFn: async (): Promise<HolderTransitions | null> => {
-      const res = await fetch(resolveUrl(slug));
+      const res = await fetchFeed(resolveUrl(slug));
       if (!res.ok) throw new FeedError(res.url || "feed", res.status);
       return (await res.json()) as HolderTransitions;
     },

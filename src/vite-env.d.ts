@@ -13,6 +13,8 @@ interface ImportMetaEnv {
   readonly VITE_HOLDER_HISTORY_URL?: string;
   /** "off" forces the static /data/ path instead of the /live-data/ function. */
   readonly VITE_LIVE_DATA?: string;
+  /** https origin of a host running scripts/live/liveServer.js; feeds are read there first, and live numbers only there. */
+  readonly VITE_DATA_ORIGIN?: string;
 }
 
 interface ImportMeta {

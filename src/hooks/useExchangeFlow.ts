@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { dataUrl } from "@/lib/dataUrl";
 import { useProject } from "@/hooks/useProject";
-import { FeedError } from "@/lib/fetchJson";
+import { FeedError, fetchFeed } from "@/lib/fetchJson";
 import { withFeedAsOf, type FeedAsOf, type WithAsOf } from "@/hooks/useFeedAsOf";
 
 export type ExchangeFlowEntry = {
@@ -39,7 +39,7 @@ export const useExchangeFlow = () => {
   return useQuery({
     queryKey: ["exchange-flow-history", slug],
     queryFn: async (): Promise<WithAsOf<ExchangeFlowEntry>> => {
-      const res = await fetch(resolveUrl(slug));
+      const res = await fetchFeed(resolveUrl(slug));
       // Missing feed: nothing measured yet. Same empty list as a published
       // file with no days, so the panel says so instead of spinning.
       if (res.status === 404) return withFeedAsOf([], null);

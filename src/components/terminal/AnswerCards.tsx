@@ -5,6 +5,7 @@ import type { EcosystemHeadlineTile } from "@/hooks/useEcosystemHeadlineTiles";
 import type { DisplaySelection } from "@/hooks/useHolderSnapshot";
 import { pickAnswerTiles, type PriceFigure } from "@/lib/answerCards";
 import { formatPrice } from "@/lib/format";
+import { liveClock, type LiveNumbers } from "@/lib/liveNumbers";
 import type { PagePeriod } from "@/lib/period";
 
 type Props = {
@@ -15,7 +16,19 @@ type Props = {
   period?: PagePeriod;
   /** Null or absent when the token has no price feed. */
   price?: PriceFigure | null;
+  /** Figures read in the last minute (useLiveNumbers); absent without a data host. */
+  live?: LiveNumbers | null;
 };
+
+/** The figure as it is right now, under the nightly one. The dot is decoration: the text says "Live". */
+const LiveLine = ({ at, value }: { at: string; value: string }) => (
+  <dd data-role="live" className="col-span-2 flex min-w-0 items-center gap-1.5 text-xs text-foreground">
+    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+    <span className="min-w-0 truncate sm:whitespace-normal">
+      Live {liveClock(at)}: <span className="ha-num font-semibold">{value}</span>
+    </span>
+  </dd>
+);
 
 /** One strip for the answer figures: stacked rows on phones, columns from sm up. */
 const STRIP_BASE = "grid grid-cols-1 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card sm:divide-x sm:divide-y-0";
@@ -29,7 +42,7 @@ const VALUE =
 const NUMBER = "ha-num text-[22px] font-medium leading-none text-foreground sm:text-[26px]";
 
 /** The answer figures in one strip: three from the tiles, plus the price when there is one. */
-export const AnswerCards = ({ tiles, selectedView, isError, period, price }: Props) => {
+export const AnswerCards = ({ tiles, selectedView, isError, period, price, live }: Props) => {
   const cards = pickAnswerTiles(tiles);
   if (cards.length === 0 && isError) {
     return (
@@ -89,6 +102,7 @@ export const AnswerCards = ({ tiles, selectedView, isError, period, price }: Pro
             <span className="min-w-0 truncate sm:whitespace-normal">{t.sub}</span>
             {t.ath && t.athNote && <InfoTip content={t.athNote} label={`All-time high: ${t.athNote}`} />}
           </dd>
+          {t.id === "cex" && live?.exchange && <LiveLine at={live.exchange.at} value={t.fmt ? t.fmt(live.exchange.total) : String(live.exchange.total)} />}
         </div>
       ))}
       {price && (
@@ -109,6 +123,7 @@ export const AnswerCards = ({ tiles, selectedView, isError, period, price }: Pro
           <dd data-role="sub" className="col-start-1 row-start-2 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
             <span className="min-w-0 truncate sm:whitespace-normal">USD daily close</span>
           </dd>
+          {live?.price && <LiveLine at={live.price.at} value={formatPrice(live.price.usd)} />}
         </div>
       )}
     </dl>

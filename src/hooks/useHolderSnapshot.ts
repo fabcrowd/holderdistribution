@@ -7,6 +7,7 @@ import type {
 } from "@/lib/holderInsights";
 import type { WalletVelocity } from "@/lib/holderVelocity";
 import { dataUrl } from "@/lib/dataUrl";
+import { fetchFeed } from "@/lib/fetchJson";
 import type { CexFlowComparison } from "@/lib/cexComparison";
 import { useProject } from "@/hooks/useProject";
 
@@ -174,7 +175,7 @@ export const assertHolderLiteSnapshot = (value: unknown): HolderLiteSnapshot => 
 };
 
 export const fetchHolderLiteSnapshot = async (slug: string): Promise<HolderLiteSnapshot> => {
-  const response = await fetch(dataUrl(slug, "holders-lite.json"));
+  const response = await fetchFeed(dataUrl(slug, "holders-lite.json"));
 
   if (!response.ok) {
     throw new Error(

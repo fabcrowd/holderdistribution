@@ -20,6 +20,7 @@ const state = vi.hoisted(() => ({ tiles: [] as EcosystemHeadlineTile[], price: n
 vi.mock("@/hooks/useHeadlineSummary", () => ({
   useHeadlineSummary: () => ({ tiles: state.tiles, isError: false, summary: null, snapshot: undefined, price: state.price }),
 }));
+vi.mock("@/hooks/useLiveNumbers", () => ({ useLiveNumbers: () => null }));
 
 import { MobileHeadline } from "./MobileHeadline";
 import { resolvePeriod } from "@/lib/period";
