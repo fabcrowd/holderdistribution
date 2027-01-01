@@ -82,8 +82,27 @@ export type LedgerReport = {
   market?: { benchmarkLabel: string; focusEntity: string; days: MarketDay[] } | null;
   /** Daily selling limit and the permanent record against it (ledger config `market.limit`). */
   limits?: LimitLog | null;
+  /** Supply and bridge of the token's own network (scripts/lib/ledger/network.js). */
+  network?: {
+    label: string;
+    asOf: string;
+    released: number;
+    atLaunch: number;
+    bridgedOut: number;
+    bridgedIn: number;
+    netOut: number;
+    onNetwork: number;
+    reserve: number;
+    chains: { chain: string; out: number; in: number }[];
+    daily: { date: string; out: number; in: number }[];
+    releases: { date: string; to: string; label: string | null; amount: number; hash: string }[];
+    largest: { date: string; out: boolean; chain: string; address: string; label: string | null; amount: number; hash: string }[];
+    checks: { key: string; label: string; expected: number; actual: number; ok: boolean }[];
+  };
   /** Tokens each organization's tracked wallets hold (scripts/lib/ledger/holdings.js). */
   holdings?: { asOf: string; entities: { id: string; total: number; wallets: { label: string; amount: number }[] }[] } | null;
+  /** Outside wallets followed next to the organizations (scripts/lib/ledger/watch.js); never part of any selling total. */
+  watch?: { title: string; note: string; entity: string; wallets: { address: string; chain: string; sent: number; back: number; backDate: string | null; soldSince: string; sold: number; moved: number; holds: number | null }[] };
   /** One-off agreements between the organizations, entered by hand in the ledger config. */
   deals?: { date: string; from: string; to: string; amount: number; symbol: string; usd?: number; title: string; note?: string; url?: string }[];
   txTypes: Record<string, TxTypeInfo>;

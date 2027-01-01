@@ -41,6 +41,10 @@ import { buildViewHash } from "@/lib/viewRoute";
 import { circulatingDefinition, resolveCirculatingSubtract } from "@/lib/circulatingSubtract";
 import {
   circulatingFormula,
+  PRIVATE_CATEGORY,
+  PRIVATE_LABEL,
+  splitPrivateHoldings,
+  supplyBasis,
   developerCategoryLabel,
   groupSupplyCategories,
   isDeveloperCategory,
@@ -156,6 +160,7 @@ const renderBucketDetail = (
     otherItems: SupplyReconciliationItem[];
     developerItems: SupplyReconciliationItem[];
     developer: DeveloperHoldingsConfig;
+    privateItems: SupplyReconciliationItem[];
     dexItems: SupplyReconciliationItem[];
     cexItems: SupplyReconciliationItem[];
     retailAmount: number;
@@ -174,6 +179,8 @@ const renderBucketDetail = (
           committed={ctx.data?.circulatingExclusions?.total ?? null}
         />
       );
+    case "privatelyHeld":
+      return <PrivatePanel items={ctx.privateItems} data={ctx.data} />;
     case "dex":
       return <DexLiquidityPanel items={ctx.dexItems} />;
     case "cex":
@@ -211,7 +218,14 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
   };
   const { data, isLoading, error } = useSupplyReconciliation();
   // Which feed categories make up Developer holdings, and their sub-category labels.
-  const developer = useMemo(() => resolveDeveloperHoldings(project.supply?.developerHoldings), [project.supply]);
+  // Escrow that is privately owned is split out below, so what stays here is the project's own.
+  const developer = useMemo(() => {
+    const cfg = resolveDeveloperHoldings(project.supply?.developerHoldings);
+    const escrowLabel = project.supply?.privateHoldings?.projectEscrowLabel;
+    return escrowLabel
+      ? { subcategories: cfg.subcategories.map((s) => (s.category === "escrow" ? { ...s, label: escrowLabel } : s)) }
+      : cfg;
+  }, [project.supply]);
   // Hovered slice — highlights the wedge and its list row together, in
   // either direction.
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -263,18 +277,22 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickedBucketKey, layout]);
 
-  const { buckets, totalSupply, circulating, residualItems, otherItems, developerItems, dexItems, cexItems } =
+  const { buckets, totalSupply, sliceBasis, bridgedIn, circulating, residualItems, otherItems, developerItems, privateItems, dexItems, cexItems } =
     useMemo(() => {
       const total = data?.totalSupply ?? supplyTarget;
       const residual = data?.residual ?? Math.max(0, total - (data?.counted ?? 0));
+      const { bridgedIn, basis, gap } = supplyBasis(total, residual, data?.residualParts?.upgradeUnbacked);
       // No reconciliation (loading / failed) → no buckets. Grouping an empty
       // payload used to put the whole 100B into "In transit".
-      const all = data ? groupSupplyCategories(data.categories, residual, developer) : [];
+      const split = splitPrivateHoldings(data?.categories ?? {}, data?.items ?? [], project.supply?.privateHoldings);
+      const all = data ? groupSupplyCategories(split.categories, gap, developer) : [];
       const parts = partitionBuckets(all);
-      const items = data?.items ?? [];
+      const items = split.items;
       return {
         buckets: parts,
         totalSupply: total,
+        sliceBasis: basis,
+        bridgedIn,
         circulating: data?.circulating ?? null,
         residualItems: items.filter((i) => i.category === "bridge-lock"),
         otherItems: items
@@ -289,6 +307,9 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
               developer.subcategories.findIndex((x) => x.category === a.category) -
                 developer.subcategories.findIndex((x) => x.category === b.category) || b.balance - a.balance,
           ),
+        privateItems: items
+          .filter((i) => i.category === PRIVATE_CATEGORY)
+          .sort((a, b) => b.balance - a.balance),
         dexItems: items
           .filter((i) => i.category === "dex")
           .slice()
@@ -298,7 +319,7 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
           .slice()
           .sort((a, b) => b.balance - a.balance),
       };
-    }, [data, developer, supplyTarget]);
+    }, [data, developer, project.supply, supplyTarget]);
 
   // Largest category that has something to drill into. Retail is usually
   // bigger, but its "detail" is one sentence (there is no address list),
@@ -316,7 +337,7 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
   const orderedBuckets = buckets;
 
   const partitionSum = buckets.reduce((s, b) => s + b.amount, 0);
-  const reconcile = reconcileStatus(partitionSum, totalSupply);
+  const reconcile = reconcileStatus(partitionSum, sliceBasis);
   // Zero-amount buckets are dropped for the pie itself (a 0% wedge draws
   // nothing anyway), computed once so the Pie's data, its Cells, and the
   // active-slice label all index the same array — recharts' `index` in
@@ -329,11 +350,11 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
           key: b.key,
           label: b.label,
           amount: b.amount,
-          pct: totalSupply > 0 ? (b.amount / totalSupply) * 100 : 0,
+          pct: sliceBasis > 0 ? (b.amount / sliceBasis) * 100 : 0,
           color: b.color,
           alignment: b.alignment,
         })),
-    [buckets, totalSupply],
+    [buckets, sliceBasis],
   );
   // Slices can be toggled off from the legend under the donut; the wedge
   // percentages stay shares of total supply, so a hidden slice never
@@ -347,6 +368,7 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
       residualItems,
       otherItems,
       developerItems,
+      privateItems,
       developer,
       dexItems,
       cexItems,
@@ -483,7 +505,7 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
                     rows={buckets.map((b) => ({
                       category: b.label,
                       amount: b.amount,
-                      share: totalSupply > 0 ? (b.amount / totalSupply) * 100 : 0,
+                      share: sliceBasis > 0 ? (b.amount / sliceBasis) * 100 : 0,
                     }))}
                     className="w-full"
                   />
@@ -492,7 +514,7 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
   const renderList = (compact: boolean) => (
                   <div className={compact ? "w-full min-w-0 space-y-px" : "w-full min-w-0 space-y-0.5 md:max-w-[30rem]"}>
                     {orderedBuckets.map((b) => {
-                      const pct = totalSupply > 0 ? (b.amount / totalSupply) * 100 : 0;
+                      const pct = sliceBasis > 0 ? (b.amount / sliceBasis) * 100 : 0;
                       const isOpen = openBucketKey === b.key;
                       // Hovering a row thickens its wedge and vice versa —
                       // the pairing the connector lines used to make, without
@@ -636,6 +658,9 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
       )}
       <p className="mt-3 text-xs text-muted-foreground text-center">
         Solid = retail wallets / DEX LP; muted = exchanges &amp; project; grey = supply gap.
+        {bridgedIn > 0 && project.supply?.bridgedInFrom && (
+          <> Includes {ticker} bridged in from {project.supply.bridgedInFrom}.</>
+        )}
       </p>
     </>
   );
@@ -851,7 +876,7 @@ export const ResidualPanel = ({
   const { ticker, name, text, hasText, chains: chainList } = useProjectCopy();
   const { project } = useProject();
   const parts = data?.residualParts;
-  const residual = data?.residual ?? 0;
+  const residual = supplyBasis(0, data?.residual ?? 0, parts?.upgradeUnbacked).gap;
   const gap = formatCompactAmount(residual);
   const totalAmount = data?.totalSupply ?? project.supply?.target;
   const total = totalAmount === undefined ? "—" : formatCompactAmount(totalAmount);
@@ -1221,6 +1246,21 @@ export const DeveloperPanel = ({
         </div>
       ) : null}
     </div>
+  );
+};
+
+const PrivatePanel = ({ items, data }: { items: SupplyReconciliationItem[]; data: ReturnType<typeof useSupplyReconciliation>["data"] }) => {
+  const escrow = new Set((data?.items ?? []).filter((i) => i.category === "escrow").map((i) => i.address));
+  const total = data?.categories.escrow ?? 0;
+  const own = sumBalances(items.filter((i) => escrow.has(i.address)));
+  return (
+    <AddressListPanel
+      title={PRIVATE_LABEL}
+      description={`{ticker} that belongs to a private holder, not to the project. ${formatCompactAmount(own)} of it is in escrow. Total escrow is ${formatCompactAmount(total)}; the other ${formatCompactAmount(total - own)} is under ${DEVELOPER_BUCKET_LABEL}.`}
+      items={items}
+      subcategoryFor={(item) => item.name ?? PRIVATE_LABEL}
+      emptyLabel="No privately held addresses itemised."
+    />
   );
 };
 

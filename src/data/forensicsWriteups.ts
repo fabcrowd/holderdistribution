@@ -39,8 +39,8 @@ export type FlowReport = {
 export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
   "0x067173cf1a20e1f7a952d3abd15537d86a239924": {
     address: "0x067173cf1a20e1f7a952d3abd15537d86a239924",
-    title: "Telcoin Holdings bridge-hub Safe",
-    classification: "holdings",
+    title: "Private holder Safe 1 (owner not confirmed)",
+    classification: "independent",
     summary:
       "Ethereum bridge-hub Safe funded from the tagged Telcoin Liquidity Wallet; routes TEL across L2 bridges.",
     fundingChain: [
@@ -57,7 +57,7 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
       { address: "0xa3a7b6f88361f48403514059f1f16c8e78d60eec", role: "Arbitrum gateway path", amountTel: null },
     ],
     controllers: ["3-of-6 including 0x735f779f"],
-    evidence: "Explorer label + bridge counterparties. Confirmed Holdings.",
+    evidence: "Funding and loan trace 2026-12-31: privately held, owner not confirmed.",
   },
   "0x5dad2cd9195c4954ec13af1f39f9725643d85a05": {
     address: "0x5dad2cd9195c4954ec13af1f39f9725643d85a05",
@@ -81,15 +81,16 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
   },
   "0x84b94024463f01d5cbb3086f14f574d7ed83b794": {
     address: "0x84b94024463f01d5cbb3086f14f574d7ed83b794",
-    title: "Telcoin Holdings shared Safe (Polygon)",
-    classification: "holdings",
-    summary: "Gnosis SafeProxy on Polygon holding 275M TEL. 2-of-3 threshold with Holdings controllers as owners.",
+    title: "TEL lender group shared Safe",
+    classification: "independent",
+    summary:
+      "2-of-3 Safe on Polygon holding 275M TEL. Its owners are the two lender wallets and 0xed1e9f76.",
     fundingChain: [
       {
         from: "cluster controllers",
         amountTel: 275000000,
         date: "ongoing",
-        note: "Safe custody for the 1.13B controller cluster",
+        note: "Shared custody for the lender group",
       },
     ],
     counterparties: [
@@ -101,12 +102,12 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
       "0xed1e9f76",
       "0x9f45bccdb42871a955e34d9d5ca33be9ccaef1fd",
     ],
-    evidence: "RPC getOwners on Polygon + explorer SafeProxy tag. Confirmed Holdings.",
+    evidence: "Funding and loan trace 2026-12-31. Not Telcoin Holdings; owner unconfirmed.",
   },
   "0x9756686f71e9a90558c7cfbad89e9fd8007f97e7": {
     address: "0x9756686f71e9a90558c7cfbad89e9fd8007f97e7",
-    title: "Telcoin Holdings cold Safe (Base)",
-    classification: "holdings",
+    title: "Private holder Safe 4 (owner not confirmed)",
+    classification: "independent",
     summary: "Sibling Base cold Safe — one ~95.9M deposit, zero outflows since Apr 2025.",
     fundingChain: [
       {
@@ -118,20 +119,20 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
     ],
     counterparties: [{ address: "0xab26e45f", role: "owner / funder", amountTel: 95874029 }],
     controllers: ["3-of-6"],
-    evidence: "SafeProxy + Blockscout. Confirmed Holdings.",
+    evidence: "Funding and loan trace 2026-12-31: privately held, owner not confirmed.",
   },
   "0x9f45bccdb42871a955e34d9d5ca33be9ccaef1fd": {
     address: "0x9f45bccdb42871a955e34d9d5ca33be9ccaef1fd",
-    title: "Telcoin Holdings reserve (Ethereum)",
-    classification: "holdings",
+    title: "TEL lender group wallet 2",
+    classification: "independent",
     summary:
-      "Cold reserve holding 599M TEL with a single inflow and zero outflows since Feb 2025. Co-controls the Polygon Holdings Safe.",
+      "Received 599M TEL in February 2025. Sent the sell hub 300M on 2026-09-08 and 100M on 2026-12-09, and got 455.6M back on 2026-12-31.",
     fundingChain: [
       {
         from: "0xc44784b1ace0830a82ceac529cc98d1b38640413",
         amountTel: 599000000,
         date: "2025-02-27",
-        note: "Entire balance from sibling Holdings controller",
+        note: "Entire balance from lender group wallet 1",
       },
     ],
     counterparties: [
@@ -143,12 +144,12 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
       "0xed1e9f76",
       "0x9f45bccdb42871a955e34d9d5ca33be9ccaef1fd",
     ],
-    evidence: "Signer-graph + Blockscout tokentx 2026-08-08. Confirmed Holdings.",
+    evidence: "Funding and loan trace 2026-12-31. Not Telcoin Holdings; owner unconfirmed.",
   },
   "0xa9781d19e5611f65908dd6818fc1c276e2c6ac44": {
     address: "0xa9781d19e5611f65908dd6818fc1c276e2c6ac44",
-    title: "Telcoin Holdings cold Safe (Base)",
-    classification: "holdings",
+    title: "Private holder Safe 3 (owner not confirmed)",
+    classification: "independent",
     summary: "Dormant Base cold Safe — one ~98.1M deposit, zero outflows since Apr 2025.",
     fundingChain: [
       {
@@ -160,7 +161,7 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
     ],
     counterparties: [{ address: "0x4562b9d6", role: "owner / funder", amountTel: 98142782 }],
     controllers: ["3-of-6"],
-    evidence: "SafeProxy + Blockscout. Confirmed Holdings.",
+    evidence: "Funding and loan trace 2026-12-31: privately held, owner not confirmed.",
   },
   "0xbc0e35ee613940bf54dc24934376cc04dda1bc6b": {
     address: "0xbc0e35ee613940bf54dc24934376cc04dda1bc6b",
@@ -184,9 +185,10 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
   },
   "0xc44784b1ace0830a82ceac529cc98d1b38640413": {
     address: "0xc44784b1ace0830a82ceac529cc98d1b38640413",
-    title: "Telcoin Holdings controller (Polygon)",
-    classification: "holdings",
-    summary: "Controller wallet for the Holdings shared Safe. Bridged ~282M to Polygon; sent 599M to the Ethereum reserve.",
+    title: "TEL lender group wallet 1",
+    classification: "independent",
+    summary:
+      "Received about 592M TEL from a shared Safe in February 2025. Sent 300M to the sell hub on 2026-07-02 and got 345.1M back on 2026-12-31. Sells 1-2M TEL at a time on Polygon.",
     fundingChain: [
       {
         from: "0x0000000000000000000000000000000000000000",
@@ -200,12 +202,12 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
       { address: "0x84b94024463f01d5cbb3086f14f574d7ed83b794", role: "Safe owner", amountTel: null },
     ],
     controllers: ["self — owner of 0x84b94024"],
-    evidence: "Bridge mint + signer-graph. Confirmed Holdings.",
+    evidence: "Funding and loan trace 2026-12-31. Not Telcoin Holdings; owner unconfirmed.",
   },
   "0xcf6994abe437e67b331cd2513f47773cd91244d2": {
     address: "0xcf6994abe437e67b331cd2513f47773cd91244d2",
-    title: "Telcoin Holdings ops Safe (Base)",
-    classification: "holdings",
+    title: "Private holder Safe 2 (owner not confirmed)",
+    classification: "independent",
     summary: "Active Base ops Safe (~200M after 100M bridge-out). Funds Base cold Safes network.",
     fundingChain: [
       {
@@ -221,7 +223,7 @@ export const WALLET_ANALYSES: Record<string, WalletAnalysis> = {
       { address: "0x9756686f71e9a90558c7cfbad89e9fd8007f97e7", role: "related Base cold Safe", amountTel: 95874029 },
     ],
     controllers: ["3-of-6 including 0xac2016cc"],
-    evidence: "Safe owners + Blockscout funding. Confirmed Holdings.",
+    evidence: "Funding and loan trace 2026-12-31: privately held, owner not confirmed.",
   },
   "0xe482aed4c5faec57084762b22a09ac0156c582b6": {
     address: "0xe482aed4c5faec57084762b22a09ac0156c582b6",

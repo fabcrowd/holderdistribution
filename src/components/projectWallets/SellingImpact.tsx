@@ -9,7 +9,7 @@ import type { LedgerReport, PaymentRow } from "@/lib/projectWallets";
 import { impactVerdict, sellingImpact, type ImpactGroup, type MarketDay } from "@/lib/sellingImpact";
 import { estimatedPush } from "@/lib/sellingLimit";
 import { CHART_TICK } from "@/lib/terminalLayout";
-import { TxLink } from "./AddressLink";
+import { AddressLink, TxLink } from "./AddressLink";
 
 /**
  * "Does this selling move the price?" over the whole history (the comparison needs many days, so it ignores the
@@ -228,6 +228,29 @@ export const OrgPayments = ({ report }: { report: LedgerReport }) => {
         </div>
       ))}
       <p className="text-xs text-muted-foreground">Covers {report.ticker} and dollar stablecoins sent wallet to wallet. A payment is not a sale.</p>
+    </section>
+  );
+};
+
+/** Outside wallets that dealt with an organization: what they got back and whether they are selling it. */
+export const WatchedWallets = ({ report }: { report: LedgerReport }) => {
+  const w = report.watch!;
+  const t = report.ticker;
+  const org = report.entities!.find((e) => e.id === w.entity)!.label;
+  const sold = w.wallets.reduce((s, x) => s + x.sold, 0);
+  const back = w.wallets.reduce((s, x) => s + x.back, 0);
+  return (
+    <section aria-labelledby="pw-watch-h" data-testid="pw-watch" className="space-y-2">
+      <h4 id="pw-watch-h" className="text-base font-semibold">{w.title}</h4>
+      <p className="text-sm"><strong>{sold > 0 ? `They sold ${fmtTel(sold)} ${t}` : `None of them sold ${t}`}</strong> since {shortDate(w.wallets.reduce((d, x) => (x.soldSince < d ? x.soldSince : d), w.wallets[0].soldSince))}. Together they sent {org} {fmtTel(w.wallets.reduce((s, x) => s + x.sent, 0))} and got {fmtTel(back)} back.</p>
+      <ul>{w.wallets.map((x) => (
+        <li key={x.address} className="border-t border-border/40 py-2 text-sm">
+          <div className="flex items-center justify-between gap-3"><AddressLink chain={x.chain} address={x.address} />{x.holds !== null && <span className="tabular-nums">Holds <strong>{fmtTel(x.holds)} {t}</strong></span>}</div>
+          <p className="text-xs text-muted-foreground">{x.sent + x.back === 0 ? `No direct transfers with ${org}.` : <>Sent {org} {fmtTel(x.sent)}. {x.back > 0 ? `Got back ${fmtTel(x.back)}${x.backDate ? `, mostly ${shortDate(x.backDate)}` : ""}.` : "Got nothing back yet."}</>}</p>
+          <p className={`text-xs ${x.sold > 0 ? "font-semibold text-negative" : "text-muted-foreground"}`}>Sold {fmtTel(x.sold)}, moved elsewhere {fmtTel(x.moved)} since {shortDate(x.soldSince)}.</p>
+        </li>
+      ))}</ul>
+      <p className="text-xs text-muted-foreground">{w.note}</p>
     </section>
   );
 };

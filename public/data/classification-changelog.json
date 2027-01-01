@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T08:14:07.122Z",
+  "generatedAt": "2027-01-01T08:21:00.416Z",
   "source": {
     "type": "static",
     "configPath": "config/classification-changelog.json"
@@ -548,8 +548,8 @@
       },
       "evidence": "Owner-directed label. On-chain: on 2026-12-31 it sent 458,821,918 TEL to 0xcf6994ab, 345,123,288 to 0xc44784b1 and 455,589,041 to 0x9f45bccd on Polygon, all three already labelled Telcoin Holdings.",
       "limitation": "TEL on Telcoin Network is not scanned by this pipeline, so the wallet's balance there (1,933,848,464 TEL at 2026-12-31 20:57 UTC) is not shown.",
-      "backfillStatus": "not-planned",
-      "backfillNote": "The wallet's first TEL on a tracked chain arrived on 2026-12-31, so earlier rows are unaffected."
+      "backfillStatus": "complete",
+      "backfillNote": "Nothing to backfill: the wallet's first TEL on a tracked chain arrived on 2026-12-31, so no earlier history row includes it."
     },
     {
       "id": "2026-12-31-exchange-set-excludes-other-labels",

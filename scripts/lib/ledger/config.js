@@ -75,6 +75,9 @@ export function validateLedgerConfig(cfg, { projectSlug } = {}) {
     if (l && !(l.share > 0 && l.share <= 1 && l.maxToken > 0 && l.days > 0 && l.minDays > 0 && l.minDays <= l.days && l.label)) errors.push("market.limit needs share (0-1), maxToken, days, minDays (at most days) and label");
   }
   for (const d of cfg.deals ?? []) if (!/^\d{4}-\d\d-\d\d$/.test(d?.date) || !(d.amount > 0) || !d.title || !entityIds.has(d.from) || !entityIds.has(d.to)) errors.push("each deal needs date, amount, title and from/to entities");
+  const net = cfg.network;
+  if (net && (!net.label || !/^https:/.test(net.url) || !(net.supply > 0) || !net.releaseTopic || !walletAddressVm(net.reserve) || !walletAddressVm(net.bridge) || !Object.keys(net.endpoints ?? {}).length))
+    errors.push("network needs label, https url, supply, reserve, releaseTopic, bridge and endpoints");
   for (const c of cfg.nativeChains ?? []) if (!c?.key || !c?.label || !/^https:/.test(c?.url)) errors.push("each nativeChains entry needs key, label and an https url");
   const seen = new Set();
   for (const w of cfg.developerWallets ?? []) {
@@ -84,6 +87,11 @@ export function validateLedgerConfig(cfg, { projectSlug } = {}) {
     if (seen.has(a)) errors.push(`duplicate developer wallet ${a}`);
     seen.add(a);
     if (cfg.entities && !entityIds.has(w?.entity)) errors.push(`developer wallet ${a}: entity must be one of ${[...entityIds].join(" | ")}`);
+  }
+  for (const w of cfg.watch?.wallets ?? []) {
+    if (!walletAddressVm(w?.address) || !w.chains?.length) errors.push(`watch wallet needs an address and chains: ${w?.address}`);
+    for (const s of w?.sent ?? []) if (!Number.isFinite(Date.parse(s.date)) || !(s.amount > 0) || !s.tx) errors.push(`watch wallet ${w.address}: sent needs date, amount and tx`);
+    if (seen.has(addr(w?.address))) errors.push(`watch wallet ${w.address} is already a developer wallet`);
   }
   for (const [chain, list] of Object.entries(cfg.stablecoins ?? {})) {
     if (!Array.isArray(list)) errors.push(`stablecoins.${chain} must be an array`);

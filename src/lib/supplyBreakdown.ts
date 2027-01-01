@@ -5,7 +5,7 @@ import { DEFAULT_CIRCULATING_SUBTRACT, subtractTerms } from "@/lib/circulatingSu
  * holders-page SupplyBreakdown chart.
  *
  * One fixed set for every project: Retail, DEX, CEX, Developer holdings,
- * Other, Supply gap. Empty buckets are omitted. Buckets partition totalSupply:
+ * Privately held, Other, Supply gap. Empty buckets are omitted. Buckets partition totalSupply:
  * counted categories + the supply gap (residual).
  *
  * Slice colours are theme tokens: retail `--primary`, DEX/CEX/Developer/Supply
@@ -78,6 +78,52 @@ export const isDeveloperCategory = (cfg: DeveloperHoldingsConfig, category: stri
 export const developerCategoryLabel = (cfg: DeveloperHoldingsConfig, category: string): string =>
   cfg.subcategories.find((s) => s.category === category)?.label ?? category;
 
+/** Display category for labelled wallets and escrow that belong to a private holder, not the project. */
+export const PRIVATE_CATEGORY = "private";
+export const PRIVATE_LABEL = "Privately held";
+
+export type PrivateHoldingsConfig = { addresses: string[]; projectEscrowLabel: string };
+
+type SplitItem = { address: string; category: string; balance: number; nonCirculatingOverride?: number };
+
+/**
+ * Display-only: moves each configured address out of its feed category. For
+ * escrow, the part under `nonCirculatingOverride` (committed back to the
+ * treasury) stays. The feed keeps its categories, so history is unaffected.
+ */
+export const splitPrivateHoldings = <T extends SplitItem>(
+  categories: Record<string, number>,
+  items: readonly T[],
+  cfg: PrivateHoldingsConfig | undefined | null,
+): { categories: Record<string, number>; items: T[] } => {
+  const owned = new Set((cfg?.addresses ?? []).map((a) => a.toLowerCase()));
+  const totals = { ...categories };
+  const split = items.flatMap((item) => {
+    if (!owned.has(item.address.toLowerCase())) return [item];
+    const committed = Math.min(item.nonCirculatingOverride ?? 0, item.balance);
+    const amount = item.balance - committed;
+    totals[item.category] -= amount;
+    totals[PRIVATE_CATEGORY] = (totals[PRIVATE_CATEGORY] ?? 0) + amount;
+    const own = { ...item, category: PRIVATE_CATEGORY, balance: amount, nonCirculatingOverride: undefined };
+    return committed > 0 ? [{ ...item, balance: committed }, own] : [own];
+  });
+  return { categories: totals, items: split };
+};
+
+/**
+ * What the slices are shares of. Tokens bridged in from a network the feed does not count show up as new-token supply
+ * with no old token behind it (negative `upgradeUnbacked`). They are in the slices, so the shares are taken over total
+ * supply plus that amount; the total supply shown stays the token's own. `gap` is what is left unexplained.
+ */
+export const supplyBasis = (
+  totalSupply: number,
+  residual: number,
+  upgradeUnbacked = 0,
+): { bridgedIn: number; basis: number; gap: number } => {
+  const bridgedIn = Math.max(0, -upgradeUnbacked);
+  return { bridgedIn, basis: totalSupply + bridgedIn, gap: residual + bridgedIn };
+};
+
 /** Non-empty sub-category totals in config order. */
 export const developerGroups = (
   categories: Record<string, number> | undefined | null,
@@ -132,6 +178,7 @@ export const CANONICAL_SUPPLY_BUCKETS = [
   "dex",
   "cex",
   "developer",
+  "privatelyHeld",
   "other",
   "supplyGap",
 ] as const;
@@ -189,6 +236,13 @@ export const groupSupplyCategories = (
       alignment: "institutional",
       color: "hsl(var(--supply-developer))",
       subcategories,
+    },
+    {
+      key: "privatelyHeld",
+      label: PRIVATE_LABEL,
+      amount: c[PRIVATE_CATEGORY] ?? 0,
+      alignment: "institutional",
+      color: "hsl(var(--supply-private))",
     },
     {
       key: "other",

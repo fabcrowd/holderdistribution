@@ -17,7 +17,7 @@ const toTokens = (hex, decimals) => Number((BigInt(hex === "0x" ? 0 : hex) * 100
  * @param {(url:string, method:string, params:any[])=>Promise<any>} p.rpc
  */
 export async function readHoldings({ cfg, chainMap, urlsFor, rpc, nowSec }) {
-  const owners = [...cfg.developerWallets.map((w) => ({ address: addr(w.address), label: w.label, entity: w.entity })), ...(cfg.botCluster?.addresses ?? []).map((a) => ({ address: addr(a), label: "Selling bots", entity: cfg.botCluster.entity }))];
+  const owners = [...cfg.developerWallets.map((w) => ({ address: addr(w.address), label: w.label, entity: w.entity })), ...(cfg.botCluster?.addresses ?? []).map((a) => ({ address: addr(a), label: "Selling bots", entity: cfg.botCluster.entity })), ...(cfg.watch?.wallets ?? []).map((w) => ({ address: addr(w.address), label: "Watched", entity: null }))];
   const call = async (urls, method, params) => {
     let last;
     for (const u of urls) try { return await rpc(u, method, params); } catch (err) { last = err; }
