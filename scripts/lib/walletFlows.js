@@ -135,6 +135,7 @@ export function classifyOutflow(from, to, index, { swapped = false } = {}) {
   if (index.upgrade.has(t)) return "upgrade";
   if (index.known.has(t)) {
     const k = index.known.get(t);
+    if (k.entityClass === "lender") return "unlabelled";
     return k.entityClass === "escrow" ? "custody" : "internal";
   }
   if (index.cex.has(t)) return "CEX";
@@ -209,7 +210,8 @@ export function telcoinSellTotals(rows, priceUsd) {
   for (const win of WINDOWS) {
     const breakdown = {};
     for (const r of rows) {
-      if (r.entityClass === "relay" || r.entityClass === "escrow") continue;
+      // A lender is a private holder: its sales are listed on its own row, never in Telcoin's total.
+      if (["relay", "escrow", "lender"].includes(r.entityClass)) continue;
       for (const k of SELL_VENUE_KINDS) {
         const v = r.outflows?.[win]?.[k] ?? 0;
         if (v > 0) breakdown[k] = (breakdown[k] ?? 0) + v;

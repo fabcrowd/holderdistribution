@@ -279,3 +279,12 @@ describe("24h window", () => {
     expect(validateWalletFlowsReport({ ...base, knownWallets: [{ address: addr, sellVenue: { "24h": null } }] })).toEqual([`sellVenue.24h not a number on ${addr}`]);
   });
 });
+
+describe("lender wallets", () => {
+  it("keeps a private lender out of Telcoin's selling total and out of internal moves", () => {
+    const sold = (entityClass) => ({ entityClass, outflows: { "90d": { DEX: 100 } } });
+    expect(telcoinSellTotals([sold("holdings"), sold("lender")], 1)["90d"].total).toBe(100);
+    const index = buildVenueIndex({ registry: { knownWallets: [{ address: A(77), entityClass: "lender" }] } });
+    expect(classifyOutflow(A(78), A(77), index)).toBe("unlabelled");
+  });
+});
