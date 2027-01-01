@@ -1,5 +1,35 @@
 import { describe, it, expect } from "vitest";
-import { summarizeFeed, compareFeeds, checkCexFlowsWindow } from "./feedAlignment.js";
+import { summarizeFeed, compareFeeds, checkCexFlowsWindow, checkExchangeTotals } from "./feedAlignment.js";
+
+describe("checkExchangeTotals", () => {
+  const feeds = (total, cex) => ({
+    lite: { cex: { overall: { currentBalance: total } } },
+    summary: { cex: { currentBalance: total } },
+    supply: { categories: cex === undefined ? {} : { cex } },
+  });
+
+  it("warns on a mismatch and names both numbers", () => {
+    const { warnings } = checkExchangeTotals(feeds(2500, 2000), { tolerance: 1 });
+    expect(warnings).toHaveLength(2);
+    expect(warnings[0]).toContain("holders-lite exchange total 2,500 differs from supply-reconciliation categories.cex 2,000");
+  });
+
+  it("is silent within the tolerance", () => {
+    expect(checkExchangeTotals(feeds(2001, 2000), { tolerance: 1 }).warnings).toEqual([]);
+  });
+
+  it("says why it skipped when a feed is missing", () => {
+    const noSupply = checkExchangeTotals(feeds(2500, undefined), { tolerance: 1 });
+    expect(noSupply.warnings).toEqual([]);
+    expect(noSupply.checks[0]).toContain("supply-reconciliation has no cex category");
+    const noTotals = checkExchangeTotals({ lite: {}, summary: null, supply: { categories: { cex: 1 } } }, { tolerance: 1 });
+    expect(noTotals.warnings).toEqual([]);
+    expect(noTotals.checks).toEqual([
+      "holders-lite exchange total not compared with supply-reconciliation: holders-lite carries no exchange total",
+      "holders-summary exchange total not compared with supply-reconciliation: holders-summary carries no exchange total",
+    ]);
+  });
+});
 
 const gen = "2026-11-06T04:16:00.000Z";
 
