@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2027-01-01T07:55:53.558Z",
-  "listUpdatedAt": "2027-01-01T07:55:03.674Z",
+  "generatedAt": "2027-01-01T10:53:46.988Z",
+  "listUpdatedAt": "2027-01-01T10:52:48.464Z",
   "overall": {
     "walletCount": 11,
     "walletCountWithBalance": 11,
     "previousWalletCountWithBalance": 11,
-    "currentBalance": 66665641.455024,
+    "currentBalance": 67640480.314485,
     "previousBalance": 66665641.455024,
-    "inflow": 0,
-    "outflow": 0,
-    "net": 0,
+    "inflow": 1184374.682217,
+    "outflow": 209535.8227560002,
+    "net": 974838.8594609998,
     "byChain": {
       "kava": {
         "previousBalance": 66665641.455024,
-        "currentBalance": 66665641.455024
+        "currentBalance": 67640480.314485
       }
     }
   },
@@ -38,52 +38,33 @@
       ]
     },
     {
-      "name": "Bitget",
-      "walletCount": 1,
-      "walletCountWithBalance": 1,
-      "previousWalletCountWithBalance": 1,
-      "currentBalance": 3664371.603531,
-      "previousBalance": 3664371.603531,
-      "inflow": 0,
-      "outflow": 0,
-      "net": 0,
-      "wallets": [
-        {
-          "address": "kava1vqhpcrvf9260aj689p3mqkkd3vdvflqp0vc469",
-          "walletName": "Bitget",
-          "currentBalance": 3664371.603531,
-          "previousBalance": 3664371.603531
-        }
-      ]
-    },
-    {
       "name": "Gate",
       "walletCount": 4,
       "walletCountWithBalance": 4,
       "previousWalletCountWithBalance": 4,
-      "currentBalance": 2730866.1604689998,
+      "currentBalance": 3742181.097077,
       "previousBalance": 2730866.1604689998,
-      "inflow": 0,
-      "outflow": 0,
-      "net": 0,
+      "inflow": 1184374.682217,
+      "outflow": 173059.74560899998,
+      "net": 1011314.9366080001,
       "wallets": [
         {
           "address": "kava1xunyznpjmj9jv5e2zwngp2qrzmulr2ggyd4rl3",
           "walletName": "Gate",
-          "currentBalance": 2290814.226196,
+          "currentBalance": 2859478.040782,
           "previousBalance": 2290814.226196
-        },
-        {
-          "address": "kava155svs6sgxe55rnvs6ghprtqu0mh69kehlxmsky",
-          "walletName": "Gate",
-          "currentBalance": 373460.545213,
-          "previousBalance": 373460.545213
         },
         {
           "address": "kava1p5rs093e2te0hfva6phjksj6eeqtfyh79f2t7d",
           "walletName": "Gate",
-          "currentBalance": 66589.318739,
+          "currentBalance": 682300.18637,
           "previousBalance": 66589.318739
+        },
+        {
+          "address": "kava155svs6sgxe55rnvs6ghprtqu0mh69kehlxmsky",
+          "walletName": "Gate",
+          "currentBalance": 200400.799604,
+          "previousBalance": 373460.545213
         },
         {
           "address": "kava1jm068whkhkxk48gx80ppm2m0nwy677pr2tn7lv",
@@ -94,15 +75,34 @@
       ]
     },
     {
+      "name": "Bitget",
+      "walletCount": 1,
+      "walletCountWithBalance": 1,
+      "previousWalletCountWithBalance": 1,
+      "currentBalance": 3640707.00115,
+      "previousBalance": 3664371.603531,
+      "inflow": 0,
+      "outflow": 23664.602381000295,
+      "net": -23664.602381000295,
+      "wallets": [
+        {
+          "address": "kava1vqhpcrvf9260aj689p3mqkkd3vdvflqp0vc469",
+          "walletName": "Bitget",
+          "currentBalance": 3640707.00115,
+          "previousBalance": 3664371.603531
+        }
+      ]
+    },
+    {
       "name": "KuCoin",
       "walletCount": 2,
       "walletCountWithBalance": 2,
       "previousWalletCountWithBalance": 2,
-      "currentBalance": 1649906.030017,
+      "currentBalance": 1637094.555251,
       "previousBalance": 1649906.030017,
       "inflow": 0,
-      "outflow": 0,
-      "net": 0,
+      "outflow": 12811.474765999941,
+      "net": -12811.474765999941,
       "wallets": [
         {
           "address": "kava1rhvnrxs3t5mt6rm3cfmggnm8zut83ctmzhk76n",
@@ -113,7 +113,7 @@
         {
           "address": "kava1ld48xwlhajwwq37pc5ve7xzqzpfwkp3dcv73cs",
           "walletName": "KuCoin",
-          "currentBalance": 770881.895189,
+          "currentBalance": 758070.420423,
           "previousBalance": 770881.895189
         }
       ]
@@ -151,10 +151,9 @@
     }
   ],
   "comparison": {
-    "available": false,
-    "reason": "no-previous-snapshot",
-    "previous": null,
-    "current": {
+    "available": true,
+    "windowDays": 1,
+    "previous": {
       "date": "2026-12-31",
       "blocks": {
         "kava": 24198207
@@ -163,12 +162,22 @@
       "live": [
         "kava"
       ]
+    },
+    "current": {
+      "date": "2027-01-01",
+      "blocks": {
+        "kava": 24213491
+      },
+      "settled": false,
+      "live": [
+        "kava"
+      ]
     }
   },
   "asOf": {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
     "blocks": {
-      "kava": 24198207
+      "kava": 24213491
     },
     "settled": false,
     "live": [
