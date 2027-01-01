@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { useProjectCopy } from "@/hooks/useProjectCopy";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { LineChart, Line, XAxis, YAxis } from "recharts";
+import { LineChart, Line, XAxis, YAxis, ReferenceLine } from "recharts";
+import { beforeKeyOf, measuredFromSentence, withMeasuredBefore } from "@/components/terminal/MiniCharts";
 import { computeYAxisFromRows } from "@/lib/chartAxes";
 import "@/lib/rechartsMotion";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -43,21 +44,41 @@ const DEFAULT_VISIBLE_TILES = 6;
 
 type TileRow = { timestamp: number; balance: number };
 
+/** The tooltip without the muted overlay line, which repeats the balance. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const SparklineTooltip = ({ payload, ...props }: any) => (
+  <ChartTooltipContent
+    {...props}
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    payload={payload?.filter((p: any) => p.dataKey !== beforeKeyOf("balance"))}
+  />
+);
+
+type CexSparklineProps = {
+  series: TileRow[];
+  name: string;
+  ticker: string;
+  /** Set when the tile's change starts after the series: the line before is muted. */
+  measuredFromMs: number | null;
+};
+
 /** One exchange's balance sparkline, with the shared zoom gestures. */
-const CexSparkline = ({ series, ticker }: { series: TileRow[]; ticker: string }) => {
+const CexSparkline = ({ series, name, ticker, measuredFromMs }: CexSparklineProps) => {
   const zoom = useChartZoom(series, (d) => d.timestamp);
   const chartConfig = useMemo(() => tileChartConfig(ticker), [ticker]);
   // Hidden axis, but still fitted to the visible window so a flat balance isn't drawn as a cliff or a void.
   const yScale = useMemo(() => computeYAxisFromRows(zoom.rows, ["balance"], { kind: "line", allowNegative: false }), [zoom.rows]);
-  return (
+  const rows = useMemo(() => withMeasuredBefore(zoom.rows, "balance", measuredFromMs, "timestamp"), [zoom.rows, measuredFromMs]);
+  const note = measuredFromMs == null ? undefined : measuredFromSentence(measuredFromMs);
+  const chart = (
     <ZoomFrame zoom={zoom} className="h-20 w-full">
       <ChartContainer config={chartConfig} className="h-full w-full aspect-auto">
-                <LineChart data={zoom.rows} margin={{ top: 2, right: 2, bottom: 0, left: 2 }} accessibilityLayer>
+                <LineChart data={rows} margin={{ top: 2, right: 2, bottom: 0, left: 2 }} accessibilityLayer>
                   <XAxis dataKey="timestamp" type="number" domain={["dataMin", "dataMax"]} scale="time" hide />
                   <YAxis hide domain={yScale.domain} />
                   <ChartTooltip
                     content={
-                      <ChartTooltipContent
+                      <SparklineTooltip
                         labelFormatter={(_, payload) => {
                           const ts = payload?.[0]?.payload?.timestamp;
                           return ts ? new Date(ts).toLocaleDateString(undefined, { timeZone: "UTC" }) : "";
@@ -74,9 +95,21 @@ const CexSparkline = ({ series, ticker }: { series: TileRow[]; ticker: string })
                     dot={false}
                     isAnimationActive={false}
                   />
+                  {measuredFromMs != null && (
+                    <Line dataKey={beforeKeyOf("balance")} type="monotone" stroke="hsl(var(--muted-foreground))" strokeWidth={2.5} dot={false} activeDot={false} isAnimationActive={false} />
+                  )}
+                  {measuredFromMs != null && (
+                    <ReferenceLine x={measuredFromMs} stroke="hsl(var(--muted-foreground))" strokeDasharray="3 3" strokeWidth={1} />
+                  )}
                 </LineChart>
               </ChartContainer>
     </ZoomFrame>
+  );
+  if (!note) return chart;
+  return (
+    <div role="group" aria-label={`${name} balance history. ${note}`} title={note} data-measured-from={new Date(measuredFromMs as number).toISOString().slice(0, 10)}>
+      {chart}
+    </div>
   );
 };
 
@@ -169,7 +202,8 @@ export const CexHistoryTiles = ({ period }: CexHistoryTilesProps) => {
                 {tile.change !== null && events.length === 0 && <PeriodNote period={period} span={tile} className="ml-1.5" />}
               </span>
             </div>
-            <CexSparkline series={tile.series} ticker={ticker} />
+            {/* A withheld change is measured from no day, so nothing is marked. */}
+            <CexSparkline series={tile.series} name={tile.name} ticker={ticker} measuredFromMs={events.length > 0 ? null : tile.measuredFromMs} />
           </div>
           );
         })}

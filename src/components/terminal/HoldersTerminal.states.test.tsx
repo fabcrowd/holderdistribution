@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { JSDOM } from "jsdom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { __resetActiveSlug } from "@/lib/projectStore";
 import { resolvePeriod, type RangeId } from "@/lib/period";
@@ -57,6 +58,9 @@ const render = (id: RangeId, lastDay = "2026-11-04") =>
       <HoldersTerminal snapshot={snapshot} snapshotError={false} selectedView="combined" period={resolvePeriod(id, Date.parse(lastDay))} onExplore={() => {}} />
     </QueryClientProvider>,
   );
+
+/** The text a reader sees, from a real parser: stripping tags with a regex is not safe. */
+const textOf = (html: string) => JSDOM.fragment(html).textContent ?? "";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -129,7 +133,7 @@ describe("HoldersTerminal concentration changes", () => {
     changes.baseline = delta;
     const html = render("30d");
     expect(html.indexOf('data-testid="period-note"')).toBeGreaterThan(html.indexOf("<thead"));
-    expect(html.replace(/<[^>]*>/g, "")).toContain("· Change · since Oct 28");
+    expect(textOf(html)).toContain("· Change · since Oct 28");
   });
 
   it("measures from the reclassification day and says so once, in the column header", () => {
@@ -146,7 +150,7 @@ describe("HoldersTerminal concentration changes", () => {
     };
     const html = render("30d");
     expect(html).toContain('data-metric="concentration" data-value="50"');
-    expect(html.replace(/<[^>]*>/g, "")).toContain("· Change · since Oct 29");
+    expect(textOf(html)).toContain("· Change · since Oct 29");
     expect(html.match(/data-testid="period-note"/g)).toHaveLength(1);
     expect(html).not.toContain('data-testid="withheld-cell"');
   });
@@ -155,7 +159,7 @@ describe("HoldersTerminal concentration changes", () => {
     changes.baseline = delta;
     changes.events = [relabel];
     const html = render("30d");
-    const text = html.replace(/<[^>]*>/g, " ");
+    const text = textOf(html);
     expect(text.match(/wallets were reclassified on Oct 29/g)).toHaveLength(1);
     expect(text).not.toContain("not comparable, reclassified");
     expect(html).toContain('data-testid="withheld-cell"');

@@ -14,8 +14,8 @@ export const periodPhrase = (
 ): string => (window ? `from ${fmtDay(window.from)} to ${fmtDay(window.to)}` : "over the selected period");
 
 /** Table sheet description: net is in minus out over the flows window, never a snapshot delta. */
-export const tableDescription = (asOfDate: string | null, period: string): string =>
-  `${asOfDate ? `Flows through ${asOfDate}. ` : ""}Net = in minus out ${period}.`;
+export const tableDescription = (asOfDate: string | null, period: string, asOfLabel = "Flows through"): string =>
+  `${asOfDate ? `${asOfLabel} ${asOfDate}. ` : ""}Net = in minus out ${period}.`;
 
 /** Net is always in minus out over the period, never a snapshot delta. */
 export function netChangeTip(period: string, metric?: "wallets"): string;

@@ -42,6 +42,10 @@ on:
         description: 'Ignore the checkpoint and rescan the full history window'
         required: false
         default: 'false'
+      rescan:
+        description: 'Chains to read again over the full window, keeping stored rows (e.g. ethereum, after adding a wallet there)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -117,10 +121,11 @@ jobs:
           LEDGER_COSMOS_MAX_MS: '1200000'
           # A public-RPC EVM project (eth_getLogs) scans ascending block chunks under the same budget and partial rule.
           LEDGER_EVM_MAX_MS: '1200000'
+          RESCAN: ${{ inputs.rescan }}
         # Exits non-zero when a chain failed; the chains that worked are written and committed below.
         id: build
         continue-on-error: true
-        run: node scripts/nightly-status.js run --feed ledger --label "Developer-wallet ledger build failed for a chain (that chain keeps its previous data)" -- node scripts/build-ledger.js --project "$HD_PROJECT_SLUG" ${{ inputs.rebuild == 'true' && '--rebuild' || '' }}
+        run: node scripts/nightly-status.js run --feed ledger --label "Developer-wallet ledger build failed for a chain (that chain keeps its previous data)" -- node scripts/build-ledger.js --project "$HD_PROJECT_SLUG" ${{ inputs.rebuild == 'true' && '--rebuild' || '' }} ${RESCAN:+--rescan "$RESCAN"}
       - name: Trace bot proceeds
         id: trace
         if: steps.has.outputs.run == '1'

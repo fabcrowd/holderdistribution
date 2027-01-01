@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { resolvePeriod, spanLabel } from "@/lib/period";
 import { lastCompleteDayMs, outflowsWindow, type TierOutflows } from "@/hooks/useTierOutflows";
 import { transitionsWindow } from "@/hooks/useHolderTransitions";
-import { hasSpan, noSettledDays, noTierFlowsText, windowSpan } from "./coverage";
+import { completeThroughText, flowsThroughLabel, hasSpan, noFlowDays, noTierFlowsText, windowSpan } from "./coverage";
 
 const day = (iso: string) => Date.parse(iso);
 const month = resolvePeriod("30d", day("2026-06-30"));
@@ -20,12 +20,40 @@ describe("outflowsWindow", () => {
     });
   });
 
-  it("ends an incomplete feed on its settled asOf day", () => {
+  it("ends on the range's own day and gives the settled asOf day beside it", () => {
     const feed = outflows("2026-06-01", "2026-06-30", { complete: false, asOf: { date: "2026-06-19" } as TierOutflows["asOf"] });
-    expect(outflowsWindow(feed, "30d")).toMatchObject({ toMs: day("2026-06-19"), completeThroughMs: day("2026-06-19") });
+    const window = outflowsWindow(feed, "30d");
+    expect(window).toMatchObject({ toMs: day("2026-06-30"), completeThroughMs: day("2026-06-19") });
+    expect(hasSpan(windowSpan(month, window, "flow"))).toBe(false);
+    expect(noFlowDays(month, window)).toBe(false);
+    expect(completeThroughText(month, window!.completeThroughMs!, "ZBCN", window!.toMs)).toBe(
+      "ZBCN flow figures are complete through Jun 19; Jun 20 to Jun 30 are partial.",
+    );
+    expect(flowsThroughLabel(window, window!.completeThroughMs)).toBe("Flows complete through");
   });
 
-  it("never inverts a window that starts after the last complete day", () => {
+  it("names one partial day on its own, and none for a range that ends on the settled day", () => {
+    expect(completeThroughText(month, day("2026-06-29"), undefined, day("2026-06-30"))).toBe(
+      "Tier flows are complete through Jun 29; Jun 30 is partial.",
+    );
+    expect(completeThroughText(month, day("2026-06-30"), undefined, day("2026-06-30"))).toBe("Tier flows are complete through Jun 30.");
+    const ends = outflowsWindow(outflows("2026-06-01", "2026-06-30", { complete: true }), "30d");
+    expect(flowsThroughLabel(ends, day("2026-06-30"))).toBe("Flows through");
+    expect(flowsThroughLabel(null, null)).toBe("Flows through");
+  });
+
+  it("sums nothing for a published range that counts no day", () => {
+    const feed = outflows("2026-06-01", "2026-06-30", { ranges: { "30": { from: "2026-06-01", to: "2026-06-30", tiers: {}, totalDays: 0 } } });
+    expect(noFlowDays(month, outflowsWindow(feed, "30d"))).toBe(true);
+  });
+
+  it("does not call a missing feed or range empty of days", () => {
+    for (const feed of [undefined, { complete: false, ranges: {} }, outflows("2026-06-01", "2026-06-30")]) {
+      expect(noFlowDays(month, outflowsWindow(feed, "7d"))).toBe(false);
+    }
+  });
+
+  it("keeps a window that starts after the last complete day on its own days", () => {
     const feed = outflows("2026-06-24", "2026-06-30", { complete: false, asOf: { date: "2026-06-19" } as TierOutflows["asOf"] });
     expect(outflowsWindow(feed, "30d")).toMatchObject({ toMs: day("2026-06-30"), completeThroughMs: day("2026-06-19") });
   });
@@ -54,7 +82,8 @@ describe("an incomplete feed without an as-of day", () => {
   it("gives the empty state for a period that starts after them", () => {
     const oneDay = resolvePeriod("1d", day("2026-06-30"));
     const window = outflowsWindow(feed, "1d");
-    expect(noSettledDays(oneDay, window)).toBe(true);
+    expect(noFlowDays(oneDay, window)).toBe(true);
+    expect(window?.toMs).toBe(day("2026-06-18"));
     expect(noTierFlowsText(oneDay, window)).toBe("No tier flows for these days yet. Tier flows are complete through Jun 18.");
   });
 
@@ -84,13 +113,14 @@ describe("transitionsWindow", () => {
   });
 });
 
-describe("noSettledDays", () => {
+describe("noFlowDays", () => {
+  // A range that ends on its settled day, as a feed that stopped there publishes it.
   const through = (iso: string) =>
-    outflowsWindow(outflows("2026-06-01", "2026-06-30", { complete: false, asOf: { date: iso } as TierOutflows["asOf"] }), "30d");
+    outflowsWindow(outflows("2026-06-01", iso, { complete: false, asOf: { date: iso } as TierOutflows["asOf"] }), "30d");
   const week = resolvePeriod("7d", day("2026-06-30")); // counts Jun 24 to Jun 30
 
-  it("is true when the period starts after the last complete day, and says so", () => {
-    expect(noSettledDays(week, through("2026-06-23"))).toBe(true);
+  it("is true when the range ends before the period starts, and says so", () => {
+    expect(noFlowDays(week, through("2026-06-23"))).toBe(true);
     expect(noTierFlowsText(week, through("2026-06-23"))).toBe(
       "No tier flows for these days yet. Tier flows are complete through Jun 23.",
     );
@@ -101,16 +131,16 @@ describe("noSettledDays", () => {
 
   it("keeps a partly covered period, which prints the through note", () => {
     const window = through("2026-06-24");
-    expect(noSettledDays(week, window)).toBe(false);
-    expect(noSettledDays(month, window)).toBe(false);
+    expect(noFlowDays(week, window)).toBe(false);
+    expect(noFlowDays(month, window)).toBe(false);
     expect(spanLabel(month, windowSpan(month, window, "flow"))).toBe("through Jun 24");
   });
 
   it("is false for a fully covered period, a complete feed and no window", () => {
     const complete = outflowsWindow(outflows("2026-06-01", "2026-06-30", { complete: true }), "30d");
-    expect(noSettledDays(month, complete)).toBe(false);
+    expect(noFlowDays(month, complete)).toBe(false);
     expect(hasSpan(windowSpan(month, complete, "flow"))).toBe(false);
-    expect(noSettledDays(week, null)).toBe(false);
+    expect(noFlowDays(week, null)).toBe(false);
   });
 });
 

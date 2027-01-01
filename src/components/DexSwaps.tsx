@@ -9,7 +9,7 @@ import { settledEntries } from "@/lib/flowFeeds";
 import { settledEndMs } from "@/lib/settledEnd";
 import { type PagePeriod } from "@/lib/period";
 import { PeriodNote } from "@/components/PeriodNote";
-import { completeThroughText, noSettledDays, noTierFlowsText, windowSpan } from "@/components/tierflow/coverage";
+import { completeThroughText, noFlowDays, noTierFlowsText, windowSpan } from "@/components/tierflow/coverage";
 import { COMPACT_FLOW_ROW, formatCompact } from "@/lib/format";
 
 type DexSwapsProps = {
@@ -102,12 +102,12 @@ export const DexSwaps = ({ period }: DexSwapsProps) => {
             <div className="text-xs text-muted-foreground font-semibold">LP Activity</div>
             {period && <PeriodNote period={period} span={windowSpan(period, lpDays, "flow")} />}
           </div>
-          {period && noSettledDays(period, lpDays) ? (
+          {period && noFlowDays(period, lpDays) ? (
             <p className="text-xs text-muted-foreground">{noTierFlowsText(period, lpDays, ticker)}</p>
           ) : (
           <>
           {period && lpDays?.completeThroughMs != null && (
-            <p className="text-xs text-muted-foreground">{completeThroughText(period, lpDays.completeThroughMs, ticker)}</p>
+            <p className="text-xs text-muted-foreground">{completeThroughText(period, lpDays.completeThroughMs, ticker, lpDays.toMs)}</p>
           )}
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="premium-surface-card p-4 text-center">

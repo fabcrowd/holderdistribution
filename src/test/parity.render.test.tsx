@@ -72,6 +72,7 @@ const VIEWS: View[] = [
 ];
 const viewName = (v: View) => `${v.layout} ${v.hash}`;
 const HOLDERS_DESKTOP = viewName(VIEWS[0]);
+const GROWTH_BALANCE: View = { layout: "stacked", hash: "#holders/trends", tab: "Balance" };
 
 // --- environment ------------------------------------------------------------
 
@@ -359,6 +360,15 @@ describe.each(SHAPES)("exchange wallets reclassified inside the period: $id", ({
     for (const place of [/answer-cards|answer-cex/, /Exchange balances/, /exchange-net-diff/, /^Exchange Balance.*% of/]) {
       expect(totals.some((f) => place.test(f.at)), `${place} in ${totals.map((f) => f.at).join(" ; ")}`).toBe(true);
     }
+
+    // The growth Balance chart states the same change and marks the day it is measured from.
+    await withPage(project, cexReclassifiedFeeds(project), range, GROWTH_BALANCE, (el) => {
+      const chart = el.querySelector('[aria-label^="Balance by holder type"]')!;
+      const shown = figuresOf(chart.closest<HTMLElement>('[role="tabpanel"]')!, GROWTH_BALANCE).filter((f) => f.metric === "exchangeBalance");
+      expect(shown).toHaveLength(1);
+      expect(mismatchesIn([totals[0], ...shown])).toEqual([]);
+      expect(chart.getAttribute("data-measured-from")).toBe(`cex:${shown[0].from}`);
+    });
   }, 300_000);
 
   it("prints no withheld words and says why in the summary", async () => {
@@ -434,11 +444,12 @@ describe.each(SHAPES)("exchanges added to and dropped from tracking: $id", ({ id
 
 it("says under the growth Balance chart that the line is the feed's total", async () => {
   const project = getProject("ondo");
-  const view: View = { layout: "stacked", hash: "#holders/trends", tab: "Balance" };
-  await withPage(project, exchangeSetFeeds(project), "30d", view, (el) => {
-    const line = "The line includes exchanges added to or dropped from tracking; the change above counts the 2 tracked on both days.";
+  await withPage(project, exchangeSetFeeds(project), "30d", GROWTH_BALANCE, (el) => {
+    const line = "The line includes exchanges added to or dropped from tracking; the exchange change above counts the 2 tracked on both days.";
     expect(el.querySelector('[aria-label^="Balance by holder type"]')?.getAttribute("aria-label")).toContain(line);
     expect(el.querySelector('[data-testid="same-exchanges-note"]')?.textContent).toBe(line);
+    const change = el.querySelector('[data-metric="exchangeBalance"]');
+    expect(change?.parentElement?.textContent).toContain("same exchanges");
   });
 }, 90_000);
 

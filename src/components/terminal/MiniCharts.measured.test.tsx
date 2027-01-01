@@ -3,7 +3,7 @@ import { act, cloneElement, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { resolvePeriod, stockSpan } from "@/lib/period";
-import { StackedTimeCharts, TimeChart, measuredFromDay } from "./MiniCharts";
+import { StackedTimeCharts, TimeChart, baseValueFrom, measuredFromDay } from "./MiniCharts";
 
 vi.mock("recharts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("recharts")>();
@@ -52,6 +52,17 @@ describe("measured-from marker", () => {
     expect(measuredFromDay(null, rows, "v")).toBeNull();
     // A series that itself starts on that day has nothing before it to mute.
     expect(measuredFromDay(later, [{ t: rows[0].t, v: null }, { t: later, v: 1 }], "v")).toBeNull();
+  });
+
+  it("rebases each series at its own day, so its last value is its stated change", () => {
+    const own = Date.UTC(2026, 5, 10);
+    const last = rows[rows.length - 1];
+    const at = (ms: number) => rows.find((r) => r.t === ms)!;
+    expect(last.v - baseValueFrom(rows, "v", later)!).toBe(last.v - at(later).v);
+    expect(last.w - baseValueFrom(rows, "w", own)!).toBe(last.w - at(own).w);
+    expect(baseValueFrom(rows, "v", null)).toBe(rows[0].v);
+    expect(baseValueFrom([{ t: 1, v: null }, { t: 2, v: 7 }], "v", null)).toBe(7);
+    expect(baseValueFrom(rows, "missing", later)).toBeNull();
   });
 
   it("draws the marker on the change's data-from day, mutes the line before it and says so", async () => {

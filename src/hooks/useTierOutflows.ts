@@ -81,11 +81,14 @@ export const outflowsKeyFor = (rangeId: RangeId): string => OUTFLOWS_KEYS[rangeI
 /** The days a pre-computed tier feed's window really covers. */
 export type FeedWindow = {
   fromMs: number;
+  /** Last day the window's figures sum; it can be later than `completeThroughMs`. */
   toMs: number;
   /** The feed's own flag; null when the feed has none. */
   complete: boolean | null;
   /** Last complete day of a feed marked incomplete; null otherwise or when unknown. */
   completeThroughMs: number | null;
+  /** Set when the range is published but counts zero days. */
+  sumsNoDay?: boolean;
 };
 
 const DAY_MS = 86_400_000;
@@ -116,10 +119,10 @@ export const lastCompleteDayMs = (outflows: TierOutflows | null | undefined): nu
 };
 
 /**
- * The window of one range key. Its first day is the first one counted (`to`
- * back `totalDays`, when that is shorter than `from`..`to`). An incomplete feed
- * still stamps `to` with its latest day, so its last day is the last complete
- * day when that falls inside.
+ * The days one range key sums, or null without that range. Its first day is the
+ * first one counted (`to` back `totalDays`, when that is shorter than
+ * `from`..`to`) and its last is the range's own `to`. The last complete day of
+ * an incomplete feed is given beside them, never as their end.
  */
 export const outflowsWindow = (outflows: TierOutflows | null | undefined, rangeId: RangeId): FeedWindow | null => {
   const range = outflows?.ranges?.[outflowsKeyFor(rangeId)];
@@ -129,9 +132,8 @@ export const outflowsWindow = (outflows: TierOutflows | null | undefined, rangeI
   const counted = range?.totalDays ?? 0;
   const fromMs = counted > 0 ? Math.max(statedFromMs, end - (counted - 1) * DAY_MS) : statedFromMs;
   const complete = outflows?.complete ?? null;
-  const settled = complete === false ? lastCompleteDayMs(outflows) : null;
-  const toMs = settled != null && settled >= fromMs && settled < end ? settled : end;
-  return { fromMs, toMs, complete, completeThroughMs: settled };
+  const completeThroughMs = complete === false ? lastCompleteDayMs(outflows) : null;
+  return { fromMs, toMs: end, complete, completeThroughMs, ...(range?.totalDays === 0 && { sumsNoDay: true }) };
 };
 
 export const useTierOutflows = (rangeId?: RangeId) => {

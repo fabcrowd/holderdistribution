@@ -20,7 +20,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Callout } from "@/components/ui/callout";
 import { NotedTooltip, markerLines } from "@/components/chart/ChartMarkers";
-import { beforeKeyOf, measuredFromDay, measuredFromLine, measuredFromSentence, withMeasuredBefore } from "@/components/terminal/MiniCharts";
+import { baseValueFrom, beforeKeyOf, measuredFromDay,measuredFromLine, measuredFromSentence, withMeasuredBefore } from "@/components/terminal/MiniCharts";
 import { groupMarkers, markerCollapseGap, markerNotesByRow, reclassMarkers } from "@/lib/chartMarkers";
 import { useHolderGrowth } from "@/hooks/useHolderGrowth";
 import { useHeadlineTiles } from "@/hooks/useHeadlineTiles";
@@ -384,27 +384,34 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
   // silently producing a wrong picture.
   const [logScale, setLogScale] = useState(false);
 
-  // In "change" mode each series is rebased to its own first in-range value, so
-  // every line starts at 0 and the axis spans actual movement (~±3B) rather than
+  // The exchange line draws the feed's total; the change above may count fewer exchanges.
+  const exchangeChange = exchangeBalanceChange(exchangeHistory, period, exchangeView?.total, changelog);
+  const exchangeRelabel = exchangeChange == null ? [] : getEventsAffecting(changelog, "cexBalance", exchangeChange.startDayMs, Date.now());
+  const exchangeChangeShown = exchangeChange != null && exchangeRelabel.length === 0;
+
+  // Each series' change has its own measured-from day.
+  const balanceSince =
+    compared.retailHeld.withheld.length === 0 && heldBase?.totalBalance != null
+      ? measuredFromDay(heldBase.sinceMs, balanceChartData, "retail", "timestamp")
+      : null;
+  const exchangeSince = exchangeChangeShown
+    ? measuredFromDay(exchangeChange.sinceMs, balanceChartData, "cex", "timestamp")
+    : null;
+
+  // In "change" mode each series is rebased to its value where its change is
+  // measured from (else its first in-range value), so that point is 0 and the axis spans actual movement (~±3B) rather than
   // absolute levels (17-93B). That's ~25x more resolution, and it's what makes
   // Retail/CEX/Total comparable despite differing ~4x in size. Rebasing lives
   // here rather than in useHolderGrowth because the baseline depends on the
   // selected range, which that hook has already filtered by this point.
   const balanceDisplayData = useMemo(() => {
     if (balanceMode === "balance") return balanceChartData;
-    // Each series gets its OWN baseline — the first point where that series has
-    // a value. CEX and DEX can start later than Retail (sparse backfills), and
-    // rebasing them to a date they don't cover would offset the whole line.
-    const firstOf = (pick: (p: (typeof balanceChartData)[number]) => number | null) => {
-      const hit = balanceChartData.find((p) => {
-        const v = pick(p);
-        return v !== null && Number.isFinite(v);
-      });
-      return hit ? pick(hit) : null;
-    };
-    const baseRetail = firstOf((p) => p.retail);
-    const baseCex = firstOf((p) => p.cex);
-    const baseDex = firstOf((p) => p.dex);
+    // Each series gets its OWN baseline. CEX and DEX can start later than Retail
+    // (sparse backfills), and rebasing them to a date they don't cover would
+    // offset the whole line.
+    const baseRetail = baseValueFrom(balanceChartData, "retail", balanceSince, "timestamp");
+    const baseCex = baseValueFrom(balanceChartData, "cex", exchangeSince, "timestamp");
+    const baseDex = baseValueFrom(balanceChartData, "dex", null, "timestamp");
     return balanceChartData.map((p) => ({
       timestamp: p.timestamp,
       // Null must survive rebasing: in JS `null - 5` is -5, not NaN, so a bare
@@ -413,21 +420,23 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
       cex: p.cex !== null && baseCex !== null ? p.cex - baseCex : null,
       dex: p.dex !== null && baseDex !== null ? p.dex - baseDex : null,
     }));
-  }, [balanceChartData, balanceMode]);
+  }, [balanceChartData, balanceMode, balanceSince, exchangeSince]);
 
-  // The exchange line draws the feed's total; the change above may count fewer exchanges.
-  const exchangeChange = exchangeBalanceChange(exchangeHistory, period, exchangeView?.total, changelog);
-  const exchangeChangeShown =
-    exchangeChange != null && getEventsAffecting(changelog, "cexBalance", exchangeChange.startDayMs, Date.now()).length === 0;
-  const lineNote = renderedBalanceSeries.cex && exchangeChangeShown ? exchangeLineNote(exchangeChange) : null;
+  const lineNote = renderedBalanceSeries.cex && exchangeChangeShown ? exchangeLineNote(exchangeChange, "the exchange change above") : null;
 
-  const balanceSince =
-    compared.retailHeld.withheld.length === 0 && heldBase?.totalBalance != null
-      ? measuredFromDay(heldBase.sinceMs, balanceChartData, "retail", "timestamp")
-      : null;
+  const balanceMeasured = (
+    [
+      ["retail", balanceSince],
+      ["cex", exchangeSince],
+    ] as const
+  ).flatMap(([key, fromMs]) => (fromMs != null && renderedBalanceSeries[key] ? [{ key, fromMs }] : []));
+  const balanceMeasuredNote = balanceMeasured.map((m) => `. ${measuredFromSentence(m.fromMs, balanceChartConfig[m.key].label)}`).join("");
 
   const balanceZoom = useChartZoom(balanceDisplayData, (p) => p.timestamp);
-  const balanceRows = useMemo(() => withMeasuredBefore(balanceZoom.rows, "retail", balanceSince, "timestamp"), [balanceZoom.rows, balanceSince]);
+  const balanceRows = useMemo(
+    () => withMeasuredBefore(withMeasuredBefore(balanceZoom.rows, "retail", balanceSince, "timestamp"), "cex", exchangeSince, "timestamp"),
+    [balanceZoom.rows, balanceSince, exchangeSince],
+  );
   const balanceInView = useMemo(() => sliceWindow(balanceDisplayData, (p) => p.timestamp, balanceZoom.window), [balanceDisplayData, balanceZoom.window]);
 
   const holdersChangelogEvents = useMemo(() => {
@@ -834,6 +843,21 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
                         )
                       )}
                       {balanceStats.changePct !== null && balanceRelabel.length === 0 && <PeriodNote period={period} span={balanceSpan} />}
+                      {exchangeChange != null && (
+                        <span className="inline-flex flex-wrap items-center gap-2">
+                          <span>Exchanges</span>
+                          {exchangeRelabel.length > 0 ? (
+                            <WithheldChange events={exchangeRelabel} />
+                          ) : (
+                            <>
+                              <span {...changeProps("exchangeBalance", exchangeChange.change, exchangeChange)}>
+                                {formatSignedAmount(exchangeChange.change)}
+                              </span>
+                              <PeriodNote period={period} span={exchangeChange} />
+                            </>
+                          )}
+                        </span>
+                      )}
                       {balanceChangelogEvents.length > 0 && (
                         <InfoTooltip
                           label="Classification changed in this range"
@@ -932,7 +956,7 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
                   </div>
                 ) : (
                   <ZoomFrame zoom={balanceZoom} className="h-56 w-full sm:h-64" yAxes={balanceLog ? undefined : { left: balanceYAuto.domain }} notes={<AxisBaselineNote baseline={balanceLog ? null : balanceY.baseline} format={(n) => (balanceMode === "change" ? formatSignedAmount(n) : formatCompactAmount(n))} />}>
-                    <div className="h-full w-full" role="group" aria-label={`Balance by holder type over time${measuredNote(balanceSince)}${lineNote ? `. ${lineNote}` : ""}`} data-measured-from={isoDay(balanceSince)}>
+                    <div className="h-full w-full" role="group" aria-label={`Balance by holder type over time${balanceMeasuredNote}${lineNote ? `. ${lineNote}` : ""}`} data-measured-from={balanceMeasured.map((m) => `${m.key}:${isoDay(m.fromMs)}`).join(" ") || undefined}>
                     <ChartContainer config={balanceChartConfig} className="h-full w-full aspect-auto">
                       <LineChart data={balanceRows} accessibilityLayer>
                         <CartesianGrid vertical={false} />
@@ -1003,10 +1027,10 @@ const HolderGrowthWidget = ({ selectedView, period, onRangeChange }: HolderGrowt
                             connectNulls
                           />
                         )}
-                        {balanceSince != null && renderedBalanceSeries.retail && (
-                          <Line dataKey={beforeKeyOf("retail")} type="monotone" stroke="hsl(var(--muted-foreground))" strokeWidth={2.5} dot={false} activeDot={false} isAnimationActive={false} connectNulls />
-                        )}
-                        {balanceSince != null && measuredFromLine(balanceSince, lastOf(balanceChartData))}
+                        {balanceMeasured.map(({ key }) => (
+                          <Line key={beforeKeyOf(key)} dataKey={beforeKeyOf(key)} type="monotone" stroke="hsl(var(--muted-foreground))" strokeWidth={2.5} dot={false} activeDot={false} isAnimationActive={false} connectNulls />
+                        ))}
+                        {[...new Set(balanceMeasured.map((m) => m.fromMs))].map((fromMs) => measuredFromLine(fromMs, lastOf(balanceChartData)))}
                         {markerLines(balanceMarkers, "balance")}
                       </LineChart>
                     </ChartContainer>

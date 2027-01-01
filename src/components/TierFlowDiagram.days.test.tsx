@@ -85,14 +85,14 @@ describe("TierFlowDiagram covered days", () => {
   });
 
   it("names the feed's last complete day, not its build time", () => {
-    feeds.outflows = { complete: false, generatedAt: "2026-06-30T08:00:00Z", asOf: { date: "2026-06-18" }, ranges: range("2026-06-01", "2026-06-30") };
+    feeds.outflows = { complete: false, generatedAt: "2026-06-30T08:00:00Z", asOf: { date: "2026-06-18" }, ranges: range("2026-06-01", "2026-06-18") };
     const html = render("tel");
     expect(html).toContain("Flows through Jun 18");
     expect(html).not.toContain("Flows as of");
   });
 
   it("says once that an incomplete feed is complete through its settled day", () => {
-    feeds.outflows = { complete: false, asOf: { date: "2026-06-18" }, ranges: range("2026-06-01", "2026-06-30") };
+    feeds.outflows = { complete: false, asOf: { date: "2026-06-18" }, ranges: range("2026-06-01", "2026-06-18") };
     const html = render("tel");
     expect(html.split("ZBCN flow figures are complete through Jun 18.")).toHaveLength(2);
     // The same line in wallets mode, with nothing added about wallet counts.
@@ -100,8 +100,37 @@ describe("TierFlowDiagram covered days", () => {
     expect(html).toContain(">through Jun 18</span>");
   });
 
-  it("shows the empty state, not figures, for a period after the last complete day", () => {
+  it("labels ranges that run past the settled day with their own days and says which are partial", () => {
     feeds.outflows = { complete: false, asOf: { date: "2026-06-18" }, ranges: range("2026-06-01", "2026-06-30") };
+    const sentence = "ZBCN flow figures are complete through Jun 18; Jun 19 to Jun 30 are partial.";
+    for (const over of [period, resolvePeriod("1d", Date.parse("2026-06-30"))]) {
+      const html = render("tel", over);
+      expect(html.split(sentence)).toHaveLength(2);
+      expect(html).toContain("Flows complete through Jun 18");
+      expect(html).not.toContain('data-testid="tier-flows-empty"');
+      expect(html).toContain('data-testid="tier-flow-canvas"');
+    }
+    expect(render("tel")).not.toContain('data-testid="period-note"');
+  });
+
+  it("keeps the backfilling notice and the diagram when the outflows feed has no ranges", () => {
+    feeds.outflows = { complete: false, ranges: {} };
+    const html = render("tel");
+    expect(html).toContain("still backfilling");
+    expect(html).toContain('data-testid="tier-flow-canvas"');
+    expect(html).not.toContain('data-testid="tier-flows-empty"');
+    expect(html).not.toContain("No tier flows for these days yet.");
+  });
+
+  it("shows the empty state for a published range that counts no day", () => {
+    feeds.outflows = { complete: true, ranges: { "30": { from: "2026-06-01", to: "2026-06-30", tiers: {}, totalDays: 0 } } };
+    const html = render("tel");
+    expect(html).toContain('data-testid="tier-flows-empty"');
+    expect(html).not.toContain('data-testid="tier-flow-canvas"');
+  });
+
+  it("shows the empty state, not figures, for a period after the range ends", () => {
+    feeds.outflows = { complete: false, asOf: { date: null }, ranges: { "30": { from: "2026-05-20", to: "2026-06-18", tiers: {}, matrix: {} } } };
     const oneDay = resolvePeriod("1d", Date.parse("2026-06-30"));
     const empty = "No tier flows for these days yet. ZBCN flow figures are complete through Jun 18.";
 

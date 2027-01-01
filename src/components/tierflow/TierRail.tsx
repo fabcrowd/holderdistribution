@@ -26,6 +26,8 @@ export type TierRailProps = {
   /** Side-tile label when a cause tile (not a tier) is the selection. */
   sideTileLabel: string | null;
   outflowsAsOf: string | null | undefined;
+  /** coverage.flowsThroughLabel, printed before `outflowsAsOf`. */
+  outflowsLabel?: string;
   /** The single aria-live hint. Stacked layout keeps it above the canvas instead. */
   hint?: ReactNode;
   /** Keep the aria-live text for screen readers only (a selection is open). */
@@ -62,7 +64,7 @@ const FlowFigure = ({ row }: { row: FlowSummaryRow }) => (
 );
 
 export const TierRail = ({
-  layout, metric, ticker, fields, selectedField, sideTileLabel, outflowsAsOf, hint, hintHidden, totalsLine, stats,
+  layout, metric, ticker, fields, selectedField, sideTileLabel, outflowsAsOf, outflowsLabel = "Flows through", hint, hintHidden, totalsLine, stats,
   expandedFlow, onSelectTier, onToggleFlow, onHoverFlow, onClose, children, tableButton, period, avail = ALL_FLOWS_AVAILABLE, days,
 }: TierRailProps) => {
   const fmt = DEFAULT_FORMATTERS;
@@ -88,7 +90,7 @@ export const TierRail = ({
       <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <h3 className="text-base font-bold text-foreground">{title}</h3>
         <div className="flex items-center gap-2">
-          {terminal && <AsOfBadge iso={outflowsAsOf} utcDay label="Flows through" testId="tier-outflows-asof" />}
+          {terminal && <AsOfBadge iso={outflowsAsOf} utcDay label={outflowsLabel} testId="tier-outflows-asof" />}
           {selectedAny && (
             <button
               type="button"

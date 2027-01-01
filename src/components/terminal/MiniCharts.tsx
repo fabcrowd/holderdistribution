@@ -92,6 +92,17 @@ export const measuredFromDay = (
   return first && sinceMs > Number(first[timeKey]) ? sinceMs : null;
 };
 
+/**
+ * The value a rebased series counts from: its value on the measured-from day,
+ * or its first value when there is no such day. Null when it has none.
+ */
+export const baseValueFrom = (rows: readonly object[], key: string, fromMs: number | null, timeKey = "t"): number | null => {
+  const hit = (rows as readonly Record<string, unknown>[]).find(
+    (r) => r[key] != null && (fromMs == null || Number(r[timeKey]) >= fromMs),
+  );
+  return hit ? Number(hit[key]) : null;
+};
+
 /** Rows with `key`'s values up to the measured-from day copied for the muted overlay. */
 export const withMeasuredBefore = <T extends object>(rows: T[], key: string, fromMs: number | null, timeKey = "t"): T[] =>
   fromMs == null

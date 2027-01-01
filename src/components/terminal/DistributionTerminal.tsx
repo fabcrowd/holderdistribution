@@ -24,7 +24,7 @@ import { CHART_TICK, TYPE_PX } from "@/lib/terminalLayout";
 import { useTierGeometry } from "@/components/tierflow/useTierGeometry";
 import { stockSpan, type DataSpan, type PagePeriod } from "@/lib/period";
 import { PeriodNote } from "@/components/PeriodNote";
-import { hasSpan, noSettledDays, windowSpan } from "@/components/tierflow/coverage";
+import { hasSpan, noFlowDays, windowSpan } from "@/components/tierflow/coverage";
 import { formatCompact } from "@/lib/format";
 import { barSizing, computeYAxisFromRows, distinctTickFormatter } from "@/lib/chartAxes";
 
@@ -139,8 +139,8 @@ export const DistributionTerminal = ({ snapshot, snapshotError, selectedView, pe
   const { fields: flowFields, ready: flowsReady, avail: flowAvail, crossingsDays, outflowDays } = useFlowField(flowRows, chainKeyFor(selectedView), "wallets", period.id);
   const crossingsSpan = windowSpan(period, crossingsDays, "stock");
   const flowsSpan = metric === "wallets" ? crossingsSpan : windowSpan(period, outflowDays, "flow");
-  // No day label over the diagram's empty state (token mode, period after the last complete day).
-  const flowsBlank = metric !== "wallets" && noSettledDays(period, outflowDays);
+  // No day label over the diagram's empty state (token mode, no flow day in the period).
+  const flowsBlank = metric !== "wallets" && noFlowDays(period, outflowDays);
   const selectedTier = selection.tier;
   const selected = hasSelection(selection);
 

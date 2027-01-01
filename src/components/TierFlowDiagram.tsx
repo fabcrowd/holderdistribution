@@ -41,9 +41,9 @@ import {
   retailDemandFor, tierDexActivity,
   type FlowTone, type SideTileSelection, type SideTileKey,
 } from "@/components/tierflow/netFlow";
-import { formatDay, spanLabel, type PagePeriod } from "@/lib/period";
+import { dayMsOf, formatDay, spanLabel, type PagePeriod } from "@/lib/period";
 import { PeriodNote } from "@/components/PeriodNote";
-import { completeThroughText, hasSpan, noSettledDays, noTierFlowsText, windowSpan } from "@/components/tierflow/coverage";
+import { completeThroughText, flowsThroughLabel, hasSpan, noFlowDays, noTierFlowsText, windowSpan } from "@/components/tierflow/coverage";
 import { flowWindow } from "@/lib/flowWindow";
 import { settledEndMs } from "@/lib/settledEnd";
 import { feedAsOf } from "@/hooks/useFeedAsOf";
@@ -232,8 +232,8 @@ export const TierFlowDiagram = ({
   const { project } = useProject();
   const flowsEmptyText = flowEmptyMessage(project, "tier");
   const isWallets = metric === "wallets";
-  // Period wholly after the outflows feed's last complete day: drop everything that feed supplies.
-  const noFlows = noSettledDays(period, outflowDays);
+  // The outflows window sums no day of the period: drop everything that feed supplies.
+  const noFlows = noFlowDays(period, outflowDays);
   const flowsBlank = noFlows && !isWallets;
   const fields = useMemo<TierField[]>(
     () => (noFlows ? feedFields.map((f) => ({ ...f, cause: EMPTY_CAUSE, verdict: "unknown" })) : feedFields),
@@ -262,6 +262,7 @@ export const TierFlowDiagram = ({
   const verb = isPhone || coarse ? "Tap" : "Click";
   const asOf = describeFreshness(outflowsAsOf);
   const throughDay = outflowsAsOf ? formatDay(Date.parse(outflowsAsOf), period.lastDayMs) : null;
+  const throughLabel = flowsThroughLabel(outflowDays, outflowsAsOf ? dayMsOf(outflowsAsOf) : null);
 
   const { data: changelog } = useClassificationChangelog();
 
@@ -852,7 +853,7 @@ export const TierFlowDiagram = ({
           {noFlows
             ? noTierFlowsText(period, outflowDays, ticker)
             : outflowDays?.completeThroughMs != null
-            ? completeThroughText(period, outflowDays.completeThroughMs, ticker)
+            ? completeThroughText(period, outflowDays.completeThroughMs, ticker, outflowDays.toMs)
             : "On-chain classification is still backfilling for some chains — figures below may under-represent recent activity."}
         </p>
       )}
@@ -908,6 +909,7 @@ export const TierFlowDiagram = ({
       ticker={ticker}
       rangeLabel={rangeLabel}
       asOfDate={isWallets ? null : throughDay}
+      asOfLabel={throughLabel}
       period={periodByMetric[metric]}
       avail={avail}
     />
@@ -923,6 +925,7 @@ export const TierFlowDiagram = ({
       selectedField={selectedField}
       sideTileLabel={sideTileLabel}
       outflowsAsOf={outflowsAsOf}
+      outflowsLabel={throughLabel}
       hint={isTerminal ? liveHint : undefined}
       hintHidden={hasAnySelection}
       stats={isTerminal && !isWallets ? statStrip : undefined}
@@ -964,7 +967,7 @@ export const TierFlowDiagram = ({
               {/* A fresh as-of date lives in the tooltip; a stale feed (or an
                   open selection) shows the badge on the second line. */}
               <InfoTooltip
-                text={[infoPrefix, showAsOfBadge ? null : `Flows through ${throughDay}.`, isWallets ? INFO_WALLETS : t(INFO_TEL), INFO_RESET].filter(Boolean).join("\n\n")}
+                text={[infoPrefix, showAsOfBadge ? null : `${throughLabel} ${throughDay}.`, isWallets ? INFO_WALLETS : t(INFO_TEL), INFO_RESET].filter(Boolean).join("\n\n")}
                 label="How to read the tier flows"
                 className={INFO_HIT_44}
               />
@@ -973,7 +976,7 @@ export const TierFlowDiagram = ({
           </div>
           {(showAsOfBadge || clearButton || legend) && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              {showAsOfBadge && <AsOfBadge iso={outflowsAsOf} utcDay label="Flows through" testId="tier-outflows-asof" />}
+              {showAsOfBadge && <AsOfBadge iso={outflowsAsOf} utcDay label={throughLabel} testId="tier-outflows-asof" />}
               {clearButton}
               {legend}
             </div>

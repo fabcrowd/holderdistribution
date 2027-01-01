@@ -23,16 +23,28 @@ export const windowSpan = (period: PagePeriod, window: FeedWindow | null | undef
 export const hasSpan = (span: DataSpan): boolean => span.sinceMs != null || span.throughMs != null;
 
 /**
- * True when every day the period counts is after the feed's last complete day,
- * so nothing this feed supplies may be shown as a figure for the period. Only a
- * feed marked incomplete has a last complete day.
+ * True when a published range sums no day of the period: it counts zero days, or
+ * it ends before the period's first day. Partial days count as summed. False
+ * without a window (no feed or no range yet), which the panel words otherwise.
  */
-export const noSettledDays = (period: PagePeriod, window: FeedWindow | null | undefined): boolean =>
-  window?.completeThroughMs != null && window.completeThroughMs < period.startMs;
+export const noFlowDays = (period: PagePeriod, window: FeedWindow | null | undefined): boolean =>
+  !!window && (window.sumsNoDay === true || window.toMs < period.startMs);
 
-/** The line that names what stops short: the flow figures, not the wallet counts. */
-export const completeThroughText = (period: PagePeriod, completeThroughMs: number, ticker?: string): string =>
-  `${ticker ? `${ticker} flow figures` : "Tier flows"} are complete through ${formatDay(completeThroughMs, period.lastDayMs)}.`;
+/**
+ * The line that names what stops short: the flow figures, not the wallet counts.
+ * `toMs` is the last day the figures sum; days after the last complete one are
+ * named as partial.
+ */
+export const completeThroughText = (period: PagePeriod, completeThroughMs: number, ticker?: string, toMs = completeThroughMs): string => {
+  const day = (ms: number) => formatDay(ms, period.lastDayMs);
+  const first = completeThroughMs + DAY_MS;
+  const partial = toMs < first ? "" : toMs === first ? `; ${day(toMs)} is partial` : `; ${day(first)} to ${day(toMs)} are partial`;
+  return `${ticker ? `${ticker} flow figures` : "Tier flows"} are complete through ${day(completeThroughMs)}${partial}.`;
+};
+
+/** Label before the last complete day: "complete" is said when the figures run past it. */
+export const flowsThroughLabel = (window: FeedWindow | null | undefined, completeThroughMs: number | null): string =>
+  window && completeThroughMs != null && window.toMs > completeThroughMs ? "Flows complete through" : "Flows through";
 
 /** The empty state shown in place of those figures. */
 export const noTierFlowsText = (period: PagePeriod, window: FeedWindow | null | undefined, ticker?: string): string =>

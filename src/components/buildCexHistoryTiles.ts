@@ -2,6 +2,7 @@ import type { CexHistoryEntry } from "@/hooks/useCexBalanceHistory";
 import { dayMsOf, periodSeries, type PagePeriod } from "@/lib/period";
 import { exchangeBalanceChange, untrackedReason } from "@/lib/exchangeView";
 import type { ClassificationChangelog } from "@/lib/classificationChangelog";
+import { measuredFromDay } from "@/components/terminal/MiniCharts";
 
 /** Hide dust-only exchanges from sparklines (e.g. OKX ~1.71 TEL). Table still lists them. */
 export const MIN_CEX_TILE_BALANCE = 1000;
@@ -14,6 +15,8 @@ export type CexHistoryTile = {
   /** Where the change's data departs from the period (lib/period). */
   sinceMs: number | null;
   throughMs: number | null;
+  /** The day the sparkline marks: the change starts after its first point. */
+  measuredFromMs: number | null;
   /** Why there is no change: the exchange is not tracked on both days. */
   untracked?: string;
   /** Set when the total change beside these tiles leaves exchanges out. */
@@ -68,12 +71,14 @@ export function buildCexHistoryTiles(
       }));
       const current = latest.exchanges[name] ?? 0;
       const untracked = untrackedReason(measured, name, current);
+      const change = measured && !untracked ? (measured.end.exchanges[name] ?? 0) - (measured.start.exchanges[name] ?? 0) : null;
       return {
         name,
         series,
         current,
-        change: measured && !untracked ? (measured.end.exchanges[name] ?? 0) - (measured.start.exchanges[name] ?? 0) : null,
+        change,
         sinceMs: measured?.sinceMs ?? null,
+        measuredFromMs: change === null ? null : measuredFromDay(measured?.sinceMs, series, "balance", "timestamp"),
         throughMs: measured?.throughMs ?? null,
         ...(untracked ? { untracked } : {}),
         ...(measured?.sameExchanges ? { sameExchanges: measured.sameExchanges } : {}),

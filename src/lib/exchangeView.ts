@@ -70,10 +70,13 @@ export const leftOutSentences = (c: Coverage, verb: "left out" | "not counted", 
   return out;
 };
 
-/** The note under a chart of the exchange total; null when the change covers every exchange. */
-export const exchangeLineNote = (change: ExchangeBalanceChange | null): string | null =>
+/**
+ * The note under a chart of the exchange total; null when the change covers every
+ * exchange. `subject` names the change where more than one is printed above.
+ */
+export const exchangeLineNote = (change: ExchangeBalanceChange | null, subject = "the change above"): string | null =>
   change?.sameExchanges
-    ? `The line includes exchanges added to or dropped from tracking; the change above counts the ${change.compared} tracked on both days.`
+    ? `The line includes exchanges added to or dropped from tracking; ${subject} counts the ${change.compared} tracked on both days.`
     : null;
 
 /** Why one exchange has no change figure; null when it has one. */

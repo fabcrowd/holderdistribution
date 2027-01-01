@@ -51,19 +51,21 @@ type Props = {
   rangeLabel: string;
   /** Formatted "as of" date, or null when the feed has none. */
   asOfDate: string | null;
+  /** coverage.flowsThroughLabel, printed before `asOfDate`. */
+  asOfLabel?: string;
   /** Window phrase (columnCopy.periodPhrase), e.g. "from Jan 1 to Oct 30". */
   period: string;
   avail?: FlowAvailability;
 };
 /** Text alternative for the Tier flows diagram: summary and flow tables in a right-hand sheet. */
-export const TierFlowTableSheet = ({ fields, metric, ticker, rangeLabel, asOfDate, period, avail }: Props) => {
+export const TierFlowTableSheet = ({ fields, metric, ticker, rangeLabel, asOfDate, asOfLabel, period, avail }: Props) => {
   const wallets = metric === "wallets";
   const label = (tier: unknown) => tierDisplayLabel(String(tier));
   const summary = tierSummaryRows(fields, metric, DEFAULT_FORMATTERS, avail).map((r) => ({ ...r, tier: label(r.tier) }));
   const flows = wallets
     ? walletsFlowRows(fields).map((r) => ({ ...r, from: label(r.from), to: label(r.to) }))
     : telFlowRows(fields).map((r) => ({ ...r, tier: label(r.tier), amount: DEFAULT_FORMATTERS.fmtTel(r.amount) }));
-  const description = tableDescription(asOfDate, period);
+  const description = tableDescription(asOfDate, period, asOfLabel);
   return (
     <Sheet>
       <SheetTrigger asChild>
