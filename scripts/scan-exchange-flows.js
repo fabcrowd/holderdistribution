@@ -45,6 +45,7 @@ import { projectFlowKit } from "./lib/chainAdapters.js";
 // `--project <slug>` (or HD_PROJECT); defaults to TEL. Ported: token addresses,
 // decimals and start blocks come from the project's chain map, CEX/DEX lists
 // from its classification config, and output goes to its data dir.
+import { flowScanHasTargets } from "./lib/flowScanScope.js";
 const project = selectPipelineProject("scan-exchange-flows", { ported: true });
 const data = projectPaths(project);
 
@@ -115,11 +116,19 @@ const scanChain = async (chainKey, cexSet, dexSet, checkpoint, dayBuckets) => {
   // the settled end cutoff[today]-1 (scripts/lib/dayBlocks.js), so every
   // chain and every feed ends on the same block of the same day.
   const { end, dateOf } = await cutoffScanWindow({
-    project, chain: chainKey, from, latest, maxBlocks: MAX_BLOCKS_PER_RUN,
+    project, chain: chainKey, from, latest, maxBlocks: MAX_BLOCKS_PER_RUN, skipBackfill: !flowScanHasTargets(cexSet, dexSet),
     getBlockTimestamp: (b) => blockTimestampSec(rpcUrls[0], b),
   });
   if (from > end) {
     console.log(`  ${chainKey}: up to date (block ${from - 1}).`);
+    return;
+  }
+
+  if (!flowScanHasTargets(cexSet, dexSet)) {
+    // No CEX or DEX address to match: every flow is zero, so advance the cursor without reading logs.
+    checkpoint.chains = checkpoint.chains ?? {};
+    checkpoint.chains[chainKey] = { lastBlock: end };
+    console.log(`  ${chainKey}: no CEX or DEX addresses configured; cursor advanced to block ${end} without a log scan.`);
     return;
   }
 

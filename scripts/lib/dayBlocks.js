@@ -300,11 +300,18 @@ export const settledEndBlock = (chainCutoffs, today) =>
  * Returns { end, settledBlock, dateOf, cutoffs } (end < from = nothing to scan).
  */
 export async function cutoffScanWindow({
-  project, chain, from, latest, maxBlocks = Infinity, today = utcDate(), getBlockTimestamp, vm = "evm", root, io = defaultIo,
+  project, chain, from, latest, maxBlocks = Infinity, today = utcDate(), getBlockTimestamp, vm = "evm", skipBackfill = false, root, io = defaultIo,
 }) {
   // Lazy: chainAdapters imports this module, so a static import would be a cycle.
   const { loadChainAdapter } = await import("./chainAdapters.js");
   const first = (await loadChainAdapter(vm)).clock({ key: chain }).firstAtOrAfter;
+  // skipBackfill: a scan with no CEX/DEX address has nothing to bucket, so resolving a cutoff for every day since
+  // `from` (one block search per day, ~1,800 for Cronos) is wasted work that timed the nightly out. Start two
+  // settled days before `today` instead; the cursor still lands on the settled end block.
+  if (skipBackfill && from <= latest) {
+    const floor = await first(midnightSeconds(utcDate(midnightSeconds(today) * 1000 - 2 * DAY_MS)), getBlockTimestamp, 0, latest);
+    if (floor != null && floor > from) from = floor;
+  }
   const fromTs = from <= latest ? await getBlockTimestamp(from) : null;
   const startDate = fromTs != null ? utcDate(Number(fromTs) * 1000) : today;
   const resolvers = { [chain]: (target) => first(target, getBlockTimestamp, 0, latest) };

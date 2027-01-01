@@ -267,4 +267,12 @@ describe("workflowPlan", () => {
     expect(files).not.toContain("funding-wallets.json");
     expect(files).toEqual(expect.arrayContaining(["cex-wallets.json", "cex-flows.json", "cex-balance-history.json"]));
   });
+
+  it("vvs-finance (empty CEX list): cex-flows.json is not required, cex-balance-history.json still is", () => {
+    const plan = workflowPlan(resolveProject("vvs-finance", repo), repo);
+    const files = plan.HD_REQUIRED_FILES.split(" ");
+    expect(files).toContain("cex-wallets.json");
+    expect(files).not.toContain("cex-flows.json");
+    expect(files).toContain("cex-balance-history.json");
+  });
 });
