@@ -39,6 +39,7 @@ import {
   loadTxTypes,
   validateLedgerConfig,
   walletsForChain,
+  addr,
 } from "./lib/ledger/config.js";
 import { classifyBotTransfer, classifyTransfer } from "./lib/ledger/classify.js";
 import { cursorWithHistory, missingHistory } from "./lib/ledger/backfill.js";
@@ -292,7 +293,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
         // Watched outside wallets share the developer wallets' queries, so they cost no extra calls.
         const scanWallets = [...wallets, ...walletsForChain({ developerWallets: cfg.watch?.wallets }, chain, vm)];
         const owners = { wallets: scanWallets.map((w) => w.address), bots: botAddrs };
-        const lastWallets = lastReport?.developerWallets?.filter((w) => !watched.has(addr(w.address)) && ( !w.chains?.length || w.chains.includes(chain))).map((w) => w.address);
+        const lastWallets = lastReport?.developerWallets?.filter((w) => !watched.has(addr(w.address)) && (!w.chains?.length || w.chains.includes(chain))).map((w) => w.address);
         const missing = missingHistory(ck.chains[chain], { ...owners, lastWallets });
         const { res, provider } = await scanWithFailover({ checkpoint: ck.chains[chain], span: EVM_CHUNK_BLOCKS, wallets: scanWallets, botAddresses: botAddrs });
         keep(res);
