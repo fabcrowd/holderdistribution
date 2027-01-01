@@ -21,9 +21,10 @@ export const WATCH_HISTORY_DAYS = 3650;
 
 /**
  * One row per watched wallet: what went to `entity`, what came back, and what was sold or moved on since the first
- * dealing. `sent` (config) is a transfer to the organization from before the ledger's history.
+ * dealing, or since `from` (unix seconds: where reading started) when that is later; `soldSince` says which day.
+ * `sent` (config) is a transfer to the organization from before the ledger's history.
  */
-export function watchReport(cfg, events, { entity, holdings }) {
+export function watchReport(cfg, events, { entity, holdings, from = 0 }) {
   return {
     title: cfg.watch.title,
     note: cfg.watch.note,
@@ -34,10 +35,15 @@ export function watchReport(cfg, events, { entity, holdings }) {
       const sum = (list) => Math.round(list.reduce((s, e) => s + e.amount, 0));
       const withOrg = mine.filter((e) => e.counterpartyEntity === entity);
       const back = withOrg.filter((e) => e.direction === "in");
-      const since = w.sent ? Date.parse(w.sent.date) / 1000 : withOrg[0]?.time ?? 0;
-      // Out and in again in one transaction is a swap of token versions, not a move.
-      const returned = new Set(mine.filter((e) => e.direction === "in").map((e) => e.hash));
-      const out = mine.filter((e) => e.direction === "out" && e.time >= since && e.counterpartyEntity !== entity && !returned.has(e.hash));
+      const since = Math.max(from, w.sent ? Date.parse(w.sent.date) / 1000 : withOrg[0]?.time ?? 0);
+      // What came back in the same transaction was not sold or moved (a swap of token versions, a refund).
+      const returned = new Map();
+      for (const e of mine) if (e.direction === "in") returned.set(e.hash, (returned.get(e.hash) ?? 0) + e.amount);
+      const out = mine.filter((e) => e.direction === "out" && e.time >= since && e.counterpartyEntity !== entity).map((e) => {
+        const refund = Math.min(e.amount, returned.get(e.hash) ?? 0);
+        if (refund) returned.set(e.hash, returned.get(e.hash) - refund);
+        return { ...e, amount: e.amount - refund };
+      });
       const biggest = back.reduce((x, y) => (y.amount > (x?.amount ?? 0) ? y : x), null);
       return {
         address: a,
@@ -45,6 +51,7 @@ export function watchReport(cfg, events, { entity, holdings }) {
         sent: sum(withOrg.filter((e) => e.direction === "out")) + (w.sent?.amount ?? 0),
         back: sum(back),
         backDate: biggest ? new Date(biggest.time * 1000).toISOString().slice(0, 10) : null,
+        soldSince: new Date(since * 1000).toISOString().slice(0, 10),
         sold: sum(out.filter((e) => e.headline)),
         moved: sum(out.filter((e) => !e.headline)),
         holds: holdings ? holdings.wallets.filter((h) => h.address === a).reduce((s, h) => s + h.amount, 0) : null,

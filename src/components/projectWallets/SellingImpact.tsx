@@ -242,12 +242,12 @@ export const WatchedWallets = ({ report }: { report: LedgerReport }) => {
   return (
     <section aria-labelledby="pw-watch-h" data-testid="pw-watch" className="space-y-2">
       <h4 id="pw-watch-h" className="text-base font-semibold">{w.title}</h4>
-      <p className="text-sm"><strong>{sold > 0 ? `They sold ${fmtTel(sold)} ${t}` : `None of them sold ${t}`}</strong> since first dealing with {org}. Together they sent it {fmtTel(w.wallets.reduce((s, x) => s + x.sent, 0))} and got {fmtTel(back)} back.</p>
+      <p className="text-sm"><strong>{sold > 0 ? `They sold ${fmtTel(sold)} ${t}` : `None of them sold ${t}`}</strong> since {shortDate(w.wallets.reduce((d, x) => (x.soldSince < d ? x.soldSince : d), w.wallets[0].soldSince))}. Together they sent {org} {fmtTel(w.wallets.reduce((s, x) => s + x.sent, 0))} and got {fmtTel(back)} back.</p>
       <ul>{w.wallets.map((x) => (
         <li key={x.address} className="border-t border-border/40 py-2 text-sm">
           <div className="flex items-center justify-between gap-3"><AddressLink chain={x.chain} address={x.address} />{x.holds !== null && <span className="tabular-nums">Holds <strong>{fmtTel(x.holds)} {t}</strong></span>}</div>
           <p className="text-xs text-muted-foreground">{x.sent + x.back === 0 ? `No direct transfers with ${org}.` : <>Sent {org} {fmtTel(x.sent)}. {x.back > 0 ? `Got back ${fmtTel(x.back)}${x.backDate ? `, mostly ${shortDate(x.backDate)}` : ""}.` : "Got nothing back yet."}</>}</p>
-          <p className={`text-xs ${x.sold > 0 ? "font-semibold text-negative" : "text-muted-foreground"}`}>Sold {fmtTel(x.sold)}, moved elsewhere {fmtTel(x.moved)} since.</p>
+          <p className={`text-xs ${x.sold > 0 ? "font-semibold text-negative" : "text-muted-foreground"}`}>Sold {fmtTel(x.sold)}, moved elsewhere {fmtTel(x.moved)} since {shortDate(x.soldSince)}.</p>
         </li>
       ))}</ul>
       <p className="text-xs text-muted-foreground">{w.note}</p>

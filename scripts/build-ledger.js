@@ -337,6 +337,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const listed = new Set(cfg.developerWallets.map((w) => addr(w.address)));
   ck.events = mergeRows((ck.events ?? []).filter((e) => listed.has(addr(e.wallet))), newEvents, { nowSec, historyDays });
   ck.botSales = mergeRows(ck.botSales ?? [], newBot, { nowSec, historyDays });
+  if (cfg.watch) ck.watchFrom ??= nowSec - historyDays * 86400;
   if (cfg.watch) ck.watchEvents = mergeRows(ck.watchEvents ?? [], newWatch, { nowSec, historyDays: WATCH_HISTORY_DAYS });
   ck.updated = new Date(nowSec * 1000).toISOString();
 
@@ -371,6 +372,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     marketDays: ck.marketDays ?? null,
     holdings: ck.holdings ?? null,
     watchEvents: ck.watchEvents ?? [],
+    watchFrom: ck.watchFrom,
     limitLog: readJson(limitFile, null),
     readThrough: readThroughSec(cfg.chains, ck.chains),
   });

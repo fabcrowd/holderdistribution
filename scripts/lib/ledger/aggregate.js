@@ -181,11 +181,12 @@ export function dailySeries(events, botSales, { nowSec, days, devShare }) {
  * @param {object} [p.crossCheck]   Etherscan cross-check summary
  * @param {{name?:string, ticker?:string}} [p.project]
  * @param {object[]} [p.watchEvents]    watchClassifier() rows
+ * @param {number} [p.watchFrom]        unix seconds from which they were read
  * @param {object|null} [p.holdings]     readHoldings() snapshot
  * @param {object|null} [p.limitLog]     the stored limit-log.json, extended in the result's `limits`
  * @param {number|null} [p.readThrough]  epoch seconds every chain has been read to
  */
-export function buildLedgerReport({ cfg, events, botSales = [], nowSec, txTypes, coverage = {}, crossCheck = null, project = {}, devShare = 0, marketDays = null, limitLog = null, readThrough = null, holdings = null, watchEvents = [] }) {
+export function buildLedgerReport({ cfg, events, botSales = [], nowSec, txTypes, coverage = {}, crossCheck = null, project = {}, devShare = 0, marketDays = null, limitLog = null, readThrough = null, holdings = null, watchEvents = [], watchFrom = 0 }) {
   const windows = (cfg.windows ?? LEDGER_WINDOWS).filter((w) => LEDGER_WINDOW_SECONDS[w]);
   const historyDays = cfg.historyDays ?? 90;
   const since = nowSec - historyDays * DAY;
@@ -243,7 +244,7 @@ export function buildLedgerReport({ cfg, events, botSales = [], nowSec, txTypes,
     market: days ? { benchmarkLabel: cfg.market.benchmarkLabel, focusEntity: cfg.market.focusEntity, days: days.map((d) => ({ ...d, limit: limitOf.get(d.date) ?? null })) } : null,
     limits,
     holdings: holdings && cfg.entities ? { asOf: holdings.asOf, entities: entityHoldings(holdings, cfg.entities) } : null,
-    ...(cfg.watch && cfg.market ? { watch: watchReport(cfg, watchEvents, { entity: cfg.market.focusEntity, holdings }) } : {}),
+    ...(cfg.watch && cfg.market ? { watch: watchReport(cfg, watchEvents, { entity: cfg.market.focusEntity, holdings, from: watchFrom }) } : {}),
     ...(cfg.deals ? { deals: cfg.deals } : {}),
     rule: `Developer selling = developer-wallet DEX sales + exchange deposits + the developer-funded share of bot-cluster sales (pro-rata by funding). Moves between developer wallets are internal shuffles: shown, never counted.${cfg.entities ? " Transfers between the listed organizations are payments, not sales." : ""}`,
     txTypes: txTypes?.types ?? {},

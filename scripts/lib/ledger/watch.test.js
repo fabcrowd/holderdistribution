@@ -19,5 +19,8 @@ describe("watched wallets", () => {
     expect(row).toMatchObject({ sent: 100, back: 113, backDate: "1970-01-11", sold: 30, moved: 5, holds: 68 });
     const older = { ...cfg, watch: { ...cfg.watch, wallets: [{ ...cfg.watch.wallets[0], sent: { date: "1970-01-01", amount: 250, tx: "0x1" } }] } };
     expect(watchReport(older, events, { entity: "inc" }).wallets[0]).toMatchObject({ sent: 350, sold: 37, holds: null });
+    expect(watchReport(older, events, { entity: "inc", from: 5 * day }).wallets[0]).toMatchObject({ sent: 350, sold: 30, soldSince: "1970-01-06" });
+    const refund = classify({ ...tx(EX, LENDER, 1, 11), hash: events[4].hash });
+    expect(watchReport(cfg, [...events, refund], { entity: "inc" }).wallets[0].sold).toBe(29);
   });
 });
