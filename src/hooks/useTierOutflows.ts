@@ -3,6 +3,7 @@ import { dataUrl } from "@/lib/dataUrl";
 import { useProject } from "@/hooks/useProject";
 import { FeedError } from "@/lib/fetchJson";
 import type { FeedAsOf } from "@/hooks/useFeedAsOf";
+import { dayMsOf, type RangeId } from "@/lib/period";
 
 export type TierOutflowCell = {
   dex: number;
@@ -71,20 +72,73 @@ export type TierOutflows = {
 
 const resolveUrl = (slug: string) => dataUrl(slug, "tier-outflows.json");
 
-// Map a page rangeDays to the generator's window key. Covers the full
-// timeframe selector: 1/7/30/90/365 rolling windows plus calendar YTD.
-export const outflowsKeyFor = (rangeDays: number, ytd: number): string => {
-  if (rangeDays === ytd) return "ytd";
-  if (rangeDays <= 1) return "1";
-  if (rangeDays <= 7) return "7";
-  if (rangeDays <= 30) return "30";
-  if (rangeDays <= 90) return "90";
-  return "365";
+const OUTFLOWS_KEYS: Record<RangeId, string> = { "1d": "1", "7d": "7", "30d": "30", "90d": "90", ytd: "ytd", "1y": "365" };
+
+// Map the page range to the generator's window key: 1/7/30/90/365 rolling
+// windows plus calendar YTD.
+export const outflowsKeyFor = (rangeId: RangeId): string => OUTFLOWS_KEYS[rangeId];
+
+/** The days a pre-computed tier feed's window really covers. */
+export type FeedWindow = {
+  fromMs: number;
+  /** Last day the window's figures sum; it can be later than `completeThroughMs`. */
+  toMs: number;
+  /** The feed's own flag; null when the feed has none. */
+  complete: boolean | null;
+  /** Last complete day of a feed marked incomplete; null otherwise or when unknown. */
+  completeThroughMs: number | null;
+  /** Set when the range is published but counts zero days. */
+  sumsNoDay?: boolean;
 };
 
-export const useTierOutflows = () => {
+const DAY_MS = 86_400_000;
+
+/** Latest `to` among the ranges that count at least one day; NaN without one. */
+const lastRangeEndMs = (outflows: TierOutflows): number =>
+  Object.values(outflows.ranges ?? {}).reduce((latest, r) => {
+    const to = r.totalDays === 0 ? NaN : dayMsOf(r.to ?? "");
+    return Number.isFinite(to) && !(latest >= to) ? to : latest;
+  }, NaN);
+
+/**
+ * The feed's last complete day, or null. An incomplete feed gives it as `asOf`,
+ * else as the latest end its own ranges count. A complete one without `asOf`
+ * ends on `latestDate`, or the day before while that is still in progress.
+ */
+export const lastCompleteDayMs = (outflows: TierOutflows | null | undefined): number | null => {
+  if (!outflows) return null;
+  const asOf = dayMsOf(outflows.asOf?.date ?? "");
+  if (Number.isFinite(asOf)) return asOf;
+  if (outflows.complete === false) {
+    const end = lastRangeEndMs(outflows);
+    return Number.isFinite(end) ? end : null;
+  }
+  const latest = dayMsOf(outflows.latestDate ?? "");
+  if (!Number.isFinite(latest)) return null;
+  return outflows.partialDate === outflows.latestDate ? latest - DAY_MS : latest;
+};
+
+/**
+ * The days one range key sums, or null without that range. Its first day is the
+ * first one counted (`to` back `totalDays`, when that is shorter than
+ * `from`..`to`) and its last is the range's own `to`. The last complete day of
+ * an incomplete feed is given beside them, never as their end.
+ */
+export const outflowsWindow = (outflows: TierOutflows | null | undefined, rangeId: RangeId): FeedWindow | null => {
+  const range = outflows?.ranges?.[outflowsKeyFor(rangeId)];
+  const statedFromMs = dayMsOf(range?.from ?? "");
+  const end = dayMsOf(range?.to ?? "");
+  if (!Number.isFinite(statedFromMs) || !Number.isFinite(end)) return null;
+  const counted = range?.totalDays ?? 0;
+  const fromMs = counted > 0 ? Math.max(statedFromMs, end - (counted - 1) * DAY_MS) : statedFromMs;
+  const complete = outflows?.complete ?? null;
+  const completeThroughMs = complete === false ? lastCompleteDayMs(outflows) : null;
+  return { fromMs, toMs: end, complete, completeThroughMs, ...(range?.totalDays === 0 && { sumsNoDay: true }) };
+};
+
+export const useTierOutflows = (rangeId?: RangeId) => {
   const { slug } = useProject();
-  return useQuery({
+  const query = useQuery({
     queryKey: ["tier-outflows", slug],
     queryFn: async (): Promise<TierOutflows | null> => {
       // No Date.now() cache-buster: this data refreshes once a day, so a
@@ -106,4 +160,5 @@ export const useTierOutflows = () => {
     gcTime: 24 * 60 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
+  return { ...query, window: rangeId ? outflowsWindow(query.data, rangeId) : null, throughMs: lastCompleteDayMs(query.data) };
 };

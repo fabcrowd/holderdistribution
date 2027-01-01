@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Lock, LockOpen, ShieldCheck } from "lucide-react";
 import { ForensicsUnlockGate, useForensicsUnlock } from "@/components/ForensicsGate";
+import { SubPanelTabs } from "@/components/SubPanelTabs";
+import { TabsContent } from "@/components/ui/tabs";
 import { StatStrip, type Stat } from "@/components/tierflow/StatStrip";
 import { fmtInt, fmtTel } from "@/components/tierflow/format";
 import { MUTED, NEGATIVE, NEUTRAL, POSITIVE } from "@/components/tierflow/palette";
@@ -20,6 +22,9 @@ import {
   type LedgerReport,
   type LedgerWindow,
 } from "@/lib/projectWallets";
+import type { PagePeriod } from "@/lib/period";
+import { OrgPayments, SellingImpact } from "@/components/projectWallets/SellingImpact";
+import { SellingLimit } from "@/components/projectWallets/SellingLimit";
 import { SummaryClaims } from "@/components/projectWallets/SummaryClaims";
 import { matchFilter, summaryClaims, type TxFilter } from "@/lib/ledgerClaims";
 import { AddressLink, TxLink } from "./AddressLink";
@@ -30,9 +35,10 @@ import { TxTypeBadge } from "./TxTypeBadge";
  * the token, how much / how often they sell, where payments go, and repeating
  * patterns. Data: data/<slug>/ledger/{ledger,bot-proceeds}.json via the
  * forensics gate (never public/). Window defaults to 30d, or follows the page
- * range (RANGE_OPTIONS days) when given. See docs/LEDGER.md.
+ * range when given. See docs/LEDGER.md.
  */
 const usd = (v: number) => new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(v);
+const usdShort = (v: number) => `$${fmtTel(v)}`;
 const EDGE_COLOR: Record<FlowEdge["kind"], string> = { sell: NEGATIVE, payment: POSITIVE, move: NEUTRAL, internal: MUTED };
 
 /** Flow map: developer wallets -> destinations, bar width proportional to amount (tierflow palette/format). */
@@ -43,7 +49,7 @@ export const FlowMap = ({ edges, ticker }: { edges: FlowEdge[]; ticker: string }
     <ul className="space-y-1.5" data-testid="pw-flow-map" aria-label="Where developer-wallet tokens went">
       {edges.map((e) => (
         <li key={e.key} className="grid grid-cols-[9rem_1fr_5rem] items-center gap-2 text-sm" title={e.tip}>
-          <span className="truncate text-muted-foreground">{e.label}</span>
+          <span className="text-muted-foreground">{e.label}</span>
           <span className="h-3 rounded-sm bg-muted/50">
             <span className="block h-3 rounded-sm" style={{ width: `${Math.max(2, (100 * e.amount) / max)}%`, background: EDGE_COLOR[e.kind], opacity: e.kind === "internal" ? 0.5 : 0.85 }} />
           </span>
@@ -53,6 +59,14 @@ export const FlowMap = ({ edges, ticker }: { edges: FlowEdge[]; ticker: string }
     </ul>
   );
 };
+
+/** A titled section, or the same section closed behind its title. */
+const Fold = ({ id, title, folded, children }: { id: string; title: string; folded: boolean; children: ReactNode }) =>
+  folded ? (
+    <details data-testid={id}><summary className="mb-2 cursor-pointer text-sm font-semibold">{title}</summary>{children}</details>
+  ) : (
+    <section aria-labelledby={id} data-testid={id}><h4 id={id} className="mb-2 text-sm font-semibold">{title}</h4>{children}</section>
+  );
 
 /** 1-bar-per-day sell chart for the window. */
 const DailyBars = ({ daily }: { daily: LedgerReport["daily"] }) => {
@@ -70,12 +84,15 @@ const DailyBars = ({ daily }: { daily: LedgerReport["daily"] }) => {
 export const BotClusterSection = ({ report, proceeds, win }: { report: LedgerReport; proceeds?: BotProceedsReport | null; win: LedgerWindow }) => {
   const b = report.botCluster!;
   const t = report.ticker;
+  const sold = b.windows[win]?.sold ?? 0;
+  const counted = b.windows[win]?.devShare ?? 0;
+  const owner = report.entities?.find((e) => e.id === b.entity)?.label ?? null;
   const ev = proceeds?.evidence;
   const sum = proceeds?.summary;
   return (
     <section id="pw-bot" aria-labelledby="pw-bot-h" className="space-y-3 rounded-lg border border-border/60 p-3 text-sm" data-testid="pw-bot">
       <h4 id="pw-bot-h" className="font-semibold">{b.label} · bot-cluster proceeds</h4>
-      <p>{`${Math.round(b.devShare * 1000) / 10}% of its funding came from developer wallets, so that share of its ${fmtTel(b.windows[win]?.sold ?? 0)} ${t} sold in ${win} (${fmtInt(b.windows[win]?.sales ?? 0)} sales) counts as developer selling: ${fmtTel(b.windows[win]?.devShare ?? 0)} ${t}.`}</p>
+      <p>{`${owner ? `Run by ${owner}. ` : ""}It sold ${fmtTel(sold)} ${t} in ${win} (${fmtInt(b.windows[win]?.sales ?? 0)} sales). ${sold ? Math.round((1000 * counted) / sold) / 10 : 0}% of that was funded by developer wallets, so ${fmtTel(counted)} ${t} counts as ${owner ? "its" : "developer"} selling.`}</p>
       {ev && (
         <div data-testid="pw-bot-evidence">
           <p className="mb-1 text-xs font-semibold text-muted-foreground">Funding evidence</p>
@@ -137,6 +154,8 @@ export const BotCandidatesSection = ({ proceeds, ticker }: { proceeds?: BotProce
   );
 };
 
+const LEDGER_TABS = [{ id: "limit", label: "Limit" }, { id: "price", label: "Price" }, { id: "payments", label: "Payments" }, { id: "activity", label: "Activity" }];
+
 export const LedgerBody = ({ report, proceeds, initialWindow }: { report: LedgerReport; proceeds?: BotProceedsReport | null; initialWindow: LedgerWindow }) => {
   const windows = LEDGER_WINDOWS.filter((w) => report.windows.includes(w));
   const [win, setWin] = useState<LedgerWindow>(windows.includes(initialWindow) ? initialWindow : report.defaultWindow);
@@ -144,13 +163,19 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
   const t = report.ticker;
   const nowSec = Math.floor(Date.parse(report.generated) / 1000);
   const [filter, setFilter] = useState<TxFilter | null>(null);
+  const [allEvents, setAllEvents] = useState(false);
+  const [tab, setTab] = useState("limit");
   const windowEvents = useMemo(() => eventsInWindow(report.events, win, nowSec), [report, win, nowSec]);
   const events = useMemo(() => (filter ? windowEvents.filter((e) => matchFilter(e, filter)) : windowEvents).slice(0, 200), [windowEvents, filter]);
   const claims = useMemo(() => summaryClaims(report, win), [report, win]);
   const applyFilter = (f: TxFilter) => { setFilter(f); requestAnimationFrame(() => document.getElementById("pw-ev")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   const edges = useMemo(() => flowEdges(s, t), [s, t]);
   const sells = useMemo(() => windowEvents.filter((e) => e.headline), [windowEvents]);
-  const stats: Stat[] = s
+  const entityName = (id?: string | null) => report.entities?.find((e) => e.id === id)?.label ?? null;
+  const stats: Stat[] = s?.entities
+    ? [...s.entities.map((e) => ({ key: `sold-${e.id}`, label: `${e.label} sold`, tip: `${report.rule} DEX ${fmtTel(e.sold.dex)}, exchanges ${fmtTel(e.sold.cex)}, selling bots ${fmtTel(e.sold.bot)}.`, value: <>{fmtTel(e.sold.total)} {t}{e.sold.usd ? <span className="ml-1.5 text-sm font-medium text-muted-foreground">{usdShort(e.sold.usd)}</span> : null}</>, tone: e.sold.total > 0 ? ("negative" as const) : undefined })),
+      ...(s.entityPayments ?? []).map((p) => ({ key: `pay-${p.from}`, label: `Paid to ${entityName(p.to)}`, tip: `${fmtTel(p.token)} ${t} and ${usd(p.stable)} in stablecoins from ${entityName(p.from)}, valued on the day. A payment is not a sale.`, value: usd(p.usd ?? p.stable) }))]
+    : s
     ? [
         { key: "sold", label: "Developer sold", tip: report.rule, value: `${fmtTel(s.devSold.total)} ${t}`, tone: s.devSold.total > 0 ? "negative" : undefined },
         { key: "freq", label: "Days with selling", tip: "Days in the window with a DEX sale, exchange deposit or bot-cluster sale.", value: sellFrequency(s, win) },
@@ -159,7 +184,16 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
     : [];
   const stale = Object.entries(report.coverage ?? {}).filter(([, c]) => typeof c?.status === "string" && c.status !== "ok");
 
-  return (
+  const generated = <span className="ml-auto text-xs text-muted-foreground">Generated {new Date(report.generated).toLocaleString()}</span>;
+  const partial = stale.length > 0 && (
+    <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs">
+      Partial data: {stale.map(([k, c]) => `${k} (${c.status})`).join("; ")}.
+    </p>
+  );
+  // With separate organizations and a selling limit, one question per tab; every other project keeps the single page.
+  const tabbed = !!(report.entities && report.market && report.limits);
+
+  const activity = (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Window">
         {windows.map((w) => (
@@ -168,14 +202,17 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
             {w}
           </button>
         ))}
-        <span className="ml-auto text-xs text-muted-foreground">Generated {new Date(report.generated).toLocaleString()}</span>
+        {!tabbed && generated}
       </div>
-      {stale.length > 0 && (
-        <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs">
-          Partial data: {stale.map(([k, c]) => `${k} (${c.status})`).join("; ")}.
-        </p>
-      )}
+      {!tabbed && partial}
       <StatStrip stats={stats} testId="pw-stats" />
+      {report.entities && (
+        <ul className="space-y-0.5 text-xs text-muted-foreground" data-testid="pw-entities">
+          {report.entities.map((e) => <li key={e.id}><span className="font-semibold text-foreground">{e.label}:</span> {e.note}</li>)}
+        </ul>
+      )}
+      {!tabbed && report.market && <SellingImpact report={report} />}
+      {!tabbed && report.entities && <OrgPayments report={report} />}
       {claims.length > 0 ? <SummaryClaims claims={claims} onFilter={applyFilter} /> : (
         <ul className="list-disc space-y-1 pl-5 text-sm" data-testid="pw-headlines">
           {(report.headlines[win] ?? []).map((h) => <li key={h}>{h}</li>)}
@@ -183,7 +220,7 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
       )}
 
       <section aria-labelledby="pw-flow"><h4 id="pw-flow" className="mb-2 text-sm font-semibold">Where the {t} went</h4><FlowMap edges={edges} ticker={t} /></section>
-      <section aria-labelledby="pw-daily-h"><h4 id="pw-daily-h" className="mb-2 text-sm font-semibold">Selling per day</h4><DailyBars daily={dailyInWindow(report.daily, win)} /></section>
+      {!report.market && <section aria-labelledby="pw-daily-h"><h4 id="pw-daily-h" className="mb-2 text-sm font-semibold">Selling per day</h4><DailyBars daily={dailyInWindow(report.daily, win)} /></section>}
 
       {s && s.payments.topStableRecipients.length > 0 && (
         <section data-testid="pw-pay" aria-labelledby="pw-pay"><h4 id="pw-pay" className="mb-2 text-sm font-semibold">Where payments go</h4>
@@ -191,6 +228,7 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
             {s.payments.topStableRecipients.map((r) => (
               <li key={r.address + r.symbol} className="flex flex-wrap items-center justify-between gap-2">
                 <AddressLink chain={report.events.find((e) => e.hash === r.lastHash)?.chain ?? ""} address={r.address} label={r.label} />
+                {report.entities && <span className="text-xs text-muted-foreground">from {entityName(report.developerWallets.find((w) => w.address === report.events.find((e) => e.hash === r.lastHash && e.counterparty === r.address)?.wallet)?.entity)}</span>}
                 <span className="tabular-nums">{usd(r.amount)} · {r.count}×</span>
               </li>
             ))}
@@ -199,12 +237,12 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
       )}
 
       {report.patterns.length > 0 && (
-        <section aria-labelledby="pw-pat"><h4 id="pw-pat" className="mb-2 text-sm font-semibold">Repeating patterns</h4>
+        <Fold id="pw-pat" title={tabbed ? `Repeating patterns (${report.patterns.length})` : "Repeating patterns"} folded={tabbed}>
           <ul className="list-disc space-y-1 pl-5 text-sm" data-testid="pw-patterns">{report.patterns.map((p, i) => <li key={i}>{p.description}</li>)}</ul>
-        </section>
+        </Fold>
       )}
 
-      <section aria-labelledby="pw-sells" data-testid="pw-sells"><h4 id="pw-sells" className="mb-2 text-sm font-semibold">Sales ({fmtInt(sells.length)})</h4>
+      <Fold id="pw-sells" title={`Sales (${fmtInt(sells.length)})`} folded={tabbed}>
         {sells.length === 0 ? <p className="text-sm text-muted-foreground">No developer sales in this window.</p> : (
           <ul className="space-y-1 text-sm">
             {sells.slice(0, 15).map((e) => (
@@ -218,15 +256,16 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
             ))}
           </ul>
         )}
-      </section>
+      </Fold>
 
       <section id="pw-wallets" aria-labelledby="pw-wallets-h" data-testid="pw-wallets"><h4 id="pw-wallets-h" className="mb-2 text-sm font-semibold">Developer wallets ({win})</h4>
-        <div className="overflow-x-auto"><table className="w-full text-sm">
-          <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 pr-2">Wallet</th><th className="pr-2 text-right">Sold</th><th className="pr-2 text-right">Stables out</th><th className="pr-2 text-right">Internal</th><th className="text-right">Txs</th></tr></thead>
+        <div className="relative overflow-x-auto"><table className="w-full text-sm">
+          <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 pr-2">Wallet</th>{report.entities && <th className="pr-2">Organization</th>}<th className="pr-2 text-right">Sold</th><th className="pr-2 text-right">Stables out</th><th className="pr-2 text-right">Internal</th><th className="text-right">Txs</th></tr></thead>
           <tbody>
             {[...report.developerWallets].filter((w) => (w.windows[win]?.txs ?? 0) > 0).sort((a, b) => (b.windows[win]?.sold ?? 0) - (a.windows[win]?.sold ?? 0)).slice(0, 25).map((w) => (
               <tr key={w.address} className="border-t border-border/40">
                 <td className="py-1 pr-2"><AddressLink chain={w.chains[0] ?? ""} address={w.address} label={w.label} /></td>
+                {report.entities && <td className="pr-2">{entityName(w.entity)}</td>}
                 <td className="pr-2 text-right tabular-nums">{fmtTel(w.windows[win]?.sold ?? 0)}</td>
                 <td className="pr-2 text-right tabular-nums">{usd(w.windows[win]?.stableOut ?? 0)}</td>
                 <td className="pr-2 text-right tabular-nums">{fmtInt(w.windows[win]?.internal ?? 0)}</td>
@@ -247,11 +286,11 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
             <button type="button" className="text-muted-foreground hover:underline" onClick={() => setFilter(null)}>Clear filter</button>
           </p>
         )}
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 pr-2">When</th><th className="pr-2">Type</th><th className="pr-2">From</th><th className="pr-2">To</th><th className="pr-2 text-right">Amount</th><th>Tx</th></tr></thead>
             <tbody>
-              {events.map((e) => (
+              {(allEvents ? events : events.slice(0, 25)).map((e) => (
                 <tr key={e.hash + e.wallet + e.type} className="border-t border-border/40">
                   <td className="whitespace-nowrap py-1 pr-2 text-xs">{e.date}</td>
                   <td className="pr-2"><TxTypeBadge type={e.type} types={report.txTypes} reason={e.reason} /></td>
@@ -264,12 +303,26 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
             </tbody>
           </table>
         </div>
+        {events.length > 25 && <button type="button" className="mt-2 text-sm font-semibold text-primary hover:underline" onClick={() => setAllEvents(!allEvents)}>{allEvents ? "Show fewer" : `Show all ${fmtInt(events.length)}`}</button>}
       </section>
+    </div>
+  );
+  if (!tabbed) return activity;
+  return (
+    <div className="space-y-4">
+      <SubPanelTabs panels={LEDGER_TABS} value={tab} onValueChange={setTab} variant="filter">
+        <TabsContent value="limit" className="mt-4"><SellingLimit report={report} /></TabsContent>
+        <TabsContent value="price" className="mt-4"><SellingImpact report={report} /></TabsContent>
+        <TabsContent value="payments" className="mt-4"><OrgPayments report={report} /></TabsContent>
+        <TabsContent value="activity" className="mt-4">{activity}</TabsContent>
+      </SubPanelTabs>
+      {partial}
+      <p className="flex">{generated}</p>
     </div>
   );
 };
 
-export const ProjectWalletsView = ({ rangeDays }: { rangeDays?: number }) => {
+export const ProjectWalletsView = ({ period }: { period?: PagePeriod }) => {
   const { password, status, unlock } = useForensicsUnlock();
   const { isAdmin } = useUserRole();
   const { slug } = useProject();
@@ -298,7 +351,7 @@ export const ProjectWalletsView = ({ rangeDays }: { rangeDays?: number }) => {
       {ledger.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
       {ledger.isError && <p className="text-sm text-muted-foreground">Couldn&apos;t load the developer-wallet ledger.</p>}
       {ledger.data === null && <p className="text-sm text-muted-foreground">No developer-wallet ledger has been generated for this project yet.</p>}
-      {ledger.data && <LedgerBody report={ledger.data} proceeds={proceeds.data} initialWindow={windowForRange(rangeDays)} />}
+      {ledger.data && <LedgerBody report={ledger.data} proceeds={proceeds.data} initialWindow={windowForRange(period?.id)} />}
     </section>
   );
 };

@@ -19,4 +19,5 @@ export const BROWSER_DATA_FILES = new Set([
   "exchange-flow-history.json",
   "cex-balance-history.json",
   "classification-changelog.json",
+  "price-history.json",
 ]);

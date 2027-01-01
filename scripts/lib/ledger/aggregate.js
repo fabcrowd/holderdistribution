@@ -7,8 +7,12 @@
  *                     + bot-cluster sales x developer share of the bot's funding (pro-rata).
  * Internal shuffles (developer -> developer) are counted and shown, never in a headline.
  */
-import { addr, LEDGER_WINDOWS, LEDGER_WINDOW_SECONDS } from "./config.js";
+import { addr, botShareAt, LEDGER_WINDOWS, LEDGER_WINDOW_SECONDS } from "./config.js";
 import { detectPatterns } from "../patterns.js";
+import { entityPayments, entitySelling, entityHeadlines, paymentRows, relabelEvents } from "./entities.js";
+import { entityHoldings } from "./holdings.js";
+import { updateLimitLog } from "./limits.js";
+import { priceLookup, sellingDays } from "./market.js";
 
 export const LEDGER_REPORT_VERSION = 1;
 export const MAX_REPORT_EVENTS = 2500;
@@ -45,7 +49,7 @@ export function summarizeWindow(events, botSales, { fromSec, toSec, devShare }) 
   const dex = sum(ofType("dex_sell"));
   const cex = sum(ofType("cex_deposit"));
   const botTotal = sum(bots);
-  const botDev = botTotal * devShare;
+  const botDev = bots.reduce((s, b) => s + (b.amount || 0) * (b.devShare ?? devShare), 0);
   const sells = [...ofType("dex_sell"), ...ofType("cex_deposit")];
   const sellDays = new Set([...sells.map((e) => e.date), ...bots.map((s) => s.date)]).size;
 
@@ -115,14 +119,14 @@ export function summarizeWindow(events, botSales, { fromSec, toSec, devShare }) 
 }
 
 /** Plain-English answers for one window (shown verbatim in the UI). */
-export function windowHeadlines(win, s, { ticker, botLabel, devShare }) {
+export function windowHeadlines(win, s, { ticker, botLabel }) {
   const lines = [];
   const days = { "24h": 1, "72h": 3, "30d": 30, "90d": 90 }[win] ?? 1;
   if (s.devSold.total > 0) {
     const parts = [];
     if (s.devSold.dex) parts.push(`${fmt(s.devSold.dex)} on DEXs`);
     if (s.devSold.cex) parts.push(`${fmt(s.devSold.cex)} sent to exchanges`);
-    if (s.devSold.botDevShare) parts.push(`${fmt(s.devSold.botDevShare)} via the bot cluster (developer-funded ${Math.round(devShare * 100)}% of its ${fmt(s.botSold)} sold)`);
+    if (s.devSold.botDevShare) parts.push(`${fmt(s.devSold.botDevShare)} via the bot cluster (developer-funded ${Math.round((100 * s.devSold.botDevShare) / s.botSold)}% of its ${fmt(s.botSold)} sold)`);
     lines.push(`Developer wallets sold ${fmt(s.devSold.total)} ${ticker} in the last ${win}: ${parts.join(", ")}.`);
     lines.push(`Selling happened on ${s.sellDays} of ${days} day${days === 1 ? "" : "s"} (${s.sellCount} direct sale/deposit transaction${s.sellCount === 1 ? "" : "s"}${s.botSaleCount ? `, ${s.botSaleCount} bot sale${s.botSaleCount === 1 ? "" : "s"}` : ""}).`);
   } else {
@@ -159,8 +163,8 @@ export function dailySeries(events, botSales, { nowSec, days, devShare }) {
     const row = out.get(s.date);
     if (!row) continue;
     row.botSold += s.amount || 0;
-    row.botDevShare += (s.amount || 0) * devShare;
-    row.devSold += (s.amount || 0) * devShare;
+    row.botDevShare += (s.amount || 0) * (s.devShare ?? devShare);
+    row.devSold += (s.amount || 0) * (s.devShare ?? devShare);
   }
   return [...out.values()].map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === "number" ? r0(v) : v])));
 }
@@ -175,21 +179,36 @@ export function dailySeries(events, botSales, { nowSec, days, devShare }) {
  * @param {object} [p.coverage]     per-chain scan status
  * @param {object} [p.crossCheck]   Etherscan cross-check summary
  * @param {{name?:string, ticker?:string}} [p.project]
+ * @param {object|null} [p.holdings]     readHoldings() snapshot
+ * @param {object|null} [p.limitLog]     the stored limit-log.json, extended in the result's `limits`
+ * @param {number|null} [p.readThrough]  epoch seconds every chain has been read to
  */
-export function buildLedgerReport({ cfg, events, botSales = [], nowSec, txTypes, coverage = {}, crossCheck = null, project = {}, devShare = 0 }) {
+export function buildLedgerReport({ cfg, events, botSales = [], nowSec, txTypes, coverage = {}, crossCheck = null, project = {}, devShare = 0, marketDays = null, limitLog = null, readThrough = null, holdings = null }) {
   const windows = (cfg.windows ?? LEDGER_WINDOWS).filter((w) => LEDGER_WINDOW_SECONDS[w]);
   const historyDays = cfg.historyDays ?? 90;
   const since = nowSec - historyDays * DAY;
-  const evs = events.filter((e) => e.time >= since).sort((a, b) => b.time - a.time || (a.hash < b.hash ? -1 : 1));
-  const bots = botSales.filter((s) => s.time >= since);
+  const evs = relabelEvents(events, cfg, txTypes?.types ?? {}).filter((e) => e.time >= since).sort((a, b) => b.time - a.time || (a.hash < b.hash ? -1 : 1));
+  const bots = botSales.filter((s) => s.time >= since).map((s) => ({ ...s, devShare: cfg.botCluster?.sharePeriods ? botShareAt(cfg.botCluster, s.time) : devShare }));
+  const currentShare = cfg.botCluster?.sharePeriods ? botShareAt(cfg.botCluster, nowSec) : devShare;
   const ticker = project.ticker ?? cfg.slug.toUpperCase();
   const botLabel = cfg.botCluster?.label ?? null;
 
+  const priceOn = priceLookup(marketDays);
+  // Only days whose transactions are all still kept: market days reach further back, and there selling would read as zero.
+  const days = marketDays && cfg.entities ? sellingDays(evs, bots, cfg, marketDays.filter((d) => Date.parse(`${d.date}T00:00:00Z`) / 1000 >= since)) : null;
+  const limits = days && cfg.market.limit ? updateLimitLog(limitLog, days, { rule: cfg.market.limit, marketDays, since, readThrough }) : null;
+  const limitOf = new Map((limits?.days ?? []).map((d) => [d.date, d.limit]));
   const byWindow = {};
   const headlines = {};
   for (const w of windows) {
     byWindow[w] = summarizeWindow(evs, bots, { fromSec: nowSec - LEDGER_WINDOW_SECONDS[w], toSec: nowSec, devShare });
-    headlines[w] = windowHeadlines(w, byWindow[w], { ticker, botLabel, devShare });
+    headlines[w] = windowHeadlines(w, byWindow[w], { ticker, botLabel });
+    if (cfg.entities) {
+      const range = { fromSec: nowSec - LEDGER_WINDOW_SECONDS[w], toSec: nowSec };
+      byWindow[w].entities = entitySelling(evs, bots, cfg, range, priceOn);
+      byWindow[w].entityPayments = entityPayments(evs, cfg, range, priceOn);
+      headlines[w] = entityHeadlines(w, byWindow[w], cfg, { ticker, fmt });
+    }
   }
 
   const wallets = (cfg.developerWallets ?? []).map((w) => {
@@ -205,7 +224,7 @@ export function buildLedgerReport({ cfg, events, botSales = [], nowSec, txTypes,
         txs: inWin.length,
       };
     }
-    return { address: w.address, label: w.label, group: w.group ?? null, entityClass: w.entityClass ?? null, chains: w.chains ?? [], confidence: w.confidence ?? null, windows: per, lastActivity: mine[0]?.time ? new Date(mine[0].time * 1000).toISOString() : null };
+    return { address: w.address, label: w.label, group: w.group ?? null, entityClass: w.entityClass ?? null, entity: w.entity ?? null, chains: w.chains ?? [], confidence: w.confidence ?? null, windows: per, lastActivity: mine[0]?.time ? new Date(mine[0].time * 1000).toISOString() : null };
   });
 
   return {
@@ -217,7 +236,13 @@ export function buildLedgerReport({ cfg, events, botSales = [], nowSec, txTypes,
     windows,
     defaultWindow: windows.includes("30d") ? "30d" : windows[windows.length - 1],
     historyDays,
-    rule: "Developer selling = developer-wallet DEX sales + exchange deposits + the developer-funded share of bot-cluster sales (pro-rata by funding). Moves between developer wallets are internal shuffles: shown, never counted.",
+    entities: cfg.entities ?? null,
+    ...(cfg.entities ? { payments: paymentRows(evs, cfg, priceOn) } : {}),
+    market: days ? { benchmarkLabel: cfg.market.benchmarkLabel, focusEntity: cfg.market.focusEntity, days: days.map((d) => ({ ...d, limit: limitOf.get(d.date) ?? null })) } : null,
+    limits,
+    holdings: holdings && cfg.entities ? { asOf: holdings.asOf, entities: entityHoldings(holdings, cfg.entities) } : null,
+    ...(cfg.deals ? { deals: cfg.deals } : {}),
+    rule: `Developer selling = developer-wallet DEX sales + exchange deposits + the developer-funded share of bot-cluster sales (pro-rata by funding). Moves between developer wallets are internal shuffles: shown, never counted.${cfg.entities ? " Transfers between the listed organizations are payments, not sales." : ""}`,
     txTypes: txTypes?.types ?? {},
     coverage,
     crossCheck,
@@ -226,7 +251,8 @@ export function buildLedgerReport({ cfg, events, botSales = [], nowSec, txTypes,
           label: cfg.botCluster.label,
           chain: cfg.botCluster.chain,
           addresses: cfg.botCluster.addresses,
-          devShare: Number(devShare.toFixed(4)),
+          devShare: Number(currentShare.toFixed(4)),
+          entity: cfg.botCluster.entity ?? null,
           funding: cfg.botCluster.funding,
           evidence: cfg.botCluster.evidence ?? [],
           windows: Object.fromEntries(windows.map((w) => [w, { sold: byWindow[w].botSold, sales: byWindow[w].botSaleCount, devShare: byWindow[w].devSold.botDevShare }])),

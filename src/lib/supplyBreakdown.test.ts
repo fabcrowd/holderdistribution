@@ -63,7 +63,7 @@ describe("groupSupplyCategories — fixed bucket set", () => {
   it("uses each project's own sub-category labels, so TEL and ZBCN differ", () => {
     const tel = developerGroups({ holdings: 1, staking: 1 }, telDeveloper());
     const zbcn = developerGroups({ holdings: 1, staking: 1 }, zbcnDeveloper());
-    expect(tel.map((g) => g.label)).toEqual(["Telcoin Holdings", "Team / reward contracts"]);
+    expect(tel.map((g) => g.label)).toEqual(["Telcoin Inc (Holdings)", "Team / reward contracts"]);
     expect(zbcn.map((g) => g.label)).toEqual(["Team & allocation wallets", "Reward vaults"]);
   });
 

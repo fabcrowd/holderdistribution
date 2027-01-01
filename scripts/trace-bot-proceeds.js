@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { loadEnv } from "./loadEnv.js";
 import { getAllRpcUrls, rpcCall } from "./lib/rpc.js";
 import { selectPipelineProject } from "./lib/projects.js";
-import { addr, buildLedgerIndex, ledgerOutRelDir, loadLedgerConfig, validateLedgerConfig } from "./lib/ledger/config.js";
+import { addr, botShareAt, buildLedgerIndex, ledgerOutRelDir, loadLedgerConfig, validateLedgerConfig } from "./lib/ledger/config.js";
 import { alchemyOnly } from "./lib/ledger/evmSource.js";
 import { evidenceBlock, summarizeProceeds, traceSale } from "./lib/ledger/proceeds.js";
 import { projectChainsAllVms } from "./lib/projects.js";
@@ -75,7 +75,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     return;
   }
   const ix = buildLedgerIndex(cfg, { project, root });
-  const devShare = ix.botShare;
+  const devShare = botShareAt(cfg.botCluster, Math.floor(Date.now() / 1000));
   const chain = cfg.botCluster.chain;
   const chainCfg = projectChainsAllVms(project, root)[chain];
   const evidence = evidenceBlock(cfg.botCluster, devShare);
@@ -99,8 +99,9 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     write({ ...base, status: `stale: no Alchemy key for ${chain}`, chains: [], summary: summarizeProceeds([], devShare) });
     return;
   }
+  // One developer share per report, so sales from an earlier funding period are left out rather than given today's share.
   const maxSales = Number(opt(argv, "--max-sales") ?? cfg.trace?.maxSales ?? 300);
-  const sales = (ck.botSales ?? []).filter((s) => s.chain === chain && Number.isInteger(s.blockNumber)).sort((a, b) => b.time - a.time).slice(0, maxSales);
+  const sales = (ck.botSales ?? []).filter((s) => s.chain === chain && Number.isInteger(s.blockNumber) && botShareAt(cfg.botCluster, s.time) === devShare).sort((a, b) => b.time - a.time).slice(0, maxSales);
 
   const assets = new Map();
   for (const s of [...(cfg.stablecoins?.[chain] ?? []), ...(cfg.trace?.proceedAssets?.[chain] ?? [])]) {

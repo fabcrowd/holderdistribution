@@ -105,6 +105,12 @@ describe("methodology", () => {
     expect(none).toContain("sub-category breakdown. Each bucket");
   });
 
+  it("describes snapshots as daily, never weekly, in the generic text", () => {
+    for (const key of METHODOLOGY_KEYS) expect(methodologyFor(abc, key).how, key).not.toMatch(/weekly/i);
+    expect(methodologyFor(abc, "holderMomentum").how).toContain("daily on-chain snapshots");
+    expect(methodologyFor(abc, "distribution").how).toContain("across daily snapshots");
+  });
+
   it("has a generic entry for every section", () => {
     expect(Object.keys(GENERIC_METHODOLOGY).sort()).toEqual([...METHODOLOGY_KEYS].sort());
   });

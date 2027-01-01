@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Users } from "lucide-react";
 import { AnswerCards } from "./AnswerCards";
-import { ANSWER_CARD_IDS, pickAnswerTiles } from "@/lib/answerCards";
+import { ANSWER_CARD_IDS, buildPriceFigure, pickAnswerTiles } from "@/lib/answerCards";
 import type { EcosystemHeadlineTile, EcosystemHeadlineTileId } from "@/hooks/useEcosystemHeadlineTiles";
+import { resolvePeriod } from "@/lib/period";
 
 const tile = (id: EcosystemHeadlineTileId, over: Partial<EcosystemHeadlineTile> = {}): EcosystemHeadlineTile => ({
   id,
@@ -29,6 +30,75 @@ describe("pickAnswerTiles", () => {
   });
   it("skips a tile a project does not produce", () => {
     expect(pickAnswerTiles([tile("holders"), tile("cex")]).map((t) => t.id)).toEqual(["holders", "cex"]);
+  });
+});
+
+const week = resolvePeriod("7d", Date.parse("2026-11-10"));
+const closes = (...rows: Array<[string, number]>) => rows.map(([date, usd]) => ({ date, usd }));
+
+describe("buildPriceFigure", () => {
+  it("compares the close on the last day with the close on the baseline day", () => {
+    const figure = buildPriceFigure(closes(["2026-11-03", 4], ["2026-11-10", 3], ["2026-11-11", 9]), week);
+    expect(figure).toMatchObject({ usd: 3, previousUsd: 4, sinceMs: null, throughMs: null });
+    expect(figure?.span).toEqual({ from: "2026-11-03", to: "2026-11-10" });
+  });
+  it("falls back to the latest earlier close and says through when", () => {
+    const figure = buildPriceFigure(closes(["2026-11-03", 4], ["2026-11-08", 3]), week);
+    expect(figure?.usd).toBe(3);
+    expect(figure?.throughMs).toBe(Date.parse("2026-11-08"));
+  });
+  it("is null with no close on or before the last day, or no feed", () => {
+    expect(buildPriceFigure(closes(["2026-11-11", 3]), week)).toBeNull();
+    expect(buildPriceFigure([], week)).toBeNull();
+    expect(buildPriceFigure(undefined, week)).toBeNull();
+  });
+});
+
+describe("AnswerCards price figure and period labels", () => {
+  const price = buildPriceFigure(closes(["2026-11-03", 4], ["2026-11-10", 3]), week);
+  const render = (props: Partial<Parameters<typeof AnswerCards>[0]>) =>
+    domOf(renderToStaticMarkup(<AnswerCards tiles={ALL} selectedView="combined" isError={false} period={week} {...props} />));
+
+  it("adds a price cell that is not counted as an answer card", () => {
+    const host = render({ price });
+    const cell = host.querySelector('[data-testid="price-figure"]')!;
+    expect(cell.textContent).toContain("$3.00");
+    const change = cell.querySelector('[data-metric="price"]')!;
+    expect(change.textContent).toBe("−25.0%");
+    expect(change.getAttribute("data-tone")).toBe("negative");
+    expect(change.getAttribute("data-value")).toBe("-1");
+    expect([change.getAttribute("data-from"), change.getAttribute("data-to")]).toEqual(["2026-11-03", "2026-11-10"]);
+    expect(host.querySelectorAll('[data-testid^="answer-"]:not([data-testid="answer-cards"])')).toHaveLength(3);
+    expect(host.firstElementChild?.className).toContain("sm:grid-cols-4");
+  });
+  it("keeps three columns without a price feed", () => {
+    const host = render({ price: null });
+    expect(host.querySelector('[data-testid="price-figure"]')).toBeNull();
+    expect(host.firstElementChild?.className).toContain("sm:grid-cols-3");
+  });
+  it("labels a figure whose data starts late", () => {
+    const tiles = [tile("holders", { sinceMs: Date.parse("2026-11-06") }), tile("retailHeld"), tile("cex")];
+    const host = render({ tiles });
+    expect(host.querySelector('[data-testid="answer-holders"] [data-testid="period-note"]')?.textContent).toBe("since Nov 6");
+    expect(host.querySelector('[data-testid="answer-cex"] [data-testid="period-note"]')).toBeNull();
+  });
+  it("explains a withheld change in words, not with a bare symbol", () => {
+    const event = { id: "e", date: "2026-11-07", type: "cex-relabel" as const, summary: "Moved.", affects: { artifacts: [], metrics: [] }, backfillStatus: "not-planned" as const };
+    const host = render({ tiles: [tile("holders", { changelogEvents: [event] }), tile("retailHeld"), tile("cex")] });
+    const value = host.querySelector('[data-testid="answer-holders"] [data-role="value"]')!;
+    expect(value.textContent).toMatch(/†\s*not comparable, reclassified Nov 7/);
+    expect(value.querySelector("[title]")?.getAttribute("title")).toContain("Moved.");
+    expect(value.textContent?.match(/not comparable/g)).toHaveLength(1);
+  });
+  it("shows a change measured from a reclassification with its days", () => {
+    const since = Date.parse("2026-11-07");
+    const host = render({ tiles: [tile("holders", { sinceMs: since, reason: "reclassified", breakMs: since }), tile("retailHeld"), tile("cex")] });
+    const value = host.querySelector('[data-testid="answer-holders"] [data-role="value"]')!;
+    expect(value.textContent).toContain("+2");
+    expect(value.textContent).not.toContain("†");
+    const note = value.querySelector('[data-testid="period-note"]')!;
+    expect(note.textContent).toBe("since Nov 7");
+    expect(note.getAttribute("title")).toContain("Wallets were reclassified on Nov 7");
   });
 });
 

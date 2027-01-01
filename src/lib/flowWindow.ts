@@ -1,18 +1,9 @@
-import { ytdDays, ytdStartMs } from "./timeRange";
-import { DAY_MS, utcMidnightMs as utcMidnight, windowBounds, windowDaysAt } from "./settledEnd";
+import { DAY_MS, utcMidnightMs as utcMidnight } from "./settledEnd";
+import { dayMsOf, periodRows, type PagePeriod } from "./period";
 /** A feed whose last day is older than this gets a visible "Data through" caveat. */
 export const STALE_FEED_DAYS = 3;
 
 const dateLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
-
-/**
- * Start of the selected window, anchored to today (UTC), never to the feed's own last row.
- * Known collision: YTD is detected as `rangeDays === ytdDays(now)`, so a fixed range whose
- * day count equals today's YTD count (e.g. 30D on Jan 30, 90D on ~Mar 31) is treated as YTD.
- * Harmless while both resolve to the same span; fixing it needs an explicit YTD flag from callers.
- */
-export const flowWindowStartMs = (rangeDays: number, now: Date = new Date()): number =>
-  rangeDays === ytdDays(now) ? ytdStartMs(now) : windowBounds(utcMidnight(now), rangeDays)[0];
 
 export const formatFeedDate = (ms: number): string => dateLabel.format(new Date(ms));
 
@@ -22,31 +13,32 @@ export type FlowWindow<T> = {
   lastMs: number | null;
   /** The feed's last day is more than STALE_FEED_DAYS behind today. */
   stale: boolean;
+  /** The feed's first day when the feed starts inside (or after) the period. */
+  sinceMs: number | null;
+  /** The feed's last settled day when that is before the period's last day. */
+  throughMs: number | null;
 };
 
 /**
- * Rows of an ascending `{date}` feed that fall inside the window ending today (UTC).
- * With `endMs` (settledEndMs) the window is [endMs - rangeDays, endMs), the
- * same interval the balance table's pickWindowBaseline brackets.
+ * periodRows over a flow feed, plus its freshness. Rows dated on or after
+ * `settledEnd` (settledEndMs) are dropped first, so a partial day is never summed.
  */
 export const flowWindow = <T extends { date: string }>(
   rows: readonly T[],
-  rangeDays: number,
+  period: PagePeriod,
+  settledEnd?: number,
   now: Date = new Date(),
-  endMs?: number,
 ): FlowWindow<T> => {
-  if (rows.length === 0) return { rows: [], lastMs: null, stale: false };
-  const lastMs = Date.parse(rows[rows.length - 1].date);
-  // YTD with a settled end counts Jan 1 .. D of D's year (windowDaysAt), the
-  // same days pickWindowBaseline brackets; on Jan 1 that is the previous year, not an empty window.
-  const from = endMs == null ? flowWindowStartMs(rangeDays, now) : windowBounds(endMs, windowDaysAt(rangeDays, endMs, now))[0];
+  if (rows.length === 0) return { rows: [], lastMs: null, stale: false, sinceMs: null, throughMs: null };
+  const settled = settledEnd == null ? rows : rows.filter((r) => dayMsOf(r.date) < settledEnd);
+  const inPeriod = periodRows(settled, period);
+  const lastMs = dayMsOf(rows[rows.length - 1].date);
   return {
-    rows: rows.filter((r) => {
-      const t = Date.parse(r.date);
-      return t >= from && (endMs == null || t < endMs);
-    }),
+    rows: inPeriod.rows,
     lastMs,
     stale: utcMidnight(now) - lastMs > STALE_FEED_DAYS * DAY_MS,
+    sinceMs: inPeriod.sinceMs,
+    throughMs: inPeriod.throughMs,
   };
 };
 

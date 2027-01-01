@@ -6,6 +6,15 @@ on:
         description: 'Project slug from config/projects.json (scripts take --project; non-TEL runs commit public/data/<slug>/** and data/<slug>/**)'
         required: false
         default: 'tel'
+      only:
+        description: 'Required: "cex" takes non-exchange wallets out of exchange balances (cex-balance-history.json; combined.cexBalance and totalHeld in holders-history.json). Empty (the full recompute) is disabled and fails the job'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Print the per-month summary and write nothing'
+        required: false
+        type: boolean
+        default: true
 permissions:
   contents: write
 
@@ -27,6 +36,11 @@ jobs:
     env:
       NODE_OPTIONS: --max-old-space-size=8192
     steps:
+      - name: Refuse the full recompute
+        if: ${{ inputs.only == '' }}
+        run: |
+          echo '::error::The full recompute is disabled until two bugs in scripts/recompute-history-from-git.js are fixed: (1) cex-balance-history rows are keyed by the snapshot commit day, not the day the snapshot describes; (2) holders-history rows read the old cex total from before the cex rows are restated. Run with only=cex.'
+          exit 1
       - name: Check out repository
         uses: actions/checkout@v5
         with:
@@ -48,7 +62,19 @@ jobs:
         run: node scripts/workflow-paths.js >> "$GITHUB_ENV"
       - name: Recompute holders-history.json and cex-balance-history.json
         # Pure git + local computation — no RPC calls, no secrets needed.
-        run: node scripts/recompute-history-from-git.js
+        env:
+          ONLY: ${{ inputs.only }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=()
+          if [ -n "$ONLY" ]; then
+            ARGS+=(--only "$ONLY")
+            if [ "$DRY_RUN" != "false" ]; then ARGS+=(--dry-run); fi
+          fi
+          node scripts/recompute-history-from-git.js "${ARGS[@]}"
+      - name: Check feed consistency before committing
+        # A failed check stops the job, so a restatement that contradicts another feed is never committed.
+        run: node scripts/check-feed-consistency.js --project "$HD_PROJECT"
       - name: Configure git user
         run: |
           git config user.email "action@github.com"

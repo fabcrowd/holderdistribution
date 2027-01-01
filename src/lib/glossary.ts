@@ -58,7 +58,7 @@ export const GLOSSARY_TEMPLATES: readonly GlossaryTerm[] = [
     id: "escrow",
     term: "Escrow & custody",
     definition:
-      "{ticker} held by custodians or escrow contracts. It is not circulating and is excluded from retail figures.",
+      "{ticker} held by custodians or escrow contracts. It counts as circulating, except any part committed elsewhere (for example under a return-to-treasury agreement), and it is excluded from retail figures. A wallet on an exchange list that a project labels as escrow is counted here, not as exchange balance.",
   },
   {
     id: "staked",

@@ -16,6 +16,8 @@ import { toggleHidden } from "@/lib/chartZoom";
 import { useProjectCopy, type UseProjectCopy } from "@/hooks/useProjectCopy";
 import { useProject } from "@/hooks/useProject";
 import { copyTextsByPrefix } from "@/lib/projectCopy";
+import { dayMsOf, periodChange, periodSeries, type PagePeriod } from "@/lib/period";
+import { PeriodNote } from "@/components/PeriodNote";
 import type { ProjectConfig } from "@/lib/projects";
 import { developerCategoryLabel, resolveDeveloperHoldings } from "@/lib/supplyBreakdown";
 import { datedNotes, groupMarkers, markerCollapseGap, markerNotesByRow } from "@/lib/chartMarkers";
@@ -188,7 +190,7 @@ const toggleVisible = (prev: Record<string, boolean>, key: string): Record<strin
  * row and the plot is shorter, so the whole chart fits the history panel at
  * 1440x900 instead of being cut off at the bottom.
  */
-export const TreasuryHistoryChart = ({ rangeDays, compact = false }: { rangeDays: number; compact?: boolean }) => {
+export const TreasuryHistoryChart = ({ period, compact = false }: { period: PagePeriod; compact?: boolean }) => {
   const { data, isError } = useTreasuryHistory();
   const copy = useProjectCopy();
   const { project } = useProject();
@@ -215,17 +217,14 @@ export const TreasuryHistoryChart = ({ rangeDays, compact = false }: { rangeDays
   const points = useMemo(() => {
     const entries = data?.entries ?? [];
     if (entries.length === 0) return [];
-    const rows = entries.map((entry) => {
-      const row: Record<string, number> = { timestamp: Date.parse(entry.date) };
+    return periodSeries(entries, period, (entry) => dayMsOf(entry.date)).map((entry) => {
+      const row: Record<string, number> = { timestamp: dayMsOf(entry.date) };
       for (const key of keys) {
         row[key] = Number(entry.categories?.[key]) || 0;
       }
       return row;
     });
-    const latest = rows[rows.length - 1]?.timestamp;
-    const cutoff = Number.isFinite(latest) ? latest - rangeDays * 86400000 : null;
-    return cutoff === null ? rows : rows.filter((r) => r.timestamp >= cutoff);
-  }, [data?.entries, rangeDays, keys]);
+  }, [data?.entries, period, keys]);
 
   const display = useMemo(() => {
     if (mode === "balance" || points.length === 0) return points;
@@ -259,6 +258,7 @@ export const TreasuryHistoryChart = ({ rangeDays, compact = false }: { rangeDays
 
   if (isError) return <div className="min-h-[8rem]"><PanelError>Couldn&apos;t load treasury history.</PanelError></div>;
   if (!data || points.length < 2) return null;
+  const departs = periodChange(data.entries, period, (entry) => dayMsOf(entry.date));
 
   const fmt = (v: number) => (mode === "change" ? formatSignedAmount : formatCompactAmount)(v, copy.ticker);
   const axisFmt = distinctTickFormatter(yScale.ticks, (v, d) => (mode === "change" ? formatSignedAmount : formatCompactAmount)(v, copy.ticker, d));
@@ -270,6 +270,7 @@ export const TreasuryHistoryChart = ({ rangeDays, compact = false }: { rangeDays
       <div className={`flex flex-wrap items-center gap-2 ${compact ? "mb-2" : "mb-3"}`}>
         <span className="font-medium text-foreground text-sm">Project-held balances over time</span>
         <InfoTooltip text={historyInfo(copy, keys, defaultHidden)} />
+        <PeriodNote period={period} span={departs} />
         <div className="inline-flex rounded-full border border-border/60 bg-card/80 p-0.5 ml-auto">
           {(["balance", "change"] as const).map((m) => (
             <button

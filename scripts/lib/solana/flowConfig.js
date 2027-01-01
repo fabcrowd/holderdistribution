@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import { projectChainEntries, projectClassificationPath, projectRoleAddresses } from "../projects.js";
 import { solanaBaseToken } from "./adapter.js";
+import { effectiveExchangeWallets, projectExchangeLabels } from "../exchangeSet.js";
 
 const readJson = (p) => {
   if (!p) return null;
@@ -34,9 +35,13 @@ export function solanaFlowChains(config) {
     });
 }
 
-/** Venue lists for one chain, base58 case preserved. */
+/**
+ * Venue lists for one chain, base58 case preserved. `removedCexWallets` (present only when non-empty) holds the
+ * listed addresses left out of `cexWallets` because another label claims them (lib/exchangeSet.js).
+ */
 export function solanaFlowVenues(project, chainKey, { stakingFeedPath = null } = {}) {
-  const wallets = readJson(projectClassificationPath(project, "cexWallets"))?.wallets ?? [];
+  const listed = readJson(projectClassificationPath(project, "cexWallets"))?.wallets ?? [];
+  const { wallets, removed } = effectiveExchangeWallets(listed, projectExchangeLabels(project));
   const cexWallets = wallets
     .filter((w) => typeof w.address === "string" && w.address.trim())
     .map((w) => ({ address: w.address.trim(), exchange: String(w.label ?? w.exchange ?? w.walletName ?? "CEX").trim() || "CEX" }));
@@ -49,7 +54,12 @@ export function solanaFlowVenues(project, chainKey, { stakingFeedPath = null } =
   for (const l of readJson(stakingFeedPath)?.lockups ?? []) {
     for (const a of [l.stakeVault, l.stakeVaultAta]) if (typeof a === "string" && a) staking.add(a);
   }
-  return { cexWallets, dexOwners: [...dexOwners], stakingAddresses: [...staking] };
+  return {
+    cexWallets,
+    dexOwners: [...dexOwners],
+    stakingAddresses: [...staking],
+    ...(removed.length ? { removedCexWallets: removed.map((r) => r.address) } : {}),
+  };
 }
 
 const isDay = (d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);

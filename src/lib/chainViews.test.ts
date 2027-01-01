@@ -56,8 +56,8 @@ describe("chain views: TEL unchanged", () => {
   });
 
   it("URL ?chain= accepts TEL's chains and rejects others", () => {
-    expect(readSettings("?chain=base", [30])).toEqual({ range: null, chain: "base" });
-    expect(readSettings("?chain=arbitrum", [30])).toEqual({ range: null, chain: null });
+    expect(readSettings("?chain=base")).toEqual({ range: null, chain: "base" });
+    expect(readSettings("?chain=arbitrum")).toEqual({ range: null, chain: null });
   });
 
   it("wallet-flow explorer links are unchanged for TEL chains", () => {
@@ -82,8 +82,8 @@ describe("chain views: multi-chain demo project", () => {
   });
 
   it("URL ?chain= validates against the given project's chains", () => {
-    expect(readSettings("?chain=arbitrum", [30], chainViewKeys(demo)).chain).toBe("arbitrum");
-    expect(readSettings("?chain=solana", [30], chainViewKeys(demo)).chain).toBeNull();
+    expect(readSettings("?chain=arbitrum", chainViewKeys(demo)).chain).toBe("arbitrum");
+    expect(readSettings("?chain=solana", chainViewKeys(demo)).chain).toBeNull();
   });
 
   it("staked scope names the project's staking chain", () => {

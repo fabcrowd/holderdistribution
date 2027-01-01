@@ -62,8 +62,9 @@ describe("TokenCard summary", () => {
   it("keeps the full stat labels as screen-reader text and sizes the concentration meters", () => {
     const out = html({ concentration: { top10: "12.0%", top100: "34.5%" }, trend: null });
     expect(out).toContain('<span class="sr-only">Retail share of supply</span>');
-    expect(out).toContain('<span class="sr-only">Top 10 holders</span>');
-    expect(out).toContain('<span class="sr-only">Top 100 holders</span>');
+    expect(out).toContain('<span class="sr-only">Top 10 wallets, share of retail holdings</span>');
+    expect(out).toContain('<span class="sr-only">Top 100 wallets, share of retail holdings</span>');
+    expect(out.match(/>of retail</g)).toHaveLength(2);
     expect(out).toContain("width:12%");
     expect(out).toContain("width:34.5%");
     expect(out).toContain("bg-foreground/60");
@@ -73,6 +74,7 @@ describe("TokenCard summary", () => {
   it("shows a same-size placeholder when the trend is missing", () => {
     const out = html({ concentration: { top10: "—", top100: "—" }, trend: null });
     expect(out).toContain("card-sparkline-empty");
+    expect(out).not.toContain(">of retail<");
     expect(out).not.toContain('role="img"');
     expect(out).toContain("Holder trend appears once 2+ days of history exist.");
   });
