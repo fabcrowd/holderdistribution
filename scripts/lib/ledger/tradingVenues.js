@@ -56,15 +56,19 @@ export function parseTickers(body) {
  * @param {{ networks: Record<string,string> }} p.pools  chain key -> GeckoTerminal network id
  * @param {Record<string,string[]>} p.tokens             chain key -> token contract addresses (every generation)
  * @param {string[]} p.tickerIds                         CoinGecko coin ids
+ * @param {number} [p.budgetMs]                          no new call starts after this long
  */
-export async function readTradingVenues({ pools, tokens, tickerIds = [], nowSec, fetchImpl = globalThis.fetch, pauseMs = 6500, retryMs = 65_000, logger = console }) {
+export async function readTradingVenues({ pools, tokens, tickerIds = [], nowSec, fetchImpl = globalThis.fetch, pauseMs = 6500, retryMs = 65_000, budgetMs = 300_000, logger = console }) {
   let calls = 0;
+  const started = Date.now();
+  // The whole reading has a time budget, so refusals cannot hold up the ledger run: what is left is read next time.
   const get = async (url) => {
     if (calls++) await sleep(pauseMs);
     for (let attempt = 0; ; attempt++) {
+      if (Date.now() - started > budgetMs) throw new Error("time budget used");
       const res = await fetchImpl(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(25_000) });
       if (res.ok) return res.json();
-      if (res.status !== 429 || attempt >= 2) throw new Error(`${new URL(url).host}: HTTP ${res.status}`);
+      if (res.status !== 429 || attempt >= 1) throw new Error(`${new URL(url).host}: HTTP ${res.status}`);
       await sleep(retryMs);
     }
   };

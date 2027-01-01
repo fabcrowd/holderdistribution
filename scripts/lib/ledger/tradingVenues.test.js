@@ -45,4 +45,12 @@ describe("trading venues", () => {
     expect(Object.keys(merged.log)).toEqual(["2026-12-31"]);
     await expect(readTradingVenues({ ...args, fetchImpl: fetchImpl(() => true) })).rejects.toThrow("no trading venue");
   });
+
+  it("retries a refusal once and stops starting calls when its time is up", async () => {
+    let refused = 0;
+    const flaky = async (url) => (url.includes("/tokens/0x1/") && url.includes("net1") && !refused++ ? { ok: false, status: 429 } : fetchImpl()(url));
+    expect((await readTradingVenues({ ...args, fetchImpl: flaky })).chains).toHaveLength(2);
+    expect(refused).toBe(2);
+    await expect(readTradingVenues({ ...args, budgetMs: -1, fetchImpl: fetchImpl() })).rejects.toThrow("no trading venue");
+  });
 });
