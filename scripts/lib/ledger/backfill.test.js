@@ -11,10 +11,8 @@ describe("history of added wallets", () => {
     expect(missingHistory({ lastBlock: 90, scanned: ["0xa"] }, owners)).toEqual({ wallets: ["0xb", "0xc"], toBlock: 90, lastBlock: null });
   });
 
-  it("uses the wallets of the last report for a cursor without its own list", () => {
-    expect(missingHistory({ lastBlock: 90 }, { ...owners, lastWallets: ["0xa"] })).toEqual({ wallets: ["0xb"], toBlock: 90, lastBlock: null });
-    expect(missingHistory({ lastBlock: 90 }, { ...owners, lastWallets: ["0xa", "0xb"] })).toBeNull();
-    expect(missingHistory({ lastBlock: 90 }, owners)).toBeNull();
+  it("reads everyone's past once for a cursor without its own list", () => {
+    expect(missingHistory({ lastBlock: 90 }, owners)).toEqual({ wallets: ["0xa", "0xb", "0xc"], toBlock: 90, lastBlock: null });
   });
 
   it("resumes where it stopped, starts over for a wallet added meanwhile, and ends", () => {

@@ -136,13 +136,11 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const newEvents = [];
   const newBot = [];
   const newWatch = [];
-  const watched = new Set((cfg.watch?.wallets ?? []).map((w) => addr(w.address)));
   const classifyWatched = cfg.watch ? watchClassifier(cfg, { project, root, types }) : null;
   const isLabelled = (a) => !!a && (ix.dev.has(a) || ix.cex.has(a) || ix.dex.has(a) || ix.bridges.has(a) || ix.custody.has(a) || ix.staking.has(a) || ix.relays.has(a) || ix.bot.has(a));
 
   // Past of wallets added since a chain was last read: runs after every chain has its new activity.
   const backfills = [];
-  const lastReport = readJson(outFile, null);
   // One budget for all EVM chains together, so a night with a long backfill still ends inside the job's time limit.
   const evmDeadline = Date.now() + (Number(process.env.LEDGER_EVM_MAX_MS) || DEFAULT_EVM_LEDGER_MS);
 
@@ -293,8 +291,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
         // Watched outside wallets share the developer wallets' queries, so they cost no extra calls.
         const scanWallets = [...wallets, ...walletsForChain({ developerWallets: cfg.watch?.wallets }, chain, vm)];
         const owners = { wallets: scanWallets.map((w) => w.address), bots: botAddrs };
-        const lastWallets = lastReport?.developerWallets?.filter((w) => !watched.has(addr(w.address)) && (!w.chains?.length || w.chains.includes(chain))).map((w) => w.address);
-        const missing = missingHistory(ck.chains[chain], { ...owners, lastWallets });
+        const missing = missingHistory(ck.chains[chain], owners);
         const { res, provider } = await scanWithFailover({ checkpoint: ck.chains[chain], span: EVM_CHUNK_BLOCKS, wallets: scanWallets, botAddresses: botAddrs });
         keep(res);
         const store = (reached) => {
