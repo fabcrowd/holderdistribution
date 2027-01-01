@@ -5,7 +5,7 @@ import { DEFAULT_CIRCULATING_SUBTRACT, subtractTerms } from "@/lib/circulatingSu
  * holders-page SupplyBreakdown chart.
  *
  * One fixed set for every project: Retail, DEX, CEX, Developer holdings,
- * Privately held, Other, Supply gap. Empty buckets are omitted. Buckets partition totalSupply:
+ * Other, Supply gap. Empty buckets are omitted. Buckets partition totalSupply:
  * counted categories + the supply gap (residual).
  *
  * Slice colours are theme tokens: retail `--primary`, DEX/CEX/Developer/Supply
@@ -78,8 +78,8 @@ export const isDeveloperCategory = (cfg: DeveloperHoldingsConfig, category: stri
 export const developerCategoryLabel = (cfg: DeveloperHoldingsConfig, category: string): string =>
   cfg.subcategories.find((s) => s.category === category)?.label ?? category;
 
-/** Display category for labelled wallets and escrow that belong to a private holder, not the project. */
-export const PRIVATE_CATEGORY = "private";
+/** Display category for labelled wallets and escrow that belong to a private holder, not the project. Part of Other. */
+export const PRIVATE_CATEGORY = "private" as const;
 export const PRIVATE_LABEL = "Privately held";
 
 export type PrivateHoldingsConfig = { addresses: string[]; projectEscrowLabel: string };
@@ -137,6 +137,7 @@ export const developerGroups = (
  * Category keys rolled into the Other base-layer row (click opens address detail).
  */
 export const OTHER_CATEGORY_KEYS = [
+  PRIVATE_CATEGORY,
   "safe-cluster",
   "whale-unattributed",
   "retail-whale",
@@ -152,6 +153,7 @@ export const isOtherCategory = (category: string): category is OtherCategoryKey 
 
 /** Plain-language category labels for the Supply Breakdown Other panel. */
 export const OTHER_CATEGORY_LABELS: Record<OtherCategoryKey, string> = {
+  [PRIVATE_CATEGORY]: PRIVATE_LABEL,
   "safe-cluster": "Shared wallet group",
   "whale-unattributed": "Large wallet (not yet identified)",
   "retail-whale": "Large personal wallet",
@@ -178,7 +180,6 @@ export const CANONICAL_SUPPLY_BUCKETS = [
   "dex",
   "cex",
   "developer",
-  "privatelyHeld",
   "other",
   "supplyGap",
 ] as const;
@@ -236,13 +237,6 @@ export const groupSupplyCategories = (
       alignment: "institutional",
       color: "hsl(var(--supply-developer))",
       subcategories,
-    },
-    {
-      key: "privatelyHeld",
-      label: PRIVATE_LABEL,
-      amount: c[PRIVATE_CATEGORY] ?? 0,
-      alignment: "institutional",
-      color: "hsl(var(--supply-private))",
     },
     {
       key: "other",
