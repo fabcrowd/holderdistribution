@@ -98,6 +98,16 @@ export type LedgerReport = {
     releases: { date: string; to: string; label: string | null; amount: number; hash: string }[];
     largest: { date: string; out: boolean; chain: string; address: string; label: string | null; amount: number; hash: string }[];
     checks: { key: string; label: string; expected: number; actual: number; ok: boolean }[];
+    /** What is above the fixed supply on the other networks, by who got it. Missing until the first refresh that writes it. */
+    over?: {
+      supply: number;
+      amount: number;
+      rows: { kind: "source" | "recipient"; address: string; label: string | null; amount: number; sold: number | null; holds: number | null; date: string | null }[];
+      sold: number;
+      small: number;
+      others: number;
+      onNetwork: { label: string; entity: string | null; amount: number }[];
+    };
   };
   /** Tokens each organization's tracked wallets hold (scripts/lib/ledger/holdings.js). */
   holdings?: { asOf: string; entities: { id: string; total: number; wallets: { label: string; amount: number }[] }[] } | null;

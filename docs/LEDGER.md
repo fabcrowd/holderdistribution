@@ -38,7 +38,9 @@ with `LIVE_DATA_GITHUB_TOKEN` after the password / admin check.
   The view shows it for `focusEntity` only: the Association's TEL on Telcoin Network sits in the issuance safe with bridge backing.
 - **Network** (`network`, optional; `scripts/lib/ledger/network.js`): checks and balances for the network where the token is the
   native coin. Reads what left the governance reserve and every bridge transfer (LayerZero OFT events) from the network's RPC,
-  and compares three records: transfer log, bridge balance, and the extra supply on the counted chains. Gated Network tab.
+  and compares three records: transfer log, bridge balance, and the extra supply on the counted chains. Gated Over supply tab.
+  `over` splits what is above the fixed supply by who got it: wallets that bridged out 1% or more of it are followed one step
+  further through the ledger's events, and those rows stay in the checkpoint (`network.onward`) after the events age out.
 - **Watched wallets** (`watch`, optional; `scripts/lib/ledger/watch.js`): outside wallets followed next to the organizations, for example
   ones an organization borrowed from. Shown on the Payments tab, never part of any selling total or the limit.
 - **Deals** (`deals`, optional): one-off agreements between the organizations, entered by hand and never added to payments.

@@ -44,7 +44,7 @@ import {
 import { classifyBotTransfer, classifyTransfer } from "./lib/ledger/classify.js";
 import { cursorWithHistory, missingHistory } from "./lib/ledger/backfill.js";
 import { readHoldings } from "./lib/ledger/holdings.js";
-import { networkReport, readNetwork } from "./lib/ledger/network.js";
+import { networkReport, onwardRows, overSupply, readNetwork } from "./lib/ledger/network.js";
 import { readThroughSec } from "./lib/ledger/limits.js";
 import { fetchMarketDays } from "./lib/ledger/market.js";
 import { WATCH_HISTORY_DAYS, watchClassifier } from "./lib/ledger/watch.js";
@@ -366,10 +366,23 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     }
   }
   const supply = cfg.network ? readJson(path.resolve(root, project.dataDir, "supply-reconciliation.json"), null) : null;
+  if (ck.network) ck.network.onward = onwardRows(ck.network.onward, ck.network.transfers, ck.events);
   const network = ck.network ? networkReport(cfg.network, ck.network, {
     elsewhere: supply?.upgrade ? { time: Date.parse(supply.generatedAt) / 1000, amount: -supply.residualParts.upgradeUnbacked } : null,
     labels: new Map(cfg.developerWallets.map((w) => [addr(w.address), w.label])),
   }) : null;
+  if (network) network.over = overSupply(cfg.network, ck.network, {
+    onward: ck.network.onward,
+    // The shared list names outside wallets; the ledger's own names win.
+    labels: new Map([
+      ...Object.entries(readJson(path.resolve(root, "config/exclusions.json"), {}).labels ?? {}).map(([a, x]) => [addr(a), x.name]),
+      ...cfg.developerWallets.map((w) => [addr(w.address), w.label]),
+    ]),
+    watchEvents: ck.watchEvents,
+    watched: new Set((cfg.watch?.wallets ?? []).map((w) => addr(w.address))),
+    holdings: ck.holdings,
+    chain: cfg.nativeChains?.find((c) => c.label === cfg.network.label)?.key,
+  });
 
   const report = buildLedgerReport({
     cfg,
