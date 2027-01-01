@@ -42,6 +42,7 @@ import {
   reconstructHistory,
   worstDrift,
 } from "./lib/treasuryCexBackfill.js";
+import { effectiveExchangeWallets, projectExchangeLabels, removedExchangeNote } from "./lib/exchangeSet.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -112,7 +113,13 @@ const main = async () => {
   const exclusionsPath = projectClassificationPath(project, "exclusions", ROOT);
   const cexWalletsPath = projectClassificationPath(project, "cexWallets", ROOT);
   const categoryByAddress = categoryAddressMap(exclusionsPath ? await readJson(exclusionsPath) : {}, categories);
-  const exchangeByAddress = exchangeAddressMap(cexWalletsPath ? await readJson(cexWalletsPath) : {});
+  const { wallets: exchangeWallets, removed } = effectiveExchangeWallets(
+    (cexWalletsPath ? await readJson(cexWalletsPath) : {}).wallets,
+    projectExchangeLabels(project, { root: ROOT }),
+  );
+  const note = removedExchangeNote(removed);
+  if (note) console.log(note);
+  const exchangeByAddress = exchangeAddressMap({ wallets: exchangeWallets });
   if (!categoryByAddress.size && !exchangeByAddress.size) fail(`project "${project.slug}" declares no treasury or CEX addresses.`);
 
   const chainConfig = projectChains(project, ROOT);

@@ -12,6 +12,7 @@ import { projectChainEntries, projectClassificationPath } from "../projects.js";
 import { settledBlockFor } from "../asOf.js";
 import { moduleAccountAddress, normalizeCosmosAddress } from "./address.js";
 import { MODULE_ACCOUNT_NAMES, cosmosConfig } from "./scan.js";
+import { effectiveExchangeWallets, projectExchangeLabels } from "../exchangeSet.js";
 
 /** Name of the day store (work dir, not served) the scan writes and the feeds read. */
 export const FLOW_STORE_FILE = "cosmos-flow-days.json";
@@ -68,7 +69,7 @@ export function cosmosFlowAccounts(project, chain) {
     }
   }
   const byId = new Map();
-  for (const w of wallets) {
+  for (const w of effectiveExchangeWallets(wallets, projectExchangeLabels(project)).wallets) {
     if (typeof w.address !== "string" || !w.address.trim()) continue;
     const id = normalizeCosmosAddress(w.address, { format: cfg.format, hrp: cfg.hrp });
     if (!id) throw new Error(`${project.slug}: cexWallets address ${JSON.stringify(w.address)} is not a ${cfg.hrp ?? "cosmos"} account address`);

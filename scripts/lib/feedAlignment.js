@@ -154,6 +154,34 @@ const CHAIN_COVERAGE_LOOKBACK_DAYS = 30;
 const nextDay = (d) => new Date(Date.parse(`${d}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
 
 /**
+ * The exchange total on the holders feeds (holders-lite cex.overall, holders-summary cex) against supply
+ * reconciliation's `cex` category: one quantity, computed by two writers. WARNING only, never a failure:
+ * the feeds can be written from exchange sets of different runs. Returns { warnings, checks }.
+ */
+export function checkExchangeTotals({ lite, summary, supply }, { tolerance }) {
+  const out = { warnings: [], checks: [] };
+  const reconciled = supply?.categories?.cex;
+  const feeds = [
+    ["holders-lite", lite?.cex?.overall?.currentBalance],
+    ["holders-summary", summary?.cex?.currentBalance],
+  ];
+  for (const [name, total] of feeds) {
+    const missing = !Number.isFinite(total)
+      ? `${name} carries no exchange total`
+      : !Number.isFinite(reconciled)
+        ? "supply-reconciliation has no cex category"
+        : null;
+    if (missing) out.checks.push(`${name} exchange total not compared with supply-reconciliation: ${missing}`);
+    else if (Math.abs(total - reconciled) > tolerance) {
+      out.warnings.push(
+        `${name} exchange total ${Math.round(total).toLocaleString("en-US")} differs from supply-reconciliation categories.cex ${Math.round(reconciled).toLocaleString("en-US")} (tolerance ${tolerance})`,
+      );
+    } else out.checks.push(`${name} exchange total agrees with supply-reconciliation (${Math.round(total).toLocaleString("en-US")})`);
+  }
+  return out;
+}
+
+/**
  * Gate for cex-flows.json: its recorded comparison must name two ordered,
  * comparable snapshots exactly one day apart, and (where a transaction-level
  * exchange-flow-history row exists for the same day) its net must match that row.

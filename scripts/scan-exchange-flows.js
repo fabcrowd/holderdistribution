@@ -46,6 +46,7 @@ import { projectFlowKit } from "./lib/chainAdapters.js";
 // decimals and start blocks come from the project's chain map, CEX/DEX lists
 // from its classification config, and output goes to its data dir.
 import { flowScanHasTargets } from "./lib/flowScanScope.js";
+import { effectiveExchangeWallets, projectExchangeLabels, removedExchangeNote } from "./lib/exchangeSet.js";
 const project = selectPipelineProject("scan-exchange-flows", { ported: true });
 const data = projectPaths(project);
 
@@ -257,8 +258,11 @@ const projectAsOf = async (checkpoint) => {
 
 const main = async () => {
   const cexConfig = (await readOptionalJson(CEX_CONFIG_PATH)) ?? { wallets: [] };
+  const { wallets: exchangeWallets, removed } = effectiveExchangeWallets(cexConfig.wallets, projectExchangeLabels(project));
+  const note = removedExchangeNote(removed);
+  if (note) console.log(note);
   const cexSet = new Set(
-    (cexConfig.wallets ?? [])
+    exchangeWallets
       .map((w) => (typeof w.address === "string" ? w.address.trim().toLowerCase() : null))
       .filter(Boolean),
   );
