@@ -9,7 +9,7 @@ developer wallets, over 24h / 72h / 30d / 90d windows.
 | --- | --- |
 | Transaction types (labels, meaning, how identified) | `config/ledger-tx-types.json` (shared by scripts and UI) |
 | Per-project config | `config/projects/<slug>/ledger.json` |
-| Generator | `scripts/build-ledger.js` → `data/<slug>/ledger/ledger.json` + `ledger-checkpoint.json` |
+| Generator | `scripts/build-ledger.js` → `data/<slug>/ledger/ledger.json` + `ledger-checkpoint.json` + `limit-log.json` |
 | Bot proceeds trace | `scripts/trace-bot-proceeds.js` → `data/<slug>/ledger/bot-proceeds.json` |
 | Nightly workflow | `.github/workflows/refresh-ledger.yml` (02:37 UTC, after the 01:07 holders slot, shares the `holders-refresh` concurrency group, `[skip netlify]`) |
 | Gate keys | `project-ledger`, `bot-proceeds` (`netlify/functions-src/ledgerSource.ts`) |
@@ -21,8 +21,26 @@ with `LIVE_DATA_GITHUB_TOKEN` after the password / admin check.
 ## Rules
 
 - **Developer selling** = developer-wallet DEX sales + exchange deposits + the
-  **developer-funded share** of bot-cluster sales (pro-rata by funding; TEL:
-  the Settlement hub's 611,434,638 TEL counts, KuCoin's 1,158,380,277 does not).
+  **developer-funded share** of bot-cluster sales (pro-rata by funding). `botCluster.sharePeriods` dates a change of funding source.
+- **Separate organizations** (`entities` in the ledger config, optional): each developer wallet and the bot cluster
+  name their organization in `entity`. The view shows each one's selling apart, and a transfer from one to the other
+  is `entity_payment`: a payment, never a sale or an internal shuffle.
+- **Price and volume** (`market` in the ledger config, needs `entities`): each run fetches daily CoinGecko prices and
+  volume (all `volumeIds` added) and a benchmark. The Price tab compares days when `focusEntity` sold more than the daily limit
+  with the other days. It reports timing only; the wording must never claim cause. A failed fetch keeps the last days.
+- **Daily selling limit** (`market.limit`, optional; `scripts/lib/ledger/limits.js`): the lower of `share` of the average
+  daily token volume over the `days` days before, and `maxToken`. Each organization is measured alone and together. `limit-log.json` is the permanent record: a
+  finished day's limit is frozen when first written, and a day counts as within the limit only after every chain was
+  read past its end (`checked`). `--rebuild` does not touch it. To change the rule, edit the config: only new days use it.
+- **Holdings** (`scripts/lib/ledger/holdings.js`): what each organization's tracked wallets and bots hold, every token generation,
+  plus `nativeChains` where the token is the native coin (TEL on Telcoin Network). Balances only: transfers and sales on a
+  native chain are not read yet. A failed read keeps the last snapshot.
+  The view shows it for `focusEntity` only: the Association's TEL on Telcoin Network sits in the issuance safe with bridge backing.
+- **Deals** (`deals`, optional): one-off agreements between the organizations, entered by hand and never added to payments.
+- **Layout**: a project with `entities`, `market` and `market.limit` gets one question per tab: Limit (answer, calendar, report),
+  Price, Payments, Activity (everything else). Other projects keep the single page.
+- `venues.zeroAddress` labels mints and burns as bridging for a token whose supply never really burns.
+- After adding a wallet to a chain, dispatch `refresh-ledger` with `rescan` = that chain.
 - Moves between developer wallets are `internal_shuffle`: listed, never in headlines.
 - BitGo / Anchorage and escrow contracts are `custody`, not sales.
 - Every event and every proceeds hop carries a tx hash.
@@ -104,3 +122,8 @@ HBAR is registered as onboarding (2026-11-13); this branch is built and tested l
 - **Resume:** one cursor per stream of contiguous account ids, stamped with a hash of the sender set and the
   classifier version (a different set or version rebuilds). `LEDGER_HEDERA_MAX_MS` (default 40 minutes)
   stops cleanly; coverage then reports a partial chain and the next run resumes. Stored rows merge by `uniqueId`.
+
+## TODO
+
+- Move `data/<slug>/ledger/`, `data/**/forensics/`, the wallet lists in `config/` and the write-ups in `src/data/` out of this
+  public repo.

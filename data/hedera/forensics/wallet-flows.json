@@ -1,17 +1,17 @@
 {
  "version": 1,
- "generated": "2026-12-23T20:08:54.032Z",
+ "generated": "2026-12-31T21:04:45.787Z",
  "generator": "scripts/generate-wallet-flows-hedera.js",
  "project": "hedera",
- "priceUsd": 0.04533021,
+ "priceUsd": 0.04309022,
  "priceSource": "CoinGecko simple/price (hedera-hashgraph)",
  "chains": [
   "hedera"
  ],
  "asOf": {
-  "date": "2026-12-22",
-  "through": "1797984000.162961391",
-  "anchor": "2026-12-23T00:00:00.000Z",
+  "date": "2026-12-30",
+  "through": "1798675199.839972936",
+  "anchor": "2026-12-30T23:59:59.000Z",
   "settled": true
  },
  "notes": [
@@ -19,7 +19,7 @@
   "Reaching a sell venue is not proof of a market sale: it can be market making, OTC settlement or treasury operations.",
   "Labels marked medium/low confidence come from this repo's own forensics, not from Hedera.",
   "USD values use the price above and are rough.",
-  "Hedera outflows are first-hop HBAR transfers sent by the project-controlled treasury accounts, classified by recipient (exchange list, DEX/wrapped HBAR, another treasury account, or unlabelled). Windows end at the settled day end 2026-12-23T00:00:00.000Z.",
+  "Hedera outflows are first-hop HBAR transfers sent by the project-controlled treasury accounts, classified by recipient (exchange list, DEX/wrapped HBAR, another treasury account, or unlabelled). Windows end at the settled day end 2026-12-30T23:59:59.000Z.",
   "Treasury accounts that are not traced (they stay treasury for supply): 0.0.54 (Network administration account (about 100 HBAR): an estimated 5.6 million file-update records with no HBAR movement in 90 days (about 56,000 mirror pages, over the 20,000-page limit for one account), so it is not traced. Owner decision pending.) 0.0.98 (Network system account: its payouts are protocol rewards or fees, not project disbursements, so they are not traced.) 0.0.800 (Network system account: its payouts are protocol rewards or fees, not project disbursements, so they are not traced.) 0.0.801 (Network system account: its payouts are protocol rewards or fees, not project disbursements, so they are not traced.)",
   "Onward hops from unlabelled recipients are not traced for Hedera. Wrapped HBAR (WHBAR) is counted as DEX with no look-through to its holders.",
   "Fees are not flows, staking-reward legs are removed, and a failed transaction moves nothing but its fee. In a transaction with several senders and recipients, transfers are paired largest to largest.",
@@ -55,8 +55,8 @@
     "key": "treasury",
     "label": "Treasury",
     "group": "telcoin",
-    "tel": 5778183282,
-    "share": 0.11556366564662036
+    "tel": 5776410898,
+    "share": 0.11552821795928005
    },
    {
     "key": "association",
@@ -90,15 +90,15 @@
     "key": "cex",
     "label": "Centralised exchanges",
     "group": "market",
-    "tel": 3242012331,
-    "share": 0.06484024661757024
+    "tel": 3396706182,
+    "share": 0.0679341236365603
    },
    {
     "key": "dex",
     "label": "DEX pools",
     "group": "market",
-    "tel": 225926649,
-    "share": 0.004518532972601831
+    "tel": 229000949,
+    "share": 0.004580018973680836
    },
    {
     "key": "bots",
@@ -118,8 +118,8 @@
     "key": "retail",
     "label": "Retail & unlabelled holders",
     "group": "retail",
-    "tel": 40753877738,
-    "share": 0.8150775547632075
+    "tel": 40597881971,
+    "share": 0.8119576394304787
    }
   ],
   "movedFromRetail": [],
@@ -138,16 +138,16 @@
   },
   "30d": {
    "total": 6636187,
-   "usd": 300820,
+   "usd": 285955,
    "byVenue": {
     "CEX": 6636187
    }
   },
   "90d": {
-   "total": 159362514,
-   "usd": 7223936,
+   "total": 156761672,
+   "usd": 6754895,
    "byVenue": {
-    "CEX": 159362514
+    "CEX": 156761672
    }
   }
  },
@@ -166,14 +166,14 @@
    "balanceDetail": {
     "hedera": 3563356
    },
-   "balanceUsd": 161528,
+   "balanceUsd": 153546,
    "outflows": {
     "24h": {},
     "72h": {},
     "30d": {},
     "90d": {
-     "unlabelled": 300000000,
-     "CEX": 150000000
+     "CEX": 150000000,
+     "unlabelled": 150000000
     }
    },
    "sellVenue": {
@@ -182,7 +182,7 @@
     "30d": 0,
     "90d": 150000000
    },
-   "sellVenueUsd90d": 6799532,
+   "sellVenueUsd90d": 6463533,
    "sampleTxs": [
     "https://hashscan.io/mainnet/transaction/1792778705.753586242"
    ],
@@ -202,7 +202,7 @@
    "balanceDetail": {
     "hedera": 1023874
    },
-   "balanceUsd": 46412,
+   "balanceUsd": 44119,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -211,22 +211,22 @@
      "CEX": 6636187
     },
     "90d": {
-     "unlabelled": 28411237,
-     "CEX": 9237029
+     "unlabelled": 14964489,
+     "CEX": 6636187
     }
    },
    "sellVenue": {
     "24h": 0,
     "72h": 0,
     "30d": 6636187,
-    "90d": 9237029
+    "90d": 6636187
    },
-   "sellVenueUsd90d": 418716,
+   "sellVenueUsd90d": 285955,
    "sampleTxs": [
     "https://hashscan.io/mainnet/transaction/1797352505.847920310",
     "https://hashscan.io/mainnet/transaction/1797352505.581380468",
-    "https://hashscan.io/mainnet/transaction/1790786105.373495008",
-    "https://hashscan.io/mainnet/transaction/1797352505.521314131"
+    "https://hashscan.io/mainnet/transaction/1797352505.521314131",
+    "https://hashscan.io/mainnet/transaction/1797352505.591498104"
    ],
    "verdict": "selling / sending to sell venues"
   },
@@ -244,7 +244,7 @@
    "balanceDetail": {
     "hedera": 1000
    },
-   "balanceUsd": 45,
+   "balanceUsd": 43,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -262,7 +262,7 @@
     "30d": 0,
     "90d": 125481
    },
-   "sellVenueUsd90d": 5688,
+   "sellVenueUsd90d": 5407,
    "sampleTxs": [
     "https://hashscan.io/mainnet/transaction/1792083605.428414216",
     "https://hashscan.io/mainnet/transaction/1794762005.763914104"
@@ -316,11 +316,11 @@
    "chains": [
     "hedera"
    ],
-   "balance": 378275343,
+   "balance": 391565343,
    "balanceDetail": {
-    "hedera": 378275343
+    "hedera": 391565343
    },
-   "balanceUsd": 17147301,
+   "balanceUsd": 16872637,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -351,14 +351,12 @@
    "balanceDetail": {
     "hedera": 354611852
    },
-   "balanceUsd": 16074630,
+   "balanceUsd": 15280303,
    "outflows": {
     "24h": {},
     "72h": {},
     "30d": {},
-    "90d": {
-     "internal": 40388148
-    }
+    "90d": {}
    },
    "sellVenue": {
     "24h": 0,
@@ -368,29 +366,29 @@
    },
    "sellVenueUsd90d": 0,
    "sampleTxs": [],
-   "verdict": "internal / treasury moves"
+   "verdict": "inactive (no outflows in window)"
   },
   {
-   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.424",
+   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.429",
    "group": "treasury",
    "entityClass": "treasury",
    "source": "config/projects/hedera/exclusions.json",
    "confidence": "high",
-   "address": "0.0.424",
+   "address": "0.0.429",
    "chains": [
     "hedera"
    ],
-   "balance": 322577184,
+   "balance": 336539653,
    "balanceDetail": {
-    "hedera": 322577184
+    "hedera": 336539653
    },
-   "balanceUsd": 14622491,
+   "balanceUsd": 14501568,
    "outflows": {
     "24h": {},
     "72h": {},
     "30d": {},
     "90d": {
-     "internal": 14066449
+     "internal": 46876973
     }
    },
    "sellVenue": {
@@ -417,7 +415,7 @@
    "balanceDetail": {
     "hedera": 319937600
    },
-   "balanceUsd": 14502839,
+   "balanceUsd": 13786182,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -450,40 +448,7 @@
    "balanceDetail": {
     "hedera": 319639654
    },
-   "balanceUsd": 14489333,
-   "outflows": {
-    "24h": {},
-    "72h": {},
-    "30d": {},
-    "90d": {
-     "internal": 6924221
-    }
-   },
-   "sellVenue": {
-    "24h": 0,
-    "72h": 0,
-    "30d": 0,
-    "90d": 0
-   },
-   "sellVenueUsd90d": 0,
-   "sampleTxs": [],
-   "verdict": "internal / treasury moves"
-  },
-  {
-   "label": "Hedera unreleased supply (0.0.73-87) 0.0.85",
-   "group": "treasury",
-   "entityClass": "treasury",
-   "source": "config/projects/hedera/exclusions.json",
-   "confidence": "high",
-   "address": "0.0.85",
-   "chains": [
-    "hedera"
-   ],
-   "balance": 300317355,
-   "balanceDetail": {
-    "hedera": 300317355
-   },
-   "balanceUsd": 13613449,
+   "balanceUsd": 13773343,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -501,6 +466,74 @@
    "verdict": "inactive (no outflows in window)"
   },
   {
+   "label": "Hedera unreleased supply (0.0.73-87) 0.0.85",
+   "group": "treasury",
+   "entityClass": "treasury",
+   "source": "config/projects/hedera/exclusions.json",
+   "confidence": "high",
+   "address": "0.0.85",
+   "chains": [
+    "hedera"
+   ],
+   "balance": 300317355,
+   "balanceDetail": {
+    "hedera": 300317355
+   },
+   "balanceUsd": 12940741,
+   "outflows": {
+    "24h": {},
+    "72h": {},
+    "30d": {},
+    "90d": {}
+   },
+   "sellVenue": {
+    "24h": 0,
+    "72h": 0,
+    "30d": 0,
+    "90d": 0
+   },
+   "sellVenueUsd90d": 0,
+   "sampleTxs": [],
+   "verdict": "inactive (no outflows in window)"
+  },
+  {
+   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.424",
+   "group": "treasury",
+   "entityClass": "treasury",
+   "source": "config/projects/hedera/exclusions.json",
+   "confidence": "high",
+   "address": "0.0.424",
+   "chains": [
+    "hedera"
+   ],
+   "balance": 299007184,
+   "balanceDetail": {
+    "hedera": 299007184
+   },
+   "balanceUsd": 12884285,
+   "outflows": {
+    "24h": {},
+    "72h": {
+     "internal": 23570000
+    },
+    "30d": {
+     "internal": 23570000
+    },
+    "90d": {
+     "internal": 37636449
+    }
+   },
+   "sellVenue": {
+    "24h": 0,
+    "72h": 0,
+    "30d": 0,
+    "90d": 0
+   },
+   "sellVenueUsd90d": 0,
+   "sampleTxs": [],
+   "verdict": "internal / treasury moves"
+  },
+  {
    "label": "Hedera unreleased supply (0.0.44-71) 0.0.71",
    "group": "treasury",
    "entityClass": "treasury",
@@ -514,7 +547,7 @@
    "balanceDetail": {
     "hedera": 289453932
    },
-   "balanceUsd": 13121008,
+   "balanceUsd": 12472634,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -545,7 +578,7 @@
    "balanceDetail": {
     "hedera": 271527977
    },
-   "balanceUsd": 12308420,
+   "balanceUsd": 11700200,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -576,7 +609,7 @@
    "balanceDetail": {
     "hedera": 262000000
    },
-   "balanceUsd": 11876515,
+   "balanceUsd": 11289638,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -607,7 +640,7 @@
    "balanceDetail": {
     "hedera": 258664386
    },
-   "balanceUsd": 11725311,
+   "balanceUsd": 11145905,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -638,7 +671,7 @@
    "balanceDetail": {
     "hedera": 257529590
    },
-   "balanceUsd": 11673870,
+   "balanceUsd": 11097007,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -669,7 +702,7 @@
    "balanceDetail": {
     "hedera": 250000238
    },
-   "balanceUsd": 11332563,
+   "balanceUsd": 10772565,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -700,7 +733,7 @@
    "balanceDetail": {
     "hedera": 224116366
    },
-   "balanceUsd": 10159242,
+   "balanceUsd": 9657223,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -718,59 +751,26 @@
    "verdict": "inactive (no outflows in window)"
   },
   {
-   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.429",
+   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.418",
    "group": "treasury",
    "entityClass": "treasury",
    "source": "config/projects/hedera/exclusions.json",
    "confidence": "high",
-   "address": "0.0.429",
+   "address": "0.0.418",
    "chains": [
     "hedera"
    ],
-   "balance": 214749653,
+   "balance": 133319255,
    "balanceDetail": {
-    "hedera": 214749653
+    "hedera": 133319255
    },
-   "balanceUsd": 9734647,
+   "balanceUsd": 5744756,
    "outflows": {
     "24h": {},
     "72h": {},
     "30d": {},
     "90d": {
-     "internal": 68471483
-    }
-   },
-   "sellVenue": {
-    "24h": 0,
-    "72h": 0,
-    "30d": 0,
-    "90d": 0
-   },
-   "sellVenueUsd90d": 0,
-   "sampleTxs": [],
-   "verdict": "internal / treasury moves"
-  },
-  {
-   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.427",
-   "group": "treasury",
-   "entityClass": "treasury",
-   "source": "config/projects/hedera/exclusions.json",
-   "confidence": "high",
-   "address": "0.0.427",
-   "chains": [
-    "hedera"
-   ],
-   "balance": 160383189,
-   "balanceDetail": {
-    "hedera": 160383189
-   },
-   "balanceUsd": 7270204,
-   "outflows": {
-    "24h": {},
-    "72h": {},
-    "30d": {},
-    "90d": {
-     "internal": 79700120
+     "internal": 36830746
     }
    },
    "sellVenue": {
@@ -797,7 +797,38 @@
    "balanceDetail": {
     "hedera": 133165643
    },
-   "balanceUsd": 6036427,
+   "balanceUsd": 5738137,
+   "outflows": {
+    "24h": {},
+    "72h": {},
+    "30d": {},
+    "90d": {}
+   },
+   "sellVenue": {
+    "24h": 0,
+    "72h": 0,
+    "30d": 0,
+    "90d": 0
+   },
+   "sellVenueUsd90d": 0,
+   "sampleTxs": [],
+   "verdict": "inactive (no outflows in window)"
+  },
+  {
+   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.410",
+   "group": "treasury",
+   "entityClass": "treasury",
+   "source": "config/projects/hedera/exclusions.json",
+   "confidence": "high",
+   "address": "0.0.410",
+   "chains": [
+    "hedera"
+   ],
+   "balance": 117370005,
+   "balanceDetail": {
+    "hedera": 117370005
+   },
+   "balanceUsd": 5057499,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -828,7 +859,7 @@
    "balanceDetail": {
     "hedera": 113380643
    },
-   "balanceUsd": 5139568,
+   "balanceUsd": 4885597,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -844,39 +875,6 @@
    "sellVenueUsd90d": 0,
    "sampleTxs": [],
    "verdict": "inactive (no outflows in window)"
-  },
-  {
-   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.407",
-   "group": "treasury",
-   "entityClass": "treasury",
-   "source": "config/projects/hedera/exclusions.json",
-   "confidence": "high",
-   "address": "0.0.407",
-   "chains": [
-    "hedera"
-   ],
-   "balance": 101029994,
-   "balanceDetail": {
-    "hedera": 101029994
-   },
-   "balanceUsd": 4579711,
-   "outflows": {
-    "24h": {},
-    "72h": {},
-    "30d": {},
-    "90d": {
-     "internal": 71970006
-    }
-   },
-   "sellVenue": {
-    "24h": 0,
-    "72h": 0,
-    "30d": 0,
-    "90d": 0
-   },
-   "sellVenueUsd90d": 0,
-   "sampleTxs": [],
-   "verdict": "internal / treasury moves"
   },
   {
    "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.409",
@@ -892,7 +890,7 @@
    "balanceDetail": {
     "hedera": 96302202
    },
-   "balanceUsd": 4365399,
+   "balanceUsd": 4149683,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -910,27 +908,25 @@
    "verdict": "inactive (no outflows in window)"
   },
   {
-   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.426",
+   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.402",
    "group": "treasury",
    "entityClass": "treasury",
    "source": "config/projects/hedera/exclusions.json",
    "confidence": "high",
-   "address": "0.0.426",
+   "address": "0.0.402",
    "chains": [
     "hedera"
    ],
-   "balance": 77213709,
+   "balance": 75021947,
    "balanceDetail": {
-    "hedera": 77213709
+    "hedera": 75021947
    },
-   "balanceUsd": 3500114,
+   "balanceUsd": 3232712,
    "outflows": {
     "24h": {},
     "72h": {},
     "30d": {},
-    "90d": {
-     "internal": 40400481
-    }
+    "90d": {}
    },
    "sellVenue": {
     "24h": 0,
@@ -940,7 +936,7 @@
    },
    "sellVenueUsd90d": 0,
    "sampleTxs": [],
-   "verdict": "internal / treasury moves"
+   "verdict": "inactive (no outflows in window)"
   },
   {
    "label": "Hedera unreleased supply (0.0.73-87) 0.0.81",
@@ -956,7 +952,7 @@
    "balanceDetail": {
     "hedera": 73259819
    },
-   "balanceUsd": 3320883,
+   "balanceUsd": 3156782,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -989,7 +985,7 @@
    "balanceDetail": {
     "hedera": 65718723
    },
-   "balanceUsd": 2979044,
+   "balanceUsd": 2831834,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1007,26 +1003,30 @@
    "verdict": "inactive (no outflows in window)"
   },
   {
-   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.418",
+   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.426",
    "group": "treasury",
    "entityClass": "treasury",
    "source": "config/projects/hedera/exclusions.json",
    "confidence": "high",
-   "address": "0.0.418",
+   "address": "0.0.426",
    "chains": [
     "hedera"
    ],
-   "balance": 63169255,
+   "balance": 63923708,
    "balanceDetail": {
-    "hedera": 63169255
+    "hedera": 63923708
    },
-   "balanceUsd": 2863476,
+   "balanceUsd": 2754487,
    "outflows": {
     "24h": {},
-    "72h": {},
-    "30d": {},
+    "72h": {
+     "internal": 13290000
+    },
+    "30d": {
+     "internal": 13290000
+    },
     "90d": {
-     "internal": 36830746
+     "internal": 28360331
     }
    },
    "sellVenue": {
@@ -1053,7 +1053,7 @@
    "balanceDetail": {
     "hedera": 62031303
    },
-   "balanceUsd": 2811892,
+   "balanceUsd": 2672942,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1084,7 +1084,7 @@
    "balanceDetail": {
     "hedera": 60518522
    },
-   "balanceUsd": 2743317,
+   "balanceUsd": 2607756,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1092,7 +1092,7 @@
      "internal": 21600677
     },
     "90d": {
-     "internal": 37648266
+     "internal": 21600677
     }
    },
    "sellVenue": {
@@ -1104,37 +1104,6 @@
    "sellVenueUsd90d": 0,
    "sampleTxs": [],
    "verdict": "internal / treasury moves"
-  },
-  {
-   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.403",
-   "group": "treasury",
-   "entityClass": "treasury",
-   "source": "config/projects/hedera/exclusions.json",
-   "confidence": "high",
-   "address": "0.0.403",
-   "chains": [
-    "hedera"
-   ],
-   "balance": 60508972,
-   "balanceDetail": {
-    "hedera": 60508972
-   },
-   "balanceUsd": 2742884,
-   "outflows": {
-    "24h": {},
-    "72h": {},
-    "30d": {},
-    "90d": {}
-   },
-   "sellVenue": {
-    "24h": 0,
-    "72h": 0,
-    "30d": 0,
-    "90d": 0
-   },
-   "sellVenueUsd90d": 0,
-   "sampleTxs": [],
-   "verdict": "inactive (no outflows in window)"
   },
   {
    "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.404",
@@ -1150,13 +1119,13 @@
    "balanceDetail": {
     "hedera": 58531429
    },
-   "balanceUsd": 2653242,
+   "balanceUsd": 2522132,
    "outflows": {
     "24h": {},
     "72h": {},
     "30d": {},
     "90d": {
-     "internal": 120088268
+     "internal": 79700120
     }
    },
    "sellVenue": {
@@ -1183,7 +1152,7 @@
    "balanceDetail": {
     "hedera": 57501727
    },
-   "balanceUsd": 2606565,
+   "balanceUsd": 2477762,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1214,7 +1183,7 @@
    "balanceDetail": {
     "hedera": 56747494
    },
-   "balanceUsd": 2572376,
+   "balanceUsd": 2445262,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1245,71 +1214,7 @@
    "balanceDetail": {
     "hedera": 50000019
    },
-   "balanceUsd": 2266511,
-   "outflows": {
-    "24h": {},
-    "72h": {},
-    "30d": {},
-    "90d": {
-     "internal": 50000000
-    }
-   },
-   "sellVenue": {
-    "24h": 0,
-    "72h": 0,
-    "30d": 0,
-    "90d": 0
-   },
-   "sellVenueUsd90d": 0,
-   "sampleTxs": [],
-   "verdict": "internal / treasury moves"
-  },
-  {
-   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.410",
-   "group": "treasury",
-   "entityClass": "treasury",
-   "source": "config/projects/hedera/exclusions.json",
-   "confidence": "high",
-   "address": "0.0.410",
-   "chains": [
-    "hedera"
-   ],
-   "balance": 45000005,
-   "balanceDetail": {
-    "hedera": 45000005
-   },
-   "balanceUsd": 2039860,
-   "outflows": {
-    "24h": {},
-    "72h": {},
-    "30d": {},
-    "90d": {}
-   },
-   "sellVenue": {
-    "24h": 0,
-    "72h": 0,
-    "30d": 0,
-    "90d": 0
-   },
-   "sellVenueUsd90d": 0,
-   "sampleTxs": [],
-   "verdict": "inactive (no outflows in window)"
-  },
-  {
-   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.402",
-   "group": "treasury",
-   "entityClass": "treasury",
-   "source": "config/projects/hedera/exclusions.json",
-   "confidence": "high",
-   "address": "0.0.402",
-   "chains": [
-    "hedera"
-   ],
-   "balance": 44591947,
-   "balanceDetail": {
-    "hedera": 44591947
-   },
-   "balanceUsd": 2021362,
+   "balanceUsd": 2154512,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1340,7 +1245,7 @@
    "balanceDetail": {
     "hedera": 44200038
    },
-   "balanceUsd": 2003597,
+   "balanceUsd": 1904589,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1371,7 +1276,7 @@
    "balanceDetail": {
     "hedera": 38747501
    },
-   "balanceUsd": 1756432,
+   "balanceUsd": 1669638,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1389,6 +1294,43 @@
    "verdict": "inactive (no outflows in window)"
   },
   {
+   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.407",
+   "group": "treasury",
+   "entityClass": "treasury",
+   "source": "config/projects/hedera/exclusions.json",
+   "confidence": "high",
+   "address": "0.0.407",
+   "chains": [
+    "hedera"
+   ],
+   "balance": 30879993,
+   "balanceDetail": {
+    "hedera": 30879993
+   },
+   "balanceUsd": 1330626,
+   "outflows": {
+    "24h": {},
+    "72h": {
+     "internal": 70150000
+    },
+    "30d": {
+     "internal": 70150000
+    },
+    "90d": {
+     "internal": 101731858
+    }
+   },
+   "sellVenue": {
+    "24h": 0,
+    "72h": 0,
+    "30d": 0,
+    "90d": 0
+   },
+   "sellVenueUsd90d": 0,
+   "sampleTxs": [],
+   "verdict": "internal / treasury moves"
+  },
+  {
    "label": "Hedera unreleased supply (0.0.44-71) 0.0.69",
    "group": "treasury",
    "entityClass": "treasury",
@@ -1402,7 +1344,7 @@
    "balanceDetail": {
     "hedera": 25655341
    },
-   "balanceUsd": 1162962,
+   "balanceUsd": 1105494,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1433,7 +1375,7 @@
    "balanceDetail": {
     "hedera": 23747558
    },
-   "balanceUsd": 1076482,
+   "balanceUsd": 1023288,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1464,7 +1406,7 @@
    "balanceDetail": {
     "hedera": 16630126
    },
-   "balanceUsd": 753847,
+   "balanceUsd": 716596,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1495,7 +1437,7 @@
    "balanceDetail": {
     "hedera": 15559134
    },
-   "balanceUsd": 705299,
+   "balanceUsd": 670446,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1526,7 +1468,7 @@
    "balanceDetail": {
     "hedera": 14000023
    },
-   "balanceUsd": 634624,
+   "balanceUsd": 603264,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1557,13 +1499,50 @@
    "balanceDetail": {
     "hedera": 13220727
    },
-   "balanceUsd": 599298,
+   "balanceUsd": 569684,
    "outflows": {
     "24h": {},
     "72h": {},
     "30d": {},
     "90d": {
-     "internal": 103065074
+     "internal": 62676926
+    }
+   },
+   "sellVenue": {
+    "24h": 0,
+    "72h": 0,
+    "30d": 0,
+    "90d": 0
+   },
+   "sellVenueUsd90d": 0,
+   "sampleTxs": [],
+   "verdict": "internal / treasury moves"
+  },
+  {
+   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.403",
+   "group": "treasury",
+   "entityClass": "treasury",
+   "source": "config/projects/hedera/exclusions.json",
+   "confidence": "high",
+   "address": "0.0.403",
+   "chains": [
+    "hedera"
+   ],
+   "balance": 11708972,
+   "balanceDetail": {
+    "hedera": 11708972
+   },
+   "balanceUsd": 504542,
+   "outflows": {
+    "24h": {},
+    "72h": {
+     "internal": 48800000
+    },
+    "30d": {
+     "internal": 48800000
+    },
+    "90d": {
+     "internal": 48800000
     }
    },
    "sellVenue": {
@@ -1590,7 +1569,7 @@
    "balanceDetail": {
     "hedera": 9000029
    },
-   "balanceUsd": 407973,
+   "balanceUsd": 387813,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1621,7 +1600,7 @@
    "balanceDetail": {
     "hedera": 8747501
    },
-   "balanceUsd": 396526,
+   "balanceUsd": 376932,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1639,6 +1618,43 @@
    "verdict": "inactive (no outflows in window)"
   },
   {
+   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.427",
+   "group": "treasury",
+   "entityClass": "treasury",
+   "source": "config/projects/hedera/exclusions.json",
+   "confidence": "high",
+   "address": "0.0.427",
+   "chains": [
+    "hedera"
+   ],
+   "balance": 8163188,
+   "balanceDetail": {
+    "hedera": 8163188
+   },
+   "balanceUsd": 351754,
+   "outflows": {
+    "24h": {},
+    "72h": {
+     "internal": 152220000
+    },
+    "30d": {
+     "internal": 152220000
+    },
+    "90d": {
+     "internal": 231920120
+    }
+   },
+   "sellVenue": {
+    "24h": 0,
+    "72h": 0,
+    "30d": 0,
+    "90d": 0
+   },
+   "sellVenueUsd90d": 0,
+   "sampleTxs": [],
+   "verdict": "internal / treasury moves"
+  },
+  {
    "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.480",
    "group": "treasury",
    "entityClass": "treasury",
@@ -1652,7 +1668,7 @@
    "balanceDetail": {
     "hedera": 5326012
    },
-   "balanceUsd": 241429,
+   "balanceUsd": 229499,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1687,7 +1703,7 @@
    "balanceDetail": {
     "hedera": 5000019
    },
-   "balanceUsd": 226652,
+   "balanceUsd": 215452,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1718,7 +1734,7 @@
    "balanceDetail": {
     "hedera": 5000000
    },
-   "balanceUsd": 226651,
+   "balanceUsd": 215451,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1749,7 +1765,7 @@
    "balanceDetail": {
     "hedera": 3747499
    },
-   "balanceUsd": 169875,
+   "balanceUsd": 161481,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1780,7 +1796,7 @@
    "balanceDetail": {
     "hedera": 3517889
    },
-   "balanceUsd": 159467,
+   "balanceUsd": 151587,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1811,7 +1827,7 @@
    "balanceDetail": {
     "hedera": 2705384
    },
-   "balanceUsd": 122636,
+   "balanceUsd": 116576,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1842,7 +1858,7 @@
    "balanceDetail": {
     "hedera": 2000031
    },
-   "balanceUsd": 90662,
+   "balanceUsd": 86182,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1873,7 +1889,7 @@
    "balanceDetail": {
     "hedera": 1370118
    },
-   "balanceUsd": 62108,
+   "balanceUsd": 59039,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1904,7 +1920,7 @@
    "balanceDetail": {
     "hedera": 1000025
    },
-   "balanceUsd": 45331,
+   "balanceUsd": 43091,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1935,7 +1951,7 @@
    "balanceDetail": {
     "hedera": 1000025
    },
-   "balanceUsd": 45331,
+   "balanceUsd": 43091,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1966,7 +1982,7 @@
    "balanceDetail": {
     "hedera": 1000025
    },
-   "balanceUsd": 45331,
+   "balanceUsd": 43091,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -1997,7 +2013,7 @@
    "balanceDetail": {
     "hedera": 843528
    },
-   "balanceUsd": 38237,
+   "balanceUsd": 36348,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2028,7 +2044,7 @@
    "balanceDetail": {
     "hedera": 747497
    },
-   "balanceUsd": 33884,
+   "balanceUsd": 32210,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2059,7 +2075,7 @@
    "balanceDetail": {
     "hedera": 747497
    },
-   "balanceUsd": 33884,
+   "balanceUsd": 32210,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2090,7 +2106,7 @@
    "balanceDetail": {
     "hedera": 401399
    },
-   "balanceUsd": 18196,
+   "balanceUsd": 17296,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2121,7 +2137,7 @@
    "balanceDetail": {
     "hedera": 385431
    },
-   "balanceUsd": 17472,
+   "balanceUsd": 16608,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2152,38 +2168,7 @@
    "balanceDetail": {
     "hedera": 115505
    },
-   "balanceUsd": 5236,
-   "outflows": {
-    "24h": {},
-    "72h": {},
-    "30d": {},
-    "90d": {}
-   },
-   "sellVenue": {
-    "24h": 0,
-    "72h": 0,
-    "30d": 0,
-    "90d": 0
-   },
-   "sellVenueUsd90d": 0,
-   "sampleTxs": [],
-   "verdict": "inactive (no outflows in window)"
-  },
-  {
-   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.400",
-   "group": "treasury",
-   "entityClass": "treasury",
-   "source": "config/projects/hedera/exclusions.json",
-   "confidence": "high",
-   "address": "0.0.400",
-   "chains": [
-    "hedera"
-   ],
-   "balance": 77920,
-   "balanceDetail": {
-    "hedera": 77920
-   },
-   "balanceUsd": 3532,
+   "balanceUsd": 4977,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2210,11 +2195,11 @@
    "chains": [
     "hedera"
    ],
-   "balance": 60574,
+   "balance": 89614,
    "balanceDetail": {
-    "hedera": 60574
+    "hedera": 89614
    },
-   "balanceUsd": 2746,
+   "balanceUsd": 3861,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2236,6 +2221,37 @@
    "verdict": "internal / treasury moves"
   },
   {
+   "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.400",
+   "group": "treasury",
+   "entityClass": "treasury",
+   "source": "config/projects/hedera/exclusions.json",
+   "confidence": "high",
+   "address": "0.0.400",
+   "chains": [
+    "hedera"
+   ],
+   "balance": 77920,
+   "balanceDetail": {
+    "hedera": 77920
+   },
+   "balanceUsd": 3358,
+   "outflows": {
+    "24h": {},
+    "72h": {},
+    "30d": {},
+    "90d": {}
+   },
+   "sellVenue": {
+    "24h": 0,
+    "72h": 0,
+    "30d": 0,
+    "90d": 0
+   },
+   "sellVenueUsd90d": 0,
+   "sampleTxs": [],
+   "verdict": "inactive (no outflows in window)"
+  },
+  {
    "label": "Hedera unreleased supply (0.0.44-71) 0.0.60",
    "group": "treasury",
    "entityClass": "treasury",
@@ -2249,7 +2265,7 @@
    "balanceDetail": {
     "hedera": 54471
    },
-   "balanceUsd": 2469,
+   "balanceUsd": 2347,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2280,7 +2296,7 @@
    "balanceDetail": {
     "hedera": 28053
    },
-   "balanceUsd": 1272,
+   "balanceUsd": 1209,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2311,7 +2327,7 @@
    "balanceDetail": {
     "hedera": 9988
    },
-   "balanceUsd": 453,
+   "balanceUsd": 430,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2342,7 +2358,7 @@
    "balanceDetail": {
     "hedera": 7264
    },
-   "balanceUsd": 329,
+   "balanceUsd": 313,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2373,7 +2389,7 @@
    "balanceDetail": {
     "hedera": 5097
    },
-   "balanceUsd": 231,
+   "balanceUsd": 220,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2404,7 +2420,7 @@
    "balanceDetail": {
     "hedera": 5094
    },
-   "balanceUsd": 231,
+   "balanceUsd": 219,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2435,7 +2451,7 @@
    "balanceDetail": {
     "hedera": 4352
    },
-   "balanceUsd": 197,
+   "balanceUsd": 188,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2466,7 +2482,7 @@
    "balanceDetail": {
     "hedera": 3614
    },
-   "balanceUsd": 164,
+   "balanceUsd": 156,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2497,7 +2513,7 @@
    "balanceDetail": {
     "hedera": 2502
    },
-   "balanceUsd": 113,
+   "balanceUsd": 108,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2528,7 +2544,7 @@
    "balanceDetail": {
     "hedera": 2255
    },
-   "balanceUsd": 102,
+   "balanceUsd": 97,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2559,7 +2575,7 @@
    "balanceDetail": {
     "hedera": 1000
    },
-   "balanceUsd": 45,
+   "balanceUsd": 43,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2590,7 +2606,7 @@
    "balanceDetail": {
     "hedera": 1000
    },
-   "balanceUsd": 45,
+   "balanceUsd": 43,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2621,7 +2637,7 @@
    "balanceDetail": {
     "hedera": 1000
    },
-   "balanceUsd": 45,
+   "balanceUsd": 43,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2652,7 +2668,7 @@
    "balanceDetail": {
     "hedera": 1000
    },
-   "balanceUsd": 45,
+   "balanceUsd": 43,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2683,7 +2699,7 @@
    "balanceDetail": {
     "hedera": 1000
    },
-   "balanceUsd": 45,
+   "balanceUsd": 43,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2710,11 +2726,11 @@
    "chains": [
     "hedera"
    ],
-   "balance": 761,
+   "balance": 747,
    "balanceDetail": {
-    "hedera": 761
+    "hedera": 747
    },
-   "balanceUsd": 35,
+   "balanceUsd": 32,
    "outflows": {
     "24h": {
      "unlabelled": 2
@@ -2723,10 +2739,10 @@
      "unlabelled": 5
     },
     "30d": {
-     "unlabelled": 52
+     "unlabelled": 53
     },
     "90d": {
-     "unlabelled": 116
+     "unlabelled": 124
     }
    },
    "sellVenue": {
@@ -2753,7 +2769,7 @@
    "balanceDetail": {
     "hedera": 702
    },
-   "balanceUsd": 32,
+   "balanceUsd": 30,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2784,7 +2800,7 @@
    "balanceDetail": {
     "hedera": 520
    },
-   "balanceUsd": 24,
+   "balanceUsd": 22,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2815,7 +2831,7 @@
    "balanceDetail": {
     "hedera": 510
    },
-   "balanceUsd": 23,
+   "balanceUsd": 22,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2846,7 +2862,7 @@
    "balanceDetail": {
     "hedera": 509
    },
-   "balanceUsd": 23,
+   "balanceUsd": 22,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2877,7 +2893,7 @@
    "balanceDetail": {
     "hedera": 505
    },
-   "balanceUsd": 23,
+   "balanceUsd": 22,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2908,7 +2924,7 @@
    "balanceDetail": {
     "hedera": 500
    },
-   "balanceUsd": 23,
+   "balanceUsd": 22,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2939,7 +2955,38 @@
    "balanceDetail": {
     "hedera": 419
    },
-   "balanceUsd": 19,
+   "balanceUsd": 18,
+   "outflows": {
+    "24h": {},
+    "72h": {},
+    "30d": {},
+    "90d": {}
+   },
+   "sellVenue": {
+    "24h": 0,
+    "72h": 0,
+    "30d": 0,
+    "90d": 0
+   },
+   "sellVenueUsd90d": 0,
+   "sampleTxs": [],
+   "verdict": "inactive (no outflows in window)"
+  },
+  {
+   "label": "Hedera unreleased supply 0.0.42 0.0.42",
+   "group": "treasury",
+   "entityClass": "treasury",
+   "source": "config/projects/hedera/exclusions.json",
+   "confidence": "high",
+   "address": "0.0.42",
+   "chains": [
+    "hedera"
+   ],
+   "balance": 410,
+   "balanceDetail": {
+    "hedera": 410
+   },
+   "balanceUsd": 18,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -2970,38 +3017,7 @@
    "balanceDetail": {
     "hedera": 405
    },
-   "balanceUsd": 18,
-   "outflows": {
-    "24h": {},
-    "72h": {},
-    "30d": {},
-    "90d": {}
-   },
-   "sellVenue": {
-    "24h": 0,
-    "72h": 0,
-    "30d": 0,
-    "90d": 0
-   },
-   "sellVenueUsd90d": 0,
-   "sampleTxs": [],
-   "verdict": "inactive (no outflows in window)"
-  },
-  {
-   "label": "Hedera unreleased supply 0.0.42 0.0.42",
-   "group": "treasury",
-   "entityClass": "treasury",
-   "source": "config/projects/hedera/exclusions.json",
-   "confidence": "high",
-   "address": "0.0.42",
-   "chains": [
-    "hedera"
-   ],
-   "balance": 395,
-   "balanceDetail": {
-    "hedera": 395
-   },
-   "balanceUsd": 18,
+   "balanceUsd": 17,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -3032,7 +3048,7 @@
    "balanceDetail": {
     "hedera": 302
    },
-   "balanceUsd": 14,
+   "balanceUsd": 13,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -3121,11 +3137,11 @@
    "chains": [
     "hedera"
    ],
-   "balance": 204,
+   "balance": 236,
    "balanceDetail": {
-    "hedera": 204
+    "hedera": 236
    },
-   "balanceUsd": 9,
+   "balanceUsd": 10,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -3187,7 +3203,7 @@
    "balanceDetail": {
     "hedera": 150
    },
-   "balanceUsd": 7,
+   "balanceUsd": 6,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -3218,7 +3234,7 @@
    "balanceDetail": {
     "hedera": 100
    },
-   "balanceUsd": 5,
+   "balanceUsd": 4,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -3249,7 +3265,7 @@
    "balanceDetail": {
     "hedera": 100
    },
-   "balanceUsd": 5,
+   "balanceUsd": 4,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -3280,7 +3296,7 @@
    "balanceDetail": {
     "hedera": 100
    },
-   "balanceUsd": 5,
+   "balanceUsd": 4,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -3626,9 +3642,7 @@
     "24h": {},
     "72h": {},
     "30d": {},
-    "90d": {
-     "internal": 100000000
-    }
+    "90d": {}
    },
    "sellVenue": {
     "24h": 0,
@@ -3638,7 +3652,7 @@
    },
    "sellVenueUsd90d": 0,
    "sampleTxs": [],
-   "verdict": "internal / treasury moves"
+   "verdict": "inactive (no outflows in window)"
   },
   {
    "label": "Hedera Council treasury (0.0.400-750, unreleased) 0.0.527",

@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { assertChainVm } from "../chainVms.js";
 import { decodeBech32 } from "../cosmos/bech32.js";
+import { effectiveExchangeWallets, projectExchangeLabels } from "../exchangeSet.js";
 import { loadProjectClassification, projectRoleAddresses, SLUG_RE } from "../projects.js";
 
 export const LEDGER_WINDOWS = ["24h", "72h", "30d", "90d"];
@@ -65,6 +66,16 @@ export function validateLedgerConfig(cfg, { projectSlug } = {}) {
   if (!Array.isArray(cfg.chains) || cfg.chains.length === 0) errors.push("chains must list at least one chain key");
   for (const w of cfg.windows ?? []) if (!LEDGER_WINDOWS.includes(w)) errors.push(`unknown window ${w}`);
   if (!Array.isArray(cfg.developerWallets)) errors.push("developerWallets must be an array");
+  const entityIds = new Set((cfg.entities ?? []).map((e) => e.id));
+  for (const e of cfg.entities ?? []) if (!e?.id || !e?.label) errors.push("each entity needs id and label");
+  if (cfg.market) {
+    if (!cfg.market.priceId || !cfg.market.benchmarkId || !cfg.market.volumeIds?.length) errors.push("market needs priceId, volumeIds and benchmarkId");
+    if (!entityIds.has(cfg.market.focusEntity)) errors.push("market.focusEntity must be one of the entities");
+    const l = cfg.market.limit;
+    if (l && !(l.share > 0 && l.share <= 1 && l.maxToken > 0 && l.days > 0 && l.minDays > 0 && l.minDays <= l.days && l.label)) errors.push("market.limit needs share (0-1), maxToken, days, minDays (at most days) and label");
+  }
+  for (const d of cfg.deals ?? []) if (!/^\d{4}-\d\d-\d\d$/.test(d?.date) || !(d.amount > 0) || !d.title || !entityIds.has(d.from) || !entityIds.has(d.to)) errors.push("each deal needs date, amount, title and from/to entities");
+  for (const c of cfg.nativeChains ?? []) if (!c?.key || !c?.label || !/^https:/.test(c?.url)) errors.push("each nativeChains entry needs key, label and an https url");
   const seen = new Set();
   for (const w of cfg.developerWallets ?? []) {
     if (!walletAddressVm(w?.address)) errors.push(`developer wallet has a bad address: ${w?.address}`);
@@ -72,6 +83,7 @@ export function validateLedgerConfig(cfg, { projectSlug } = {}) {
     const a = addr(w?.address);
     if (seen.has(a)) errors.push(`duplicate developer wallet ${a}`);
     seen.add(a);
+    if (cfg.entities && !entityIds.has(w?.entity)) errors.push(`developer wallet ${a}: entity must be one of ${[...entityIds].join(" | ")}`);
   }
   for (const [chain, list] of Object.entries(cfg.stablecoins ?? {})) {
     if (!Array.isArray(list)) errors.push(`stablecoins.${chain} must be an array`);
@@ -93,6 +105,10 @@ export function validateLedgerConfig(cfg, { projectSlug } = {}) {
     for (const f of funding) {
       if (!["developer", "external"].includes(f.source)) errors.push(`botCluster.funding source must be developer | external (got ${f.source})`);
       if (!(Number(f.amount) > 0)) errors.push(`botCluster.funding ${f.label}: amount must be > 0`);
+    }
+    if (cfg.entities && !entityIds.has(bot.entity)) errors.push(`botCluster.entity must be one of ${[...entityIds].join(" | ")}`);
+    for (const s of bot.sharePeriods ?? []) {
+      if (Number.isNaN(Date.parse(s?.from)) || !(s?.devShare >= 0 && s?.devShare <= 1)) errors.push("botCluster.sharePeriods: each entry needs an ISO from and a devShare between 0 and 1");
     }
     for (const a of bot.addresses ?? []) if (seen.has(addr(a))) errors.push(`bot wallet ${a} is also a developer wallet`);
   }
@@ -117,6 +133,16 @@ export function botDevShare(botCluster) {
 }
 
 /**
+ * Developer share of a bot sale at `timeSec`. `sharePeriods` dates a change of funding source (the last period
+ * that started applies); without them the whole-history split of botDevShare is used.
+ */
+export function botShareAt(botCluster, timeSec) {
+  const started = (botCluster?.sharePeriods ?? []).filter((p) => Date.parse(p.from) / 1000 <= timeSec);
+  if (!started.length) return botDevShare(botCluster);
+  return started.reduce((a, b) => (Date.parse(b.from) >= Date.parse(a.from) ? b : a)).devShare;
+}
+
+/**
  * Lookup tables used by classify(). `project` (optional) lets the config pull
  * in the project's CEX list, DEX list and contract roles instead of copying them.
  */
@@ -133,7 +159,9 @@ export function buildLedgerIndex(cfg, { project = null, root = process.cwd() } =
   if (project) {
     if (cfg.venues?.useProjectCexList) {
       const doc = loadProjectClassification(project, "cexWallets", { wallets: [] }, root);
-      for (const w of doc?.wallets ?? []) if (!cex.has(addr(w.address))) cex.set(addr(w.address), w.walletName ?? w.label ?? "CEX");
+      // classify() tests cex before custody, so a list address labelled custody/escrow must not enter here.
+      const { wallets } = effectiveExchangeWallets(doc?.wallets, projectExchangeLabels(project, { root }));
+      for (const w of wallets) if (!cex.has(addr(w.address))) cex.set(addr(w.address), w.walletName ?? w.label ?? "CEX");
     }
     if (cfg.venues?.useProjectDexList) {
       const doc = loadProjectClassification(project, "dexContracts", { pools: [], routers: [] }, root);

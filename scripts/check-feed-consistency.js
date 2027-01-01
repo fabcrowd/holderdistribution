@@ -34,7 +34,7 @@ import { selectPipelineProject, projectPaths, projectClassificationPath } from "
 import { holderDayChanges, placeholderLag, resolveConsistencyOptions, resolveFeedHealth, runForEachProject, seriesBreakDates } from "./lib/feedHealth.js";
 import { forensicsRegistryProblems } from "./lib/walletFlowsProject.js";
 import { projectSizing } from "./lib/projectSizing.js";
-import { checkCexFlowsWindow } from "./lib/feedAlignment.js";
+import { checkCexFlowsWindow, checkExchangeTotals } from "./lib/feedAlignment.js";
 import { resolveChainVm, vmUsesNativeAsset } from "./lib/chainVms.js";
 import { readSnapshot } from "./lib/snapshotIo.js";
 import { rowForSnapshot } from "./lib/feedRows.js";
@@ -319,6 +319,11 @@ const main = async () => {
   failures.push(...cexAmountRule.problems);
   warnings.push(...cexAmountRule.warnings);
   checks.push(...cexAmountRule.checks);
+
+  // --- 8c. One exchange total: the holders feeds against the supply pie (warning only).
+  const exchangeTotals = checkExchangeTotals({ lite, summary, supply }, { tolerance: TOLERANCE });
+  warnings.push(...exchangeTotals.warnings);
+  checks.push(...exchangeTotals.checks);
 
   // --- 9. Placeholder feeds (intentional stubs) must be rewritten with the
   // snapshot, not left over from an earlier run.

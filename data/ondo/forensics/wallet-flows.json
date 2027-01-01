@@ -1,22 +1,22 @@
 {
  "version": 1,
- "generated": "2026-12-23T20:07:06.806Z",
+ "generated": "2026-12-31T21:03:16.711Z",
  "generator": "scripts/generate-wallet-flows.js",
  "project": "ondo",
- "priceUsd": 0.163214,
+ "priceUsd": 0.134212,
  "priceSource": "CoinGecko simple/price (ondo-finance)",
  "chains": [
   "ethereum"
  ],
  "windows": {
   "ethereum": {
-   "head": 26695334,
-   "headTime": "2026-12-23T20:01:35.000Z",
+   "head": 26752800,
+   "headTime": "2026-12-31T20:59:47.000Z",
    "startBlocks": {
-    "24h": 26688201,
-    "72h": 26673850,
-    "30d": 26480093,
-    "90d": 26049567
+    "24h": 26745655,
+    "72h": 26731363,
+    "30d": 26537810,
+    "90d": 26107184
    }
   }
  },
@@ -24,8 +24,7 @@
   "Outflows are first-hop ONDO transfers from each wallet, classified by destination; sends to known deposit relays count as CEX.",
   "Reaching a sell venue is not proof of a market sale: it can be market making, OTC settlement or treasury operations.",
   "Labels marked medium/low confidence come from this repo's own forensics, not from Ondo.",
-  "USD values use the price above and are rough.",
-  "Receipt budget exhausted: some large transfers were not checked for DEX swaps and stay unlabelled until the next run."
+  "USD values use the price above and are rough."
  ],
  "distribution": {
   "totalSupply": 10000000000,
@@ -36,7 +35,7 @@
     "label": "Telcoin-linked: TEL Treasury",
     "group": "telcoin",
     "tel": 5179207574,
-    "share": 0.5179207574162528
+    "share": 0.5179207574162518
    },
    {
     "key": "association",
@@ -50,7 +49,7 @@
     "label": "Telcoin-linked: Telcoin Holdings (company)",
     "group": "telcoin",
     "tel": 304719710,
-    "share": 0.030471970965568005
+    "share": 0.03047197096556794
    },
    {
     "key": "escrow",
@@ -70,8 +69,8 @@
     "key": "cex",
     "label": "Centralised exchanges (incl. deposit relays)",
     "group": "market",
-    "tel": 1055622669,
-    "share": 0.10556226688899614
+    "tel": 1055276275,
+    "share": 0.1055276274624115
    },
    {
     "key": "dex",
@@ -98,8 +97,8 @@
     "key": "retail",
     "label": "Retail & unlabelled holders",
     "group": "retail",
-    "tel": 3460450047,
-    "share": 0.346045004729183
+    "tel": 3460796442,
+    "share": 0.3460796441557689
    }
   ],
   "movedFromRetail": [],
@@ -142,7 +141,7 @@
    "balanceDetail": {
     "ethereum_legacy": 5179207574
    },
-   "balanceUsd": 845319185,
+   "balanceUsd": 695111807,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -173,7 +172,7 @@
    "balanceDetail": {
     "ethereum_legacy": 100182196
    },
-   "balanceUsd": 16351137,
+   "balanceUsd": 13445653,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -203,7 +202,7 @@
    "balanceDetail": {
     "ethereum_legacy": 95738091
    },
-   "balanceUsd": 15625797,
+   "balanceUsd": 12849201,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -233,7 +232,7 @@
    "balanceDetail": {
     "ethereum_legacy": 48443680
    },
-   "balanceUsd": 7906687,
+   "balanceUsd": 6501723,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -263,7 +262,7 @@
    "balanceDetail": {
     "ethereum_legacy": 44109630
    },
-   "balanceUsd": 7199309,
+   "balanceUsd": 5920042,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -294,7 +293,7 @@
    "balanceDetail": {
     "ethereum_legacy": 16007902
    },
-   "balanceUsd": 2612714,
+   "balanceUsd": 2148453,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -302,7 +301,7 @@
      "unlabelled": 20000000
     },
     "90d": {
-     "unlabelled": 133992098
+     "unlabelled": 59106913
     }
    },
    "sellVenue": {
@@ -329,7 +328,7 @@
    "balanceDetail": {
     "ethereum_legacy": 238210
    },
-   "balanceUsd": 38879,
+   "balanceUsd": 31971,
    "outflows": {
     "24h": {},
     "72h": {},
@@ -543,61 +542,16 @@
    "rank": 1,
    "entity": "Unlabelled wallet",
    "addresses": [
-    "0xd927a6f129608d9848dd02ee57edd0b7445d8624"
-   ],
-   "chains": [
-    "ethereum"
-   ],
-   "destination": "Coinbase via 0xaacc…312d, Coinbase via 0xb7e1…f1e4, Coinbase via 0x0079…0588",
-   "tel": 12764841,
-   "netTel": 12764841,
-   "usd": 2083401,
-   "sampleTx": "https://etherscan.io/tx/0xde54a0031fb2b96f40501553e86d8373abcaee03108cdcab3db3a3bc748bfa84"
-  },
-  {
-   "rank": 2,
-   "entity": "Unlabelled wallet",
-   "addresses": [
-    "0x50e11ee6ecd5dc8f5cbd06951fca04c536e8fb24"
-   ],
-   "chains": [
-    "ethereum"
-   ],
-   "destination": "Bitvavo",
-   "tel": 9559584,
-   "netTel": 9559584,
-   "usd": 1560258,
-   "sampleTx": "https://etherscan.io/tx/0x3cba76e3fd372837eaaad9a1898f74a79bca0d362654cb7828c1b3114acb07c4"
-  },
-  {
-   "rank": 3,
-   "entity": "Unlabelled wallet",
-   "addresses": [
-    "0xf70229094746106517c123f4b3cdf87ce92b9901"
-   ],
-   "chains": [
-    "ethereum"
-   ],
-   "destination": "OKX via 0x6e11…7b16",
-   "tel": 9346659,
-   "netTel": 9346659,
-   "usd": 1525506,
-   "sampleTx": "https://etherscan.io/tx/0x6739e362c4d521f1afbc9178178384358ab14c0fb0234636b5a9a6fe80066536"
-  },
-  {
-   "rank": 4,
-   "entity": "Unlabelled wallet",
-   "addresses": [
     "0xc6b954dd35cfe19864427a618fa465a347f8efbe"
    ],
    "chains": [
     "ethereum"
    ],
    "destination": "Coinbase",
-   "tel": 8104802,
-   "netTel": 8104802,
-   "usd": 1322817,
-   "sampleTx": "https://etherscan.io/tx/0x3de7076a569a9e4288a15d1fea4f34455d96dc7ee0c8e1da5bf418d0df13a4ba"
+   "tel": 7356822,
+   "netTel": 5050204,
+   "usd": 987374,
+   "sampleTx": "https://etherscan.io/tx/0x2db66dc10f93d5b44c7ed2b31e7b62e90f696c4a59faea4714094ada3df456ad"
   }
  ]
 }

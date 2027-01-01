@@ -38,6 +38,13 @@
       "meaning": "Tokens moved between two developer wallets. Ownership does not change, so this is not selling.",
       "identifiedBy": "Both sender and recipient are in ledger developerWallets (relays count as their endpoint)."
     },
+    "entity_payment": {
+      "label": "Payment between organizations",
+      "group": "payment",
+      "headline": false,
+      "meaning": "One of the project's organizations sent tokens or stablecoins to another. Ownership changes, but nothing was sold.",
+      "identifiedBy": "Sender and recipient are ledger developerWallets with a different `entity`."
+    },
     "bridge": {
       "label": "Bridge",
       "group": "transfer",
@@ -101,6 +108,13 @@
       "internal": true,
       "meaning": "A stablecoin moved between two developer wallets.",
       "identifiedBy": "Both sides are developer wallets and the asset is a ledger stablecoin."
+    },
+    "stable_bridge": {
+      "label": "Stablecoin bridge",
+      "group": "transfer",
+      "headline": false,
+      "meaning": "A stablecoin moved to another chain. It is not a payment.",
+      "identifiedBy": "The counterparty is a mint/burn address or a contract in ledger venues.bridges."
     }
   }
 }

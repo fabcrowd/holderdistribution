@@ -51,4 +51,19 @@ describe("ProjectWalletsView", () => {
     const html = renderToStaticMarkup(<FlowMap edges={[]} ticker="TEL" />);
     expect(html).toContain("No outflows");
   });
+
+  it("separate organizations: each one's selling, and payments between them, are shown apart", () => {
+    const INC = "0x" + "33".repeat(20);
+    const split = buildLedgerReport({
+      cfg: { slug: "tel", windows: ["24h", "72h", "30d", "90d"], historyDays: 90, entities: [{ id: "a", label: "Org A", note: "Holds the treasury." }, { id: "b", label: "Org B" }], developerWallets: [{ address: DEV, label: "Treasury", chains: ["polygon"], entity: "a" }, { address: INC, label: "Hub", chains: ["polygon"], entity: "b" }], botCluster: null },
+      events: [ev("dex_sell", 1_000_000, 3600), ev("internal_shuffle", 5_000_000, 7200, { counterparty: INC }), ev("cex_deposit", 2_000_000, 7200, { wallet: INC })],
+      nowSec: NOW, txTypes, project: { name: "Telcoin", ticker: "TEL" },
+    }) as LedgerReport;
+    const text = new JSDOM(renderToStaticMarkup(<LedgerBody report={split} initialWindow="24h" />)).window.document.body.textContent ?? "";
+    expect(text).toContain("Org A sold 1.0M TEL");
+    expect(text).toContain("Org B sold 2.0M TEL");
+    expect(text).toContain("Org A paid Org B 5.0M TEL");
+    expect(text).toContain("Holds the treasury.");
+    expect(text).not.toContain("Developer wallets sold");
+  });
 });

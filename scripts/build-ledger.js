@@ -2,11 +2,12 @@
 /**
  * build-ledger.js — developer-wallet ledger for one project (docs/LEDGER.md).
  *
- *   node scripts/build-ledger.js --project tel [--chains polygon,ethereum] [--rebuild] [--dry-run] [--skip-cross-check] [--max-tx 4000]
+ *   node scripts/build-ledger.js --project tel [--chains polygon,ethereum] [--rebuild] [--rescan ethereum] [--dry-run] [--skip-cross-check] [--max-tx 4000]
  *
  * Reads   config/projects/<slug>/ledger.json, config/ledger-tx-types.json,
  *         the project's chain map / CEX / DEX lists.
  * Writes  data/<slug>/ledger/ledger.json             derived report (gated, never under public/)
+ *         data/<slug>/ledger/limit-log.json          permanent daily selling-limit record (config market.limit)
  *         data/<slug>/ledger/ledger-checkpoint.json  per-chain cursors + retained events
  *
  * Incremental: each chain resumes from its checkpoint (EVM: lastBlock; Solana:
@@ -40,6 +41,9 @@ import {
   walletsForChain,
 } from "./lib/ledger/config.js";
 import { classifyBotTransfer, classifyTransfer } from "./lib/ledger/classify.js";
+import { readHoldings } from "./lib/ledger/holdings.js";
+import { readThroughSec } from "./lib/ledger/limits.js";
+import { fetchMarketDays } from "./lib/ledger/market.js";
 import { buildLedgerReport, validateLedgerReport } from "./lib/ledger/aggregate.js";
 import { alchemyOnly, evmAssetMap, ledgerEvmProviderOrder, logsAssetTransfers, scanEvmChain } from "./lib/ledger/evmSource.js";
 import { scanSolanaChain } from "./lib/ledger/solanaSource.js";
@@ -112,7 +116,10 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const outDir = path.join(root, ledgerOutRelDir(project.slug));
   const ckFile = path.join(outDir, "ledger-checkpoint.json");
   const outFile = path.join(outDir, "ledger.json");
+  const limitFile = path.join(outDir, "limit-log.json");
   const ck = flag(argv, "--rebuild") ? emptyCheckpoint(project.slug) : readJson(ckFile, emptyCheckpoint(project.slug));
+  // --rescan: read these chains again over the whole history window (a wallet was added there). Stored rows stay; repeats merge by uniqueId.
+  for (const c of (opt(argv, "--rescan") ?? "").split(",").map((s) => s.trim()).filter(Boolean)) delete ck.chains[c];
   const chainMap = projectChainsAllVms(project, root);
   const only = opt(argv, "--chains")?.split(",").map((s) => s.trim());
   const ticker = project.config?.ticker ?? project.slug.toUpperCase();
@@ -285,6 +292,24 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   ck.botSales = mergeRows(ck.botSales ?? [], newBot, { nowSec, historyDays });
   ck.updated = new Date(nowSec * 1000).toISOString();
 
+  // Price and volume context. A failed fetch keeps the last known days, so selling still shows.
+  if (cfg.market) {
+    try {
+      ck.marketDays = await fetchMarketDays(cfg.market, { days: historyDays + (cfg.market.limit?.days ?? 0) });
+    } catch (err) {
+      logger.warn(`[build-ledger] market data: ${String(err?.message ?? err).slice(0, 120)}; keeping the previous days`);
+    }
+  }
+
+  // What the organizations still hold. A failed read keeps the previous snapshot, which carries its own time.
+  if (cfg.entities && !flag(argv, "--dry-run")) {
+    try {
+      ck.holdings = await readHoldings({ cfg, chainMap, urlsFor: getPublicFallbackUrls, rpc: rpcCall, nowSec });
+    } catch (err) {
+      logger.warn(`[build-ledger] holdings: ${String(err?.message ?? err).slice(0, 120)}; keeping the previous snapshot`);
+    }
+  }
+
   const report = buildLedgerReport({
     cfg,
     events: ck.events,
@@ -295,6 +320,10 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     crossCheck: crossCheck.length ? crossCheck : null,
     project: { name: project.config?.name, ticker },
     devShare: ix.botShare,
+    marketDays: ck.marketDays ?? null,
+    holdings: ck.holdings ?? null,
+    limitLog: readJson(limitFile, null),
+    readThrough: readThroughSec(cfg.chains, ck.chains),
   });
   const errors = validateLedgerReport(report);
   if (errors.length) throw new Error(`ledger report invalid:\n  - ${errors.join("\n  - ")}`);
@@ -308,6 +337,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(outFile, JSON.stringify(report, null, 1) + "\n");
   fs.writeFileSync(ckFile, JSON.stringify(ck) + "\n");
+  if (report.limits) fs.writeFileSync(limitFile, JSON.stringify(report.limits, null, 1) + "\n");
   logger.log(`[build-ledger] wrote ${path.relative(root, outFile)} and ${path.relative(root, ckFile)}`);
   return report;
 }

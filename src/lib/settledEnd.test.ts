@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAY_MS, pickWindowBaseline, settledEndMs, windowBounds, walletSetChangesFor, ytdDaysEndingAt } from "./settledEnd";
-import { ytdDays } from "./timeRange";
+import { DAY_MS, settledEndMs, walletSetChangesFor } from "./settledEnd";
 
 const NOW = new Date("2026-11-06T15:30:00Z");
 const TODAY = Date.parse("2026-11-06");
@@ -29,85 +28,6 @@ describe("settledEndMs", () => {
     expect(settledEndMs(unsettled, NOW, NaN)).toBe(TODAY);
     expect(settledEndMs(unsettled, NOW, Date.parse("2026-11-06"))).toBe(TODAY); // never past today
     expect(settledEndMs({}, NOW, Date.parse("2026-11-02"))).toBe(TODAY); // no asOf: unchanged
-  });
-});
-
-describe("ytdDaysEndingAt", () => {
-  it("counts Jan 1 .. D inclusive for exclusive end D + 1", () => {
-    expect(ytdDaysEndingAt(Date.parse("2026-11-06"))).toBe(309);
-    expect(ytdDaysEndingAt(Date.parse("2026-01-02"))).toBe(1);
-  });
-  it("on Jan 1 (D = Dec 31) covers the whole previous year", () => {
-    expect(ytdDaysEndingAt(Date.parse("2026-01-01"))).toBe(365);
-  });
-});
-
-describe("windowBounds", () => {
-  it("returns [end - days, end)", () => {
-    expect(windowBounds(TODAY, 7)).toEqual([TODAY - 7 * DAY_MS, TODAY]);
-  });
-  it("treats days < 1 as 1", () => {
-    expect(windowBounds(TODAY, 0)).toEqual([TODAY - DAY_MS, TODAY]);
-  });
-});
-
-describe("pickWindowBaseline", () => {
-  const pts = ["2026-10-28", "2026-10-29", "2026-10-30", "2026-11-05", "2026-11-06"].map((date) => ({ date }));
-  const ts = (p: { date: string }) => Date.parse(p.date);
-
-  const END_1107 = Date.parse("2026-11-07"); // asOf 2026-11-06
-
-  it("end = last row before the exclusive end, start = row dated end - (N + 1) days", () => {
-    const r = pickWindowBaseline(pts, END_1107, 7, ts);
-    expect(r?.start.date).toBe("2026-10-30");
-    expect(r?.end.date).toBe("2026-11-06");
-    expect(r?.approximate).toBe(false);
-  });
-  it("falls back to the tolerant pick and flags it approximate", () => {
-    const r = pickWindowBaseline(pts, END_1107, 10, ts); // target 10-27, nearest 10-28
-    expect(r?.start.date).toBe("2026-10-28");
-    expect(r?.approximate).toBe(true);
-  });
-  it("excludes the row dated at the exclusive end (partial day)", () => {
-    const r = pickWindowBaseline(pts, TODAY, 6, ts);
-    expect(r?.end.date).toBe("2026-11-05");
-    expect(r?.start.date).toBe("2026-10-30");
-    expect(r?.approximate).toBe(false);
-  });
-  it("asOf 2026-11-05, 1 day: end is the 11-05 row", () => {
-    const dense = ["2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06"].map((date) => ({ date }));
-    const r = pickWindowBaseline(dense, settledEndMs({ asOf: { date: "2026-11-05" } }, NOW), 1, ts);
-    expect(r?.end.date).toBe("2026-11-05");
-    expect(r?.start.date).toBe("2026-11-04");
-    expect(r?.approximate).toBe(false);
-  });
-  it("returns null when nothing is in tolerance or no end point exists", () => {
-    expect(pickWindowBaseline(pts, END_1107, 1, ts)?.start.date).toBe("2026-11-05");
-    expect(pickWindowBaseline(pts, Date.parse("2026-10-01"), 7, ts)).toBeNull();
-    expect(pickWindowBaseline([], END_1107, 7, ts)).toBeNull();
-    expect(pickWindowBaseline(pts, END_1107, 60, ts)).toBeNull();
-  });
-  it("flags approximate when the settled day D row is missing (does not silently end at D-1)", () => {
-    const noD = ["2026-10-29", "2026-10-30", "2026-11-04"].map((date) => ({ date }));
-    const r = pickWindowBaseline(noD, Date.parse("2026-11-06"), 6, ts); // D = 11-05 missing
-    expect(r?.end.date).toBe("2026-11-04");
-    expect(r?.approximate).toBe(true);
-  });
-  it("YTD on 2026-11-06 (D = 11-05): start is the Dec 31 row", () => {
-    const now = new Date("2026-11-06T15:30:00Z");
-    const daily = ["2025-12-30", "2025-12-31", "2026-01-01", "2026-11-04", "2026-11-05"].map((date) => ({ date }));
-    const r = pickWindowBaseline(daily, Date.parse("2026-11-06"), ytdDays(now), ts, now);
-    expect(r?.start.date).toBe("2025-12-31");
-    expect(r?.end.date).toBe("2026-11-05");
-    expect(r?.approximate).toBe(false);
-  });
-  it("YTD on Jan 1 (D = Dec 31): start is the previous Dec 31 row", () => {
-    const now = new Date("2026-01-01T10:00:00Z");
-    const daily = ["2024-12-31", "2025-06-01", "2025-12-31"].map((date) => ({ date }));
-    const r = pickWindowBaseline(daily, Date.parse("2026-01-01"), ytdDays(now), ts, now);
-    expect(r?.start.date).toBe("2024-12-31");
-    expect(r?.end.date).toBe("2025-12-31");
-    expect(r?.approximate).toBe(false);
   });
 });
 

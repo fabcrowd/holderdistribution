@@ -1,15 +1,20 @@
 import { useMemo, useState } from "react";
 import { useProjectCopy } from "@/hooks/useProjectCopy";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { LineChart, Line, XAxis, YAxis } from "recharts";
+import { LineChart, Line, XAxis, YAxis, ReferenceLine } from "recharts";
+import { beforeKeyOf, measuredFromSentence, withMeasuredBefore } from "@/components/terminal/MiniCharts";
 import { computeYAxisFromRows } from "@/lib/chartAxes";
 import "@/lib/rechartsMotion";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { ZoomFrame } from "@/components/chart/ZoomFrame";
 import { useChartZoom } from "@/hooks/useChartZoom";
-import { useCexBalanceHistory } from "@/hooks/useCexBalanceHistory";
+import { useExchangeView } from "@/hooks/useExchangeView";
 import { buildCexHistoryTiles, MIN_CEX_TILE_BALANCE } from "@/components/buildCexHistoryTiles";
 import { ChangeIndicator } from "@/components/ChangeIndicator";
+import { PeriodNote, SameExchangesNote } from "@/components/PeriodNote";
+import { WithheldCell, WithheldChange } from "@/components/terminal/TerminalPanel";
+import { dayMsOf, stockSpan, type PagePeriod } from "@/lib/period";
+import { formatFeedDate } from "@/lib/flowWindow";
 import { COMPACT_CEX_TILE, formatCompact } from "@/lib/format";
 import { useClassificationChangelog, getEventsAffecting } from "@/hooks/useClassificationChangelog";
 
@@ -25,7 +30,7 @@ const tileChartConfig = (ticker: string) => ({
 });
 
 type CexHistoryTilesProps = {
-  rangeDays: number;
+  period: PagePeriod;
 };
 
 /**
@@ -39,21 +44,41 @@ const DEFAULT_VISIBLE_TILES = 6;
 
 type TileRow = { timestamp: number; balance: number };
 
+/** The tooltip without the muted overlay line, which repeats the balance. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const SparklineTooltip = ({ payload, ...props }: any) => (
+  <ChartTooltipContent
+    {...props}
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    payload={payload?.filter((p: any) => p.dataKey !== beforeKeyOf("balance"))}
+  />
+);
+
+type CexSparklineProps = {
+  series: TileRow[];
+  name: string;
+  ticker: string;
+  /** Set when the tile's change starts after the series: the line before is muted. */
+  measuredFromMs: number | null;
+};
+
 /** One exchange's balance sparkline, with the shared zoom gestures. */
-const CexSparkline = ({ series, ticker }: { series: TileRow[]; ticker: string }) => {
+const CexSparkline = ({ series, name, ticker, measuredFromMs }: CexSparklineProps) => {
   const zoom = useChartZoom(series, (d) => d.timestamp);
   const chartConfig = useMemo(() => tileChartConfig(ticker), [ticker]);
   // Hidden axis, but still fitted to the visible window so a flat balance isn't drawn as a cliff or a void.
   const yScale = useMemo(() => computeYAxisFromRows(zoom.rows, ["balance"], { kind: "line", allowNegative: false }), [zoom.rows]);
-  return (
+  const rows = useMemo(() => withMeasuredBefore(zoom.rows, "balance", measuredFromMs, "timestamp"), [zoom.rows, measuredFromMs]);
+  const note = measuredFromMs == null ? undefined : measuredFromSentence(measuredFromMs);
+  const chart = (
     <ZoomFrame zoom={zoom} className="h-20 w-full">
       <ChartContainer config={chartConfig} className="h-full w-full aspect-auto">
-                <LineChart data={zoom.rows} margin={{ top: 2, right: 2, bottom: 0, left: 2 }} accessibilityLayer>
+                <LineChart data={rows} margin={{ top: 2, right: 2, bottom: 0, left: 2 }} accessibilityLayer>
                   <XAxis dataKey="timestamp" type="number" domain={["dataMin", "dataMax"]} scale="time" hide />
                   <YAxis hide domain={yScale.domain} />
                   <ChartTooltip
                     content={
-                      <ChartTooltipContent
+                      <SparklineTooltip
                         labelFormatter={(_, payload) => {
                           const ts = payload?.[0]?.payload?.timestamp;
                           return ts ? new Date(ts).toLocaleDateString(undefined, { timeZone: "UTC" }) : "";
@@ -70,40 +95,56 @@ const CexSparkline = ({ series, ticker }: { series: TileRow[]; ticker: string })
                     dot={false}
                     isAnimationActive={false}
                   />
+                  {measuredFromMs != null && (
+                    <Line dataKey={beforeKeyOf("balance")} type="monotone" stroke="hsl(var(--muted-foreground))" strokeWidth={2.5} dot={false} activeDot={false} isAnimationActive={false} />
+                  )}
+                  {measuredFromMs != null && (
+                    <ReferenceLine x={measuredFromMs} stroke="hsl(var(--muted-foreground))" strokeDasharray="3 3" strokeWidth={1} />
+                  )}
                 </LineChart>
               </ChartContainer>
     </ZoomFrame>
   );
+  if (!note) return chart;
+  return (
+    <div role="group" aria-label={`${name} balance history. ${note}`} title={note} data-measured-from={new Date(measuredFromMs as number).toISOString().slice(0, 10)}>
+      {chart}
+    </div>
+  );
 };
 
-export const CexHistoryTiles = ({ rangeDays }: CexHistoryTilesProps) => {
-  const { data: entries } = useCexBalanceHistory();
+export const CexHistoryTiles = ({ period }: CexHistoryTilesProps) => {
+  const { view, history: entries } = useExchangeView();
   const { data: changelog } = useClassificationChangelog();
   const [showAll, setShowAll] = useState(false);
   const { ticker } = useProjectCopy();
 
-  const tiles = useMemo(
-    () => buildCexHistoryTiles(entries, rangeDays),
-    [entries, rangeDays],
-  );
+  // The level shown per exchange is the view's, as in the exchange tables.
+  const tiles = useMemo(() => {
+    const held = new Map((view?.exchanges ?? []).map((e) => [e.name, e.currentBalance]));
+    return buildCexHistoryTiles(entries, period, MIN_CEX_TILE_BALANCE, changelog)
+      .map((t) => ({ ...t, current: held.get(t.name) ?? t.current }))
+      .sort((a, b) => b.current - a.current);
+  }, [view, entries, period, changelog]);
 
   // A reclassification (e.g. the 2026-08-08 KuCoin vault relabel) between a
-  // tile's baseline point and now means its change conflates real inflow
+  // tile's baseline point and end point means its change conflates real inflow
   // with a bookkeeping move — see ChangeIndicator's changelogEvents doc.
   // Per-tile because each exchange's own series' baseline date can differ
   // (shorter series near the archive's start).
-  const nowMs = Date.now();
   const cexEventsByTile = useMemo(() => {
     const map = new Map<string, ReturnType<typeof getEventsAffecting>>();
     for (const tile of tiles) {
-      const baselineTs = tile.series[0]?.timestamp;
+      // The day the change is measured from, which is later than the sparkline's first after a break.
+      const baselineTs = tile.sinceMs ?? tile.series[0]?.timestamp;
       map.set(
         tile.name,
-        Number.isFinite(baselineTs) ? getEventsAffecting(changelog, "cexBalance", baselineTs, nowMs) : [],
+        // The change ends on `throughMs`, or on the period's last day.
+        Number.isFinite(baselineTs) ? getEventsAffecting(changelog, "cexBalance", baselineTs, tile.throughMs ?? period.lastDayMs) : [],
       );
     }
     return map;
-  }, [tiles, changelog, nowMs]);
+  }, [tiles, changelog, period.lastDayMs]);
 
   if (tiles.length === 0) return null;
 
@@ -112,7 +153,7 @@ export const CexHistoryTiles = ({ rangeDays }: CexHistoryTilesProps) => {
   // How much of the exchange book the shown tiles actually account for, so
   // collapsing the tail is honest rather than silently partial.
   const shownShare = (() => {
-    const total = tiles.reduce((sum, t) => sum + t.current, 0);
+    const total = view?.total ?? 0;
     if (total <= 0) return null;
     return (visibleTiles.reduce((sum, t) => sum + t.current, 0) / total) * 100;
   })();
@@ -136,38 +177,33 @@ export const CexHistoryTiles = ({ rangeDays }: CexHistoryTilesProps) => {
               <span className="text-sm font-medium text-foreground truncate">{tile.name}</span>
               <span className="text-sm text-muted-foreground tabular-nums whitespace-nowrap">
                 {formatCompactAmount(tile.current)} {ticker}
-                {tile.change !== null && events.length > 0 ? (
-                  <span className="ml-1.5 inline-flex align-middle">
-                    <ChangeIndicator
-                      current={tile.current}
-                      previous={tile.current - tile.change}
-                      changelogEvents={events}
-                      size="sm"
-                    />
+                {tile.change !== null && (
+                  <span className="ml-1.5">
+                    {events.length > 0 ? (
+                      <WithheldChange events={events} />
+                    ) : (
+                      <ChangeIndicator
+                        variant="plain"
+                        current={tile.current}
+                        previous={tile.current - tile.change}
+                        formatter={formatCompactAmount}
+                        metric="exchangeBalance"
+                        row={tile.name}
+                        span={stockSpan(period, tile)}
+                      />
+                    )}
                   </span>
-                ) : (
-                  /* Same polarity as Exchange Netflow / the exchange table
-                     above: MORE on the exchange (potential sell pressure) is
-                     red, LESS (leaving for self-custody) is green — kept
-                     consistent across this whole card. */
-                  tile.change !== null && (
-                    <span
-                      className={`ml-1.5 text-xs ${
-                        tile.change > 0
-                          ? "text-negative"
-                          : tile.change < 0
-                            ? "text-positive"
-                            : "text-muted-foreground"
-                      }`}
-                    >
-                      {tile.change >= 0 ? "+" : "-"}
-                      {formatCompactAmount(Math.abs(tile.change))}
-                    </span>
-                  )
                 )}
+                {tile.untracked && (
+                  <span className="ml-1.5">
+                    <WithheldCell reason={tile.untracked} />
+                  </span>
+                )}
+                {tile.change !== null && events.length === 0 && <PeriodNote period={period} span={tile} className="ml-1.5" />}
               </span>
             </div>
-            <CexSparkline series={tile.series} ticker={ticker} />
+            {/* A withheld change is measured from no day, so nothing is marked. */}
+            <CexSparkline series={tile.series} name={tile.name} ticker={ticker} measuredFromMs={events.length > 0 ? null : tile.measuredFromMs} />
           </div>
           );
         })}
@@ -191,8 +227,10 @@ export const CexHistoryTiles = ({ rangeDays }: CexHistoryTilesProps) => {
           )}
         </button>
       )}
+      <SameExchangesNote note={tiles.find((t) => t.change !== null && !cexEventsByTile.get(t.name)?.length)?.sameExchanges} />
       <p className="text-xs text-muted-foreground">
-        Daily {ticker} held in known wallets per exchange. History begins Jan 2026.
+        Daily {ticker} held in known wallets per exchange.
+        {entries?.length ? ` History begins ${formatFeedDate(dayMsOf(entries[0].date))}.` : ""}
         {hidden > 0 && !showAll && shownShare !== null
           ? ` Showing the ${DEFAULT_VISIBLE_TILES} largest, ${shownShare.toFixed(1)}% of tracked exchange balance.`
           : ""}

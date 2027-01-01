@@ -36,6 +36,7 @@ describe("terminal nav copy", () => {
 describe("tier flows copy and default tier", () => {
   it("explains bands without naming a token", () => {
     expect(TIER_FLOWS_EXPLAINER).toMatch(/balance bands/i);
+    expect(TIER_FLOWS_EXPLAINER).toContain("over the days shown");
     expect(TIER_FLOWS_EXPLAINER).toContain("{ticker}");
     expect(TIER_FLOWS_EXPLAINER).toMatch(/not a buy or a sell/i);
     expect(TIER_FLOWS_EXPLAINER).not.toMatch(/\bTEL\b/);

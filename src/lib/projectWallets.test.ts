@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { flowEdges, sellFrequency, windowForRange, type WindowSummary } from "./projectWallets";
 import { TX_TYPES, txTypeInfo, txTypeTone } from "./txTypes";
-import { RANGE_OPTIONS } from "./timeRange";
+import { RANGES } from "./period";
 
 const summary = (o: Partial<WindowSummary> = {}): WindowSummary => ({
   from: "", to: "", devSold: { dex: 10, cex: 0, botDevShare: 5, total: 15 }, sellCount: 1, botSaleCount: 2, botSold: 14, sellDays: 2,
@@ -13,8 +13,7 @@ const summary = (o: Partial<WindowSummary> = {}): WindowSummary => ({
 describe("projectWallets helpers", () => {
   it("maps every page range to a ledger window, defaulting to 30d", () => {
     expect(windowForRange(undefined)).toBe("30d");
-    expect(RANGE_OPTIONS.map((o) => windowForRange(o.days))).toEqual(["24h", "30d", "30d", "90d", windowForRange(RANGE_OPTIONS[4].days), "90d"]);
-    expect(windowForRange(3)).toBe("72h");
+    expect(RANGES.map((o) => windowForRange(o.id))).toEqual(["24h", "30d", "30d", "90d", "90d", "90d"]);
   });
   it("flow edges: biggest first, zero dropped, internal kept but marked", () => {
     const e = flowEdges(summary(), "TEL");

@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, useEffect, useLayoutEffect, useCallback, typ
 import { useProjectCopy } from "@/hooks/useProjectCopy";
 import { useProject } from "@/hooks/useProject";
 import { isVenueScannedFlows } from "@/lib/venueFlows";
-import { PARTIAL_DAY_LABEL } from "@/lib/flowFeeds";
+import { PARTIAL_DAY_LABEL, settledEntries } from "@/lib/flowFeeds";
 import { flowEmptyMessage } from "@/lib/flowEmptyState";
 import { AsOfBadge } from "@/components/AsOfBadge";
 import { useChartIntro } from "@/hooks/useMotion";
@@ -10,7 +10,6 @@ import { ChevronLeft, ChevronRight, RotateCw, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { InfoTooltip } from "@/components/InfoTooltip";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Callout } from "@/components/ui/callout";
 import { useExchangeFlow } from "@/hooks/useExchangeFlow";
 import { useMediaQuery, PHONE_QUERY } from "@/hooks/useMediaQuery";
 import { describeFreshness } from "@/lib/format";
@@ -36,13 +35,18 @@ import {
 } from "@/components/tierflow/geometry";
 import { tierCanvasScale } from "@/lib/tierFlowScale";
 import { useTierGeometry } from "@/components/tierflow/useTierGeometry";
-import { useFlowField, type ChainKey, type TierRow, type Cause, type TierField } from "@/components/tierflow/useFlowField";
+import { useFlowField, EMPTY_CAUSE, type ChainKey, type TierRow, type Cause, type TierField } from "@/components/tierflow/useFlowField";
 import {
   netMigrationsFor, netCausesFor, valueForSideTile, sideTileContributions, sideTileRowIndex, SIDE_TILE_LABELS,
   retailDemandFor, tierDexActivity,
   type FlowTone, type SideTileSelection, type SideTileKey,
 } from "@/components/tierflow/netFlow";
-import { RANGE_OPTIONS, ytdDays, ytdStartMs } from "@/lib/timeRange";
+import { dayMsOf, formatDay, spanLabel, type PagePeriod } from "@/lib/period";
+import { PeriodNote } from "@/components/PeriodNote";
+import { completeThroughText, flowsThroughLabel, hasSpan, noFlowDays, noTierFlowsText, windowSpan } from "@/components/tierflow/coverage";
+import { flowWindow } from "@/lib/flowWindow";
+import { settledEndMs } from "@/lib/settledEnd";
+import { feedAsOf } from "@/hooks/useFeedAsOf";
 import { baselineLabel } from "@/lib/baseline";
 import { useClassificationChangelog, getEventsAffecting, type ClassificationEvent } from "@/hooks/useClassificationChangelog";
 import {
@@ -52,7 +56,7 @@ import {
 export type { TierRow };
 export type TierMetric = "wallets" | "tel";
 type Props = {
-  rangeDays: number;
+  period: PagePeriod;
   rows: TierRow[];
   metric: TierMetric;
   onMetricChange: (m: TierMetric) => void;
@@ -102,9 +106,9 @@ const topKeys = (lines: readonly { key: string; w: number }[]) =>
 // wallet migration and TEL cause-breakdown regardless of which is on screen.
 const INFO_RESET = "Press Esc or Clear to reset the selection.";
 const INFO_WALLETS =
-  "Each tile is a retail balance tier, sized by holder count. The two small ticks flanking a tile are gross migration counts over the selected period: on the left, in green, how many wallets ARRIVED into that tier; on the right, in red, how many LEFT it. While a tier is selected, the figure inside each tile is its net: Net = joined - left.\n\nClick a tier to see exactly which tiers its wallets came from (arriving on the left) and went to (leaving on the right) — the lines are the whole story: this mode answers \"why did the wallet COUNT change,\" using only real, tracked wallet movement between tiers.";
+  "Each tile is a retail balance tier, sized by holder count. The two small ticks flanking a tile are gross migration counts over the days shown: on the left, in green, how many wallets ARRIVED into that tier; on the right, in red, how many LEFT it. While a tier is selected, the figure inside each tile is its net: Net = joined - left.\n\nClick a tier to see exactly which tiers its wallets came from (arriving on the left) and went to (leaving on the right) — the lines are the whole story: this mode answers \"why did the wallet COUNT change,\" using only real, tracked wallet movement between tiers.";
 const INFO_TEL =
-  "Each tile is a retail balance tier, sized by total {ticker} held. The lens is buy pressure vs sell pressure over the selected period: green on the left is {ticker} entering retail from the market or custody (Bought on DEX, From exchange); red on the right is {ticker} leaving toward a sale (Sold on DEX, To exchange). Yellow is redistribution — LP or wallet↔wallet — not market pressure.\n\nClick a tier to scope the top tiles and side columns to that tier; click off to restore period totals. Yellow To wallet / From wallet is a two-step drill: select a tier first, then that side tile to trace transfers tier-to-tier.\n\nOr click a side tile alone (Bought on DEX, From exchange, …) with no tier selected to see every tier’s share of that pressure.\n\nNet = {ticker} in - {ticker} out, over the selected period.";
+  "Each tile is a retail balance tier, sized by total {ticker} held. The lens is buy pressure vs sell pressure over the days shown: green on the left is {ticker} entering retail from the market or custody (Bought on DEX, From exchange); red on the right is {ticker} leaving toward a sale (Sold on DEX, To exchange). Yellow is redistribution — LP or wallet↔wallet — not market pressure.\n\nClick a tier to scope the top tiles and side columns to that tier; click off to restore period totals. Yellow To wallet / From wallet is a two-step drill: select a tier first, then that side tile to trace transfers tier-to-tier.\n\nOr click a side tile alone (Bought on DEX, From exchange, …) with no tier selected to see every tier’s share of that pressure.\n\nNet = {ticker} in - {ticker} out, over the days shown.";
 
 const SIDE_LABELS_IN = [
   { key: "dex" as const, label: "Bought on DEX", color: BUY_DEX },
@@ -155,7 +159,7 @@ const LEGEND: { color: string; label: string; short: string; explanation: string
 ];
 
 export const TierFlowDiagram = ({
-  rangeDays,
+  period,
   rows,
   metric,
   onMetricChange,
@@ -223,12 +227,28 @@ export const TierFlowDiagram = ({
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
   // 1 until measured, so the first paint is the unshrunken desktop layout.
   const [scale, setScale] = useState(1);
-  const { fields, netInfo, avail, grossExplainer, maxMigrationCount, loading, errored, empty, ready, complete, attributedDays, totalDays, sourceTierSince, outflowsAsOf, crossingsWindow, partialToday } = useFlowField(rows, chain, metric, rangeDays);
+  const { fields: feedFields, netInfo, avail: feedAvail, grossExplainer, maxMigrationCount, loading, errored, empty, ready, complete, attributedDays, totalDays, sourceTierSince, outflowsAsOf, crossingsWindow, partialToday, crossingsDays, outflowDays } = useFlowField(rows, chain, metric, period.id);
   const { data: exchangeFlow } = useExchangeFlow();
   const { project } = useProject();
   const flowsEmptyText = flowEmptyMessage(project, "tier");
-  const rangeLabel = `${RANGE_OPTIONS.find((o) => o.days === rangeDays)?.label ?? `${rangeDays}D`}${partialToday ? ` ${PARTIAL_DAY_LABEL}` : ""}`;
   const isWallets = metric === "wallets";
+  // The outflows window sums no day of the period: drop everything that feed supplies.
+  const noFlows = noFlowDays(period, outflowDays);
+  const flowsBlank = noFlows && !isWallets;
+  const fields = useMemo<TierField[]>(
+    () => (noFlows ? feedFields.map((f) => ({ ...f, cause: EMPTY_CAUSE, verdict: "unknown" })) : feedFields),
+    [noFlows, feedFields],
+  );
+  const avail = noFlows ? { ...feedAvail, hasOutflows: false } : feedAvail;
+  // Wallets mode reads the crossings feed, TEL mode the outflows feed; each has its own days.
+  const outflowSpan = windowSpan(period, noFlows ? null : outflowDays, "flow"); // no days beside the empty state
+  const activeSpan = isWallets ? windowSpan(period, crossingsDays, "stock") : outflowSpan;
+  const coveredLabel = spanLabel(period, activeSpan);
+  const rangeLabel = `${coveredLabel}${partialToday ? ` ${PARTIAL_DAY_LABEL}` : ""}`;
+  // Set when wallet and token figures cover different days: each then names its own.
+  const walletDays = spanLabel(period, windowSpan(period, crossingsDays, "stock"));
+  const tokenDays = spanLabel(period, outflowSpan);
+  const days = !noFlows && walletDays !== tokenDays ? { wallets: walletDays, token: tokenDays } : null;
   // Wallets mode crops the empty side gutters out of the same coordinate space.
   const canvasW = canvasWidthFor(metric);
   const originX = canvasOriginX(metric);
@@ -241,28 +261,26 @@ export const TierFlowDiagram = ({
   const coarse = useMediaQuery("(pointer: coarse)");
   const verb = isPhone || coarse ? "Tap" : "Click";
   const asOf = describeFreshness(outflowsAsOf);
+  const throughDay = outflowsAsOf ? formatDay(Date.parse(outflowsAsOf), period.lastDayMs) : null;
+  const throughLabel = flowsThroughLabel(outflowDays, outflowsAsOf ? dayMsOf(outflowsAsOf) : null);
 
   const { data: changelog } = useClassificationChangelog();
 
   // No time-axis chart exists on this diagram to attach a boundary marker to
-  // (it's a snapshot for one selected rangeDays window, not a timeline) — so
+  // (it's a snapshot for one selected period, not a timeline) — so
   // reclassification events get a banner instead, gated on whether one falls
   // inside the currently-visible window. Checks both metrics the KuCoin vault
   // relabel affects (cexBalance, vault-unattributed); extend here if a future
   // event touches a different tier-outflow-relevant metric name.
   const flowChangelogEvents = useMemo(() => {
-    const end = Date.now();
-    const start = rangeDays === ytdDays()
-      ? ytdStartMs(new Date(end))
-      : end - rangeDays * 86400000;
     const merged = new Map<string, ClassificationEvent>();
     for (const metricName of ["cexBalance", "vault-unattributed"]) {
-      for (const event of getEventsAffecting(changelog, metricName, start, end)) {
+      for (const event of getEventsAffecting(changelog, metricName, period.baselineMs, period.lastDayMs)) {
         merged.set(event.id, event);
       }
     }
     return Array.from(merged.values());
-  }, [changelog, rangeDays]);
+  }, [changelog, period.baselineMs, period.lastDayMs]);
 
   // Land the initial horizontal scroll on the tier COLUMN'S CENTER — bars now
   // grow left/right from a shared center line, so centering the viewport on
@@ -335,7 +353,7 @@ export const TierFlowDiagram = ({
   useEffect(() => {
     dispatch({ type: "reset-mode" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mode change
-  }, [metric, rangeDays]);
+  }, [metric, period.id]);
   // Hover previews belong to the selection they were drawn for.
   useEffect(() => {
     setHoveredFlow(null);
@@ -402,22 +420,18 @@ export const TierFlowDiagram = ({
   // mode only — a DEX trade doesn't have a "wallet count" reading.
   const wholeMarket = useMemo(() => {
     if (!exchangeFlow || exchangeFlow.length === 0) return null;
-    const latestTs = Date.parse(exchangeFlow[exchangeFlow.length - 1].date);
-    // Matches the selected range, not always calendar-YTD — the same window
-    // convention DexSwaps.tsx uses for the non-unified fallback view. Only
-    // the literal YTD option gets the Jan-1 calendar boundary; "1Y" (also
-    // 365 days, but NOT the same option) stays a rolling window like every
-    // other range.
-    const windowStart = rangeDays === ytdDays()
-      ? new Date(new Date(latestTs).getUTCFullYear(), 0, 1).getTime()
-      : latestTs - rangeDays * 86400000;
-    const inRange = exchangeFlow.filter((e) => Date.parse(e.date) >= windowStart);
+    // The page's period over finished days — the same window DexSwaps.tsx sums
+    // for the non-unified fallback view.
+    const settled = settledEntries(exchangeFlow);
+    if (settled.length === 0) return null;
+    const end = settledEndMs({ asOf: feedAsOf(exchangeFlow) }, undefined, Date.parse(settled[settled.length - 1].date));
+    const { rows: inRange, sinceMs, throughMs } = flowWindow(settled, period, end);
     if (inRange.length === 0) return null;
     const sold = inRange.reduce((s, e) => s + (e.dexIn ?? 0), 0);
     const bought = inRange.reduce((s, e) => s + (e.dexOut ?? 0), 0);
     const hasDex = inRange.some((e) => e.dexIn != null || e.dexOut != null);
-    return hasDex ? { sold, bought, net: bought - sold } : null;
-  }, [exchangeFlow, rangeDays]);
+    return hasDex ? { sold, bought, net: bought - sold, sinceMs, throughMs } : null;
+  }, [exchangeFlow, period]);
 
   // Net DEMAND = buy pressure − sell pressure (DEX + exchange only).
   // Scoped to the selected tier when one is open; otherwise period-wide.
@@ -429,16 +443,21 @@ export const TierFlowDiagram = ({
   // Net TEL = TEL in minus TEL out: the selected tier's, or the sum across tiers.
   // The net figures cover the crossings / outflows window, not the snapshot baseline.
   const walletsPeriod = periodPhrase(crossingsWindow, fmtDay);
-  const telPeriod = periodPhrase(null);
+  const telPeriod = periodPhrase(
+    outflowDays && hasSpan(outflowSpan)
+      ? { from: new Date(outflowDays.fromMs).toISOString().slice(0, 10), to: new Date(outflowDays.toMs).toISOString().slice(0, 10) }
+      : null,
+    fmtDay,
+  );
   const periodByMetric = { wallets: walletsPeriod, tel: telPeriod };
   const scopedNetTel = !avail.hasOutflows ? null : selectedField ? netTelOf(selectedField) : netInfo.netTel;
 
   // DEX bought/sold: whole-market when no tier selected; that tier's swaps when selected.
   const scopedDex = useMemo(() => {
-    if (selectedField) return tierDexActivity(selectedField.cause);
+    if (selectedField && !noFlows) return tierDexActivity(selectedField.cause);
     return wholeMarket;
-  }, [selectedField, wholeMarket]);
-  const tierLabelShort = selectedField ? tierDisplayLabel(selectedField.label) : null;
+  }, [selectedField, wholeMarket, noFlows]);
+  const tierLabelShort = selectedField && !flowsBlank ? tierDisplayLabel(selectedField.label) : null;
 
   const maxPct = Math.max(1, ...fields.map((f) => f.pct));
   // Header anchors: tile edges are constant, so the ticks fall in two straight
@@ -719,12 +738,13 @@ export const TierFlowDiagram = ({
 
   const detailNode: ReactNode = selectedField ? (
     isWallets
-      ? <WalletsPanel field={selectedField} period={walletsPeriod} avail={avail} crossingsWindow={crossingsWindow} expandedFlow={expandedFlow} onToggleFlow={toggleFlow} onHoverFlow={setHoveredFlow} />
+      ? <WalletsPanel field={selectedField} period={walletsPeriod} tokenDays={days?.token} avail={avail}crossingsWindow={crossingsWindow} expandedFlow={expandedFlow} onToggleFlow={toggleFlow} onHoverFlow={setHoveredFlow} />
       : <TelPanel field={selectedField} period={telPeriod} windowLabel={rangeLabel} avail={avail} expandedFlow={expandedFlow} onToggleFlow={toggleFlow} onHoverFlow={setHoveredFlow} chain={chain} attributedDays={attributedDays} totalDays={totalDays} sourceTierSince={sourceTierSince} />
   ) : selectedSideTile && !isWallets ? (
     <SideTilePanel
       selection={selectedSideTile}
       fields={fields}
+      period={telPeriod}
       hoveredTier={hoveredAttrTier}
       onHoverTier={setHoveredAttrTier}
     />
@@ -749,7 +769,7 @@ export const TierFlowDiagram = ({
       ))}
     </div>
   );
-  const clearButton = hasAnySelection ? (
+  const clearButton = hasAnySelection && !flowsBlank ? (
     <button
       type="button"
       onClick={clearSelection}
@@ -765,7 +785,7 @@ export const TierFlowDiagram = ({
   // in this diagram, so it's stated once. Each label opens its explainer.
   // Both modes start without it: the colours only mean something once a
   // tier's or side tile's lines are drawn.
-  const legend = !hasAnySelection ? null : (
+  const legend = !hasAnySelection || flowsBlank ? null : (
     <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-xs text-muted-foreground">
       {LEGEND.map((l) => (
         <span key={l.label} className="inline-flex items-center gap-1.5">
@@ -784,6 +804,9 @@ export const TierFlowDiagram = ({
   const toneOf = (v: number): Tone => (v === 0 ? "neutral" : v > 0 ? "positive" : "negative");
   // One slim strip in every layout. Sentences live in each stat's tooltip; the
   // tier name appears once as a chip instead of in every label.
+  // The whole-market DEX figure comes from the exchange feed, so its days can
+  // differ from the tier figures beside it.
+  const dexLabel = (selectedField && !noFlows) || !wholeMarket ? rangeLabel : spanLabel(period, wholeMarket);
   const grossOut = selectedField
     ? { dex: selectedField.cause.dex, cex: selectedField.cause.cex, moved: selectedField.cause.moved }
     : grossExplainer;
@@ -800,9 +823,9 @@ export const TierFlowDiagram = ({
     {
       key: "dex", label: "DEX bought / sold",
       value: scopedDex
-        ? <><span style={{ color: POSITIVE_TEXT }}>{fmtTel(scopedDex.bought)}</span>{" / "}<span style={{ color: NEGATIVE_TEXT }}>{fmtTel(scopedDex.sold)}</span></>
+        ? <><span style={{ color: POSITIVE_TEXT }}>{fmtTel(scopedDex.bought)}</span>{" / "}<span style={{ color: NEGATIVE_TEXT }}>{fmtTel(scopedDex.sold)}</span>{dexLabel !== rangeLabel && <span className="block text-xs font-normal text-muted-foreground" data-testid="dex-days">{dexLabel}</span>}</>
         : "—",
-      tip: scopedDex ? `${rangeLabel}. ${dexTip(!!tierLabelShort)}` : "No DEX activity recorded yet.",
+      tip: scopedDex ? `${dexLabel}. ${dexTip(!!tierLabelShort)}` : "No DEX activity recorded yet.",
     },
   ];
   const walletCols = walletColumns(walletsPeriod, ticker);
@@ -817,15 +840,21 @@ export const TierFlowDiagram = ({
   // Wallets idle: no strip (a total across tiers is always 0).
   const statStrip = isWallets
     ? (walletStats && !isTerminal ? <StatStrip stats={walletStats} prefix={tierLabelShort} testId="tier-stat-strip" /> : null)
-    : <StatStrip stats={telStats} prefix={tierLabelShort} stacked={isTerminal} testId="tier-stat-strip" />;
+    : flowsBlank && !wholeMarket ? null
+    // Without settled tier days only the exchange-fed DEX figure is left.
+    : <StatStrip stats={flowsBlank ? telStats.filter((s) => s.key === "dex") : telStats} prefix={tierLabelShort} stacked={isTerminal} testId="tier-stat-strip" />;
 
   // Pieces shared by the stacked layout (inline) and the terminal rail.
   const notices = (
     <>
-      {complete !== true && (
-        <Callout icon={null} className={`justify-center rounded-lg text-center ${isTerminal ? "shrink-0 px-2 py-1 text-xs" : "px-3 py-2 text-sm"}`}>
-          On-chain classification is still backfilling for some chains — figures below may under-represent recent activity.
-        </Callout>
+      {complete !== true && !flowsBlank && (
+        <p className={`text-center text-xs text-muted-foreground ${isTerminal ? "shrink-0" : ""}`} data-testid="tier-flows-incomplete">
+          {noFlows
+            ? noTierFlowsText(period, outflowDays, ticker)
+            : outflowDays?.completeThroughMs != null
+            ? completeThroughText(period, outflowDays.completeThroughMs, ticker, outflowDays)
+            : "On-chain classification is still backfilling for some chains — figures below may under-represent recent activity."}
+        </p>
       )}
 
       {flowChangelogEvents.length > 0 && (
@@ -878,13 +907,14 @@ export const TierFlowDiagram = ({
       metric={metric}
       ticker={ticker}
       rangeLabel={rangeLabel}
-      asOfDate={asOf.date ?? null}
+      asOfDate={isWallets ? null : throughDay}
+      asOfLabel={throughLabel}
       period={periodByMetric[metric]}
       avail={avail}
     />
   );
   // Phones keep the tile list; the rail appears only once a tier is chosen.
-  const railVisible = isTerminal || !isPhone || hasAnySelection;
+  const railVisible = !flowsBlank && (isTerminal || !isPhone || hasAnySelection);
   const railInner = railVisible ? (
     <TierRail
       layout={isTerminal ? "terminal" : "stacked"}
@@ -894,6 +924,7 @@ export const TierFlowDiagram = ({
       selectedField={selectedField}
       sideTileLabel={sideTileLabel}
       outflowsAsOf={outflowsAsOf}
+      outflowsLabel={throughLabel}
       hint={isTerminal ? liveHint : undefined}
       hintHidden={hasAnySelection}
       stats={isTerminal && !isWallets ? statStrip : undefined}
@@ -905,6 +936,7 @@ export const TierFlowDiagram = ({
       tableButton={tableSheet}
       period={periodByMetric}
       avail={avail}
+      days={days}
     >
       {detailNode}
     </TierRail>
@@ -930,10 +962,11 @@ export const TierFlowDiagram = ({
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <div className="flex items-center gap-1.5">
               <h3 className="text-xs text-muted-foreground font-semibold">Retail distribution by tier</h3>
+              <PeriodNote period={period} span={activeSpan} />
               {/* A fresh as-of date lives in the tooltip; a stale feed (or an
                   open selection) shows the badge on the second line. */}
               <InfoTooltip
-                text={[infoPrefix, showAsOfBadge ? null : `Flows as of ${asOf.date}.`, isWallets ? INFO_WALLETS : t(INFO_TEL), INFO_RESET].filter(Boolean).join("\n\n")}
+                text={[infoPrefix, showAsOfBadge ? null : `${throughLabel} ${throughDay}.`, isWallets ? INFO_WALLETS : t(INFO_TEL), INFO_RESET].filter(Boolean).join("\n\n")}
                 label="How to read the tier flows"
                 className={INFO_HIT_44}
               />
@@ -942,7 +975,7 @@ export const TierFlowDiagram = ({
           </div>
           {(showAsOfBadge || clearButton || legend) && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              {showAsOfBadge && <AsOfBadge iso={outflowsAsOf} label="Flows as of" testId="tier-outflows-asof" />}
+              {showAsOfBadge && <AsOfBadge iso={outflowsAsOf} utcDay label={throughLabel} testId="tier-outflows-asof" />}
               {clearButton}
               {legend}
             </div>
@@ -954,15 +987,17 @@ export const TierFlowDiagram = ({
 
       {/* One slim stat strip: Wallets shows it only for a selected tier (a
           total across tiers is always 0); TEL always shows it. */}
-      {!isTerminal && statStrip}
+      {(!isTerminal || flowsBlank) && statStrip}
 
-      {!isTerminal && (
+      {!isTerminal && !flowsBlank && (
         <div className={hasAnySelection ? "sr-only" : `text-center ${compact ? "text-xs" : "text-sm"} text-muted-foreground`} aria-live="polite">
           {liveHint}
         </div>
       )}
 
-      {isPhone ? (
+      {flowsBlank ? (
+        <FlowEmpty message={noTierFlowsText(period, outflowDays, ticker)} height={isPhone ? undefined : CANVAS_H} />
+      ) : isPhone ? (
         <>
         {isWallets && <PhoneListHeader period={walletsPeriod} ticker={ticker} />}
         <ul className="space-y-1.5" aria-label={`Retail tiers by ${isWallets ? "wallet count" : `${ticker} held`}`}>
@@ -1337,7 +1372,7 @@ export const TierFlowDiagram = ({
                   <span aria-hidden={hasAnySelection ? true : undefined} className={`absolute right-full top-1/2 -mt-[3px] -translate-y-1/2 text-right text-sm font-bold tabular-nums ${TICK_FADE} ${hasAnySelection ? "opacity-0 invisible pointer-events-none" : "opacity-100 visible"}`} style={{ color: POSITIVE_TEXT, marginRight: TICK_GAP_PX, textShadow: TICK_HALO }}>
                     <ExplainNumber
                       value={`+${fmtInt(f.addedCount)}`}
-                      explanation={t(addedTickExplanation(f))}
+                      explanation={t(addedTickExplanation(f, days?.token))}
                       ariaLabel={`+${fmtInt(f.addedCount)} wallet${f.addedCount === 1 ? "" : "s"} arrived into ${tierDisplayLabel(f.label)}. Explain`}
                       className="inline-flex min-h-[40px] min-w-[40px] items-center justify-end px-1 max-xl:relative max-xl:before:absolute max-xl:before:-inset-x-[var(--tick-hit-pad)] max-xl:before:-inset-y-[var(--tick-hit-pad)] max-xl:before:content-['']"
                     />
@@ -1347,7 +1382,7 @@ export const TierFlowDiagram = ({
                   <span aria-hidden={hasAnySelection ? true : undefined} className={`absolute left-full top-1/2 -mt-[3px] -translate-y-1/2 text-left text-sm font-bold tabular-nums ${TICK_FADE} ${hasAnySelection ? "opacity-0 invisible pointer-events-none" : "opacity-100 visible"}`} style={{ color: NEGATIVE_TEXT, marginLeft: TICK_GAP_PX, textShadow: TICK_HALO }}>
                     <ExplainNumber
                       value={`−${fmtInt(f.removedCount)}`}
-                      explanation={t(removedTickExplanation(f))}
+                      explanation={t(removedTickExplanation(f, days?.token))}
                       ariaLabel={`${fmtInt(f.removedCount)} wallet${f.removedCount === 1 ? "" : "s"} left ${tierDisplayLabel(f.label)}. Explain`}
                       className="inline-flex min-h-[40px] min-w-[40px] items-center justify-start px-1 max-xl:relative max-xl:before:absolute max-xl:before:-inset-x-[var(--tick-hit-pad)] max-xl:before:-inset-y-[var(--tick-hit-pad)] max-xl:before:content-['']"
                     />
@@ -1382,7 +1417,7 @@ export const TierFlowDiagram = ({
 
   return (
     <div
-      className={isTerminal ? "grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px] min-[1440px]:grid-cols-[minmax(0,1fr)_400px]" : "space-y-3"}
+      className={isTerminal ? `grid grid-cols-1 gap-4${flowsBlank ? "" : " xl:grid-cols-[minmax(0,1fr)_340px] min-[1440px]:grid-cols-[minmax(0,1fr)_400px]"}` : "space-y-3"}
       data-testid="tier-flow"
     >
       {isTerminal ? <div className="flex min-w-0 flex-col gap-2">{mainContent}</div> : mainContent}
@@ -1394,12 +1429,12 @@ export const TierFlowDiagram = ({
           area, causing the page body itself to gain a horizontal scrollbar.
           A plain list has no such intrinsic-sizing override and clips cleanly. */}
       <ul className="sr-only">
-        <li>Retail distribution by balance tier, {rangeLabel}</li>
+        <li>{days ? "Retail distribution by balance tier" : `Retail distribution by balance tier, ${rangeLabel}`}</li>
         {fields.map((f) => (
           <li key={f.label}>
             {tierDisplayLabel(f.label)}: {fmtInt(f.row?.count ?? 0)} holders, {fmtTel(f.row?.totalBalance ?? 0)} {ticker}.{" "}
-            Net wallets: {netDisplay(netOf("wallets", f, avail), fmtInt).text}.{" "}
-            Net {ticker}: {netDisplay(netOf("tel", f, avail), fmtTel).text}.
+            Net wallets{days ? ` (${days.wallets})` : ""}: {netDisplay(netOf("wallets", f, avail), fmtInt).text}.{" "}
+            Net {ticker}{days ? ` (${days.token})` : ""}: {netDisplay(netOf("tel", f, avail), fmtTel).text}.
           </li>
         ))}
       </ul>
@@ -1472,8 +1507,9 @@ const DetailEmpty = ({ children }: { children: ReactNode }) => (
   </div>
 );
 
-const FlowEmpty = ({ message }: { message: string }) => (
+const FlowEmpty = ({ message, height }: { message: string; height?: number }) => (
   <div
+    style={height ? { minHeight: height } : undefined}
     className="flex min-h-[12rem] items-center justify-center rounded-xl border border-border/50 bg-muted/10 p-8 text-center text-sm text-muted-foreground"
     data-testid="tier-flows-empty"
   >
@@ -1502,10 +1538,12 @@ const FlowError = () => {
 // cause (Bought on DEX, From exchange, …), sorted by amount. Hover syncs
 // with the canvas lines via hoveredAttrTier.
 const SideTilePanel = ({
-  selection, fields, hoveredTier, onHoverTier,
+  selection, fields, period, hoveredTier, onHoverTier,
 }: {
   selection: SideTileSelection;
   fields: TierField[];
+  /** Window phrase (columnCopy.periodPhrase). */
+  period: string;
   hoveredTier: string | null;
   onHoverTier: (tier: string | null) => void;
 }) => {
@@ -1525,8 +1563,8 @@ const SideTilePanel = ({
       </div>
       <p className="text-center text-sm text-muted-foreground leading-relaxed">
         {selection.side === "in"
-          ? `How much of this inflow each retail tier received over the selected period.`
-          : `How much of this outflow each retail tier sent over the selected period.`}
+          ? `How much of this inflow each retail tier received ${period}.`
+          : `How much of this outflow each retail tier sent ${period}.`}
       </p>
       {rows.length === 0 ? (
         <div className="text-center text-sm text-muted-foreground py-2">No activity in this category for the selected window.</div>
@@ -1580,7 +1618,7 @@ const fmtDay = (ymd: string) => {
   return Number.isNaN(t) ? ymd : utcDay.format(t);
 };
 
-const WalletsPanel = ({ field, period, avail, crossingsWindow = null, expandedFlow, onToggleFlow, onHoverFlow }: { field: TierField; period: string; avail: FlowAvailability; crossingsWindow?: { from: string; to: string } | null; expandedFlow: string | null; onToggleFlow: (key: string) => void; onHoverFlow: (key: string | null) => void }) => {
+const WalletsPanel = ({ field, period, tokenDays, avail, crossingsWindow = null, expandedFlow, onToggleFlow, onHoverFlow }: { field: TierField; period: string; tokenDays?: string; avail: FlowAvailability; crossingsWindow?: { from: string; to: string } | null; expandedFlow: string | null; onToggleFlow: (key: string) => void; onHoverFlow: (key: string | null) => void }) => {
   const windowLabel = crossingsWindow ? `${fmtDay(crossingsWindow.from)} → ${fmtDay(crossingsWindow.to)}` : null;
   const { row } = field;
   const netWallets = netOf("wallets", field, avail);
@@ -1599,6 +1637,7 @@ const WalletsPanel = ({ field, period, avail, crossingsWindow = null, expandedFl
     field.verdict,
     field.cause,
     windowLabel,
+    tokenDays,
   );
   // Cause clauses carry {ticker} placeholders (see shrinkCauseClause).
   const narrative = rawNarrative ? t(rawNarrative) : rawNarrative;
@@ -1664,7 +1703,7 @@ const WalletsPanel = ({ field, period, avail, crossingsWindow = null, expandedFl
                   >
                     <span className="text-muted-foreground">{tierDisplayLabel(n.counterpart)}</span>
                     <span className="font-semibold tabular-nums" style={{ color: tone }}>
-                      {n.net === 0 ? <span className="text-muted-foreground">no net change</span> : `${signed(n.net, fmtInt)} ${n.net > 0 ? "arrived" : "left"}`}
+                      {n.net === 0 ? <span className="text-muted-foreground">net 0</span> : `${signed(n.net, fmtInt)} ${n.net > 0 ? "arrived" : "left"}`}
                     </span>
                   </button>
                   {isOpen && (
@@ -1692,7 +1731,7 @@ const WalletsPanel = ({ field, period, avail, crossingsWindow = null, expandedFl
 
       {nets.length === 0 && !narrative && (
         <p className="text-sm text-muted-foreground" data-testid="tier-detail-empty">
-          No wallet moves into or out of this tier in this period.
+          No wallet moves into or out of this tier in the days shown.
         </p>
       )}
     </div>
@@ -1879,7 +1918,7 @@ const TelPanel = ({ field, period, windowLabel, avail, expandedFlow, onToggleFlo
 
       {!hasAnyFlow && !narrative && (
         <p className="text-sm text-muted-foreground" data-testid="tier-detail-empty">
-          No on-chain flows recorded for this tier in this period.
+          No on-chain flows recorded for this tier in the days shown.
         </p>
       )}
     </div>
@@ -1888,12 +1927,13 @@ const TelPanel = ({ field, period, windowLabel, avail, expandedFlow, onToggleFlo
 
 // Phrase for wallets that shrank *out of* this tier, keyed off the same
 // sold-vs-relocated verdict that colors the down-ticks and migration lines.
-const shrinkCauseClause = (verdict: TierField["verdict"], hasOutflowData: boolean): string => {
+const shrinkCauseClause = (verdict: TierField["verdict"], hasOutflowData: boolean, tokenDays?: string): string => {
   if (!hasOutflowData || verdict === "unknown") return "";
+  const own = tokenDays ? ` (${tokenDays})` : "";
   if (verdict === "sold") {
-    return " — this tier's {ticker} outflows were mostly sales (DEX or exchange deposits)";
+    return ` — this tier's {ticker} outflows${own} were mostly sales (DEX or exchange deposits)`;
   }
-  return " — this tier's {ticker} outflows were mostly wallet-to-wallet moves, not sales";
+  return ` — this tier's {ticker} outflows${own} were mostly wallet-to-wallet moves, not sales`;
 };
 
 // The tile's flanking ticks report MEMBERSHIP change — wallets removed from
@@ -1902,7 +1942,7 @@ const shrinkCauseClause = (verdict: TierField["verdict"], hasOutflowData: boolea
 // since "left for a bigger tier" and "left for a smaller one" mean opposite
 // things, and only shrinking outflows may claim this tier's sale/relocate
 // verdict (a wallet growing out of the tier didn't sell anything).
-const removedTickExplanation = (field: TierField): string => {
+const removedTickExplanation = (field: TierField, tokenDays?: string): string => {
   const lost = field.migrations.filter((m) => !m.gained);
   const lostUp = lost.filter((m) => m.up).reduce((s, m) => s + m.count, 0);
   const lostDown = lost.filter((m) => !m.up).reduce((s, m) => s + m.count, 0);
@@ -1913,15 +1953,15 @@ const removedTickExplanation = (field: TierField): string => {
     parts.push(`${fmtInt(lostUp)} grew up into a larger tier`);
   }
   if (lostDown > 0) {
-    parts.push(`${fmtInt(lostDown)} shrank down into a smaller tier${shrinkCauseClause(field.verdict, field.cause.hasData)}`);
+    parts.push(`${fmtInt(lostDown)} shrank down into a smaller tier${shrinkCauseClause(field.verdict, field.cause.hasData, tokenDays)}`);
   }
   if (parts.length === 0) {
-    return `${fmtInt(n)} wallet${plural} left ${field.label} this period.`;
+    return `${fmtInt(n)} wallet${plural} left ${field.label} over the days shown.`;
   }
-  return `${fmtInt(n)} wallet${plural} left ${field.label} this period: ${parts.join("; ")}.`;
+  return `${fmtInt(n)} wallet${plural} left ${field.label} over the days shown: ${parts.join("; ")}.`;
 };
 
-const addedTickExplanation = (field: TierField): string => {
+const addedTickExplanation = (field: TierField, tokenDays?: string): string => {
   const gained = field.migrations.filter((m) => m.gained);
   const gainedUp = gained.filter((m) => m.up).reduce((s, m) => s + m.count, 0);
   const gainedDown = gained.filter((m) => !m.up).reduce((s, m) => s + m.count, 0);
@@ -1929,26 +1969,27 @@ const addedTickExplanation = (field: TierField): string => {
   const plural = n === 1 ? "" : "s";
   const parts: string[] = [];
   if (gainedUp > 0) {
-    parts.push(`${fmtInt(gainedUp)} grew up from a smaller tier${growCauseClause(field.cause)}`);
+    parts.push(`${fmtInt(gainedUp)} grew up from a smaller tier${growCauseClause(field.cause, tokenDays)}`);
   }
   if (gainedDown > 0) {
     parts.push(`${fmtInt(gainedDown)} arrived after dropping from a bigger tier`);
   }
   if (parts.length === 0) {
-    return `${fmtInt(n)} wallet${plural} arrived into ${field.label} this period.`;
+    return `${fmtInt(n)} wallet${plural} arrived into ${field.label} over the days shown.`;
   }
-  return `${fmtInt(n)} wallet${plural} arrived into ${field.label} this period: ${parts.join("; ")}.`;
+  return `${fmtInt(n)} wallet${plural} arrived into ${field.label} over the days shown: ${parts.join("; ")}.`;
 };
 
 // Inflow mix for upward arrivals into this tier: demand vs wallet receipt.
-const growCauseClause = (cause: Cause): string => {
+const growCauseClause = (cause: Cause, tokenDays?: string): string => {
   if (!cause.hasInData || cause.inTotal <= 0) return "";
+  const own = tokenDays ? ` (${tokenDays})` : "";
   const demandPct = ((cause.boughtDex + cause.boughtCex) / cause.inTotal) * 100;
   if (demandPct >= 50) {
-    return ` — this tier's {ticker} inflows were mostly real demand (${demandPct.toFixed(0)}% DEX buys or exchange withdrawals)`;
+    return ` — this tier's {ticker} inflows${own} were mostly real demand (${demandPct.toFixed(0)}% DEX buys or exchange withdrawals)`;
   }
   const walletPct = (cause.receivedWallet / cause.inTotal) * 100;
-  return ` — this tier's {ticker} inflows were mostly wallet transfers (${walletPct.toFixed(0)}%), not fresh buys`;
+  return ` — this tier's {ticker} inflows${own} were mostly wallet transfers (${walletPct.toFixed(0)}%), not fresh buys`;
 };
 
 // Plain-language analysis of tier-to-tier wallet crossings. Counts are still
@@ -1961,14 +2002,15 @@ const walletNarrativeFor = (
   verdict: TierField["verdict"],
   cause: Cause,
   windowLabel: string | null = null,
+  tokenDays?: string,
 ): string | null => {
   const gainedTotal = gainedUp + gainedDown;
-  const period = windowLabel ? `between ${windowLabel.replace(" → ", " and ")}` : "this period";
+  const period = windowLabel ? `between ${windowLabel.replace(" → ", " and ")}` : "over the days shown";
   const lostTotal = lostUp + lostDown;
   if (gainedTotal === 0 && lostTotal === 0) return null;
 
-  const growClause = growCauseClause(cause);
-  const shrinkClause = shrinkCauseClause(verdict, cause.hasData);
+  const growClause = growCauseClause(cause, tokenDays);
+  const shrinkClause = shrinkCauseClause(verdict, cause.hasData, tokenDays);
   const sentences: string[] = [];
 
   if (gainedTotal > 0) {
@@ -2010,7 +2052,7 @@ const telNarrativeFor = (tier: string, netTel: number, cause: Cause): string | n
   // the panel header shows.
   const net = netTel;
   if (net === 0 && !cause.hasData && !cause.hasInData) return null;
-  if (net === 0) return `${tier} had no net change in {ticker} over this period: what came in matched what left.`;
+  if (net === 0) return `${tier} had a net of zero {ticker} over the days shown: what came in matched what left.`;
 
   if (net > 0) {
     if (cause.hasInData && cause.inTotal > 0) {
@@ -2019,9 +2061,9 @@ const telNarrativeFor = (tier: string, netTel: number, cause: Cause): string | n
       const lede = demandPct >= 50
         ? `most of it real demand — ${demandPct.toFixed(0)}% was bought on a DEX or withdrawn from an exchange`
         : `mostly wallets repositioning — ${walletPct.toFixed(0)}% simply arrived from other wallets, only ${demandPct.toFixed(0)}% was a fresh DEX buy or exchange withdrawal`;
-      return `${tier} accumulated a net ${fmtTel(net)} {ticker} over this period, ${lede}.`;
+      return `${tier} accumulated a net ${fmtTel(net)} {ticker} over the days shown, ${lede}.`;
     }
-    return `${tier} accumulated a net ${fmtTel(net)} {ticker} over this period — the on-chain source breakdown is still backfilling.`;
+    return `${tier} accumulated a net ${fmtTel(net)} {ticker} over the days shown — the on-chain source breakdown is still backfilling.`;
   }
 
   if (cause.hasData && cause.total > 0) {
@@ -2033,5 +2075,5 @@ const telNarrativeFor = (tier: string, netTel: number, cause: Cause): string | n
       : `${tier} had a net outflow of ${fmtTel(Math.abs(net))} {ticker}, but only ${soldPct.toFixed(0)}% of what left actually reached the market — the rest was just relocated to other wallets, still held.`;
   }
 
-  return net < 0 ? `${tier} had a net outflow of ${fmtTel(Math.abs(net))} {ticker} over this period.` : null;
+  return net < 0 ? `${tier} had a net outflow of ${fmtTel(Math.abs(net))} {ticker} over the days shown.` : null;
 };

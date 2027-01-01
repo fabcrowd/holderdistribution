@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { totalNetTel, type FlowAvailability } from "./net";
 import { useHolderTransitions, transitionsKeyFor } from "@/hooks/useHolderTransitions";
 import { useTierOutflows, outflowsKeyFor, type TierOutflowCell } from "@/hooks/useTierOutflows";
-import { ytdDays } from "@/lib/timeRange";
+import { DEFAULT_RANGE, type RangeId } from "@/lib/period";
 import { isPartialOutflowWindow } from "@/lib/flowFeeds";
 import { useTierGeometry } from "./useTierGeometry";
 
@@ -141,13 +141,13 @@ export const resolveFlowLoad = ({
   return "ready";
 };
 
-export const useFlowField = (rows: TierRow[], chain: ChainKey, metric: "wallets" | "tel" = "wallets", rangeDays: number = ytdDays()) => {
+export const useFlowField = (rows: TierRow[], chain: ChainKey, metric: "wallets" | "tel" = "wallets", rangeId: RangeId = DEFAULT_RANGE) => {
   // isPending, not isLoading: isLoading is false in the gap before a fetch
   // starts, which would flash the empty state. isPending stays true until the
   // feed settles (data or error), so a 404 that returns an empty payload
   // leaves the skeleton only for that one response.
-  const { data: transitions, isPending: transitionsLoading, isError: transitionsErrored } = useHolderTransitions();
-  const { data: outflows, isPending: outflowsLoading, isError: outflowsErrored } = useTierOutflows();
+  const { data: transitions, window: crossingsDays, isPending: transitionsLoading, isError: transitionsErrored } = useHolderTransitions(rangeId);
+  const { data: outflows, window: outflowDays, throughMs: outflowsThroughMs, isPending: outflowsLoading, isError: outflowsErrored } = useTierOutflows(rangeId);
   // The active project's distribution tiers (TEL: geometry.TIERS, unchanged).
   const { tiers: TIERS, tierIndex } = useTierGeometry();
 
@@ -155,9 +155,8 @@ export const useFlowField = (rows: TierRow[], chain: ChainKey, metric: "wallets"
   // outflowsKeyFor/transitionsKeyFor exactly is what keeps a "7D" selection
   // from silently pairing a 7-day cause breakdown with a 30-day migration
   // matrix (a real bug this app has shipped before).
-  const ytd = ytdDays();
-  const outflowsKey = outflowsKeyFor(rangeDays, ytd);
-  const transitionsKeyValue = transitionsKeyFor(rangeDays, ytd);
+  const outflowsKey = outflowsKeyFor(rangeId);
+  const transitionsKeyValue = transitionsKeyFor(rangeId);
   const rangeData = transitions?.ranges?.[transitionsKeyValue] ?? null;
   const outflowTiers = outflows?.ranges?.[outflowsKey]?.tiers;
 
@@ -262,6 +261,9 @@ export const useFlowField = (rows: TierRow[], chain: ChainKey, metric: "wallets"
     // Which feed behind each net exists; "ready" only needs one of them.
     avail: { hasTransitions: !!rangeData, hasOutflows: outflowTiers != null } satisfies FlowAvailability,
     complete: outflows?.complete ?? null,
+    // The days each feed's window really covers (see ./coverage).
+    crossingsDays: crossingsDays ?? null,
+    outflowDays: outflowDays ?? null,
     // Window-level counterparty-tier attribution coverage — same for every
     // tier/chain in this window, so it's surfaced once here rather than per
     // field. sourceTierSince is a single value for the whole dataset.
@@ -270,13 +272,14 @@ export const useFlowField = (rows: TierRow[], chain: ChainKey, metric: "wallets"
     sourceTierSince: outflows?.sourceTierSince ?? null,
     // True when this window is only the in-progress day (hours so far).
     partialToday: isPartialOutflowWindow(outflows, outflowsKey),
-    // When the tier-outflows feed was built: it refreshes on its own job, so
-    // it can lag the snapshot the rest of the diagram reads.
     // The transitions window actually used for the tier crossings. It can
     // differ from the page range when the archive has gaps (a "1D" window
     // spanning three weeks), so panels print the real dates.
     crossingsWindow: rangeData?.from && rangeData?.to ? { from: rangeData.from, to: rangeData.to } : null,
-    outflowsAsOf: outflows?.generatedAt ?? (outflows?.latestDate ? `${outflows.latestDate}T00:00:00Z` : null),
+    // The tier-outflows feed's last complete day (not its build time): it
+    // refreshes on its own job, so it can lag the rest of the diagram. Noon UTC
+    // so the badge's locale formatting keeps the day.
+    outflowsAsOf: outflowsThroughMs != null ? `${new Date(outflowsThroughMs).toISOString().slice(0, 10)}T12:00:00Z` : null,
   };
 };
 

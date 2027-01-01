@@ -71,6 +71,7 @@ import { hydrateChainHolders } from "./lib/snapshotFormat.js";
 import { readJsonAt, readSnapshotAtRev, versionsByDate } from "./lib/stateStore.js";
 import { resolveCounterpartyTiers } from "./lib/tierCounterpartyDays.js";
 import { chainScanDeadline } from "./lib/scanBudget.js";
+import { effectiveExchangeWallets, projectExchangeLabels, removedExchangeNote } from "./lib/exchangeSet.js";
 
 // `--project <slug>` (or HD_PROJECT); defaults to TEL. Ported: the project's
 // data dir (on disk + git history), work dir (day store / checkpoint), chain
@@ -577,7 +578,8 @@ const applySolanaFlows = async (dayBuckets, snapCommits, snapDates) => {
   addAll((EXCLUSIONS_PATH ? await readOptionalJson(EXCLUSIONS_PATH) : null)?.addresses);
   for (const c of chains) {
     const v = solanaFlowVenues(project, c.key, { stakingFeedPath: data("solana-staking.json") });
-    addAll(v.cexWallets.map((w) => w.address)); addAll(v.dexOwners); addAll(v.stakingAddresses);
+    // A wallet dropped from the exchange set is still not a retail holder.
+    addAll(v.cexWallets.map((w) => w.address)); addAll(v.removedCexWallets); addAll(v.dexOwners); addAll(v.stakingAddresses);
     addAll((projectRoleAddresses(project.config)[c.key] ?? []).map((r) => r.address));
   }
   // A counterparty's balance is the sum of its rows across the project's Solana chains (excluded: no tier).
@@ -621,6 +623,8 @@ const applySettledFlows = async (flow, dayBuckets, snapCommits, snapDates) => {
   const addAll = (list) => { for (const a of list ?? []) { const v = (typeof a === "string" ? a : a?.address)?.trim(); if (v) excl.add(v); } };
   addAll((EXCLUSIONS_PATH ? await readOptionalJson(EXCLUSIONS_PATH) : null)?.addresses);
   addAll(kit.flowAccounts(project, chain).map((a) => a.id));
+  // The whole list, so a wallet dropped from the exchange set is still not a retail holder.
+  addAll((CEX_CONFIG_PATH ? await readOptionalJson(CEX_CONFIG_PATH) : null)?.wallets);
   addAll((projectRoleAddresses(project.config)[key] ?? []).map((r) => r.address));
   // A repeated account row keeps the tier of its last row that has one, as the per-row Map.set did.
   const { tierAt } = await resolveCounterpartyTiers({
@@ -668,9 +672,14 @@ const main = async () => {
   // address -> exchange name, so an outflow can be attributed to the exchange
   // that actually received it (config stores the name in `label`).
   const cexName = new Map();
-  for (const w of cexConfig.wallets ?? []) if (typeof w.address === "string") {
+  // The retail union takes the whole list; only the effective exchange set is classified as exchange.
+  for (const w of cexConfig.wallets ?? []) if (typeof w.address === "string") excl.add(w.address.trim().toLowerCase());
+  const { wallets: exchangeWallets, removed } = effectiveExchangeWallets(cexConfig.wallets, projectExchangeLabels(project));
+  const note = removedExchangeNote(removed);
+  if (note) console.log(note);
+  for (const w of exchangeWallets) if (typeof w.address === "string") {
     const a = w.address.trim().toLowerCase();
-    cexSet.add(a); excl.add(a);
+    cexSet.add(a);
     const n = (w.label ?? w.exchange ?? w.walletName ?? "").toString().trim();
     if (n) cexName.set(a, n);
   }

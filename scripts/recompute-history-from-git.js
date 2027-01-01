@@ -87,7 +87,21 @@
  * stakingBalance/dexLiquidity remain untouched — genuinely unrelated to
  * exclusion classification.
  *
- * Run: node scripts/recompute-history-from-git.js [--dry-run]
+ * EXCHANGE BALANCES use the effective exchange set (lib/exchangeSet.js): an exchange-list address
+ * labelled with another category is not counted.
+ *
+ * `--only cex` takes the removed wallets out of exchange balances and changes nothing else: the
+ * cex-balance-history.json rows, and in holders-history.json combined.cexBalance and
+ * combined.totalHeld (moved by the same amount). It adds no wallet that joined the list later.
+ * A row counted a removed wallet when the exchange list committed with that day's snapshot carried
+ * it and the row's entry holds its balance (removedAmountsInRow); that balance, on the row's own
+ * day (not the commit day), is subtracted. A history row with no cex row of its own follows the
+ * latest earlier one, as everywhere in this file. A history row moves only when its own value is
+ * the old total of a counted cex row (its own; with none of its own, the followed one or the one it
+ * was gap-filled from). Rows with no usable snapshot are listed and left as they are; if any of them has an
+ * entry for a removed wallet's exchange, nothing is written and the run exits 1.
+ *
+ * Run: node scripts/recompute-history-from-git.js [--only cex] [--dry-run]
  * Then flip the relevant config/classification-changelog.json events'
  * backfillStatus to "complete" and re-run scripts/sync-classification-changelog.js.
  */
@@ -106,6 +120,8 @@ import { readJsonAt, readSnapshotAtRev, versionsByDate } from "./lib/stateStore.
 import { extractHeldAddresses, advanceEverHeld } from "./lib/everHeldReplay.js";
 import { writeEverCheckpoint } from "./lib/everCheckpoint.js";
 import { selectPipelineProject, projectPaths, projectNonRetailPaths, projectClassificationPath } from "./lib/projects.js";
+import { effectiveExchangeWallets, projectExchangeLabels, removedExchangeNote } from "./lib/exchangeSet.js";
+import { rowDateOf, shouldEmitRow } from "./lib/asOf.js";
 
 // `--project <slug>` (or HD_PROJECT); defaults to TEL. Ported: the project's
 // data dir (on disk + git history) and its own classification lists (TEL:
@@ -128,6 +144,14 @@ const CEX_CONFIG_PATH = projectClassificationPath(project, "cexWallets", ROOT);
 const EVER_CHECKPOINT_PATH = data("holders-ever-checkpoint.json");
 
 const dryRun = process.argv.includes("--dry-run");
+
+// `--only cex` / `--only=cex`; anything else after --only is refused before any file is read.
+const onlyAt = process.argv.findIndex((a) => a === "--only" || a.startsWith("--only="));
+const only = onlyAt < 0 ? null : process.argv[onlyAt].split("=")[1] ?? process.argv[onlyAt + 1] ?? "";
+if (only !== null && only !== "cex") {
+  console.error(`--only takes "cex", got ${JSON.stringify(only)}`);
+  process.exit(1);
+}
 
 const GIT_MAX_BUFFER = 512 * 1024 * 1024;
 const showJson = (commit, file) => readJsonAt(commit, file, { maxBuffer: GIT_MAX_BUFFER });
@@ -257,15 +281,216 @@ const asOfDate = (sortedDates, date) => {
   return match;
 };
 
+const round2 = (n) => Math.round(n * 100) / 100;
+
+const exchangeLabel = (wallet) => (typeof wallet?.label === "string" && wallet.label.trim() ? wallet.label.trim() : "Unknown");
+
+/**
+ * What one day's row holds of the removed wallets: label -> amount. A label is counted when, at the
+ * revision of that day's snapshot, the exchange list carried a removed wallet with a balance, and the
+ * row's entry is above the other listed wallets of that label by more than half of that balance. The
+ * second test leaves alone a row already written without the wallet, so a second run changes nothing.
+ */
+const removedAmountsInRow = (row, snapshot, dayList, removedSet) => {
+  const balances = new Map();
+  for (const w of snapshot.wallets ?? []) {
+    const a = normalizeAddress(w?.address);
+    const bal = Number(w?.total_telcoin_balance ?? w?.totalBalance ?? 0);
+    if (a && Number.isFinite(bal) && bal > 0) balances.set(a, bal);
+  }
+  const held = new Map();
+  const others = new Map();
+  for (const wallet of dayList) {
+    const a = normalizeAddress(wallet?.address);
+    if (!a || !balances.has(a)) continue;
+    const into = removedSet.has(a) ? held : others;
+    into.set(exchangeLabel(wallet), (into.get(exchangeLabel(wallet)) ?? 0) + balances.get(a));
+  }
+  return new Map([...held].filter(([label, amount]) => (Number(row.exchanges?.[label]) || 0) - (others.get(label) ?? 0) > amount / 2));
+};
+
+/**
+ * `found`: cex row date -> label -> removed amount, from the newest committed snapshot of each row's own
+ * day and the exchange list committed at that same revision. A day with no usable snapshot or list is
+ * absent, and `whyNot(date)` says why.
+ */
+const removedAmountsByRow = (rows, removedSet) => {
+  const byDate = new Map(rows.map((r) => [r.date, r]));
+  const listFile = path.relative(ROOT, CEX_CONFIG_PATH).split(path.sep).join("/");
+  const found = new Map();
+  const reasons = new Map();
+  for (const [commitDate, commit] of commitsByDate(HOLDERS_SNAPSHOT_FILE)) {
+    let snap = null;
+    let dayList = null;
+    try {
+      snap = showSnapshot(commit, HOLDERS_SNAPSHOT_FILE);
+      if (!byDate.has(rowDateOf(snap))) continue;
+      dayList = showJson(commit, listFile).wallets ?? [];
+    } catch (e) {
+      console.warn(`  snapshot committed ${commitDate} (${commit.slice(0, 8)}): unreadable — ${e.message}`);
+      if (snap) reasons.set(rowDateOf(snap), "the exchange list committed with that day's snapshot is unreadable");
+      continue;
+    }
+    const date = rowDateOf(snap);
+    const row = byDate.get(date);
+    if (found.has(date)) continue;
+    if (!shouldEmitRow(snap.asOf)) {
+      reasons.set(date, "that day's snapshot is not settled");
+      continue;
+    }
+    // A scan that stripped the exchange wallets from wallets[] would read as a zero balance.
+    const listedSet = new Set(dayList.map((w) => normalizeAddress(w?.address)).filter(Boolean));
+    if (Number(row.total) > 0 && !(snap.wallets ?? []).some((w) => listedSet.has(normalizeAddress(w?.address)))) {
+      reasons.set(date, "that day's snapshot holds none of the listed exchange wallets");
+      continue;
+    }
+    found.set(date, removedAmountsInRow(row, snap, dayList, removedSet));
+  }
+  return { found, whyNot: (date) => reasons.get(date) ?? "no readable snapshot of that day is committed" };
+};
+
+/** Lists the rows left alone, one line per reason their day could not be checked. */
+const printUnchecked = (what, items, whyNot) => {
+  const byReason = new Map();
+  for (const { date, source } of items) byReason.set(whyNot(source), [...(byReason.get(whyNot(source)) ?? []), date]);
+  for (const [reason, dates] of byReason) console.log(`Not checked (${reason}), ${what} rows left as they are: ${dates.join(", ")}`);
+};
+
+/** Per month: the last listed day's old and new total and their difference, plus how many days changed. */
+const printMonthlySummary = (label, changes) => {
+  const months = new Map();
+  for (const c of changes) {
+    const m = months.get(c.date.slice(0, 7)) ?? { days: 0, changed: 0 };
+    m.days += 1;
+    if (Math.round(c.before) !== Math.round(c.after)) m.changed += 1;
+    Object.assign(m, { last: c.date, before: c.before, after: c.after });
+    months.set(c.date.slice(0, 7), m);
+  }
+  console.log(`${label} (month: days changed/days; on the month's last day old -> new, difference):`);
+  const fmt = (n) => Math.round(n).toLocaleString();
+  for (const [month, m] of months) {
+    console.log(`  ${month}: ${m.changed}/${m.days} changed; ${m.last}: ${fmt(m.before)} -> ${fmt(m.after)} (${fmt(m.after - m.before)})`);
+  }
+};
+
+const recomputeExchangeBalancesOnly = async (removed) => {
+  if (!removed.length) {
+    console.log("--only cex: no exchange-list wallet carries another label; nothing to restate.");
+    return;
+  }
+  const cexHistory = await readJson(CEX_HISTORY_PATH);
+  const holdersHistory = await readJson(HOLDERS_HISTORY_PATH);
+  const rows = [...(cexHistory.entries ?? [])].sort((a, b) => a.date.localeCompare(b.date));
+  if (!rows.length) {
+    console.log("--only cex: cex-balance-history.json has no rows; nothing to restate.");
+    return;
+  }
+  const removedSet = new Set(removed.map((r) => normalizeAddress(r.address)));
+  const removedLabels = new Set(removed.map((r) => exchangeLabel(r.wallet)));
+  const { found, whyNot } = removedAmountsByRow(rows, removedSet);
+  const firstAffected = rows.find((r) => found.get(r.date)?.size)?.date ?? null;
+  console.log(`First row that counted a removed exchange wallet: ${firstAffected ?? "none"}.`);
+
+  const original = new Map(rows.map((r) => [r.date, Number(r.total) || 0]));
+  const missingCex = [];
+  const cexChanges = [];
+  let cexChanged = 0;
+  for (const row of rows) {
+    const amounts = found.get(row.date);
+    if (!amounts) missingCex.push({ date: row.date, source: row.date });
+    else if (amounts.size) {
+      let total = Number(row.total) || 0;
+      for (const [label, amount] of amounts) {
+        const left = round2(row.exchanges[label] - amount);
+        // The nightly writes no zero entry, so an exchange with nothing left is dropped.
+        if (left > 0.011) row.exchanges[label] = left;
+        else delete row.exchanges[label];
+        total -= amount;
+      }
+      row.total = round2(total);
+      cexChanged += 1;
+    }
+    cexChanges.push({ date: row.date, before: original.get(row.date), after: Number(row.total) || 0 });
+  }
+
+  const rowByDate = new Map(rows.map((r) => [r.date, r]));
+  const rowDates = rows.map((r) => r.date);
+  const missingHistory = [];
+  const followed = [];
+  const unmatched = [];
+  const historyChanges = [];
+  let historyChanged = 0;
+  const countedDates = rowDates.filter((d) => found.get(d)?.size);
+  for (const entry of holdersHistory.entries ?? []) {
+    const combined = entry.combined;
+    if (!Number.isFinite(combined?.cexBalance)) continue;
+    const source = asOfDate(rowDates, entry.date) ?? rowDates[0];
+    const before = combined.cexBalance;
+    if (!found.has(source)) missingHistory.push({ date: entry.date, source });
+    else {
+      // Only a row whose own value is a counted cex row's old total counted the wallet. Any other value
+      // (for example one already written without it) is not moved, so nothing is subtracted twice. A row
+      // with no cex row of its own may have been gap-filled from another day than the one it follows.
+      const candidates = source === entry.date ? [source] : [source, ...countedDates];
+      const match = candidates.find((d) => found.get(d)?.size && Math.abs(before - Math.round(original.get(d))) <= 1);
+      if (source !== entry.date && entry.date >= rowDates[0]) followed.push(`${entry.date} (cex row ${match ?? source})`);
+      if (match) {
+        combined.cexBalance = Math.round(Number(rowByDate.get(match).total) || 0);
+        if (Number.isFinite(combined.totalHeld)) combined.totalHeld += combined.cexBalance - before;
+        historyChanged += 1;
+      } else if (found.get(source).size) unmatched.push(`${entry.date} (${before}, cex row ${source})`);
+    }
+    historyChanges.push({ date: entry.date, before, after: combined.cexBalance });
+  }
+
+  printMonthlySummary("cex-balance-history.json total", cexChanges);
+  printMonthlySummary("holders-history.json combined.cexBalance", historyChanges);
+  console.log(`cex-balance-history.json: ${cexChanged} of ${rows.length} rows changed.`);
+  console.log(`holders-history.json: ${historyChanged} of ${historyChanges.length} rows changed.`);
+  if (followed.length) console.log(`holders-history rows with no cex row of their own, and the cex row used: ${followed.join(", ")}`);
+  if (unmatched.length) {
+    console.log(`holders-history rows left as they are, their value is not the cex row's old total: ${unmatched.join(", ")}`);
+  }
+  printUnchecked("cex-balance-history", missingCex, whyNot);
+  printUnchecked("holders-history", missingHistory, whyNot);
+
+  // Without that day's snapshot nothing shows whether an entry for a removed wallet's exchange holds
+  // the wallet, so any such row stops the run, whatever its date.
+  const blocking = rows.filter((r) => !found.has(r.date) && [...removedLabels].some((n) => r.exchanges?.[n] > 0)).map((r) => r.date);
+  if (blocking.length) {
+    console.error(`Cannot restate: ${blocking.join(", ")} has an entry for a removed wallet's exchange and could not be checked (see above). Nothing written.`);
+    process.exitCode = 1;
+    return;
+  }
+  if (dryRun) {
+    console.log("--dry-run: nothing written.");
+    return;
+  }
+  for (const [file, doc, changed] of [[CEX_HISTORY_PATH, cexHistory, cexChanged], [HOLDERS_HISTORY_PATH, holdersHistory, historyChanged]]) {
+    if (!changed) continue;
+    doc.generatedAt = new Date().toISOString();
+    await fs.writeFile(file, `${JSON.stringify(doc, null, 2)}\n`, "utf8");
+    console.log(`Wrote ${file}`);
+  }
+};
+
 const main = async () => {
+  const currentSnapshot = await readSnapshot(data("tel-holders.json")).catch(() => null);
+  const listed = (CEX_CONFIG_PATH ? await readJson(CEX_CONFIG_PATH) : { wallets: [] }).wallets ?? [];
+  const { wallets: exchangeSet, removed } = effectiveExchangeWallets(
+    listed,
+    projectExchangeLabels(project, { root: ROOT, snapshot: currentSnapshot }),
+  );
+  const note = removedExchangeNote(removed);
+  if (note) console.log(note);
+  if (only === "cex") return recomputeExchangeBalancesOnly(removed);
+
   // Owners come from the current on-disk snapshot only: tokenAccountOwnersByChain is not
   // kept per date, and vault ownership is stable, so history uses the same non-retail set.
-  const { set: excluded, sizes } = await loadNonRetailSet(
-    projectNonRetailPaths(project, ROOT, await readSnapshot(data("tel-holders.json")).catch(() => null)),
-  );
+  const { set: excluded, sizes } = await loadNonRetailSet(projectNonRetailPaths(project, ROOT, currentSnapshot));
   console.log(`Current non-retail set: ${sizes.total} addresses (exclusions ${sizes.exclusions}, CEX ${sizes.cex}, DEX ${sizes.dex}).`);
 
-  const cexWallets = CEX_CONFIG_PATH ? await readJson(CEX_CONFIG_PATH) : { wallets: [] };
+  const cexWallets = { wallets: exchangeSet };
   const snapCommits = commitsByDate(HOLDERS_SNAPSHOT_FILE);
   console.log(`${HOLDERS_SNAPSHOT_FILE}: ${snapCommits.size} distinct dated commits available for recompute.`);
 
