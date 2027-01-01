@@ -58,6 +58,8 @@ export async function readNetwork({ network, state, rpc }) {
     atLaunch: state?.atLaunch ?? network.supply - (await balance(reserve, 0)),
     transfers,
     releases,
+    onward: state?.onward,
+    upgraded: state?.upgraded,
   };
 }
 
@@ -113,5 +115,96 @@ export function networkReport(network, state, { elsewhere = null, labels = new M
       check("released", "Everything outside the reserve was released by governance", sum(released) + state.atLaunch, network.supply - state.reserve - funding, network.supply * 1e-6),
       ...(elsewhere ? [check("elsewhere", "Other chains hold the same extra TEL", net(state.transfers.filter((t) => t.time <= elsewhere.time)), elsewhere.amount, network.supply * 1e-5)] : []),
     ],
+  };
+}
+
+/** Wallets that bridged out at least this share of the net amount are followed one step further. */
+const SOURCE_SHARE = 0.01;
+/** Share of the supply under which a recipient is not listed by itself. */
+const SMALL = 1e-8;
+/** Event types that move tokens between networks instead of to someone. */
+const NOT_ONWARD = new Set(["bridge", "burn"]);
+
+/** address -> { net bridged out, time of the first transfer out }. */
+const netByAddress = (transfers) => {
+  const out = new Map();
+  for (const t of transfers) {
+    const x = out.get(t.address) ?? { net: 0, first: Infinity };
+    x.net += t.out ? t.amount : -t.amount;
+    if (t.out) x.first = Math.min(x.first, t.time);
+    out.set(t.address, x);
+  }
+  return out;
+};
+const sourcesOf = (transfers) => {
+  const all = netByAddress(transfers);
+  const total = [...all.values()].reduce((s, x) => s + x.net, 0);
+  return new Map([...all].filter(([, x]) => x.net > 0 && x.net >= SOURCE_SHARE * total));
+};
+
+/**
+ * Where the large bridged-out amounts went next. Kept in the network state for good, because the ledger drops its
+ * events after the history window and the answer must not change then.
+ * @param {object[]} [previous]  rows of earlier runs
+ * @param {object[]} events      ledger events of the developer wallets
+ */
+export function onwardRows(previous = [], transfers, events) {
+  const sources = sourcesOf(transfers);
+  const rows = new Map(previous.map((r) => [r.id, r]));
+  for (const e of events) {
+    const from = sources.get(addr(e.wallet));
+    if (!from || e.asset !== "token" || e.direction === "in" || e.time < from.first || NOT_ONWARD.has(e.type)) continue;
+    const id = e.uniqueId ?? `${e.chain}:${e.hash}:${e.counterparty}:${e.amount}`;
+    rows.set(id, { id, time: e.time, from: addr(e.wallet), to: addr(e.counterparty), amount: e.amount, sold: Boolean(e.headline) });
+  }
+  return [...rows.values()].sort((a, b) => a.time - b.time);
+}
+
+/**
+ * The tokens above the fixed supply: everything bridged out of the network and not back, split by who got it. The rows
+ * add up to the net amount. A wallet's transfers count only up to what it bridged out; what it sends after that is its other money.
+ * @param {object} p
+ * @param {object[]} p.onward        onwardRows()
+ * @param {object[]} [p.watchEvents] classified rows of the watched wallets, for what they sold since
+ * @param {Set<string>} [p.watched]  addresses whose sales are read
+ * @param {object | null} [p.holdings]  readHoldings() snapshot
+ * @param {string} [p.chain]         the network's key in that snapshot
+ */
+export function overSupply(network, state, { onward = [], labels = new Map(), watchEvents = [], watched = new Set(), holdings = null, chain = null }) {
+  const sources = sourcesOf(state.transfers);
+  const balances = (holdings?.wallets ?? []);
+  const holds = (a) => (balances.some((w) => w.address === a) ? balances.filter((w) => w.address === a && w.chain !== chain).reduce((s, w) => s + w.amount, 0) : null);
+  const got = new Map();
+  const rows = [];
+  let sold = 0;
+  let small = 0;
+  for (const [address, { net }] of sources) {
+    let left = net;
+    for (const r of onward.filter((x) => x.from === address)) {
+      const amount = Math.min(left, r.amount);
+      left -= amount;
+      if (r.sold) sold += amount;
+      else if (amount > 0) {
+        const g = got.get(r.to) ?? { amount: 0, time: r.time };
+        got.set(r.to, { amount: g.amount + amount, time: g.time });
+      }
+    }
+    rows.push({ kind: "source", address, label: labels.get(address) ?? null, amount: left, sold: null, holds: holds(address), date: null });
+  }
+  for (const [address, g] of got) {
+    if (g.amount < network.supply * SMALL) { small += g.amount; continue; }
+    const since = watchEvents.filter((e) => e.wallet === address && e.asset === "token" && e.direction === "out" && e.headline && e.time >= g.time);
+    rows.push({ kind: "recipient", address, label: labels.get(address) ?? null, amount: g.amount, sold: watched.has(address) ? since.reduce((s, e) => s + e.amount, 0) : null, holds: holds(address), date: dateOf(g.time) });
+  }
+  const total = [...netByAddress(state.transfers).values()].reduce((s, x) => s + x.net, 0);
+  const inside = new Set([addr(network.reserve), addr(network.bridge)]);
+  return {
+    supply: network.supply,
+    amount: total,
+    rows: rows.sort((a, b) => b.amount - a.amount),
+    sold,
+    small,
+    others: total - [...sources.values()].reduce((s, x) => s + x.net, 0),
+    onNetwork: balances.filter((w) => w.chain === chain && w.amount > 0 && !inside.has(w.address)).map((w) => ({ label: w.label, entity: w.entity ?? null, amount: w.amount })),
   };
 }

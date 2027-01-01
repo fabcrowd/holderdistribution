@@ -63,6 +63,33 @@ export type WindowSummary = {
   entityPayments?: EntityPayment[];
 };
 
+export type PressureDay = {
+  date: string;
+  complete: boolean;
+  close: number;
+  change: number;
+  benchmarkChange: number | null;
+  volumeUsd: number | null;
+  sold: Record<string, number>;
+  soldUsd: number;
+  share: number | null;
+  soldAt: Record<string, number>;
+  venueUsd: Record<string, number> | null;
+  toExchanges: number | null;
+};
+export type Pressure = {
+  asOf: string | null;
+  groups: { id: string; label: string }[];
+  days: PressureDay[];
+  price: number | null;
+  avgVolumeUsd: number | null;
+  venues: { id: string; label: string; kind: "dex" | "cex"; liquidityUsd: number | null; pools: { name: string; dex: string | null; liquidityUsd: number; volume24hUsd: number }[]; latestUsd: number | null; avg30Usd: number | null; sold30: number; soldShare30: number | null }[];
+  exchanges: { exchange: string; pair: string; volumeUsd: number; spread: number | null; depthUp: number | null; depthDown: number | null; flagged: boolean }[];
+  depth: { down: number; up: number } | null;
+  liquidityUsd: number | null;
+  holders: { id: string; label: string; amount: number }[];
+};
+
 export type LedgerPattern = { kind: string; wallet: string; walletLabel: string; count: number; description: string; sampleHashes: string[] };
 
 export type LedgerReport = {
@@ -98,11 +125,38 @@ export type LedgerReport = {
     releases: { date: string; to: string; label: string | null; amount: number; hash: string }[];
     largest: { date: string; out: boolean; chain: string; address: string; label: string | null; amount: number; hash: string }[];
     checks: { key: string; label: string; expected: number; actual: number; ok: boolean }[];
+    /** The private count of the supply and the plan behind it (supplyPlan() in scripts/lib/ledger/pressure.js). */
+    plan?: {
+      title: string;
+      url: string | null;
+      original: number;
+      issued: number;
+      total: number;
+      planned: number;
+      totalAfter: number;
+      parts: { label: string; entity?: string; amount: number; done?: boolean }[];
+      schedule: { year: number; amount: number }[];
+      upgrade: { done: number; limit: number; room: number; left: number; perDay: number | null; settles: string | null } | null;
+      price: { plan: number; now: number; change: number } | null;
+      budget: { year: number; label: string; usd: number; token: number; incentives?: number; tokenNow?: number } | null;
+    };
+    /** What is above the fixed supply on the other networks, by who got it. Missing until the first refresh that writes it. */
+    over?: {
+      supply: number;
+      amount: number;
+      rows: { kind: "source" | "recipient"; address: string; label: string | null; amount: number; sold: number | null; holds: number | null; date: string | null }[];
+      sold: number;
+      small: number;
+      others: number;
+      onNetwork: { label: string; entity: string | null; amount: number }[];
+    };
   };
   /** Tokens each organization's tracked wallets hold (scripts/lib/ledger/holdings.js). */
   holdings?: { asOf: string; entities: { id: string; total: number; wallets: { label: string; amount: number }[] }[] } | null;
   /** Outside wallets followed next to the organizations (scripts/lib/ledger/watch.js); never part of any selling total. */
   watch?: { title: string; note: string; entity: string; wallets: { address: string; chain: string; sent: number; back: number; backDate: string | null; soldSince: string; sold: number; moved: number; holds: number | null }[] };
+  /** Daily selling pressure: who sold, where, and what the market can absorb (scripts/lib/ledger/pressure.js). */
+  pressure?: Pressure;
   /** One-off agreements between the organizations, entered by hand in the ledger config. */
   deals?: { date: string; from: string; to: string; amount: number; symbol: string; usd?: number; title: string; note?: string; url?: string }[];
   txTypes: Record<string, TxTypeInfo>;

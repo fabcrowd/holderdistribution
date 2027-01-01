@@ -25,6 +25,9 @@ import {
 import type { PagePeriod } from "@/lib/period";
 import { OrgPayments, SellingImpact, WatchedWallets } from "@/components/projectWallets/SellingImpact";
 import { NetworkSupply } from "@/components/projectWallets/NetworkSupply";
+import { OverSupply } from "@/components/projectWallets/OverSupply";
+import { DailyPressure } from "@/components/projectWallets/DailyPressure";
+import { SupplyPlan } from "@/components/projectWallets/SupplyPlan";
 import { SellingLimit } from "@/components/projectWallets/SellingLimit";
 import { SummaryClaims } from "@/components/projectWallets/SummaryClaims";
 import { matchFilter, summaryClaims, type TxFilter } from "@/lib/ledgerClaims";
@@ -155,7 +158,7 @@ export const BotCandidatesSection = ({ proceeds, ticker }: { proceeds?: BotProce
   );
 };
 
-const LEDGER_TABS = [{ id: "limit", label: "Limit" }, { id: "price", label: "Price" }, { id: "payments", label: "Payments" }, { id: "network", label: "Network" }, { id: "activity", label: "Activity" }];
+const LEDGER_TABS = [{ id: "today", label: "Today" }, { id: "limit", label: "Limit" }, { id: "network", label: "Supply" }, { id: "price", label: "Price" }, { id: "payments", label: "Payments" }, { id: "activity", label: "Activity" }];
 
 export const LedgerBody = ({ report, proceeds, initialWindow }: { report: LedgerReport; proceeds?: BotProceedsReport | null; initialWindow: LedgerWindow }) => {
   const windows = LEDGER_WINDOWS.filter((w) => report.windows.includes(w));
@@ -165,7 +168,7 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
   const nowSec = Math.floor(Date.parse(report.generated) / 1000);
   const [filter, setFilter] = useState<TxFilter | null>(null);
   const [allEvents, setAllEvents] = useState(false);
-  const [tab, setTab] = useState("limit");
+  const [tab, setTab] = useState(report.pressure?.days.some((d) => d.complete) ? "today" : "limit");
   const windowEvents = useMemo(() => eventsInWindow(report.events, win, nowSec), [report, win, nowSec]);
   const events = useMemo(() => (filter ? windowEvents.filter((e) => matchFilter(e, filter)) : windowEvents).slice(0, 200), [windowEvents, filter]);
   const claims = useMemo(() => summaryClaims(report, win), [report, win]);
@@ -311,11 +314,12 @@ export const LedgerBody = ({ report, proceeds, initialWindow }: { report: Ledger
   if (!tabbed) return activity;
   return (
     <div className="space-y-4">
-      <SubPanelTabs panels={LEDGER_TABS.filter((x) => x.id !== "network" || report.network)} value={tab} onValueChange={setTab} variant="filter">
+      <SubPanelTabs panels={LEDGER_TABS.filter((x) => (x.id !== "network" || report.network) && (x.id !== "today" || report.pressure))} value={tab} onValueChange={setTab} variant="filter">
+        {report.pressure && <TabsContent value="today" className="mt-4"><DailyPressure report={report} /></TabsContent>}
         <TabsContent value="limit" className="mt-4"><SellingLimit report={report} /></TabsContent>
         <TabsContent value="price" className="mt-4"><SellingImpact report={report} /></TabsContent>
         <TabsContent value="payments" className="mt-4 space-y-6"><OrgPayments report={report} />{report.watch && <WatchedWallets report={report} />}</TabsContent>
-        {report.network && <TabsContent value="network" className="mt-4"><NetworkSupply network={report.network} ticker={t} /></TabsContent>}
+        {report.network && <TabsContent value="network" className="mt-4 space-y-8">{report.network.plan && <SupplyPlan report={report} />}{report.network.over && <OverSupply report={report} />}<NetworkSupply network={report.network} ticker={t} /></TabsContent>}
         <TabsContent value="activity" className="mt-4">{activity}</TabsContent>
       </SubPanelTabs>
       {partial}

@@ -14,6 +14,7 @@ import { entityHoldings } from "./holdings.js";
 import { updateLimitLog } from "./limits.js";
 import { priceLookup, sellingDays } from "./market.js";
 import { watchReport } from "./watch.js";
+import { pressureReport } from "./pressure.js";
 
 export const LEDGER_REPORT_VERSION = 1;
 export const MAX_REPORT_EVENTS = 2500;
@@ -184,10 +185,11 @@ export function dailySeries(events, botSales, { nowSec, days, devShare }) {
  * @param {object[]} [p.watchEvents]    watchClassifier() rows
  * @param {number} [p.watchFrom]        unix seconds from which they were read
  * @param {object|null} [p.holdings]     readHoldings() snapshot
+ * @param {object|null} [p.venues]       mergeTradingVenues() state; `flows`: the public exchange-flow feed's days
  * @param {object|null} [p.limitLog]     the stored limit-log.json, extended in the result's `limits`
  * @param {number|null} [p.readThrough]  epoch seconds every chain has been read to
  */
-export function buildLedgerReport({ cfg, events, botSales = [], nowSec, txTypes, coverage = {}, crossCheck = null, project = {}, devShare = 0, marketDays = null, limitLog = null, readThrough = null, holdings = null, network = null, watchEvents = [], watchFrom = 0 }) {
+export function buildLedgerReport({ cfg, events, botSales = [], nowSec, txTypes, coverage = {}, crossCheck = null, project = {}, devShare = 0, marketDays = null, limitLog = null, readThrough = null, holdings = null, network = null, watchEvents = [], watchFrom = 0, venues = null, flows = [], chainLabels = {} }) {
   const windows = (cfg.windows ?? LEDGER_WINDOWS).filter((w) => LEDGER_WINDOW_SECONDS[w]);
   const historyDays = cfg.historyDays ?? 90;
   const since = nowSec - historyDays * DAY;
@@ -248,6 +250,7 @@ export function buildLedgerReport({ cfg, events, botSales = [], nowSec, txTypes,
     ...(network ? { network } : {}),
     ...(cfg.watch && cfg.market ? { watch: watchReport(cfg, watchEvents, { entity: cfg.market.focusEntity, holdings, from: watchFrom }) } : {}),
     ...(cfg.deals ? { deals: cfg.deals } : {}),
+    ...(days ? { pressure: pressureReport({ cfg, days, events: evs, bots, watchEvents, venues, flows, holdings, chainLabels }) } : {}),
     rule: `Developer selling = developer-wallet DEX sales + exchange deposits + the developer-funded share of bot-cluster sales (pro-rata by funding). Moves between developer wallets are internal shuffles: shown, never counted.${cfg.entities ? " Transfers between the listed organizations are payments, not sales." : ""}`,
     txTypes: txTypes?.types ?? {},
     coverage,

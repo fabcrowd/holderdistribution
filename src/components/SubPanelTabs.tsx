@@ -136,7 +136,7 @@ export const SubPanelTabs = ({
         {variant === "filter" ? (
           // Third-level choice (e.g. Wallets / Balance / Staked inside a
           // panel) reads as a filter on the chart, not more navigation.
-          <TabsList className="inline-flex h-auto w-auto gap-0.5 rounded-md border border-border/60 bg-muted/40 p-0.5">
+          <TabsList className="inline-flex h-auto w-auto max-w-full flex-wrap gap-0.5 rounded-md border border-border/60 bg-muted/40 p-0.5">
             {panels.map((panel) => (
               <TabsTrigger
                 key={panel.id}

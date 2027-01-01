@@ -44,7 +44,9 @@ import {
 import { classifyBotTransfer, classifyTransfer } from "./lib/ledger/classify.js";
 import { cursorWithHistory, missingHistory } from "./lib/ledger/backfill.js";
 import { readHoldings } from "./lib/ledger/holdings.js";
-import { networkReport, readNetwork } from "./lib/ledger/network.js";
+import { networkReport, onwardRows, overSupply, readNetwork } from "./lib/ledger/network.js";
+import { supplyPlan } from "./lib/ledger/pressure.js";
+import { mergeTradingVenues, readTradingVenues } from "./lib/ledger/tradingVenues.js";
 import { readThroughSec } from "./lib/ledger/limits.js";
 import { fetchMarketDays } from "./lib/ledger/market.js";
 import { WATCH_HISTORY_DAYS, watchClassifier } from "./lib/ledger/watch.js";
@@ -348,6 +350,16 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     }
   }
 
+  // Where the token trades: pools per chain and exchanges. A failed read keeps the previous state.
+  if (cfg.market?.pools && !flag(argv, "--dry-run")) {
+    try {
+      const tokens = Object.fromEntries(Object.entries(chainMap).map(([key, c]) => [key, Object.values(c.tokens ?? {}).map((t) => t.address)]));
+      ck.venues = mergeTradingVenues(ck.venues, await readTradingVenues({ pools: cfg.market.pools, tokens, tickerIds: cfg.market.volumeIds, nowSec, logger }));
+    } catch (err) {
+      logger.warn(`[build-ledger] trading venues: ${String(err?.message ?? err).slice(0, 120)}; keeping the previous state`);
+    }
+  }
+
   // What the organizations still hold. A failed read keeps the previous snapshot, which carries its own time.
   if (cfg.entities && !flag(argv, "--dry-run")) {
     try {
@@ -366,10 +378,28 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     }
   }
   const supply = cfg.network ? readJson(path.resolve(root, project.dataDir, "supply-reconciliation.json"), null) : null;
+  // Old tokens swapped for the new one so far, one value per day, for the pace of the upgrade.
+  const upgraded = supply?.upgrade?.retiredLegacy ?? null;
+  if (ck.network && cfg.network.plan && upgraded !== null) ck.network.upgraded = { ...(ck.network.upgraded ?? {}), [supply.generatedAt.slice(0, 10)]: upgraded };
+  if (ck.network) ck.network.onward = onwardRows(ck.network.onward, ck.network.transfers, ck.events);
   const network = ck.network ? networkReport(cfg.network, ck.network, {
     elsewhere: supply?.upgrade ? { time: Date.parse(supply.generatedAt) / 1000, amount: -supply.residualParts.upgradeUnbacked } : null,
     labels: new Map(cfg.developerWallets.map((w) => [addr(w.address), w.label])),
   }) : null;
+  if (network) network.over = overSupply(cfg.network, ck.network, {
+    onward: ck.network.onward,
+    // The shared list names outside wallets; the ledger's own names win.
+    labels: new Map([
+      ...Object.entries(readJson(path.resolve(root, "config/exclusions.json"), {}).labels ?? {}).map(([a, x]) => [addr(a), x.name]),
+      ...cfg.developerWallets.map((w) => [addr(w.address), w.label]),
+    ]),
+    watchEvents: ck.watchEvents,
+    watched: new Set((cfg.watch?.wallets ?? []).map((w) => addr(w.address))),
+    holdings: ck.holdings,
+    chain: cfg.nativeChains?.find((c) => c.label === cfg.network.label)?.key,
+  });
+
+  if (network && cfg.network.plan) network.plan = supplyPlan(cfg.network, ck.network, { issued: network.released, price: ck.marketDays?.at(-1)?.close ?? null, upgraded });
 
   const report = buildLedgerReport({
     cfg,
@@ -386,6 +416,9 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     network,
     watchEvents: ck.watchEvents ?? [],
     watchFrom: ck.watchFrom,
+    venues: ck.venues ?? null,
+    flows: readJson(path.resolve(root, project.dataDir, "exchange-flow-history.json"), null)?.entries ?? [],
+    chainLabels: Object.fromEntries(Object.entries(chainMap).map(([key, c]) => [key, c.name ?? key])),
     limitLog: readJson(limitFile, null),
     readThrough: readThroughSec(cfg.chains, ck.chains),
   });

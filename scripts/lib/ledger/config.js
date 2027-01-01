@@ -74,6 +74,10 @@ export function validateLedgerConfig(cfg, { projectSlug } = {}) {
     const l = cfg.market.limit;
     if (l && !(l.share > 0 && l.share <= 1 && l.maxToken > 0 && l.days > 0 && l.minDays > 0 && l.minDays <= l.days && l.label)) errors.push("market.limit needs share (0-1), maxToken, days, minDays (at most days) and label");
   }
+  if (cfg.market?.pools && !Object.keys(cfg.market.pools.networks ?? {}).every((c) => cfg.chains?.includes(c))) errors.push("market.pools.networks must map this ledger's chain keys to GeckoTerminal network ids");
+  const plan = cfg.network?.plan;
+  if (plan && !(plan.title && plan.upgradeLimit > 0 && plan.parts?.length && plan.parts.every((p) => p.label && p.amount > 0) && (plan.schedule ?? []).every((s) => s.year > 2000 && s.amount > 0)))
+    errors.push("network.plan needs title, upgradeLimit, parts (label, amount) and a schedule of year and amount");
   for (const d of cfg.deals ?? []) if (!/^\d{4}-\d\d-\d\d$/.test(d?.date) || !(d.amount > 0) || !d.title || !entityIds.has(d.from) || !entityIds.has(d.to)) errors.push("each deal needs date, amount, title and from/to entities");
   const net = cfg.network;
   if (net && (!net.label || !/^https:/.test(net.url) || !(net.supply > 0) || !net.releaseTopic || !walletAddressVm(net.reserve) || !walletAddressVm(net.bridge) || !Object.keys(net.endpoints ?? {}).length))

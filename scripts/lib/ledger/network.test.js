@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { networkReport, readNetwork } from "./network.js";
+import { networkReport, onwardRows, overSupply, readNetwork } from "./network.js";
 
 const RESERVE = "0x" + "07".repeat(20);
 const BRIDGE = "0x" + "6a".repeat(20);
@@ -51,5 +51,25 @@ describe("network supply and bridge", () => {
   it("flags a bridge that holds less than its log says, and extra supply elsewhere", async () => {
     const state = { ...(await readNetwork({ network, rpc: fakeRpc(1600) })), bridge: 500 };
     expect(networkReport(network, state, { elsewhere: { time: 1e12, amount: 90 } }).checks.map((c) => c.ok)).toEqual([false, true, false]);
+  });
+});
+
+describe("tokens above the fixed supply", () => {
+  const [A, B, C] = ["aa", "bb", "cc"].map((x) => "0x" + x.repeat(20));
+  const t = (address, out, amount, time = 10) => ({ address, out, amount, time });
+  const e = (counterparty, amount, time, extra = {}) => ({ chain: "x", hash: `0x${time}`, wallet: A, counterparty, amount, time, asset: "token", direction: "out", type: "transfer_out", ...extra });
+  const transfers = [t(A, true, 100), t(USER, false, 4), t(USER, true, 0.5)];
+
+  it("splits them by who got them, and the rows add up", () => {
+    const onward = onwardRows([], transfers, [e(B, 9, 5), e(B, 30, 11), e(C, 20, 12), e(C, 7, 13, { type: "burn" }), e(B, 10, 14, { type: "dex_sell", headline: true })]);
+    const r = overSupply(network, { transfers }, { onward, watched: new Set([B]), watchEvents: [e(C, 3, 20, { wallet: B, headline: true }), e(C, 9, 6, { wallet: B, headline: true })], holdings: { wallets: [{ address: B, chain: "x", amount: 50 }, { address: B, chain: "net", label: "B", amount: 7 }] }, chain: "net" });
+    expect(r.rows.map((x) => [x.kind, x.address, x.amount, x.sold, x.holds])).toEqual([["source", A, 40, null, null], ["recipient", B, 30, 3, 50], ["recipient", C, 20, null, null]]);
+    expect(r).toMatchObject({ amount: 96.5, sold: 10, others: -3.5, onNetwork: [{ label: "B", entity: null, amount: 7 }] });
+    expect(r.rows.reduce((s, x) => s + x.amount, 0) + r.sold + r.small + r.others).toBeCloseTo(r.amount);
+  });
+  it("keeps the trail after the ledger drops old events, and never counts more than was bridged", () => {
+    const onward = onwardRows([], transfers, [e(B, 80, 11), e(C, 80, 12)]);
+    expect(onwardRows(onward, transfers, [])).toEqual(onward);
+    expect(overSupply(network, { transfers }, { onward }).rows.map((x) => x.amount)).toEqual([80, 20, 0]);
   });
 });
