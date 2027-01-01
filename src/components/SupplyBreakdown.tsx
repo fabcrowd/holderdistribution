@@ -42,7 +42,6 @@ import { circulatingDefinition, resolveCirculatingSubtract } from "@/lib/circula
 import {
   circulatingFormula,
   PRIVATE_CATEGORY,
-  PRIVATE_LABEL,
   splitPrivateHoldings,
   supplyBasis,
   developerCategoryLabel,
@@ -100,19 +99,23 @@ const BlurredLine = ({ widthClass = "w-32" }: { widthClass?: string }) => (
 // Static shell — per-slice color/opacity comes from each bucket's own data, not this config.
 const supplyPieChartConfig = (ticker: string) => ({ amount: { label: ticker } });
 
+/** Text for one slice: amount and share, or the share alone when the amounts add up to more than the total shown. */
+const sliceValue = (amount: number, pct: number, ticker: string, sharesOnly: boolean) =>
+  sharesOnly ? `${pct.toFixed(1)}%` : `${formatCompactAmount(amount)} ${ticker} (${pct.toFixed(1)}%)`;
+
 /** The selected wedge's "pop toward the viewer" — recharts' standard
  *  activeShape pattern: redraw just that one sector a few px further out
  *  than its siblings, which reads as it lifting off the ring rather than
  *  merely changing color. <Pie>'s own outerRadius leaves room for this (92%,
  *  not 100%) so the grown sector never clips against the chart box. */
-const makeActivePieSector = (ticker: string) => (props: PieSectorDataItem) => {
+const makeActivePieSector = (ticker: string, sharesOnly: boolean) => (props: PieSectorDataItem) => {
   const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill } = props;
   const p = props.payload as { label?: string; amount?: number; pct?: number } | undefined;
   return (
     <Sector
       // recharts gives each sector role="img"; the redrawn active one needs
       // its own text alternative too (axe svg-img-alt).
-      aria-label={p?.label ? `${p.label}: ${formatCompactAmount(p.amount ?? 0)} ${ticker} (${(p.pct ?? 0).toFixed(1)}%), selected` : "Selected category"}
+      aria-label={p?.label ? `${p.label}: ${sliceValue(p.amount ?? 0, p.pct ?? 0, ticker, sharesOnly)}, selected` : "Selected category"}
       cx={cx}
       cy={cy}
       innerRadius={innerRadius}
@@ -160,7 +163,6 @@ const renderBucketDetail = (
     otherItems: SupplyReconciliationItem[];
     developerItems: SupplyReconciliationItem[];
     developer: DeveloperHoldingsConfig;
-    privateItems: SupplyReconciliationItem[];
     dexItems: SupplyReconciliationItem[];
     cexItems: SupplyReconciliationItem[];
     retailAmount: number;
@@ -179,8 +181,6 @@ const renderBucketDetail = (
           committed={ctx.data?.circulatingExclusions?.total ?? null}
         />
       );
-    case "privatelyHeld":
-      return <PrivatePanel items={ctx.privateItems} data={ctx.data} />;
     case "dex":
       return <DexLiquidityPanel items={ctx.dexItems} />;
     case "cex":
@@ -207,7 +207,6 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
   const supplyTarget = project.supply?.target ?? 0;
   const circulatingSubtract = useMemo(() => resolveCirculatingSubtract(project.supply), [project.supply]);
   const pieChartConfig = useMemo(() => supplyPieChartConfig(ticker), [ticker]);
-  const activePieSector = useMemo(() => makeActivePieSector(ticker), [ticker]);
   // Controlled when the page owns the panel (so #supply/<panel> deep links
   // work), uncontrolled otherwise.
   const [panelState, setPanelState] = useState("breakdown");
@@ -277,7 +276,7 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickedBucketKey, layout]);
 
-  const { buckets, totalSupply, sliceBasis, bridgedIn, circulating, residualItems, otherItems, developerItems, privateItems, dexItems, cexItems } =
+  const { buckets, totalSupply, sliceBasis, bridgedIn, circulating, residualItems, otherItems, developerItems, dexItems, cexItems } =
     useMemo(() => {
       const total = data?.totalSupply ?? supplyTarget;
       const residual = data?.residual ?? Math.max(0, total - (data?.counted ?? 0));
@@ -307,9 +306,6 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
               developer.subcategories.findIndex((x) => x.category === a.category) -
                 developer.subcategories.findIndex((x) => x.category === b.category) || b.balance - a.balance,
           ),
-        privateItems: items
-          .filter((i) => i.category === PRIVATE_CATEGORY)
-          .sort((a, b) => b.balance - a.balance),
         dexItems: items
           .filter((i) => i.category === "dex")
           .slice()
@@ -336,6 +332,10 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
   // one is selected, so the reader's eye and pointer don't lose the row.
   const orderedBuckets = buckets;
 
+  // Tokens bridged in from a network outside the total make the amounts add up to more than it, so the chart shows
+  // shares only. Each category's panel still lists the real balances.
+  const sharesOnly = bridgedIn > 0;
+  const activePieSector = useMemo(() => makeActivePieSector(ticker, sharesOnly), [ticker, sharesOnly]);
   const partitionSum = buckets.reduce((s, b) => s + b.amount, 0);
   const reconcile = reconcileStatus(partitionSum, sliceBasis);
   // Zero-amount buckets are dropped for the pie itself (a 0% wedge draws
@@ -368,7 +368,6 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
       residualItems,
       otherItems,
       developerItems,
-      privateItems,
       developer,
       dexItems,
       cexItems,
@@ -408,7 +407,7 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
                             <div className="rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-md">
                               <p className="font-medium text-foreground">{entry.label}</p>
                               <p className="text-muted-foreground tabular-nums">
-                                {formatCompactAmount(entry.amount)} {ticker} ({entry.pct.toFixed(1)}%)
+                                {sliceValue(entry.amount, entry.pct, ticker, sharesOnly)}
                               </p>
                               {entry.key === "retail" && retailStake.note ? (
                                 <p className="text-foreground">{retailStake.note}</p>
@@ -482,7 +481,7 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
                               fill={b.color}
                               // Recharts hard-codes role="img" on each wedge;
                               // give it a text alternative (WCAG 1.1.1).
-                              aria-label={`${b.label}: ${formatCompactAmount(b.amount)} ${ticker} (${b.pct.toFixed(1)}%)`}
+                              aria-label={`${b.label}: ${sliceValue(b.amount, b.pct, ticker, sharesOnly)}`}
                               fillOpacity={anySelected ? (isRowActive ? 1 : DIMMED_SLICE_OPACITY) : baseOpacity}
                               stroke="hsl(var(--background))"
                               strokeWidth={isRowActive ? 3 : 0}
@@ -499,7 +498,7 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
                     title="Supply by category"
                     columns={[
                       { key: "category", label: "Category" },
-                      { key: "amount", label: `Amount (${ticker})`, align: "right", format: (v) => (typeof v === "number" ? formatCompactAmount(v) : "") },
+                      ...(sharesOnly ? [] : [{ key: "amount", label: `Amount (${ticker})`, align: "right" as const, format: (v: unknown) => (typeof v === "number" ? formatCompactAmount(v) : "") }]),
                       { key: "share", label: "Share", align: "right", format: (v) => (typeof v === "number" ? `${v.toFixed(1)}%` : "") },
                     ]}
                     rows={buckets.map((b) => ({
@@ -587,10 +586,14 @@ const SupplyBreakdown = ({ period, panel: panelProp, onPanelChange, layout = "st
                             </span>
                           </span>
                           <span className="tabular-nums text-sm font-semibold shrink-0">
-                            {formatCompactAmount(b.amount)}
-                            <span className="text-muted-foreground font-normal ml-1.5 text-xs">
-                              {pct.toFixed(1)}%
-                            </span>
+                            {sharesOnly ? `${pct.toFixed(1)}%` : (
+                              <>
+                                {formatCompactAmount(b.amount)}
+                                <span className="text-muted-foreground font-normal ml-1.5 text-xs">
+                                  {pct.toFixed(1)}%
+                                </span>
+                              </>
+                            )}
                           </span>
                         </motion.button>
                       );
@@ -1164,7 +1167,7 @@ const sumBalances = (items: SupplyReconciliationItem[]) => items.reduce((s, i) =
 const OtherAddressPanel = ({ items }: { items: SupplyReconciliationItem[] }) => (
   <AddressListPanel
     title="Other addresses"
-    description="Independent large wallets, temporary retail labels, burned {ticker}, and small special cases. Confirmed personal wallets move into Retail after a full holders re-scrape."
+    description={`${items.some((i) => i.category === PRIVATE_CATEGORY) ? "Privately held wallets and escrow, independent" : "Independent"} large wallets, temporary retail labels, burned {ticker}, and small special cases. Confirmed personal wallets move into Retail after a full holders re-scrape.`}
     items={items}
     subcategoryFor={(item) => otherCategoryLabel(item.category)}
     emptyLabel="No itemised Other addresses."
@@ -1246,21 +1249,6 @@ export const DeveloperPanel = ({
         </div>
       ) : null}
     </div>
-  );
-};
-
-const PrivatePanel = ({ items, data }: { items: SupplyReconciliationItem[]; data: ReturnType<typeof useSupplyReconciliation>["data"] }) => {
-  const escrow = new Set((data?.items ?? []).filter((i) => i.category === "escrow").map((i) => i.address));
-  const total = data?.categories.escrow ?? 0;
-  const own = sumBalances(items.filter((i) => escrow.has(i.address)));
-  return (
-    <AddressListPanel
-      title={PRIVATE_LABEL}
-      description={`{ticker} that belongs to a private holder, not to the project. ${formatCompactAmount(own)} of it is in escrow. Total escrow is ${formatCompactAmount(total)}; the other ${formatCompactAmount(total - own)} is under ${DEVELOPER_BUCKET_LABEL}.`}
-      items={items}
-      subcategoryFor={(item) => item.name ?? PRIVATE_LABEL}
-      emptyLabel="No privately held addresses itemised."
-    />
   );
 };
 

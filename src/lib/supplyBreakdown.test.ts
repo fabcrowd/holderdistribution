@@ -28,8 +28,8 @@ const telDeveloper = () => resolveDeveloperHoldings(getProject("tel").supply?.de
 const zbcnDeveloper = () => resolveDeveloperHoldings(getProject("zebec-network").supply?.developerHoldings);
 
 describe("groupSupplyCategories — fixed bucket set", () => {
-  it("is Retail, DEX, CEX, Developer holdings, Privately held, Other, Supply gap", () => {
-    expect([...CANONICAL_SUPPLY_BUCKETS]).toEqual(["retail", "dex", "cex", "developer", "privatelyHeld", "other", "supplyGap"]);
+  it("is Retail, DEX, CEX, Developer holdings, Other, Supply gap", () => {
+    expect([...CANONICAL_SUPPLY_BUCKETS]).toEqual(["retail", "dex", "cex", "developer", "other", "supplyGap"]);
   });
 
   it("orders the fixed set and hides empty slices", () => {
@@ -313,7 +313,7 @@ describe("splitPrivateHoldings", () => {
     const buckets = groupSupplyCategories(split.categories);
     expect(split.categories).toEqual({ escrow: 50, holdings: 6, retail: 10, private: 34 });
     expect(buckets.find((b) => b.key === "developer")?.amount).toBe(56);
-    expect(buckets.find((b) => b.key === "privatelyHeld")?.amount).toBe(34);
+    expect(buckets.find((b) => b.key === "other")?.amount).toBe(34);
     expect(split.items.reduce((s, i) => s + i.balance, 0)).toBe(84);
   });
   it("changes nothing for a project without private holdings", () => {
