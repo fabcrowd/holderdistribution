@@ -56,6 +56,13 @@
       "label": "TELIP 20 daily cap, proposed",
       "appliesTo": "association",
       "url": "https://forum.telcoin.org/t/telip-20-tel-conversion-execution-policy-and-tel-treasury-diversification-runway-funding-policy/879"
+    },
+    "pools": {
+      "networks": {
+        "ethereum": "eth",
+        "polygon": "polygon_pos",
+        "base": "base"
+      }
     }
   },
   "nativeChains": [
@@ -76,6 +83,56 @@
       "30101": "Ethereum",
       "30109": "Polygon",
       "30184": "Base"
+    },
+    "plan": {
+      "title": "TELIP: Capitalizing the Telcoin Association",
+      "url": "https://forum.telcoin.org/t/telip-capitalizing-the-telcoin-association/983",
+      "note": "20B TEL reclaimed to treasury safes on Telcoin Network against old TEL expected never to be upgraded. The official supply stays 100B.",
+      "upgradeLimit": 80000000000,
+      "settles": "2028-09",
+      "price": 0.0018,
+      "parts": [
+        {
+          "label": "Telcoin Inc share purchase",
+          "entity": "telcoin-inc",
+          "amount": 5000000000,
+          "done": true
+        },
+        {
+          "label": "Telcoin Association, 2027 to 2031",
+          "entity": "association",
+          "amount": 15000000000
+        }
+      ],
+      "schedule": [
+        {
+          "year": 2027,
+          "amount": 6910000000
+        },
+        {
+          "year": 2028,
+          "amount": 3080000000
+        },
+        {
+          "year": 2029,
+          "amount": 1670000000
+        },
+        {
+          "year": 2030,
+          "amount": 1670000000
+        },
+        {
+          "year": 2031,
+          "amount": 1670000000
+        }
+      ],
+      "budget": {
+        "year": 2027,
+        "label": "2027 provisioning",
+        "usd": 6600000,
+        "token": 3650000000,
+        "incentives": 2310000000
+      }
     }
   },
   "deals": [
@@ -231,7 +288,8 @@
           "base"
         ]
       }
-    ]
+    ],
+    "label": "Lenders and private wallets"
   },
   "developerWallets": [
     {

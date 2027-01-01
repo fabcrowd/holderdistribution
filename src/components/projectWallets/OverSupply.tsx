@@ -35,12 +35,12 @@ export const OverSupply = ({ report }: { report: LedgerReport }) => {
   return (
     <div className="space-y-6" data-testid="pw-over">
       <div className="rounded-lg border border-border/60 bg-muted/40 p-3 sm:p-4">
-        <p className="text-lg font-bold leading-snug" data-testid="pw-over-headline">{fmtTel(over.amount)} {t} is out on other networks on top of the {cap} supply.</p>
+        <p className="text-lg font-bold leading-snug" data-testid="pw-over-headline">{fmtTel(over.amount)} {t} of the new supply is out on other networks.</p>
         <p className="mt-0.5 text-sm text-muted-foreground">All of it was bridged out of {n.label}. {m.week === 0 ? "No change" : `${m.week > 0 ? "Up" : "Down"} ${fmtTel(Math.abs(m.week))}`} in the last 7 days.</p>
       </div>
 
       <section aria-labelledby="pw-over-size">
-        <h4 id="pw-over-size" className="mb-2 text-base font-semibold">How big is it?</h4>
+        <h4 id="pw-over-size" className="mb-2 text-base font-semibold">How big is the part on other networks?</h4>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
           <Figure label="Compared with supply" value={pct(m.share)} note={`Of ${cap} ${t}`} />
           {m.usd !== null && <Figure label="Worth" value={money(m.usd)} note="At the latest price" />}

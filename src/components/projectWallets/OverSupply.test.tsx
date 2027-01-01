@@ -22,7 +22,7 @@ const report = {
 describe("OverSupply", () => {
   const text = new JSDOM(renderToStaticMarkup(<OverSupply report={report} />)).window.document.body.textContent ?? "";
   it("says how big it is for the market", () => {
-    expect(text).toContain("3.00B TKN is out on other networks on top of the 100B supply");
+    expect(text).toContain("3.00B TKN of the new supply is out on other networks");
     expect(text).toMatch(/Worth\$3\.0M.*Trading days3\.0.*Days to sell at the limit60/);
   });
   it("lists who has it and what could follow", () => {

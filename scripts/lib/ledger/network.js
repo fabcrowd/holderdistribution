@@ -59,6 +59,7 @@ export async function readNetwork({ network, state, rpc }) {
     transfers,
     releases,
     onward: state?.onward,
+    upgraded: state?.upgraded,
   };
 }
 
