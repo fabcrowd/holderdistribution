@@ -63,4 +63,4 @@ export const HOLDER_EXPLORE_PANELS: readonly ExplorePanelCopy[] = [
  * tooltip). `{ticker}` is filled from the active project.
  */
 export const TIER_FLOWS_EXPLAINER =
-  "Tier flows show wallets moving between balance bands — ranges of {ticker} held — over this period. Green is wallets that arrived in a band, red is wallets that left. That is relocation between bands, not a buy or a sell. Select a band to see which bands they came from and went to.";
+  "Tier flows show wallets moving between balance bands — ranges of {ticker} held — over the days shown. Green is wallets that arrived in a band, red is wallets that left. That is relocation between bands, not a buy or a sell. Select a band to see which bands they came from and went to.";

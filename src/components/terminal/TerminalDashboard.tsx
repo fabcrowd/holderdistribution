@@ -1,17 +1,17 @@
 import { useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowDownRight, ArrowUpRight, Clock, Coins, Info, Minus, PieChart, Users } from "lucide-react";
+import { Clock, Coins, PieChart, Users } from "lucide-react";
 import logoIcon from "@/assets/holder-analytics-icon.svg";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { GlossaryDialog } from "@/components/GlossaryDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TokenSwitcher } from "@/components/TokenSwitcher";
 import { useProject } from "@/hooks/useProject";
 import { useProjectCopy } from "@/hooks/useProjectCopy";
 import { AnswerCards } from "./AnswerCards";
+import { WhatChanged } from "@/components/WhatChanged";
 import { TimeRangeDropdown } from "@/components/TimeRangeDropdown";
 import { DisclaimerLink, Footer } from "@/components/Footer";
 import { useHeadlineSummary } from "@/hooks/useHeadlineSummary";
@@ -19,8 +19,8 @@ import { useIntro } from "@/hooks/useMotion";
 import type { DisplaySelection } from "@/hooks/useHolderSnapshot";
 import { chainViewOptions } from "@/lib/chainViews";
 import { describeFreshness } from "@/lib/format";
-import type { SummaryPoint } from "@/lib/holderSummary";
 import type { ViewId } from "@/lib/viewRoute";
+import type { PagePeriod, RangeId, RANGES } from "@/lib/period";
 
 const VIEWS: Array<{ id: ViewId; label: string; icon: typeof Users }> = [
   { id: "holders", label: "Holders", icon: Users },
@@ -29,20 +29,13 @@ const VIEWS: Array<{ id: ViewId; label: string; icon: typeof Users }> = [
 ];
 
 
-const TREND: Record<SummaryPoint["trend"], { Icon: typeof Minus; cls: string }> = {
-  up: { Icon: ArrowUpRight, cls: "text-positive" },
-  down: { Icon: ArrowDownRight, cls: "text-negative" },
-  flat: { Icon: Minus, cls: "text-muted-foreground" },
-  unknown: { Icon: Minus, cls: "text-muted-foreground" },
-};
-
 type Props = {
   view: ViewId;
   onViewChange: (v: ViewId) => void;
   explore: boolean;
-  rangeDays: number;
-  onRangeDaysChange: (d: number) => void;
-  rangeOptions: Array<{ label: string; days: number }>;
+  period: PagePeriod;
+  onRangeChange: (id: RangeId) => void;
+  rangeOptions: typeof RANGES;
   selectedView: DisplaySelection;
   onSelectedViewChange: (v: DisplaySelection) => void;
   children: ReactNode;
@@ -63,14 +56,14 @@ export const TerminalDashboard = ({
   view,
   onViewChange,
   explore,
-  rangeDays,
-  onRangeDaysChange,
+  period,
+  onRangeChange,
   rangeOptions,
   selectedView,
   onSelectedViewChange,
   children,
 }: Props) => {
-  const { summary, snapshot, tiles, isError } = useHeadlineSummary(rangeDays, selectedView);
+  const { summary, snapshot, tiles, isError, price, hasPriceFeed } = useHeadlineSummary(period, selectedView);
   const { project } = useProject();
   const { t } = useProjectCopy();
   // Holders dashboard and Distribution grow past the fold. Supply and the
@@ -178,43 +171,7 @@ export const TerminalDashboard = ({
                 </option>
               ))}
             </select>
-            <TimeRangeDropdown value={rangeDays} onChange={onRangeDaysChange} options={rangeOptions} className="xl:!h-9 xl:!text-[13px]" />
-            <Popover>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <PopoverTrigger asChild>
-                    <button
-                      type="button"
-                      aria-label="Summary of what changed"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <Info className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </PopoverTrigger>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">Summary of what changed</TooltipContent>
-              </Tooltip>
-              <PopoverContent align="end" className="w-96 space-y-2 text-sm">
-                {summary ? (
-                  <>
-                    <p className="leading-snug">{summary.headline}</p>
-                    <ul className="space-y-1 text-xs text-muted-foreground">
-                      {summary.points.map((p) => {
-                        const { Icon, cls } = TREND[p.trend];
-                        return (
-                          <li key={p.id} className="flex items-start gap-1.5">
-                            <Icon className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${cls}`} aria-hidden="true" />
-                            {p.text}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </>
-                ) : (
-                  <p className="text-muted-foreground">Summary unavailable.</p>
-                )}
-              </PopoverContent>
-            </Popover>
+            <TimeRangeDropdown value={period.id} onChange={onRangeChange} options={rangeOptions} className="xl:!h-9 xl:!text-[13px]" />
             <GlossaryDialog className="!min-h-0 h-9 px-2.5 text-[13px]" labelClassName="sr-only xl:not-sr-only" />
             <ThemeToggle className="!h-9 !w-9" />
           </div>
@@ -222,7 +179,8 @@ export const TerminalDashboard = ({
 
         {!explore && !mainScrolls && (
           <div data-testid="terminal-headline" className="shrink-0 border-b border-border bg-background px-3 py-2.5">
-            <AnswerCards tiles={tiles} selectedView={selectedView} isError={isError} />
+            <AnswerCards tiles={tiles} selectedView={selectedView} isError={isError} period={period} price={price} />
+            <WhatChanged summary={summary} className="mt-2.5" />
           </div>
         )}
 
@@ -233,7 +191,8 @@ export const TerminalDashboard = ({
         >
           {!explore && mainScrolls && (
             <div data-testid="terminal-headline" className="-mx-3 -mt-3 mb-3 border-b border-border bg-background px-3 py-2.5">
-              <AnswerCards tiles={tiles} selectedView={selectedView} isError={isError} />
+              <AnswerCards tiles={tiles} selectedView={selectedView} isError={isError} period={period} price={price} />
+              <WhatChanged summary={summary} className="mt-2.5" />
             </div>
           )}
           <div key={view} className={mainScrolls ? `min-h-full ${viewIn}` : `h-full min-h-0 ${viewIn}`}>
@@ -262,7 +221,7 @@ export const TerminalDashboard = ({
               </span>
             ) : null}
             {showStatusNotice && <span aria-hidden="true">·</span>}
-            <span>On-chain data for {t("{chains}")}. Prices by CoinGecko.</span>
+            <span>On-chain data for {t("{chains}")}.{hasPriceFeed && " Prices by CoinGecko."}</span>
             <span aria-hidden="true">·</span>
             <span>Not financial advice.</span>
             <DisclaimerLink />
@@ -277,7 +236,7 @@ export const TerminalDashboard = ({
                   <SheetTitle>About Holder Distribution</SheetTitle>
                   <SheetDescription>Support the project, and the disclaimer.</SheetDescription>
                 </SheetHeader>
-                <Footer />
+                <Footer priceCredit={hasPriceFeed} />
               </SheetContent>
             </Sheet>
           </div>

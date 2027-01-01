@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { ChainView } from "@/lib/chainViews";
 import { historyStakingPoint } from "@/lib/staking";
+import { dayMsOf, periodSeries, type PagePeriod } from "@/lib/period";
 import { useHoldersHistoryData } from "./useHoldersHistoryData";
 
 export type HolderGrowthPoint = {
@@ -61,7 +62,8 @@ export type DexLiquidityGrowthPoint = {
 
 export type HolderGrowthData = {
   view: ChainView;
-  days: number;
+  /** The period's length; null for the full history. */
+  days: number | null;
   updatedAt: string | null;
   feedError: boolean;
   series: HolderGrowthPoint[];
@@ -72,17 +74,18 @@ export type HolderGrowthData = {
 
 type HolderGrowthQuery = {
   view: HolderGrowthData["view"];
-  days: number;
+  /** Omit for the full history (all-time checks). */
+  period?: PagePeriod;
   enabled?: boolean;
 };
 
 /**
- * Derives view/days-specific growth series from the single shared
+ * Derives view/period-specific growth series from the single shared
  * holders-history.json fetch (see useHoldersHistoryData). No network
  * request happens here — this hook is pure client-side derivation over
- * the shared raw payload, memoized per (view, days).
+ * the shared raw payload, memoized per (view, period).
  */
-export const useHolderGrowth = ({ view, days, enabled = true }: HolderGrowthQuery) => {
+export const useHolderGrowth = ({ view, period, enabled = true }: HolderGrowthQuery) => {
   const query = useHoldersHistoryData();
   const { data: payload, isError, isLoading, isFetching } = query;
 
@@ -97,7 +100,7 @@ export const useHolderGrowth = ({ view, days, enabled = true }: HolderGrowthQuer
       // Mirrors the old per-request 404 handling: no entries at all.
       return {
         view,
-        days,
+        days: period?.days ?? null,
         updatedAt: null,
         feedError: true,
         series: [],
@@ -109,8 +112,9 @@ export const useHolderGrowth = ({ view, days, enabled = true }: HolderGrowthQuer
 
     const normalizedEntries = entries
       .map((entry) => {
-        const timestamp = Date.parse(entry.generatedAt ?? entry.date);
+        const timestamp = dayMsOf(entry.date);
         if (!Number.isFinite(timestamp)) return null;
+        const measuredMs = Date.parse(entry.generatedAt ?? entry.date);
         const holderCount =
           view === "combined"
             ? entry?.combined?.holderCount ?? 0
@@ -142,10 +146,11 @@ export const useHolderGrowth = ({ view, days, enabled = true }: HolderGrowthQuer
           view === "combined" && Number.isFinite(dexLiqRaw) && (dexLiqRaw ?? 0) > 0
             ? (dexLiqRaw as number)
             : null;
-        return { timestamp, holders: holderCount, cumulativeHolders, retail, cex, staking, stakingV3, stakingTotal, dexLiquidity };
+        return { timestamp, measuredMs, holders: holderCount, cumulativeHolders, retail, cex, staking, stakingV3, stakingTotal, dexLiquidity };
       })
       .filter((entry): entry is {
         timestamp: number;
+        measuredMs: number;
         holders: number;
         cumulativeHolders: number | null;
         retail: number | null;
@@ -157,16 +162,11 @@ export const useHolderGrowth = ({ view, days, enabled = true }: HolderGrowthQuer
       } => !!entry)
       .sort((a, b) => a.timestamp - b.timestamp);
 
-    const latestTimestamp = normalizedEntries.length
-      ? normalizedEntries[normalizedEntries.length - 1].timestamp
-      : null;
-    const cutoff =
-      latestTimestamp !== null
-        ? latestTimestamp - days * 24 * 60 * 60 * 1000
-        : null;
-    const filteredEntries = cutoff === null
-      ? []
-      : normalizedEntries.filter((entry) => entry.timestamp >= cutoff);
+    // Baseline day through the period's last day, so last minus first here is
+    // the same change the cards show.
+    const filteredEntries = period
+      ? periodSeries(normalizedEntries, period, (entry) => entry.timestamp)
+      : normalizedEntries;
 
     // gapDays is measured against the previous entry in the FULL series, not
     // the filtered one — otherwise the first point of every range would report
@@ -222,7 +222,7 @@ export const useHolderGrowth = ({ view, days, enabled = true }: HolderGrowthQuer
     // Feed error: if the most recent entry is more than 2 days old the
     // pipeline is offline or has been failing silently.
     const latestEntryDate = normalizedEntries.length
-      ? normalizedEntries[normalizedEntries.length - 1].timestamp
+      ? normalizedEntries[normalizedEntries.length - 1].measuredMs
       : null;
     const feedError =
       latestEntryDate === null ||
@@ -230,7 +230,7 @@ export const useHolderGrowth = ({ view, days, enabled = true }: HolderGrowthQuer
 
     return {
       view,
-      days,
+      days: period?.days ?? null,
       updatedAt: payload.generatedAt ?? null,
       feedError,
       series,
@@ -238,7 +238,7 @@ export const useHolderGrowth = ({ view, days, enabled = true }: HolderGrowthQuer
       stakingSeries,
       dexLiquiditySeries,
     };
-  }, [payload, isError, view, days, enabled]);
+  }, [payload, isError, view, period, enabled]);
 
   return {
     ...query,

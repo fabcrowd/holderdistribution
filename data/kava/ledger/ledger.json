@@ -3,7 +3,7 @@
  "slug": "kava",
  "name": "Kava",
  "ticker": "KAVA",
- "generated": "2026-12-31T10:54:16.000Z",
+ "generated": "2027-01-01T11:19:15.000Z",
  "windows": [
   "24h",
   "72h",
@@ -12,6 +12,10 @@
  ],
  "defaultWindow": "30d",
  "historyDays": 90,
+ "entities": null,
+ "market": null,
+ "limits": null,
+ "holdings": null,
  "rule": "Developer selling = developer-wallet DEX sales + exchange deposits + the developer-funded share of bot-cluster sales (pro-rata by funding). Moves between developer wallets are internal shuffles: shown, never counted.",
  "txTypes": {
   "dex_sell": {
@@ -49,6 +53,13 @@
    "internal": true,
    "meaning": "Tokens moved between two developer wallets. Ownership does not change, so this is not selling.",
    "identifiedBy": "Both sender and recipient are in ledger developerWallets (relays count as their endpoint)."
+  },
+  "entity_payment": {
+   "label": "Payment between organizations",
+   "group": "payment",
+   "headline": false,
+   "meaning": "One of the project's organizations sent tokens or stablecoins to another. Ownership changes, but nothing was sold.",
+   "identifiedBy": "Sender and recipient are ledger developerWallets with a different `entity`."
   },
   "bridge": {
    "label": "Bridge",
@@ -113,6 +124,13 @@
    "internal": true,
    "meaning": "A stablecoin moved between two developer wallets.",
    "identifiedBy": "Both sides are developer wallets and the asset is a ledger stablecoin."
+  },
+  "stable_bridge": {
+   "label": "Stablecoin bridge",
+   "group": "transfer",
+   "headline": false,
+   "meaning": "A stablecoin moved to another chain. It is not a payment.",
+   "identifiedBy": "The counterparty is a mint/burn address or a contract in ledger venues.bridges."
   }
  },
  "coverage": {
@@ -125,15 +143,15 @@
    "transfers": 0,
    "streams": 2,
    "streamsBehind": 0,
-   "headTime": "2026-12-31T10:54:16.000Z"
+   "headTime": "2027-01-01T11:19:15.000Z"
   }
  },
  "crossCheck": null,
  "botCluster": null,
  "byWindow": {
   "24h": {
-   "from": "2026-12-30T10:54:16.000Z",
-   "to": "2026-12-31T10:54:16.000Z",
+   "from": "2026-12-31T11:19:15.000Z",
+   "to": "2027-01-01T11:19:15.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -161,8 +179,8 @@
    "byType": {}
   },
   "72h": {
-   "from": "2026-12-28T10:54:16.000Z",
-   "to": "2026-12-31T10:54:16.000Z",
+   "from": "2026-12-29T11:19:15.000Z",
+   "to": "2027-01-01T11:19:15.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -185,30 +203,13 @@
     "stableInCount": 0,
     "bySymbol": {},
     "topStableRecipients": [],
-    "topTokenDestinations": [
-     {
-      "address": "kava1vqu8rska6swzdmnhf90zuv0xmelej4lq383fz0",
-      "label": null,
-      "asset": "token",
-      "symbol": "KAVA",
-      "type": "transfer_out",
-      "count": 1,
-      "amount": 30000000,
-      "lastHash": "6202DFBA7D69F0C05CFDC31C0FBA53470B97229B022981E5D7C7BFA5DE385B2D",
-      "lastTime": 1798533986
-     }
-    ]
+    "topTokenDestinations": []
    },
-   "byType": {
-    "transfer_out": {
-     "count": 1,
-     "amount": 30000000
-    }
-   }
+   "byType": {}
   },
   "30d": {
-   "from": "2026-12-01T10:54:16.000Z",
-   "to": "2026-12-31T10:54:16.000Z",
+   "from": "2026-12-02T11:19:15.000Z",
+   "to": "2027-01-01T11:19:15.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -253,8 +254,8 @@
    }
   },
   "90d": {
-   "from": "2026-10-02T10:54:16.000Z",
-   "to": "2026-12-31T10:54:16.000Z",
+   "from": "2026-10-03T11:19:15.000Z",
+   "to": "2027-01-01T11:19:15.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -304,8 +305,7 @@
    "No developer selling found in the last 24h."
   ],
   "72h": [
-   "No developer selling found in the last 72h.",
-   "Largest KAVA destination: kava1vqu8rska6swzdmnhf90zuv0xmelej4lq383fz0 (30.0M KAVA, 1 transfer)."
+   "No developer selling found in the last 72h."
   ],
   "30d": [
    "No developer selling found in the last 30d.",
@@ -322,6 +322,7 @@
    "label": "Kava Origin Foundation",
    "group": "Treasury",
    "entityClass": "treasury",
+   "entity": null,
    "chains": [
     "kava"
    ],
@@ -337,7 +338,7 @@
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 1
+     "txs": 0
     },
     "30d": {
      "sold": 0,
@@ -359,6 +360,7 @@
    "label": "Kava WAGMI ecosystem fund",
    "group": "Treasury",
    "entityClass": "treasury",
+   "entity": null,
    "chains": [
     "kava"
    ],
@@ -393,25 +395,6 @@
   }
  ],
  "daily": [
-  {
-   "date": "2026-10-03",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 0,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
   {
    "date": "2026-10-04",
    "devSold": 0,
@@ -2086,6 +2069,25 @@
   },
   {
    "date": "2026-12-31",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
+  },
+  {
+   "date": "2027-01-01",
    "devSold": 0,
    "botSold": 0,
    "botDevShare": 0,

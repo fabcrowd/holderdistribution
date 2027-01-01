@@ -49,6 +49,65 @@ describe("getLogs range-limit handling", () => {
     expect(calls.every((c) => c <= MAX)).toBe(true);
   });
 
+  it("bisects a dense range on a result-count rejection without remembering the span", async () => {
+    const DENSE_END = 1999; // blocks 0..1999 are dense: any range touching them over 500 blocks returns too many results
+    const calls = [];
+    globalThis.fetch = vi.fn(async (_url, init) => {
+      const { params } = JSON.parse(init.body);
+      const from = Number.parseInt(params[0].fromBlock, 16);
+      const to = Number.parseInt(params[0].toBlock, 16);
+      calls.push({ from, to });
+      if (from <= DENSE_END && to - from + 1 > 500) {
+        return jsonResponse({ jsonrpc: "2.0", id: 1, error: { code: -32000, message: "query returned more than 10000 results" } });
+      }
+      return jsonResponse({ jsonrpc: "2.0", id: 1, result: [{ blockNumber: hex(from), topics: [], data: "0x" }] });
+    });
+
+    const dense = await getLogs("https://rpc.example/dense", { fromBlock: hex(0), toBlock: hex(1999), address: "0xabc", topics: [] });
+    // 2000 -> 1000 -> 500: four 500-block windows, returned in order.
+    expect(dense.map((l) => Number.parseInt(l.blockNumber, 16))).toEqual([0, 500, 1000, 1500]);
+
+    // A later sparse range on the same URL goes out at the full width, not the bisected one.
+    calls.length = 0;
+    const sparse = await getLogs("https://rpc.example/dense", { fromBlock: hex(5000), toBlock: hex(6999), address: "0xabc", topics: [] });
+    expect(calls).toEqual([{ from: 5000, to: 6999 }]);
+    expect(sparse).toHaveLength(1);
+  });
+
+  it("still remembers the span for a span-limit rejection", async () => {
+    const calls = [];
+    globalThis.fetch = vi.fn(async (_url, init) => {
+      const { params } = JSON.parse(init.body);
+      const from = Number.parseInt(params[0].fromBlock, 16);
+      const to = Number.parseInt(params[0].toBlock, 16);
+      calls.push(to - from + 1);
+      if (to - from + 1 > 500) return jsonResponse({ jsonrpc: "2.0", id: 1, error: { code: -32000, message: "block range too large" } });
+      return jsonResponse({ jsonrpc: "2.0", id: 1, result: [{}] });
+    });
+    await getLogs("https://rpc.example/span", { fromBlock: hex(0), toBlock: hex(1999), address: "0xabc", topics: [] });
+    calls.length = 0;
+    await getLogs("https://rpc.example/span", { fromBlock: hex(5000), toBlock: hex(6999), address: "0xabc", topics: [] });
+    expect(calls.every((c) => c <= 500)).toBe(true);
+  });
+
+  it("still remembers the span when a result-size message also names a block range (Alchemy wording)", async () => {
+    const calls = [];
+    globalThis.fetch = vi.fn(async (_url, init) => {
+      const { params } = JSON.parse(init.body);
+      const from = Number.parseInt(params[0].fromBlock, 16);
+      const to = Number.parseInt(params[0].toBlock, 16);
+      calls.push(to - from + 1);
+      if (to - from + 1 > 500) {
+        return jsonResponse({ jsonrpc: "2.0", id: 1, error: { code: -32602, message: "Log response size exceeded. You can make eth_getLogs requests with up to a 2K block range and no limit on the response size" } });
+      }
+      return jsonResponse({ jsonrpc: "2.0", id: 1, result: [{}] });
+    });
+    await getLogs("https://rpc.example/alchemy-like", { fromBlock: hex(0), toBlock: hex(1999), address: "0xabc", topics: [] });
+    calls.length = 0;
+    await getLogs("https://rpc.example/alchemy-like", { fromBlock: hex(5000), toBlock: hex(6999), address: "0xabc", topics: [] });
+    expect(calls.every((c) => c <= 500)).toBe(true);
+  });
+
   it("still honours an explicit 'up to N block range' limit", async () => {
     globalThis.fetch = vi.fn(async (_url, init) => {
       const { params } = JSON.parse(init.body);
@@ -58,6 +117,30 @@ describe("getLogs range-limit handling", () => {
     });
     const logs = await getLogs("https://rpc.example/b", { fromBlock: hex(0), toBlock: hex(29), address: "0xabc", topics: [] });
     expect(logs).toHaveLength(3);
+  });
+
+  it("splits a range rejected with a bare empty -32603 and does not remember the smaller span", async () => {
+    const DENSE_FROM = 100;
+    const DENSE_TO = 199;
+    const calls = [];
+    globalThis.fetch = vi.fn(async (_url, init) => {
+      const { params } = JSON.parse(init.body);
+      const from = Number.parseInt(params[0].fromBlock, 16);
+      const to = Number.parseInt(params[0].toBlock, 16);
+      calls.push([from, to]);
+      const touchesDense = from <= DENSE_TO && to >= DENSE_FROM;
+      if (touchesDense && to - from + 1 > 50) {
+        return jsonResponse({ jsonrpc: "2.0", id: 1, error: { code: -32603, message: "", data: null } });
+      }
+      return jsonResponse({ jsonrpc: "2.0", id: 1, result: [{ blockNumber: hex(from), topics: [], data: "0x" }] });
+    });
+    const logs = await getLogs("https://rpc.example/empty", { fromBlock: hex(0), toBlock: hex(399), address: "0xabc", topics: [] });
+    expect(logs.length).toBeGreaterThan(0);
+    // every block is covered exactly once by the successful windows
+    // (a later sparse range must still go out wide: the dense span is not remembered)
+    calls.length = 0;
+    await getLogs("https://rpc.example/empty", { fromBlock: hex(1000), toBlock: hex(1399), address: "0xabc", topics: [] });
+    expect(calls).toEqual([[1000, 1399]]);
   });
 
   it("does not swallow unrelated errors", async () => {

@@ -4,7 +4,7 @@ import { netWalletsOf, type NetField } from "./net";
 export type NetByTierRow = { label: string; name: string; value: number; has: boolean };
 
 /**
- * One bar per tier for "Net wallet change by tier": joined minus left. `has` is
+ * One bar per tier for "Net wallets by tier": joined minus left. `has` is
  * false for every bar when the wallet-crossings feed (holder-transitions) is
  * missing, so the chart is skipped rather than drawing zero-length bars.
  */
