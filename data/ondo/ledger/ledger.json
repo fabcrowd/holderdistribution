@@ -3,7 +3,7 @@
  "slug": "ondo",
  "name": "Ondo",
  "ticker": "ONDO",
- "generated": "2026-12-31T10:50:58.000Z",
+ "generated": "2027-01-01T11:16:28.000Z",
  "windows": [
   "24h",
   "72h",
@@ -12,6 +12,10 @@
  ],
  "defaultWindow": "30d",
  "historyDays": 90,
+ "entities": null,
+ "market": null,
+ "limits": null,
+ "holdings": null,
  "rule": "Developer selling = developer-wallet DEX sales + exchange deposits + the developer-funded share of bot-cluster sales (pro-rata by funding). Moves between developer wallets are internal shuffles: shown, never counted.",
  "txTypes": {
   "dex_sell": {
@@ -49,6 +53,13 @@
    "internal": true,
    "meaning": "Tokens moved between two developer wallets. Ownership does not change, so this is not selling.",
    "identifiedBy": "Both sender and recipient are in ledger developerWallets (relays count as their endpoint)."
+  },
+  "entity_payment": {
+   "label": "Payment between organizations",
+   "group": "payment",
+   "headline": false,
+   "meaning": "One of the project's organizations sent tokens or stablecoins to another. Ownership changes, but nothing was sold.",
+   "identifiedBy": "Sender and recipient are ledger developerWallets with a different `entity`."
   },
   "bridge": {
    "label": "Bridge",
@@ -113,27 +124,34 @@
    "internal": true,
    "meaning": "A stablecoin moved between two developer wallets.",
    "identifiedBy": "Both sides are developer wallets and the asset is a ledger stablecoin."
+  },
+  "stable_bridge": {
+   "label": "Stablecoin bridge",
+   "group": "transfer",
+   "headline": false,
+   "meaning": "A stablecoin moved to another chain. It is not a payment.",
+   "identifiedBy": "The counterparty is a mint/burn address or a contract in ledger venues.bridges."
   }
  },
  "coverage": {
   "ethereum": {
    "status": "ok",
    "provider": "public-rpc",
-   "fromBlock": 26742673,
-   "head": 26749778,
+   "fromBlock": 26749779,
+   "head": 26757051,
    "wallets": 13,
    "transfers": 0,
    "botTransfers": 0,
    "receipts": 0,
-   "headTime": "2026-12-31T10:50:58.000Z"
+   "headTime": "2027-01-01T11:16:28.000Z"
   }
  },
  "crossCheck": null,
  "botCluster": null,
  "byWindow": {
   "24h": {
-   "from": "2026-12-30T10:50:58.000Z",
-   "to": "2026-12-31T10:50:58.000Z",
+   "from": "2026-12-31T11:16:28.000Z",
+   "to": "2027-01-01T11:16:28.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -161,8 +179,8 @@
    "byType": {}
   },
   "72h": {
-   "from": "2026-12-28T10:50:58.000Z",
-   "to": "2026-12-31T10:50:58.000Z",
+   "from": "2026-12-29T11:16:28.000Z",
+   "to": "2027-01-01T11:16:28.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -190,8 +208,8 @@
    "byType": {}
   },
   "30d": {
-   "from": "2026-12-01T10:50:58.000Z",
-   "to": "2026-12-31T10:50:58.000Z",
+   "from": "2026-12-02T11:16:28.000Z",
+   "to": "2027-01-01T11:16:28.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -236,8 +254,8 @@
    }
   },
   "90d": {
-   "from": "2026-10-02T10:50:58.000Z",
-   "to": "2026-12-31T10:50:58.000Z",
+   "from": "2026-10-03T11:16:28.000Z",
+   "to": "2027-01-01T11:16:28.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -261,17 +279,6 @@
     "bySymbol": {},
     "topStableRecipients": [],
     "topTokenDestinations": [
-     {
-      "address": "0x2f971b902101c8ab8c2a8703a9f43cd8b773571c",
-      "label": null,
-      "asset": "token",
-      "symbol": "ONDO",
-      "type": "transfer_out",
-      "count": 1,
-      "amount": 26098719,
-      "lastHash": "0x940d93f2a149dd07bb989f0bd3fd4faac0ce34b60d291e81dae8d8141c46315b",
-      "lastTime": 1790948399
-     },
      {
       "address": "0x2b47bca4fa2e744231727ad9b8245f285ab760f9",
       "label": null,
@@ -320,8 +327,8 @@
    },
    "byType": {
     "transfer_out": {
-     "count": 5,
-     "amount": 85338965
+     "count": 4,
+     "amount": 59240246
     }
    }
   }
@@ -339,7 +346,7 @@
   ],
   "90d": [
    "No developer selling found in the last 90d.",
-   "Largest ONDO destination: 0x2f971b902101c8ab8c2a8703a9f43cd8b773571c (26.1M ONDO, 1 transfer)."
+   "Largest ONDO destination: 0x2b47bca4fa2e744231727ad9b8245f285ab760f9 (20.6M ONDO, 1 transfer)."
   ]
  },
  "developerWallets": [
@@ -348,6 +355,7 @@
    "label": "Ondo Foundation Group - Multisig 2",
    "group": "Ondo Foundation Group",
    "entityClass": "treasury",
+   "entity": null,
    "chains": [
     "ethereum"
    ],
@@ -385,6 +393,7 @@
    "label": "Ondo distribution Safe A (funded by Multisig 2)",
    "group": "Ondo Foundation Group",
    "entityClass": "holdings",
+   "entity": null,
    "chains": [
     "ethereum"
    ],
@@ -422,6 +431,7 @@
    "label": "Ondo distribution Safe B (funded by Multisig 2)",
    "group": "Ondo Foundation Group",
    "entityClass": "holdings",
+   "entity": null,
    "chains": [
     "ethereum"
    ],
@@ -449,7 +459,7 @@
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 4
+     "txs": 3
     }
    },
    "lastActivity": "2026-12-19T01:13:23.000Z"
@@ -459,6 +469,7 @@
    "label": "Ondo Finance Management Multisig",
    "group": "Ondo Finance (company)",
    "entityClass": "association",
+   "entity": null,
    "chains": [
     "ethereum"
    ],
@@ -496,6 +507,7 @@
    "label": "Ondo Finance MultiSig (legacy)",
    "group": "Ondo Finance (company)",
    "entityClass": "association",
+   "entity": null,
    "chains": [
     "ethereum"
    ],
@@ -533,6 +545,7 @@
    "label": "ONDO token deployer",
    "group": "Ondo Finance (company)",
    "entityClass": "association",
+   "entity": null,
    "chains": [
     "ethereum"
    ],
@@ -570,6 +583,7 @@
    "label": "Ondo distribution Safe C (funded by Multisig 2)",
    "group": "Ondo Foundation Group",
    "entityClass": "holdings",
+   "entity": null,
    "chains": [
     "ethereum"
    ],
@@ -607,6 +621,7 @@
    "label": "Ondo Safe 0x1189 (shares signers with Ondo Management/legacy multisigs)",
    "group": "Ondo Finance (company)",
    "entityClass": "association",
+   "entity": null,
    "chains": [
     "ethereum"
    ],
@@ -644,6 +659,7 @@
    "label": "Ondo distributor 0xc5d9 (funded by Multisig 2)",
    "group": "Ondo Foundation Group",
    "entityClass": "holdings",
+   "entity": null,
    "chains": [
     "ethereum"
    ],
@@ -681,6 +697,7 @@
    "label": "Ondo allocation wallet 0xac7d (funded by distributor 0xc5d9)",
    "group": "Ondo Foundation Group",
    "entityClass": "holdings",
+   "entity": null,
    "chains": [
     "ethereum"
    ],
@@ -718,6 +735,7 @@
    "label": "Ondo allocation wallet 0x0d37 (funded by distributor 0xc5d9)",
    "group": "Ondo Foundation Group",
    "entityClass": "holdings",
+   "entity": null,
    "chains": [
     "ethereum"
    ],
@@ -755,6 +773,7 @@
    "label": "Ondo allocation wallet 0x7fd8 (funded by distributor 0xc5d9)",
    "group": "Ondo Foundation Group",
    "entityClass": "holdings",
+   "entity": null,
    "chains": [
     "ethereum"
    ],
@@ -792,6 +811,7 @@
    "label": "Ondo allocation wallet 0xb165 (funded by 0x7fd8 and Safe A)",
    "group": "Ondo Foundation Group",
    "entityClass": "holdings",
+   "entity": null,
    "chains": [
     "ethereum"
    ],
@@ -826,25 +846,6 @@
   }
  ],
  "daily": [
-  {
-   "date": "2026-10-03",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 0,
-   "receive": 0,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
   {
    "date": "2026-10-04",
    "devSold": 0,
@@ -2535,6 +2536,25 @@
    "stableIn": 0,
    "stableOut": 0,
    "stableInternal": 0
+  },
+  {
+   "date": "2027-01-01",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 0,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
   }
  ],
  "patterns": [],
@@ -2618,26 +2638,6 @@
    "headline": false,
    "uniqueId": "0x52d792b55dfcda195b4c897e33dd6f7bcd4d3bd3312b2afafacf8badeee7cb7d:log:261",
    "blockNumber": 26156511
-  },
-  {
-   "chain": "ethereum",
-   "hash": "0x940d93f2a149dd07bb989f0bd3fd4faac0ce34b60d291e81dae8d8141c46315b",
-   "time": 1790948399,
-   "date": "2026-10-02",
-   "type": "transfer_out",
-   "direction": "out",
-   "wallet": "0xea5785e1727de2ba2cefd102cb2dd91e018675e1",
-   "walletLabel": "Ondo distribution Safe B (funded by Multisig 2)",
-   "counterparty": "0x2f971b902101c8ab8c2a8703a9f43cd8b773571c",
-   "counterpartyLabel": null,
-   "asset": "token",
-   "symbol": "ONDO",
-   "amount": 26098719,
-   "reason": "Recipient 0x2f97…571c has no label, is not a developer wallet and the receipt has no Swap event.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "0x940d93f2a149dd07bb989f0bd3fd4faac0ce34b60d291e81dae8d8141c46315b:log:301",
-   "blockNumber": 26104995
   }
  ],
  "eventsTruncated": false
