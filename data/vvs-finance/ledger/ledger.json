@@ -3,7 +3,7 @@
  "slug": "vvs-finance",
  "name": "VVS Finance",
  "ticker": "VVS",
- "generated": "2027-01-01T11:20:24.000Z",
+ "generated": "2027-01-02T11:02:48.000Z",
  "windows": [
   "24h",
   "72h",
@@ -134,23 +134,23 @@
  },
  "coverage": {
   "cronos": {
-   "status": "ok",
+   "status": "partial (history of 9 added wallets still being read; resumes next run)",
    "provider": "public-rpc",
-   "fromBlock": 114972405,
-   "head": 115148473,
+   "fromBlock": 115148474,
+   "head": 115319073,
    "wallets": 9,
-   "transfers": 7,
+   "transfers": 5,
    "botTransfers": 0,
-   "receipts": 6,
-   "headTime": "2027-01-01T11:20:24.000Z"
+   "receipts": 5,
+   "headTime": "2027-01-02T11:02:48.000Z"
   }
  },
  "crossCheck": [
   {
    "chain": "cronos",
    "status": "checked",
-   "fromBlock": 114972405,
-   "toBlock": 115148473,
+   "fromBlock": 115148474,
+   "toBlock": 115319073,
    "rows": [],
    "mismatches": 0
   }
@@ -158,8 +158,8 @@
  "botCluster": null,
  "byWindow": {
   "24h": {
-   "from": "2026-12-31T11:20:24.000Z",
-   "to": "2027-01-01T11:20:24.000Z",
+   "from": "2027-01-01T11:02:48.000Z",
+   "to": "2027-01-02T11:02:48.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -184,54 +184,50 @@
     "topStableRecipients": [],
     "topTokenDestinations": [
      {
-      "address": "0x32849aafe525388d307893a6847ebe9c8bcb9362",
+      "address": "0x2cb4368592f893e7d6d033cd893270edb614649e",
       "label": null,
       "asset": "token",
       "symbol": "VVS",
       "type": "transfer_out",
-      "count": 4,
-      "amount": 2122553,
-      "lastHash": "0x2bde7cb40ed573035a9a56d65886616a5144e2214112fdcba2f92fba4d099ce8",
-      "lastTime": 1798725571
+      "count": 3,
+      "amount": 7626648,
+      "lastHash": "0x3d9d52912e5ab46017bded2d412f7000357f07856738a477ec34b9c1bf4e90bb",
+      "lastTime": 1798833044
      },
      {
-      "address": "0x76acd5475e804e52bab8c4664922566d142b3cb2",
+      "address": "0xea3b205faed515cc700a75cc284a8aea014a2462",
       "label": null,
       "asset": "token",
       "symbol": "VVS",
       "type": "transfer_out",
       "count": 1,
-      "amount": 756229,
-      "lastHash": "0x8f64fdac2d6abc5f9ba6c3bf3f23abcfa568a61dc17053d22c42f250a66d2159",
-      "lastTime": 1798736206
+      "amount": 1489275,
+      "lastHash": "0x589ef4b902e96d71c99175f854b93c8a14e0494a44bd18f9dfc4643c8916d95c",
+      "lastTime": 1798819310
      },
      {
-      "address": "0x7b3efcbdee2ca41916735ce029a1d186cd4880a8",
+      "address": "0x3623afb37d21f9447e724af8557fecc70cc590fc",
       "label": null,
       "asset": "token",
       "symbol": "VVS",
       "type": "transfer_out",
       "count": 1,
-      "amount": 405790,
-      "lastHash": "0x88734c0f0ba5bddefb2ea68d7b953caa68d533c9cd75acb89bdaedd2039361fb",
-      "lastTime": 1798720489
+      "amount": 344,
+      "lastHash": "0xcb8b19d9832847607377577f19fe4e0a495b4cb3f5e21822d8d4699bae11fee4",
+      "lastTime": 1798872377
      }
     ]
    },
    "byType": {
-    "receive": {
-     "count": 1,
-     "amount": 0
-    },
     "transfer_out": {
-     "count": 6,
-     "amount": 3284572
+     "count": 5,
+     "amount": 9116266
     }
    }
   },
   "72h": {
-   "from": "2026-12-29T11:20:24.000Z",
-   "to": "2027-01-01T11:20:24.000Z",
+   "from": "2026-12-30T11:02:48.000Z",
+   "to": "2027-01-02T11:02:48.000Z",
    "devSold": {
     "dex": 0,
     "cex": 0,
@@ -246,7 +242,7 @@
     "count": 0,
     "amount": 0
    },
-   "received": 663996103,
+   "received": 663991981,
    "payments": {
     "stableOut": 0,
     "stableOutCount": 0,
@@ -267,17 +263,6 @@
       "lastTime": 1798693188
      },
      {
-      "address": "0x4aad4648b56e48a30974340d182933f94c9f6105",
-      "label": null,
-      "asset": "token",
-      "symbol": "VVS",
-      "type": "transfer_out",
-      "count": 3,
-      "amount": 14916771,
-      "lastHash": "0xd45313bd02619c9f8f4d38def0fc79e4bdaf905317df353c054cf71999be51c5",
-      "lastTime": 1798613090
-     },
-     {
       "address": "0xddeca04d1edac83e0c5015f07daefe98a43ec740",
       "label": null,
       "asset": "token",
@@ -287,6 +272,17 @@
       "amount": 14401801,
       "lastHash": "0x9dabbaa94b0eb27107003a15c43443c18774ac83054b89e0578ced6e3fbb5c03",
       "lastTime": 1798680614
+     },
+     {
+      "address": "0x2cb4368592f893e7d6d033cd893270edb614649e",
+      "label": null,
+      "asset": "token",
+      "symbol": "VVS",
+      "type": "transfer_out",
+      "count": 3,
+      "amount": 7626648,
+      "lastHash": "0x3d9d52912e5ab46017bded2d412f7000357f07856738a477ec34b9c1bf4e90bb",
+      "lastTime": 1798833044
      },
      {
       "address": "0x32849aafe525388d307893a6847ebe9c8bcb9362",
@@ -300,26 +296,15 @@
       "lastTime": 1798725571
      },
      {
-      "address": "0x96b41441e49c9595911edda598b1d73408130720",
+      "address": "0xea3b205faed515cc700a75cc284a8aea014a2462",
       "label": null,
       "asset": "token",
       "symbol": "VVS",
       "type": "transfer_out",
       "count": 1,
-      "amount": 1364414,
-      "lastHash": "0x96b5f400a6b34bf9a2d38c44c02e60f9653632be1e28c5876d6b11d2d4a6d94d",
-      "lastTime": 1798596493
-     },
-     {
-      "address": "0x99f5cac74216cf803083f75038fe4518081a4c7a",
-      "label": null,
-      "asset": "token",
-      "symbol": "VVS",
-      "type": "transfer_out",
-      "count": 1,
-      "amount": 1226041,
-      "lastHash": "0x9af37f1bc8dbaf34044ac434eb8f344d3802f0bb43aad7d65663e0f2688ecbe8",
-      "lastTime": 1798583580
+      "amount": 1489275,
+      "lastHash": "0x589ef4b902e96d71c99175f854b93c8a14e0494a44bd18f9dfc4643c8916d95c",
+      "lastTime": 1798819310
      },
      {
       "address": "0x76acd5475e804e52bab8c4664922566d142b3cb2",
@@ -355,32 +340,43 @@
       "lastTime": 1798720489
      },
      {
-      "address": "0xe8d6fba15d7f22d7f519a6e13f8e88d2b22e9d22",
+      "address": "0x0f2bd03ce470f88a314654bc2117b8656c3e8587",
       "label": null,
       "asset": "token",
       "symbol": "VVS",
       "type": "transfer_out",
       "count": 1,
-      "amount": 115744,
-      "lastHash": "0x9ada0f20217c876cbcb6ec3f02fdaf83e336f97ae3b0b9348493eb02accd1d80",
-      "lastTime": 1798589440
+      "amount": 42397,
+      "lastHash": "0x1b7c1c810e1b050a6082e62da64ebb2ad1f402970455ee7d647fa469e971a73c",
+      "lastTime": 1798676132
+     },
+     {
+      "address": "0x3623afb37d21f9447e724af8557fecc70cc590fc",
+      "label": null,
+      "asset": "token",
+      "symbol": "VVS",
+      "type": "transfer_out",
+      "count": 1,
+      "amount": 344,
+      "lastHash": "0xcb8b19d9832847607377577f19fe4e0a495b4cb3f5e21822d8d4699bae11fee4",
+      "lastTime": 1798872377
      }
     ]
    },
    "byType": {
-    "receive": {
-     "count": 5,
-     "amount": 663996103
-    },
     "transfer_out": {
-     "count": 18,
-     "amount": 63868033
+     "count": 16,
+     "amount": 55312070
+    },
+    "receive": {
+     "count": 4,
+     "amount": 663991981
     }
    }
   },
   "30d": {
-   "from": "2026-12-02T11:20:24.000Z",
-   "to": "2027-01-01T11:20:24.000Z",
+   "from": "2026-12-03T11:02:48.000Z",
+   "to": "2027-01-02T11:02:48.000Z",
    "devSold": {
     "dex": 6897956,
     "cex": 0,
@@ -395,7 +391,7 @@
     "count": 0,
     "amount": 0
    },
-   "received": 11690089011,
+   "received": 11409928357,
    "payments": {
     "stableOut": 0,
     "stableOutCount": 0,
@@ -517,13 +513,13 @@
     ]
    },
    "byType": {
-    "receive": {
-     "count": 35,
-     "amount": 11690089011
-    },
     "transfer_out": {
-     "count": 101,
-     "amount": 7208204630
+     "count": 106,
+     "amount": 7217320897
+    },
+    "receive": {
+     "count": 34,
+     "amount": 11409928357
     },
     "dex_sell": {
      "count": 4,
@@ -535,7 +531,7 @@
  "headlines": {
   "24h": [
    "No developer selling found in the last 24h.",
-   "Largest VVS destination: 0x32849aafe525388d307893a6847ebe9c8bcb9362 (2.1M VVS, 4 transfers)."
+   "Largest VVS destination: 0x2cb4368592f893e7d6d033cd893270edb614649e (7.6M VVS, 3 transfers)."
   ],
   "72h": [
    "No developer selling found in the last 72h.",
@@ -563,7 +559,7 @@
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 1
+     "txs": 0
     },
     "72h": {
      "sold": 0,
@@ -575,7 +571,7 @@
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 33
+     "txs": 32
     }
    },
    "lastActivity": "2027-01-01T02:04:22.000Z"
@@ -601,7 +597,7 @@
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 1
+     "txs": 0
     },
     "30d": {
      "sold": 0,
@@ -819,44 +815,25 @@
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 6
+     "txs": 5
     },
     "72h": {
      "sold": 0,
      "stableOut": 0,
      "internal": 0,
-     "txs": 18
+     "txs": 16
     },
     "30d": {
      "sold": 6897956,
      "stableOut": 0,
      "internal": 0,
-     "txs": 105
+     "txs": 110
     }
    },
-   "lastActivity": "2026-12-31T16:56:46.000Z"
+   "lastActivity": "2027-01-02T06:46:17.000Z"
   }
  ],
  "daily": [
-  {
-   "date": "2026-12-03",
-   "devSold": 0,
-   "botSold": 0,
-   "botDevShare": 0,
-   "dexSell": 0,
-   "cexDeposit": 0,
-   "internal": 0,
-   "botFunding": 0,
-   "bridge": 0,
-   "custody": 0,
-   "staking": 0,
-   "burn": 0,
-   "transferOut": 216521,
-   "receive": 280160653,
-   "stableIn": 0,
-   "stableOut": 0,
-   "stableInternal": 0
-  },
   {
    "date": "2026-12-04",
    "devSold": 0,
@@ -1402,7 +1379,26 @@
    "custody": 0,
    "staking": 0,
    "burn": 0,
-   "transferOut": 0,
+   "transferOut": 9115923,
+   "receive": 0,
+   "stableIn": 0,
+   "stableOut": 0,
+   "stableInternal": 0
+  },
+  {
+   "date": "2027-01-02",
+   "devSold": 0,
+   "botSold": 0,
+   "botDevShare": 0,
+   "dexSell": 0,
+   "cexDeposit": 0,
+   "internal": 0,
+   "botFunding": 0,
+   "bridge": 0,
+   "custody": 0,
+   "staking": 0,
+   "burn": 0,
+   "transferOut": 344,
    "receive": 0,
    "stableIn": 0,
    "stableOut": 0,
@@ -1425,6 +1421,106 @@
   }
  ],
  "events": [
+  {
+   "chain": "cronos",
+   "hash": "0xcb8b19d9832847607377577f19fe4e0a495b4cb3f5e21822d8d4699bae11fee4",
+   "time": 1798872377,
+   "date": "2027-01-02",
+   "type": "transfer_out",
+   "direction": "out",
+   "wallet": "0x6a2d178585806de5a2e5e7f9acfce44680637284",
+   "walletLabel": "Workbench (BENCH; pays Craftsman rewards)",
+   "counterparty": "0x3623afb37d21f9447e724af8557fecc70cc590fc",
+   "counterpartyLabel": null,
+   "asset": "token",
+   "symbol": "VVS",
+   "amount": 343.59452132470255,
+   "reason": "Recipient 0x3623…90fc has no label, is not a developer wallet and the receipt has no Swap event.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0xcb8b19d9832847607377577f19fe4e0a495b4cb3f5e21822d8d4699bae11fee4:log:10",
+   "blockNumber": 115288496
+  },
+  {
+   "chain": "cronos",
+   "hash": "0x3d9d52912e5ab46017bded2d412f7000357f07856738a477ec34b9c1bf4e90bb",
+   "time": 1798833044,
+   "date": "2027-01-01",
+   "type": "transfer_out",
+   "direction": "out",
+   "wallet": "0x6a2d178585806de5a2e5e7f9acfce44680637284",
+   "walletLabel": "Workbench (BENCH; pays Craftsman rewards)",
+   "counterparty": "0x2cb4368592f893e7d6d033cd893270edb614649e",
+   "counterpartyLabel": null,
+   "asset": "token",
+   "symbol": "VVS",
+   "amount": 1867393.4475566426,
+   "reason": "Recipient 0x2cb4…649e has no label, is not a developer wallet and the receipt has no Swap event.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0x3d9d52912e5ab46017bded2d412f7000357f07856738a477ec34b9c1bf4e90bb:log:1",
+   "blockNumber": 115209485
+  },
+  {
+   "chain": "cronos",
+   "hash": "0xd0aca30bcd3299646ad36a474ad4b406c9f2a0b14356473e09600bb285da61e1",
+   "time": 1798832829,
+   "date": "2027-01-01",
+   "type": "transfer_out",
+   "direction": "out",
+   "wallet": "0x6a2d178585806de5a2e5e7f9acfce44680637284",
+   "walletLabel": "Workbench (BENCH; pays Craftsman rewards)",
+   "counterparty": "0x2cb4368592f893e7d6d033cd893270edb614649e",
+   "counterpartyLabel": null,
+   "asset": "token",
+   "symbol": "VVS",
+   "amount": 3311442.180881896,
+   "reason": "Recipient 0x2cb4…649e has no label, is not a developer wallet and the receipt has no Swap event.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0xd0aca30bcd3299646ad36a474ad4b406c9f2a0b14356473e09600bb285da61e1:log:1",
+   "blockNumber": 115209059
+  },
+  {
+   "chain": "cronos",
+   "hash": "0x967b042053f79c3e7670b0568669ccdebffeeed2d17f2745783ce5c4b74af72f",
+   "time": 1798832738,
+   "date": "2027-01-01",
+   "type": "transfer_out",
+   "direction": "out",
+   "wallet": "0x6a2d178585806de5a2e5e7f9acfce44680637284",
+   "walletLabel": "Workbench (BENCH; pays Craftsman rewards)",
+   "counterparty": "0x2cb4368592f893e7d6d033cd893270edb614649e",
+   "counterpartyLabel": null,
+   "asset": "token",
+   "symbol": "VVS",
+   "amount": 2447812.606663193,
+   "reason": "Recipient 0x2cb4…649e has no label, is not a developer wallet and the receipt has no Swap event.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0x967b042053f79c3e7670b0568669ccdebffeeed2d17f2745783ce5c4b74af72f:log:1",
+   "blockNumber": 115208890
+  },
+  {
+   "chain": "cronos",
+   "hash": "0x589ef4b902e96d71c99175f854b93c8a14e0494a44bd18f9dfc4643c8916d95c",
+   "time": 1798819310,
+   "date": "2027-01-01",
+   "type": "transfer_out",
+   "direction": "out",
+   "wallet": "0x6a2d178585806de5a2e5e7f9acfce44680637284",
+   "walletLabel": "Workbench (BENCH; pays Craftsman rewards)",
+   "counterparty": "0xea3b205faed515cc700a75cc284a8aea014a2462",
+   "counterpartyLabel": null,
+   "asset": "token",
+   "symbol": "VVS",
+   "amount": 1489274.5052715144,
+   "reason": "Recipient 0xea3b…2462 has no label, is not a developer wallet and the receipt has no Swap event.",
+   "internal": false,
+   "headline": false,
+   "uniqueId": "0x589ef4b902e96d71c99175f854b93c8a14e0494a44bd18f9dfc4643c8916d95c:log:2",
+   "blockNumber": 115182125
+  },
   {
    "chain": "cronos",
    "hash": "0x48d7a8b2679dcc0833d3fefba1aa12ac56a10533937d501ac358c85c198cca2d",
@@ -4204,26 +4300,6 @@
    "headline": false,
    "uniqueId": "0xe64bb0efde5ec225c1f33f34531adb20f56a916bb27ceb6e39d5cc20f253fed7:log:1",
    "blockNumber": 109678162
-  },
-  {
-   "chain": "cronos",
-   "hash": "0x119afeba8866c4fbbcfdbd7cb6dc1ca62a734561f0087a1d1b9cd478f5b02a79",
-   "time": 1796263455,
-   "date": "2026-12-03",
-   "type": "receive",
-   "direction": "in",
-   "wallet": "0xe09f3b486c6d45cf7017d5d45dfb3ab35f8a51b8",
-   "walletLabel": "Swap Fee Collector Treasury",
-   "counterparty": "0x3bc41521a7bf38b279fc5c3bd6c0dc290767b115",
-   "counterpartyLabel": null,
-   "asset": "token",
-   "symbol": "VVS",
-   "amount": 280160653.4400223,
-   "reason": "Received from unlabelled wallet 0x3bc4…b115, which is not a developer wallet.",
-   "internal": false,
-   "headline": false,
-   "uniqueId": "0x119afeba8866c4fbbcfdbd7cb6dc1ca62a734561f0087a1d1b9cd478f5b02a79:log:15",
-   "blockNumber": 109539888
   }
  ],
  "eventsTruncated": false
